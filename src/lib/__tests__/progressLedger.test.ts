@@ -3165,4 +3165,21 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-193 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-193 |'))).toHaveLength(1);
   });
+
+  it('records owner-reported physical-device Pass for O97-O100 under CR-194', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-194 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-194 |'))).toHaveLength(1);
+    for (const id of ['O97', 'O98', 'O99', 'O100']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Pass |');
+    }
+    for (const id of ['O92', 'O93', 'O94']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Not run |');
+    }
+  });
 });

@@ -210,6 +210,24 @@
   - Extended `src/lib/__tests__/progressLedger.test.ts` to assert that issue tracking rules, semantic standard labels, and CR-160 are enforced by automated test suite.
 - Schema remains version 24.
 
+### CR-159 verification — GitHub issue history backfill and ongoing issue tracking (2026-11-24)
+
+- Executed complete GitHub issue history backfill and ongoing issue tracking setup approved under P43-E / CR-150.
+- Repository metadata configuration:
+  - Created 7 release milestones on GitHub: `v1.0.0`, `v1.1.0`, `v1.1.1`, `v1.2.0`, `v1.3.0`, `v1.3.1`, and `Planned`.
+  - Created 54 taxonomy labels: 6 types (`type:feat`, `type:fix`, `type:docs`, `type:chore`, `type:test`, `type:audit`), 4 statuses (`status:planned`, `status:done`, `status:superseded`, `status:cancelled`), 4 lifecycles (`lifecycle:documentation`, `lifecycle:cleanup`, `lifecycle:qa-and-release`, `lifecycle:schema-migration`), and 41 phases (`phase:p01`–`phase:p44`, excluding reserved slots P27, P28, P32).
+- Historical backfill execution (Model A):
+  - Created exactly 261 issues mapping 1:1 to 210 active dashboard subtasks and 51 standalone lifecycle Change Requests.
+  - 232 completed issues created with verified historical ledger dates, owning phases, deliverable descriptions, and commit/PR evidence, commented with standardized retrospective completion summaries, and closed. Server timestamps preserved without backdating.
+  - 29 open roadmap issues created with `status:planned` under milestone `Planned` across 9 planned roadmap areas (P7, P33–P38, P40, P44).
+  - Rate-limited inter-request delays (1.5s–2.0s) strictly adhered to; zero secondary rate limit violations or abuse blocks.
+  - Execution state tracked in `/tmp/wealthwise-issue-backfill-state.json` and execution log recorded in `/tmp/wealthwise-issue-backfill-execution.log`.
+  - Verified 100% public-safety: zero personal financial amounts, account numbers, secrets, tokens, or private audit findings in any issue title or body.
+- Ongoing tracking protocol documented:
+  - Updated `AGENTS.md`, `docs/memory/rules.md`, `docs/memory/working-style.md`, and `docs/memory/README.md` to establish the ongoing issue tracking rule.
+- Regression tests added to `src/lib/__tests__/progressLedger.test.ts`.
+- Schema remains version 24.
+
 ### CR-149 verification — community and project health deliverables (P31-A, P31-B, P31-C, P31-D) (2026-11-24)
 
 - Delivered complete documentation-only deliverables for Phase P31:

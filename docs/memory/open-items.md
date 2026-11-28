@@ -2,6 +2,10 @@
 
 # Open items
 
+## CR-194 Record physical-device checks O97–O100 as Pass (Done; #644; O92–O94 remain Not run)
+
+- Subtask CR-194 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O97`, `O98`, `O99`, and `O100` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92`, `O93`, and `O94` remain `Not run`. Issue `#644`. Documentation only; schema remains version 24.
+
 ## CR-193 First-login setup overhaul and Settings profile simplification (Planned; P45-A #639, P45-B #640, P45-C #641, P35-C-R9 #638)
 
 - **Planned work only (no app code changes yet):**
