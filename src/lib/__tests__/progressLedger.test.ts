@@ -3082,7 +3082,7 @@ describe('permanent progress ledger', () => {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
       expect(row).toContain('| Pass |');
     }
-    for (const id of ['O92', 'O93', 'O94']) {
+    for (const id of ['O92', 'O94']) {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
       expect(row).toContain('| Not run |');
     }
@@ -3177,7 +3177,22 @@ describe('permanent progress ledger', () => {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
       expect(row).toContain('| Pass |');
     }
-    for (const id of ['O92', 'O93', 'O94']) {
+    for (const id of ['O92', 'O94']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Not run |');
+    }
+  });
+
+  it('records owner-reported physical-device Pass for O93 under CR-195', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-195 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-195 |'))).toHaveLength(1);
+    const o93 = checklist.split('\n').find((line) => line.startsWith('| O93 |'));
+    expect(o93).toContain('| Pass |');
+    for (const id of ['O92', 'O94']) {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
       expect(row).toContain('| Not run |');
     }
