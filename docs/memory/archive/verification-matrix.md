@@ -7023,3 +7023,16 @@ Gradle build, version bump, or release preparation was performed.
   - Replacement: `expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Pass\s*\|/)` and `expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Pass\s*\|/)`.
   - Reason: Owner confirmed physical-device checks `O83` and `O84` passed on `2026-11-25` (issue `#559`).
 
+### CR-155 verification — test debt, TODO markers, and skipped test audit (P39-F) (2026-11-24)
+
+- Audited codebase for developer debt markers: verified zero `TODO`, `FIXME`, `HACK`, `XXX` comments across all source files in `app/`, `src/`, config files, and tests.
+- Investigated the single skipped test in the Jest suite (`src/domain/__tests__/stressData.test.ts#L93`, `L269-L331`):
+  - Confirmed test is conditionally skipped by default via `process.env.WEALTHWISE_STRESS_BENCHMARK === '1' ? it : it.skip`.
+  - Confirmed reason: benchmark generates 50y, 100y, and dense 126y datasets (20,000+ transactions) taking ~180 seconds, which would unacceptably slow regular test and CI runs.
+  - Assigned disposition: documented architectural exception, preserved as opt-in via environment flag.
+- Verified test suite integrity: confirmed zero weakened assertions across all 115 test suites.
+- Detailed report written to `/tmp/wealthwise-p39-f-test-debt-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-F Done and CR-155 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
