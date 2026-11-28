@@ -6987,3 +6987,20 @@ Gradle build, version bump, or release preparation was performed.
   - Reason: `P35-C-R4` detection reliability & parser improvements completed (`CR-187`, `#614`).
 - Ordered six gates: all run with actual exit codes recorded.
 
+### CR-171 verification — complete CHANGELOG.md and add mandatory update rule (2026-11-25)
+
+- **Changelog backfill (`CHANGELOG.md`):** Populated verified entries from `docs/releases/published/` and `docs/releases/release-history.md` for all five published releases: `[1.3.0] - 2026-11-22`, `[1.2.0] - 2026-11-11`, `[1.1.1] - 2026-11-09`, `[1.1.0] - 2026-11-08` (correcting the prior `TBD` date and incomplete summary), and `[1.0.0] - 2026-11-07`, keeping `[Unreleased]` at the top.
+- **Release-process rule wiring:** Added mandatory per-release `CHANGELOG.md` update requirements (with no version/date assignment before owner authorization of release-candidate preparation) to `AGENTS.md`, `docs/releases/README.md`, `docs/releases/TEMPLATE.md`, and `docs/releases/RELEASE_PROMPT.md`.
+- **About screen verification:** Verified `app/about.tsx` and `src/components/__tests__/AboutScreen.test.tsx` already point to `https://github.com/sahilsheikh-dev/WealthWise/blob/main/CHANGELOG.md` and pass unchanged.
+- **Regression assertions:** Added `completes CHANGELOG.md for all published releases and enforces per-release updates under CR-171` in `src/lib/__tests__/progressLedger.test.ts` (issue `#566`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-170 verification — record owner-reported physical-device check O85 as Pass (2026-11-25)
+
+- **Device checklist update:** Marked `O85` as `Pass` in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`App version: TBD`) with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-25`), preserving description and ID. All `## Next release device checks` entries are now Pass.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old assertion: `expect(checklist).toMatch(/\|\s*O85\s*\|[^|]+\|\s*Not run\s*\|/)` (in P39-E-R1/CR-169 test).
+  - Replacement: `expect(checklist).toMatch(/\|\s*O85\s*\|[^|]+\|\s*Pass\s*\|/)`.
+  - Reason: Owner confirmed physical-device check `O85` passed on `2026-11-25` (issue `#565`).
+- Ordered six gates: all run with actual exit codes recorded.
+
