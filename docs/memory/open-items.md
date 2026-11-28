@@ -2,6 +2,22 @@
 
 # Open items
 
+## CR-195 Record physical-device check O93 as Pass (Done; #647; O92, O94 remain Not run)
+
+- Subtask CR-195 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O93` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92` and `O94` remain `Not run`. Issue `#647`. Documentation only; schema remains version 24.
+
+## CR-194 Record physical-device checks O97–O100 as Pass (Done; #644; O92–O94 remain Not run)
+
+- Subtask CR-194 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O97`, `O98`, `O99`, and `O100` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92`, `O93`, and `O94` remain `Not run`. Issue `#644`. Documentation only; schema remains version 24.
+
+## CR-193 First-login setup overhaul and Settings profile simplification (Planned; P45-A #639, P45-B #640, P45-C #641, P35-C-R9 #638)
+
+- **Planned work only (no app code changes yet):**
+  - `P45-A` (`#639`): Design skippable first-login setup (Name + Backup restore fast-path to Home skipping remaining steps + initial Budget setup with income entry + Assets, Liabilities, Goals, and other applicable areas) and `settings.monthlySalary` dependency removal/redesign.
+  - `P45-B` (`#640`, depends on `P45-A`): Remove `settings.monthlySalary` dependency from Emergency Fund baseline (`emergencyFundBaseline`), Liabilities EMI-to-income (`incomeBaselineFor`), and domain/store callers while preserving v1–v24 backup-import and saved-data compatibility.
+  - `P45-C` (`#641`, depends on `P45-A`, `P45-B`): Implement skippable multi-step first-login setup flow with Budget income entry and Backup restore shortcut to Home.
+  - `P35-C-R9` (`#638`, depends on `P35-C-R8`, `P45-B`): Remove `Monthly take-home income` from Settings Profile (`app/settings.tsx`) and make Settings `Name` editable inline with a top-right checkmark to save (removing separate Save and Cancel buttons).
+
 ## P35-C-R8 Settings Save/Cancel equal half-width buttons and UI action/button rules (Done; CR-192; #635; device check O100 Not run)
 
 - Subtask P35-C-R8 (CR-192, 2026-11-28): Added `flex: 1` (`profileActionButton`) to `Cancel` and `Save` in `app/settings.tsx` so they span the full row equally (half each), and documented standing UI rules in `AGENTS.md`, `docs/memory/rules.md`, and `docs/PROGRESS.md` for edit/add/delete top-right icon defaults and equal-width/text-sized button rows. Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O100` (`Not run`). Issue `#635`. Schema remains version 24.
