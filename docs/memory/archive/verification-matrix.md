@@ -7036,3 +7036,28 @@ Gradle build, version bump, or release preparation was performed.
 - Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-F Done and CR-155 ledger entries.
 - Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
 
+
+
+### CR-154 verification — dependency risk and CVE review (P39-E) (2026-11-24)
+
+- Evaluated all 1,124 dependencies (706 production, 395 development, 51 optional, 12 peer) using `npm audit`.
+- Triaged 11 reported advisories (0 critical, 3 high, 8 moderate):
+  - *Production-reachable:* `decode-uri-component` (<= 0.5.0) via `query-string` in `expo-router` has High/Moderate ReDoS advisories (`GHSA-qr28-fpjm-wq7f`, `GHSA-vcc3-ghjq-m6fr`). Mitigated by WealthWise's 100% offline-first architecture; requires upstream Expo SDK upgrade (tracked under owner decision `DEC-P39-DEPS-01`).
+  - *Developer tooling:* `minimatch`, `tar`, `micromatch`, and `braces` advisories affect build/lint tooling only and are not reachable in compiled production bundles.
+- Preserved strict policy: zero `npm audit fix --force` and zero install-script approvals.
+- Detailed report written to `/tmp/wealthwise-p39-e-dependency-risk-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-E Done and CR-154 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-153 verification — silent failures and recovery-state audit (P39-D) (2026-11-24)
+
+- Delivered deep audit of silent failure modes and recovery states across storage, backup import/export, notifications, and SQLite fallback.
+- Audited two-tier SQLite + AsyncStorage storage architecture (`sqliteStateStorage.ts`): identified P2 finding in `src/data/stateStorage.native.ts` where `onSQLiteFailure` is passed as `undefined`, meaning fallback to legacy storage emits only a `console.warn` without a user-visible degradation banner.
+- Verified backup import and export recovery (`backup.ts`, `backupCrypto.ts`): verified clean handling of corrupted JSON, schema mismatches, tampered/invalid AES-256-GCM ciphertexts, and 25MB/35MB size caps; verified `undoImport` snapshot functionality in `createAppStore.ts`.
+- Verified notification scheduling error handling (`reminders.ts`): non-blocking warning logging without state corruption.
+- Verified state reset and unrecoverable error handling: confirmed clean fallback and error boundaries.
+- Detailed report written to `/tmp/wealthwise-p39-d-recovery-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-D Done and CR-153 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).

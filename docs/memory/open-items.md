@@ -2,6 +2,10 @@
 
 # Open items
 
+## P38-C Skeleton loader transition tests (Done; CR-200; #452; device check O102 Not run)
+
+- Subtask P38-C (CR-200, 2026-11-28): Added `src/components/__tests__/Skeleton.test.tsx` verifying accessibility, reduced-motion suppression, async loading/success/failure transitions, and zero sync flashes. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O102` (`Not run`). Issue `#452`. Phase `P38` complete (`3/3`). Schema remains version 24.
+
 ## P38-B Reusable skeleton loaders (Done; CR-199; #451)
 
 - Subtask P38-B (CR-199, 2026-11-28): Implemented `src/components/Skeleton.tsx` (`SkeletonBlock`, `SkeletonCard`, `SkeletonGroup`, `AppBootSkeleton`, `useReduceMotion`) and connected it to `app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx` while keeping errors and empty states explicit. Issue `#451`. Schema remains version 24.
