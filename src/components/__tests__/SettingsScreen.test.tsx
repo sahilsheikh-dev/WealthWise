@@ -176,7 +176,7 @@ describe('Settings screen and Home gear entry point', () => {
     expect(JSON.stringify(tree.toJSON())).not.toContain('Data & developer actions');
   });
 
-  it('displays user name and income above Transaction detection and supports inline editing', async () => {
+  it('displays user name above Transaction detection without monthly income and saves inline via top-right checkmark', async () => {
     mockData.settings = { ...mockData.settings, name: 'Asha', monthlySalary: 75000 };
     mockStatus = getTransactionDetectionStatus({
       supported: true,
@@ -193,6 +193,9 @@ describe('Settings screen and Home gear entry point', () => {
     expect(rendered.indexOf('Profile')).toBeGreaterThan(-1);
     expect(rendered.indexOf('Transaction detection')).toBeGreaterThan(rendered.indexOf('Profile'));
     expect(rendered).not.toContain('"children":["Edit profile"]');
+    expect(rendered).not.toContain('Monthly income');
+    expect(rendered).not.toContain('Monthly take-home income');
+    expect(tree.root.findAllByProps({ testID: 'settings-profile-income' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'settings-profile-name' }).props.children).toBe('Asha');
 
     const editProfileIcon = tree.root.findByProps({ icon: 'edit-2', label: 'Edit profile' });
@@ -200,19 +203,19 @@ describe('Settings screen and Home gear entry point', () => {
     await act(async () => {
       editProfileIcon.props.onPress();
     });
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Monthly take-home income' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Cancel profile edit' })).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('"children":["Save"]');
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Your name' }).props.onChangeText('  Asha Rao  ');
-      tree.root.findByProps({ accessibilityLabel: 'Monthly take-home income' }).props.onChangeText('');
     });
-    const cancelBtn = tree.root.findByProps({ accessibilityLabel: 'Cancel profile edit' });
-    const saveBtn = tree.root.findByProps({ accessibilityLabel: 'Save profile' });
-    expect(cancelBtn.props.style).toEqual(expect.objectContaining({ flex: 1 }));
-    expect(saveBtn.props.style).toEqual(expect.objectContaining({ flex: 1 }));
+    const saveCheckIcon = tree.root.findByProps({ icon: 'check', label: 'Save profile' });
+    expect(saveCheckIcon).toBeTruthy();
     await act(async () => {
-      saveBtn.props.onPress();
+      saveCheckIcon.props.onPress();
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(mockActions.updateSettings).toHaveBeenCalledWith({ name: 'Asha Rao', monthlySalary: null });
+    expect(mockActions.updateSettings).toHaveBeenCalledWith({ name: 'Asha Rao', monthlySalary: 75000 });
   });
 
   it('shows accurate detection states in Settings and supports disabling detection', async () => {
