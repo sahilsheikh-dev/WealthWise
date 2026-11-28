@@ -596,7 +596,7 @@ describe('permanent progress ledger', () => {
       'P34-B', 'P34-C',
       'P36-A', 'P36-B', 'P36-C', 'P36-D',
       'P37-A', 'P37-B', 'P37-C',
-      'P38-B', 'P38-C',
+      'P38-C',
       'P45-A', 'P45-B', 'P45-C',
       // P39 complete; P40-A/B complete
     ];
@@ -3247,5 +3247,18 @@ describe('permanent progress ledger', () => {
     expect(branchIndex).toContain('| P38 | `phase/38-skeleton-loaders` |');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-198 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-198 |'))).toHaveLength(1);
+  });
+
+  it('records P38-B reusable skeleton loaders under CR-199', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p38b = dashboard.split('\n').find((line) => line.startsWith('| P38-B |'));
+    expect(p38b).toContain('| Done |');
+    expect(p38b).toMatch(/Placement:\s+rule 3/);
+    expect(p38b).toContain('#451');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-199 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-199 |'))).toHaveLength(1);
   });
 });
