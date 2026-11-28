@@ -2,6 +2,14 @@
 
 # Open items
 
+## CR-193 First-login setup overhaul and Settings profile simplification (Planned; P45-A #639, P45-B #640, P45-C #641, P35-C-R9 #638)
+
+- **Planned work only (no app code changes yet):**
+  - `P45-A` (`#639`): Design skippable first-login setup (Name + Backup restore fast-path to Home skipping remaining steps + initial Budget setup with income entry + Assets, Liabilities, Goals, and other applicable areas) and `settings.monthlySalary` dependency removal/redesign.
+  - `P45-B` (`#640`, depends on `P45-A`): Remove `settings.monthlySalary` dependency from Emergency Fund baseline (`emergencyFundBaseline`), Liabilities EMI-to-income (`incomeBaselineFor`), and domain/store callers while preserving v1–v24 backup-import and saved-data compatibility.
+  - `P45-C` (`#641`, depends on `P45-A`, `P45-B`): Implement skippable multi-step first-login setup flow with Budget income entry and Backup restore shortcut to Home.
+  - `P35-C-R9` (`#638`, depends on `P35-C-R8`, `P45-B`): Remove `Monthly take-home income` from Settings Profile (`app/settings.tsx`) and make Settings `Name` editable inline with a top-right checkmark to save (removing separate Save and Cancel buttons).
+
 ## P35-C-R8 Settings Save/Cancel equal half-width buttons and UI action/button rules (Done; CR-192; #635; device check O100 Not run)
 
 - Subtask P35-C-R8 (CR-192, 2026-11-28): Added `flex: 1` (`profileActionButton`) to `Cancel` and `Save` in `app/settings.tsx` so they span the full row equally (half each), and documented standing UI rules in `AGENTS.md`, `docs/memory/rules.md`, and `docs/PROGRESS.md` for edit/add/delete top-right icon defaults and equal-width/text-sized button rows. Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O100` (`Not run`). Issue `#635`. Schema remains version 24.

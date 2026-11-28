@@ -139,6 +139,77 @@
   - Updated `src/lib/__tests__/branchingDocs.test.ts` (replaced `/tmp/wealthwise-remote-snapshot/owner-terminal-$(date +%F).log` and `export-remote-snapshot.sh` assertions with `/tmp/wealthwise/remote-snapshot/owner-terminal-$(date +%F).log` and `scripts/export-remote-snapshot.sh` because the exporter and snapshot directory were relocated under CR-165) and `src/lib/__tests__/progressLedger.test.ts` (updated the 8 report paths for P43-E and P39-A/B/D/E/F/G/H from `/tmp/wealthwise-*.md` to `/tmp/wealthwise/reports/wealthwise-*.md` to match the organized `/tmp/wealthwise/reports/` layout).
 - Ordered six gates: all run with actual exit codes recorded.
 
+### CR-164 verification — resolve DEC-P39-DEPS-01 by owner approval (2026-11-25)
+
+- **Decision recorded (`DEC-P39-DEPS-01`):** Resolved by explicit owner approval on 2026-11-25 to accept the `decode-uri-component@0.2.2` ReDoS risk until the next planned Expo SDK upgrade.
+- **Repository evidence:**
+  - `package.json` pins `expo: "~57.0.33"` and `expo-router: "~57.0.31"`.
+  - `npm ls` / `npm audit` confirms `decode-uri-component@0.2.2` is transitive via `expo-router@57.0.31` -> `query-string@7.1.3` (`GHSA-vcc3-ghjq-m6fr` Moderate `<=0.4.2`; `GHSA-qr28-fpjm-wq7f` High `<=0.5.0`), with automated fix requiring SemVer-major `expo-router@58.0.32` (Expo SDK 58).
+  - Mitigated by 100% offline-first runtime (`src/lib/__tests__/offlineRuntime.test.ts`) and internal routing (`scheme: "wealthwise"` in `app.json`). The vulnerability is **not** fixed; no dependencies were modified.
+  - Follow-up condition: re-evaluate during the next planned Expo SDK upgrade.
+- Updated `docs/PROGRESS.md`, `docs/memory/decisions.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts`.
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-163 verification — historical PR label reconciliation and DEC-P39-DEPS-01 review (2026-11-25)
+
+- **Fresh remote snapshot:** Exported via `export-remote-snapshot.sh` at `2026-11-25T10:01:47+05:30` with terminal session capture in `/tmp/wealthwise-remote-snapshot/owner-terminal-2026-11-25.log`.
+- **Historical PR label reconciliation:**
+  - Audited all 277 PRs (276 `MERGED`, 1 `CLOSED` [#39]).
+  - PR #39 already carried complete labels (`phase:p01`, `type:chore`, `status:superseded`, `wontfix`).
+  - Applied missing taxonomy labels to 276 PRs (`ok=276, fail=0`, 0 new taxonomy labels created; corrected 21 legacy `phase:p28` draft entries to `lifecycle:qa-and-release`; added missing `status:done` to PRs #538 and #539).
+  - Post-update verification confirmed 277/277 PRs labeled and 0 unlabeled.
+  - Detailed plan and application results recorded in `/tmp/wealthwise-pr-label-reconciliation.json` and `/tmp/wealthwise-pr-label-apply-results.json`.
+- **DEC-P39-DEPS-01 verification (Open — Pending owner confirmation):**
+  - `npm ls` and `npm audit --json` confirmed `decode-uri-component@0.2.2` is transitive via `expo-router@57.0.31` -> `query-string@7.1.3`.
+  - Advisories: `GHSA-vcc3-ghjq-m6fr` (Moderate, `<=0.4.2`) and `GHSA-qr28-fpjm-wq7f` (High, `<=0.5.0`).
+  - Upstream fix requires SemVer-major `expo-router@58.0.32` (Expo SDK 58), incompatible with installed Expo SDK 57 (`expo@57.0.33`).
+  - Mitigated by 100% offline-first runtime (`offlineRuntime.test.ts`); no dependencies upgraded and decision remains open for owner confirmation.
+- **Future tracking rules:** Verified `AGENTS.md`, `docs/memory/rules.md`, and `docs/memory/working-style.md` already enforce PR/issue labels and commit/PR/merge evidence without gaps.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert CR-163 and open `DEC-P39-DEPS-01` tracking.
+
+### CR-162 verification — record physical-device checks O81 and O82 as Pass (2026-11-24)
+
+- Recorded owner-reported physical-device verification for checks O81 and O82 as `Pass` in `docs/releases/device-test-checklist.md`:
+  - `O81`: Dynamic asset valuation inputs and calculations (P29-U-R1) tested and validated Pass on physical device.
+  - `O82`: Consistent filter panels and absence of filter icon dot indicator (P20-L-R1) tested and validated Pass on physical device.
+  - Metadata confirmed by owner: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-11-24.
+- Resolved pending physical-device check open items in `docs/memory/open-items.md` and updated `docs/memory/status.md`.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert CR-162 and Pass status for O81 and O82.
+- Ordered six gates: all run and pass.
+
+### CR-161 verification — PR #39 reconciliation, PR/issue label policy, and future tracking (2026-11-24)
+
+- PR #39 reconciliation:
+  - Verified historical PR #39 (`DO_NOT_MERGE-Refactor code structure for improved readability and maintainability`) as Closed Unmerged.
+  - Head branch `phase/01-mobile-foundation`, commit `b779c21c0b67113d8df8125ec87b9eaf7d69fb7a`, targeting `main`.
+  - Content verified: 71 files, 62,293 insertions, strictly in `coverage/` directory; zero application code changes.
+  - Applied labels: `phase:p01`, `type:chore`, `status:superseded`, `wontfix`.
+  - Updated PR #39 description on GitHub with verified historical facts, commit analysis, and ancestry connection.
+  - Ancestry and release attribution: commit `b779c21` was brought into repository ancestry in P28-E-R3 (2026-11-09) via merge commit `0697d88` (`chore: record P1 refactor ancestry`) using `ours` merge strategy, merged via PR #47 and PR #48 to `develop`, and released in `v1.1.1` (PR #69, `ce90a13`).
+  - PR #39 remains truthfully Closed Unmerged; no code missing, no reopening, and no further merge required.
+- Full PR and Issue label audit (273 PRs, 261 Issues):
+  - Audited all 273 PRs: 272 merged, 1 closed unmerged (#39), 0 open.
+  - Proposed label mapping generated across milestones (`v1.1.0`: 38, `v1.1.1`: 31, `v1.2.0`: 55, `v1.3.0`: 92, `v1.3.1`: 57), types (`type:docs`: 163, `type:feat`: 30, `type:fix`: 30, `type:audit`: 26, `type:chore`: 21, `type:test`: 3), and standard semantics (`documentation`: 176, `bug`: 30, `enhancement`: 30, `wontfix`: 1).
+  - Preserved all 261 Model A issues (232 closed, 29 open).
+  - Persisted audit report in `/tmp/wealthwise-pr-issue-audit-report.md` and data mapping in `/tmp/wealthwise-pr-label-audit.json`.
+- Policy & test enforcement:
+  - Updated `AGENTS.md`, `docs/memory/rules.md`, `docs/memory/working-style.md`, and `docs/releases/release-history.md`.
+  - Added automated test assertions to `src/lib/__tests__/progressLedger.test.ts`.
+- Schema remains version 24.
+
+### CR-160 verification — GitHub issue reconciliation and test-enforced ongoing tracking (2026-11-24)
+
+- Reconciled complete GitHub issue history backfill and ongoing issue tracking across all 261 Model A items (#270–#531):
+  - 29 open planned roadmap issues (milestone `Planned`, `status:planned`): updated issue bodies with detailed scope, dependencies, status, and semantic standard labels (`enhancement`, `bug`, `documentation`).
+  - 232 completed retrospective issues (closed, original historical dates): added semantic standard labels (`enhancement` for feature work, `bug` for defect fixes, `documentation` for documentation/process) while preserving closed state, verifiable evidence, and original timestamps without backdating.
+  - Zero duplicate issues created; reused exact 261 verified issue numbers #270–#531.
+  - Public safety verified: zero personal financial amounts, account numbers, secrets, tokens, or private audit findings in any issue.
+  - Output mapping verified and persisted in `/tmp/wealthwise-issue-mapping-verified.json`.
+- Test enforcement:
+  - Updated `AGENTS.md`, `docs/memory/rules.md`, and `docs/memory/working-style.md` to define semantic standard labels and ongoing tracking protocol.
+  - Extended `src/lib/__tests__/progressLedger.test.ts` to assert that issue tracking rules, semantic standard labels, and CR-160 are enforced by automated test suite.
+- Schema remains version 24.
+
 ### CR-149 verification — community and project health deliverables (P31-A, P31-B, P31-C, P31-D) (2026-11-24)
 
 - Delivered complete documentation-only deliverables for Phase P31:
