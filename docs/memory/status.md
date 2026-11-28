@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **CR-195 (2026-11-28) — Record owner-reported physical-device Pass for `O93`.**
+  Marked `O93` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92` and `O94` remain `Not run`. Issue `#647`. Documentation only; schema remains version 24.
 - **CR-194 (2026-11-28) — Record owner-reported physical-device Pass for `O97`, `O98`, `O99`, and `O100`.**
   Marked `O97`, `O98`, `O99`, and `O100` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92`, `O93`, and `O94` remain `Not run`. Issue `#644`. Documentation only; schema remains version 24.
 - **CR-193 (2026-11-28) — Plan first-login setup overhaul, Budget income entry, and Settings profile simplification (`P45-A`–`P45-C`, `P35-C-R9`; Planned work only).**
