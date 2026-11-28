@@ -228,6 +228,54 @@
 - Regression tests added to `src/lib/__tests__/progressLedger.test.ts`.
 - Schema remains version 24.
 
+### CR-158 verification — consistent filter panels and dot removal (P20-L-R1) (2026-11-24)
+
+- Implemented consistent filter panels across all 5 screens with a header filter icon: Goals, Assets, Liabilities, Transactions, and Budget.
+- Goals screen (`app/(tabs)/goals.tsx`):
+  - Added filter state for `statusFilter` (`All`, `In progress`, `Achieved`) and `yearFilter` (`All`, dynamic target year numbers).
+  - Dynamically extracts available target years from `goals` list.
+  - Composes status and target year filters with search query and sorting.
+  - Automatically expands the Achieved goals section when `statusFilter === 'Achieved'`.
+  - Added `EmptyState` when filter/query combination matches zero goals.
+- Removed the header filter icon's dot indicator everywhere:
+  - Removed `showIndicator: filterActive` from `AppHeader` `rightActions` across all 5 screens (`goals.tsx`, `assets.tsx`, `liabilities.tsx`, `transactions.tsx`, `budget.tsx`).
+  - Confirmed the dot indicator remains absent initially and after changing either sorting or filtering on any screen.
+- Maintained strict independence between sorting preferences and filter selections.
+- Regression test coverage:
+  - Added `src/components/__tests__/ConsistentFilterPanels.test.tsx` (10/10 tests passing) verifying Goals filter controls, status/year filtering, 'All' reset, and absence of dot indicator across all 5 screens.
+  - Updated test assertions:
+    - `src/components/__tests__/RouteRenderSmoke.test.tsx`: replaced old assertion expecting `showIndicator: true` and length 1 with `toBeFalsy()` and length 0 across Transactions, Assets, Liabilities.
+    - `src/components/__tests__/BudgetCategoryFilter.test.tsx`: replaced old assertion expecting length 1 when category filtered with length 0.
+- Added physical-device check `O82` in `Not run` status to `docs/releases/device-test-checklist.md` under `## Next release device checks` (metadata confirmed: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-11-24).
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P20-L-R1 Done, CR-158 ledger records, and `O82` in `expectedIds`.
+- Preserved schema version 24.
+
+### CR-157 verification — release audit remediation plan (P39-H) (2026-11-24)
+
+- Synthesized all findings from P39-A through P39-G into three independent, prioritized remediation batches:
+  1. *Batch 1 (Containment & Storage Fallback Visibility):* Route `onSQLiteFailure` in `src/data/stateStorage.native.ts` to surface a persistent degradation banner in `StorageErrorBanner.tsx`; extend runtime tests.
+  2. *Batch 2 (Bundle Treeshaking & Route Registration):* Decouple static imports of demo and stress mock fixtures in `createAppStore.ts` via dynamic `import(...)` guarded by `__DEV__` to eliminate mock bytecode from production Hermes binaries; register missing stack modal screens in `app/_layout.tsx`.
+  3. *Batch 3 (Dependency Monitoring & SDK Alignment):* Track upstream Expo SDK updates for `decode-uri-component` ReDoS patch resolution under owner decision `DEC-P39-DEPS-01`.
+- Defined clear rollback strategies, containment-first sequencing, and explicit owner decision gates.
+- Confirmed report-first scope: pure remediation planning; zero application code changes made.
+- Detailed report written to `/tmp/wealthwise-p39-h-remediation-plan.md`.
+- Schema version remains 24.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-H Done and CR-157 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-156 verification — clean-install and first-launch walkthrough (P39-G) (2026-11-24)
+
+- Conducted exhaustive clean-install walkthrough across boot sequence, splash screen dismissal, onboarding gate, reminder permission prompting, first transaction creation, and error/denial paths.
+- Verified boot sequence & hydration: `SplashScreen.preventAutoHideAsync()` prevents layout flashes; `OnboardingScreen` gates un-onboarded state; back button cleanly exits app via `BackHandler.exitApp()`.
+- Verified non-modal reminder prompt bottom sheet (`FirstLaunchReminderPrompt`): mounts on Home tab when `meta.remindersPromptHandled === false`; permission denial gracefully marks prompt handled without re-prompt nag.
+- Verified first transaction creation and validation: Zod schema enforces positive amount; single-action persistence cleanly writes state.
+- Verified denied and interrupted paths: biometrics denial falls back to OS passcode or bypasses lock cleanly; storage fallback triggers gracefully.
+- Findings recorded to feed future Phase P37 tutorials and walkthrough planning.
+- Detailed report written to `/tmp/wealthwise-p39-g-clean-install-walkthrough.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-G Done and CR-156 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
 ### CR-149 verification — community and project health deliverables (P31-A, P31-B, P31-C, P31-D) (2026-11-24)
 
 - Delivered complete documentation-only deliverables for Phase P31:

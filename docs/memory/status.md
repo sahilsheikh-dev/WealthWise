@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P35-C-R9 / CR-196 (2026-11-28) — Remove Monthly take-home income from Settings Profile and save inline name with top-right checkmark.**
+  Removed `Monthly take-home income` display and input from `app/settings.tsx`, made Name editable inline with a top-right `check` `IconButton` (`Save profile`) instead of separate Save/Cancel buttons, and preserved `profileSettings.monthlySalary` in `data.settings` so Emergency Fund, Liabilities EMI-to-income, and v1–v24 backup imports continue working cleanly alongside planned `P45-B` (`#640`). Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O101` (`Not run`). Issue `#638`. Schema remains version 24.
 - **CR-195 (2026-11-28) — Record owner-reported physical-device Pass for `O93`.**
   Marked `O93` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92` and `O94` remain `Not run`. Issue `#647`. Documentation only; schema remains version 24.
 - **CR-194 (2026-11-28) — Record owner-reported physical-device Pass for `O97`, `O98`, `O99`, and `O100`.**
