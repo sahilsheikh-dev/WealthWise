@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **CR-194 (2026-11-28) — Record owner-reported physical-device Pass for `O97`, `O98`, `O99`, and `O100`.**
+  Marked `O97`, `O98`, `O99`, and `O100` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92`, `O93`, and `O94` remain `Not run`. Issue `#644`. Documentation only; schema remains version 24.
 - **CR-193 (2026-11-28) — Plan first-login setup overhaul, Budget income entry, and Settings profile simplification (`P45-A`–`P45-C`, `P35-C-R9`; Planned work only).**
   Planned skippable multi-step first-login setup (`P45-A` `#639`, `P45-B` `#640`, `P45-C` `#641`) collecting Name (no income field alongside Name), offering Backup restore (fast-pathing to Home and skipping remaining steps), and offering initial setup for Budget (with income entry), Assets, Liabilities, Goals, and other applicable areas; plus `P35-C-R9` (`#638`) to remove `Monthly take-home income` from Settings Profile and save inline Name edits with a top-right checkmark (removing separate Save/Cancel buttons). Audited all `settings.monthlySalary` dependents (Emergency Fund baseline, Liabilities EMI-to-income ratio, onboarding/Settings forms, schemas, store, migrations) for removal/redesign while preserving v1–v24 backup-import compatibility. No application code changed.
 - **P35-C-R8 / CR-192 (2026-11-28) — Make Settings Save/Cancel buttons equal half-width and record UI action-icon/button-sizing rules.**
