@@ -6,6 +6,7 @@ Update this file for every release: add the new version heading and confirmed re
 ## [Unreleased]
 
 ### New Features
+- Added reusable theme- and reduced-motion-aware `Skeleton` loaders (`src/components/Skeleton.tsx`) for genuine asynchronous loading states (`app/_layout.tsx` hydration, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx`), preserving explicit error/empty states and zero flashes on synchronous store reads (`P38`).
 - Reordered bottom navigation tabs to **Home, Goals, Budget, Transactions** on Android and iOS (`src/components/ui.tsx`, `app/(tabs)/_layout.tsx`) while preserving tab behavior and navigation state.
 - Opt-in Android notification-based transaction detection (`Transaction detection` screen): includes in-app prominent disclosure, user-selected source apps, local-only in-memory parsing without raw-text storage or SMS permissions, duplicate/7-day draft expiry, dynamic credit/debit/Investment categorization, foreground review, and privacy-safe background `Review` notifications (Android only; iOS uses manual entry).
 - Added "Automatically detect transactions" setup and live status entry points on Home and Transactions, showing accurate setup/permission states (`Not set up`, `Notification access needed`, `Notification permission needed`, `Enabled`, or `Unavailable on iOS`) and routing directly to `Transaction detection`.
