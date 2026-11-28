@@ -15,7 +15,7 @@ export function useReduceMotion(): boolean {
   useEffect(() => {
     let active = true;
     if (typeof AccessibilityInfo?.isReduceMotionEnabled === 'function') {
-      void AccessibilityInfo.isReduceMotionEnabled()
+      void Promise.resolve(AccessibilityInfo.isReduceMotionEnabled())
         .then((enabled) => {
           if (active) setReduceMotion(Boolean(enabled));
         })
