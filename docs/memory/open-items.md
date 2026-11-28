@@ -2,6 +2,10 @@
 
 # Open items
 
+## P35-C-R9 Settings Profile inline name checkmark save (Done; CR-196; #638; device check O101 Not run)
+
+- Subtask P35-C-R9 (CR-196, 2026-11-28): Removed `Monthly take-home income` from `app/settings.tsx` Profile card, made Name editable inline with a top-right `check` `IconButton` to save, removed separate Save/Cancel buttons, and preserved `profileSettings.monthlySalary` in `data.settings` until `P45-B` (`#640`) removes the domain dependency. Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O101` (`Not run`). Issue `#638`. Schema remains version 24.
+
 ## CR-195 Record physical-device check O93 as Pass (Done; #647; O92, O94 remain Not run)
 
 - Subtask CR-195 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O93` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92` and `O94` remain `Not run`. Issue `#647`. Documentation only; schema remains version 24.
