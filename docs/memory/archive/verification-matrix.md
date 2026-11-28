@@ -7004,3 +7004,22 @@ Gradle build, version bump, or release preparation was performed.
   - Reason: Owner confirmed physical-device check `O85` passed on `2026-11-25` (issue `#565`).
 - Ordered six gates: all run with actual exit codes recorded.
 
+### CR-169 verification — Expo SDK 58 major upgrade and `DEC-P39-DEPS-01` resolution (`P39-E-R1`) (2026-11-25)
+
+- **SDK 58 upgrade:** Upgraded `expo` to `^58.0.26`, `react-native` to `0.88.1`, `react`/`react-dom` to `19.3.0`, `expo-router` to `~58.0.32`, and 27 additional Expo/React Native/Jest/ESLint packages to SDK 58 compatible versions (with `--legacy-peer-deps` due to `@react-native-community/datetimepicker@9.2.1`'s optional `react-native-windows` peer dependency), plus `@react-native/jest-preset` and `react-test-renderer@19.3.0`.
+- **Advisory verification (`DEC-P39-DEPS-01`):** `npm ls decode-uri-component` is empty (`(empty)`), and `npm audit` reports 0 critical and 0 high vulnerabilities (27 moderate advisories remain in dev/CLI tooling `glob` and `minimatch`).
+- **Compatibility & config updates:** Updated `app/(tabs)/_layout.tsx` to use `BottomTabBarProps.navigateToTab(route.key)`, wrapped `onPress` handlers in `app/ef-allocation-form.tsx`, `app/onboarding.tsx`, and `app/profile-form.tsx` for RN 0.88 `GestureResponderEvent` compatibility, added `expo-modules-core` path resolution in `jest.config.js`, and retained `expo-font` / `expo-status-bar` plugins added by `expo install --fix` in `app.json`.
+- **Replaced assertions:**
+  - `TabsLayout.test.tsx`: Old: `navigation: { navigate }` and `expect(navigate).toHaveBeenCalledWith('budget')`. Replacement: `navigateToTab` with `routes.map((name) => ({ key: '${name}-key', name }))` and `expect(navigateToTab).toHaveBeenCalledWith('budget-key')`. Reason: `expo-router@58` `BottomTabBarProps` replaced `navigation` with `navigateToTab`.
+  - `progressLedger.test.ts`: Old: `expect(p39e).toContain('| Done |')`. Replacement: `expect(p39e).toContain('| Done; Revised by P39-E-R1 |')`. Reason: `P39-E` is revised by `P39-E-R1`.
+- **Device verification:** Added `O85` (`Not run`) in `docs/releases/device-test-checklist.md`.
+- Ordered six gates: all run with actual exit codes recorded (`20/20` `expo-doctor` checks passed).
+
+### CR-168 verification — record owner-reported physical-device checks O83 and O84 as Pass (2026-11-25)
+
+- **Device checklist update:** Marked `O83` and `O84` as `Pass` in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`App version: TBD`) with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-25`), preserving descriptions and IDs.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old assertions: `expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Not run\s*\|/)` and `expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Not run\s*\|/)`.
+  - Replacement: `expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Pass\s*\|/)` and `expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Pass\s*\|/)`.
+  - Reason: Owner confirmed physical-device checks `O83` and `O84` passed on `2026-11-25` (issue `#559`).
+
