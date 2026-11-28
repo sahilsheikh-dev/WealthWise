@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P38-B / CR-199 (2026-11-28) — Implement reusable skeleton loaders for genuine async states (`#451`).**
+  Added `src/components/Skeleton.tsx` (`SkeletonBlock`, `SkeletonCard`, `SkeletonGroup`, `AppBootSkeleton`, `useReduceMotion`) with theme tokens, `progressbar`/`busy` accessibility, and reduced-motion support, and connected it to `app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx` while preserving explicit errors and empty states. Schema remains version 24.
 - **P38-A / CR-198 (2026-11-28) — Inventory genuine async loading states and skeleton loader spec (`#450`).**
   Inventoried genuine async loading states (`app/_layout.tsx` hydration, `app/reminders.tsx` meta/permission load, `app/backup.tsx` crypto/file busy state, Android `app/transaction-detection.tsx` bridge load) vs synchronous Zustand reads, and documented theme, accessibility, reduced-motion, and error/empty-state rules in `/tmp/wealthwise/reports/p38-a-loading-inventory.md`. Schema remains version 24.
 - **CR-197 (2026-11-28) — Record owner-reported physical-device Pass for `O101`.**

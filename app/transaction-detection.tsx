@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppHeader } from '../src/components/AppHeader';
+import { SkeletonCard } from '../src/components/Skeleton';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { TextField } from '../src/components/form/TextField';
 import { AppText, Button, Card, Screen, SearchField, SectionTitle, WarningBanner } from '../src/components/ui';
@@ -33,6 +34,7 @@ export default function TransactionDetectionScreen() {
     observedApps: [],
   });
   const [statusError, setStatusError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(isAndroid);
 
   useEffect(() => {
     let active = true;
@@ -41,12 +43,19 @@ export default function TransactionDetectionScreen() {
         metaStore.getMeta(),
         notificationListenerAdapter.isPermissionGranted(),
         notificationListenerAdapter.getEligibleSourceApps(),
-      ]).then(([meta, granted, eligible]) => {
-        if (!active) return;
-        setDetection(meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION);
-        setPermissionGranted(granted);
-        setEligibleApps(eligible);
-      });
+      ])
+        .then(([meta, granted, eligible]) => {
+          if (!active) return;
+          setDetection(meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION);
+          setPermissionGranted(granted);
+          setEligibleApps(eligible);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!active) return;
+          setStatusError('Could not load transaction detection status.');
+          setLoading(false);
+        });
     };
     sync();
     const unsubMeta = metaStore.subscribe((next) => {
@@ -154,6 +163,12 @@ export default function TransactionDetectionScreen() {
               />
             </View>
           </Card>
+        ) : loading && !statusError ? (
+          <SkeletonCard
+            testID="detection-loading-skeleton"
+            label="Loading transaction detection settings"
+            lines={3}
+          />
         ) : (
           <>
             <SectionTitle>Status & opt-in</SectionTitle>
