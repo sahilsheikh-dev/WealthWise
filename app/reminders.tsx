@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { AppHeader } from '../src/components/AppHeader';
 import { Dropdown, type DropdownOption } from '../src/components/Dropdown';
+import { SkeletonCard, SkeletonGroup } from '../src/components/Skeleton';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
 import { useSecuritySettings } from '../src/components/SecurityProvider';
@@ -178,10 +179,22 @@ export default function RemindersScreen() {
           open the app to refresh them after a long gap.
         </AppText>
       </Card>
-      {!preferences ? (
-        <View style={styles.loading}>
-          <ActivityIndicator color={colors.primary} />
-          <AppText style={[typography.meta, { color: colors.text3 }]}>Loading reminder settings…</AppText>
+      {!preferences && !message ? (
+        <SkeletonCard
+          testID="reminders-loading-skeleton"
+          label="Loading reminder settings"
+          lines={3}
+        />
+      ) : !preferences ? (
+        <View testID="reminders-load-error">
+          <Card>
+            <AppText style={[typography.name, { color: colors.err }]}>
+              Could not load reminder settings
+            </AppText>
+            <AppText style={[typography.meta, { color: colors.text2, marginTop: 4 }]}>
+              {message}
+            </AppText>
+          </Card>
         </View>
       ) : (
         <>
@@ -281,11 +294,14 @@ export default function RemindersScreen() {
       )}
       {busy ? (
         <View style={styles.loading}>
-          <ActivityIndicator color={colors.primary} />
-          <AppText style={[typography.meta, { color: colors.text3 }]}>Updating reminder settings…</AppText>
+          <SkeletonGroup
+            testID="reminders-busy-skeleton"
+            label="Updating reminder settings"
+            message="Updating reminder settings…"
+          />
         </View>
       ) : null}
-      {message ? (
+      {message && preferences ? (
         <AppText accessibilityRole="alert" style={[typography.meta, styles.message, { color: colors.err }]}>
           {message}
         </AppText>

@@ -17,6 +17,7 @@ import { LockGate } from '../src/components/LockGate';
 import { ActionToastHost } from '../src/components/ActionToastHost';
 import OnboardingScreen from './onboarding';
 import { SecurityProvider } from '../src/components/SecurityProvider';
+import { AppBootSkeleton } from '../src/components/Skeleton';
 import { StorageErrorBanner } from '../src/components/StorageErrorBanner';
 import {
   NotificationResponseHandler,
@@ -37,7 +38,7 @@ function AppContent() {
   const status = useAppStore((state) => state.status);
   const recoveryReason = useAppStore((state) => state.recoveryReason);
   const onboarded = useAppStore((state) => state.data.settings.onboarded);
-  if (status === 'loading') return null;
+  if (status === 'loading') return <AppBootSkeleton />;
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <StatusBar style={statusBar} />

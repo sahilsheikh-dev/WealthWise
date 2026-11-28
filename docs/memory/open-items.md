@@ -2,6 +2,18 @@
 
 # Open items
 
+## P38-C Skeleton loader transition tests (Done; CR-200; #452; device check O102 Not run)
+
+- Subtask P38-C (CR-200, 2026-11-28): Added `src/components/__tests__/Skeleton.test.tsx` verifying accessibility, reduced-motion suppression, async loading/success/failure transitions, and zero sync flashes. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O102` (`Not run`). Issue `#452`. Phase `P38` complete (`3/3`). Schema remains version 24.
+
+## P38-B Reusable skeleton loaders (Done; CR-199; #451)
+
+- Subtask P38-B (CR-199, 2026-11-28): Implemented `src/components/Skeleton.tsx` (`SkeletonBlock`, `SkeletonCard`, `SkeletonGroup`, `AppBootSkeleton`, `useReduceMotion`) and connected it to `app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx` while keeping errors and empty states explicit. Issue `#451`. Schema remains version 24.
+
+## P38-A Genuine async loading inventory and skeleton spec (Done; CR-198; #450)
+
+- Subtask P38-A (CR-198, 2026-11-28): Inventoried genuine async loading states (`app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, Android `app/transaction-detection.tsx`) vs synchronous Zustand reads and documented theme, accessibility, reduced-motion, and explicit error/empty-state rules in `/tmp/wealthwise/reports/p38-a-loading-inventory.md`. Issue `#450`. Schema remains version 24.
+
 ## CR-197 Record physical-device check O101 as Pass (Done; #652; O92, O94 remain Not run)
 
 - Subtask CR-197 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O101` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92` and `O94` remain `Not run`. Issue `#652`. Documentation only; schema remains version 24.

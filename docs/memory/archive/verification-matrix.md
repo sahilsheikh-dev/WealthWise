@@ -7004,3 +7004,60 @@ Gradle build, version bump, or release preparation was performed.
   - Reason: Owner confirmed physical-device check `O85` passed on `2026-11-25` (issue `#565`).
 - Ordered six gates: all run with actual exit codes recorded.
 
+### CR-169 verification — Expo SDK 58 major upgrade and `DEC-P39-DEPS-01` resolution (`P39-E-R1`) (2026-11-25)
+
+- **SDK 58 upgrade:** Upgraded `expo` to `^58.0.26`, `react-native` to `0.88.1`, `react`/`react-dom` to `19.3.0`, `expo-router` to `~58.0.32`, and 27 additional Expo/React Native/Jest/ESLint packages to SDK 58 compatible versions (with `--legacy-peer-deps` due to `@react-native-community/datetimepicker@9.2.1`'s optional `react-native-windows` peer dependency), plus `@react-native/jest-preset` and `react-test-renderer@19.3.0`.
+- **Advisory verification (`DEC-P39-DEPS-01`):** `npm ls decode-uri-component` is empty (`(empty)`), and `npm audit` reports 0 critical and 0 high vulnerabilities (27 moderate advisories remain in dev/CLI tooling `glob` and `minimatch`).
+- **Compatibility & config updates:** Updated `app/(tabs)/_layout.tsx` to use `BottomTabBarProps.navigateToTab(route.key)`, wrapped `onPress` handlers in `app/ef-allocation-form.tsx`, `app/onboarding.tsx`, and `app/profile-form.tsx` for RN 0.88 `GestureResponderEvent` compatibility, added `expo-modules-core` path resolution in `jest.config.js`, and retained `expo-font` / `expo-status-bar` plugins added by `expo install --fix` in `app.json`.
+- **Replaced assertions:**
+  - `TabsLayout.test.tsx`: Old: `navigation: { navigate }` and `expect(navigate).toHaveBeenCalledWith('budget')`. Replacement: `navigateToTab` with `routes.map((name) => ({ key: '${name}-key', name }))` and `expect(navigateToTab).toHaveBeenCalledWith('budget-key')`. Reason: `expo-router@58` `BottomTabBarProps` replaced `navigation` with `navigateToTab`.
+  - `progressLedger.test.ts`: Old: `expect(p39e).toContain('| Done |')`. Replacement: `expect(p39e).toContain('| Done; Revised by P39-E-R1 |')`. Reason: `P39-E` is revised by `P39-E-R1`.
+- **Device verification:** Added `O85` (`Not run`) in `docs/releases/device-test-checklist.md`.
+- Ordered six gates: all run with actual exit codes recorded (`20/20` `expo-doctor` checks passed).
+
+### CR-168 verification — record owner-reported physical-device checks O83 and O84 as Pass (2026-11-25)
+
+- **Device checklist update:** Marked `O83` and `O84` as `Pass` in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`App version: TBD`) with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-25`), preserving descriptions and IDs.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old assertions: `expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Not run\s*\|/)` and `expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Not run\s*\|/)`.
+  - Replacement: `expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Pass\s*\|/)` and `expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Pass\s*\|/)`.
+  - Reason: Owner confirmed physical-device checks `O83` and `O84` passed on `2026-11-25` (issue `#559`).
+
+### CR-155 verification — test debt, TODO markers, and skipped test audit (P39-F) (2026-11-24)
+
+- Audited codebase for developer debt markers: verified zero `TODO`, `FIXME`, `HACK`, `XXX` comments across all source files in `app/`, `src/`, config files, and tests.
+- Investigated the single skipped test in the Jest suite (`src/domain/__tests__/stressData.test.ts#L93`, `L269-L331`):
+  - Confirmed test is conditionally skipped by default via `process.env.WEALTHWISE_STRESS_BENCHMARK === '1' ? it : it.skip`.
+  - Confirmed reason: benchmark generates 50y, 100y, and dense 126y datasets (20,000+ transactions) taking ~180 seconds, which would unacceptably slow regular test and CI runs.
+  - Assigned disposition: documented architectural exception, preserved as opt-in via environment flag.
+- Verified test suite integrity: confirmed zero weakened assertions across all 115 test suites.
+- Detailed report written to `/tmp/wealthwise-p39-f-test-debt-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-F Done and CR-155 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+
+
+### CR-154 verification — dependency risk and CVE review (P39-E) (2026-11-24)
+
+- Evaluated all 1,124 dependencies (706 production, 395 development, 51 optional, 12 peer) using `npm audit`.
+- Triaged 11 reported advisories (0 critical, 3 high, 8 moderate):
+  - *Production-reachable:* `decode-uri-component` (<= 0.5.0) via `query-string` in `expo-router` has High/Moderate ReDoS advisories (`GHSA-qr28-fpjm-wq7f`, `GHSA-vcc3-ghjq-m6fr`). Mitigated by WealthWise's 100% offline-first architecture; requires upstream Expo SDK upgrade (tracked under owner decision `DEC-P39-DEPS-01`).
+  - *Developer tooling:* `minimatch`, `tar`, `micromatch`, and `braces` advisories affect build/lint tooling only and are not reachable in compiled production bundles.
+- Preserved strict policy: zero `npm audit fix --force` and zero install-script approvals.
+- Detailed report written to `/tmp/wealthwise-p39-e-dependency-risk-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-E Done and CR-154 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-153 verification — silent failures and recovery-state audit (P39-D) (2026-11-24)
+
+- Delivered deep audit of silent failure modes and recovery states across storage, backup import/export, notifications, and SQLite fallback.
+- Audited two-tier SQLite + AsyncStorage storage architecture (`sqliteStateStorage.ts`): identified P2 finding in `src/data/stateStorage.native.ts` where `onSQLiteFailure` is passed as `undefined`, meaning fallback to legacy storage emits only a `console.warn` without a user-visible degradation banner.
+- Verified backup import and export recovery (`backup.ts`, `backupCrypto.ts`): verified clean handling of corrupted JSON, schema mismatches, tampered/invalid AES-256-GCM ciphertexts, and 25MB/35MB size caps; verified `undoImport` snapshot functionality in `createAppStore.ts`.
+- Verified notification scheduling error handling (`reminders.ts`): non-blocking warning logging without state corruption.
+- Verified state reset and unrecoverable error handling: confirmed clean fallback and error boundaries.
+- Detailed report written to `/tmp/wealthwise-p39-d-recovery-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-D Done and CR-153 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
