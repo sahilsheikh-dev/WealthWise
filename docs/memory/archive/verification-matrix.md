@@ -7061,3 +7061,14 @@ Gradle build, version bump, or release preparation was performed.
 - Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
 - Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-D Done and CR-153 ledger entries.
 - Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-152 verification — security, network boundary, and debug residue audit (P39-B) (2026-11-24)
+
+- Delivered security, network boundary, and debug residue verification across tracked files, Git history, EAS config, and exported bundles.
+- Verified zero leaked credentials or `.env` files; verified zero `debugger` statements; verified zero source maps in `dist/`.
+- Inspected exported Hermes bytecode in `dist/`: proved dev menu unreachable at runtime, but confirmed static imports of mock/stress fixtures in `createAppStore.ts` bundle fixtures into production binary (P2 finding).
+- Added regression test coverage for the no-network boundary in `src/lib/__tests__/offlineRuntime.test.ts`, explicitly forbidding `EventSource` and `sendBeacon` alongside `fetch`, `XMLHttpRequest`, and `WebSocket`.
+- Detailed report written to `/tmp/wealthwise-p39-b-security-debug-audit.md`.
+- Pure audit/documentation scope with boundary regression test; schema version remains 24; no application behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-B Done and CR-152 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).

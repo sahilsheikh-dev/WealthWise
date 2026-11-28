@@ -596,7 +596,7 @@ describe('permanent progress ledger', () => {
       'P34-B', 'P34-C',
       'P36-A', 'P36-B', 'P36-C', 'P36-D',
       'P37-A', 'P37-B', 'P37-C',
-      'P45-A', 'P45-B', 'P45-C',
+      'P45-B', 'P45-C',
       // P39 complete; P40-A/B complete
     ];
 
@@ -3161,11 +3161,11 @@ describe('permanent progress ledger', () => {
 
     for (const id of ['P45-A', 'P45-B', 'P45-C']) {
       const row = dashboard.split('\n').find((line) => line.startsWith(`| ${id} |`));
-      expect(row).toContain('| Planned |');
+      expect(row).toMatch(/\| (?:Planned|Done) \|/);
       expect(row).toMatch(/Placement:\s+rule [25]/);
     }
     expect(dashboard).toMatch(/P35\s+(?:█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
-    expect(dashboard).toMatch(/P45\s+░░░░░░░░░░ 0% \(0\/3\)/);
+    expect(dashboard).toMatch(/P45\s+(?:░░░░░░░░░░ 0% \(0\/3\)|███░░░░░░░ 33% \(1\/3\)|███████░░░ 67% \(2\/3\)|██████████ 100% \(3\/3\))/);
     expect(roadmap).toContain('**P45 —');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-193 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-193 |'))).toHaveLength(1);
@@ -3275,5 +3275,18 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-200 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-200 |'))).toHaveLength(1);
     expect(checklist).toContain('| O102 |');
+  });
+
+  it('records P45-A first-login setup & income redesign spec under CR-201', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p45a = dashboard.split('\n').find((line) => line.startsWith('| P45-A |'));
+    expect(p45a).toContain('| Done |');
+    expect(p45a).toMatch(/Placement:\s+rule 5/);
+    expect(p45a).toContain('#639');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-201 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-201 |'))).toHaveLength(1);
   });
 });

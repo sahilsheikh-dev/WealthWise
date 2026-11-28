@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P45-A / CR-201 (2026-11-28) — Design skippable first-login setup and `settings.monthlySalary` removal (`#639`).**
+  Completed `P45-A` design specification in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md` covering skippable multi-step first-login setup (Name + Backup restore shortcut to Home, optional Budget income entry, Assets, Liabilities, Goals, Insurance), Emergency Fund & Liabilities baseline redesign without `settings.monthlySalary`, and v1–v24 backup compatibility. Schema remains version 24.
 - **P38-C / CR-200 (2026-11-28) — Test skeleton transitions and complete Phase P38 (`#452`).**
   Added `src/components/__tests__/Skeleton.test.tsx` verifying accessibility (`progressbar`, `busy`), `AccessibilityInfo.isReduceMotionEnabled()`, loading -> success and loading -> explicit error transitions on `RemindersScreen`, and Android async skeleton vs iOS zero-flash on `TransactionDetectionScreen`. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O102` (`Not run`). Phase `P38` is now `100% (3/3)`. Schema remains version 24.
 - **P38-B / CR-199 (2026-11-28) — Implement reusable skeleton loaders for genuine async states (`#451`).**
