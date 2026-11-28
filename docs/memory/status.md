@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P38-A / CR-198 (2026-11-28) — Inventory genuine async loading states and skeleton loader spec (`#450`).**
+  Inventoried genuine async loading states (`app/_layout.tsx` hydration, `app/reminders.tsx` meta/permission load, `app/backup.tsx` crypto/file busy state, Android `app/transaction-detection.tsx` bridge load) vs synchronous Zustand reads, and documented theme, accessibility, reduced-motion, and error/empty-state rules in `/tmp/wealthwise/reports/p38-a-loading-inventory.md`. Schema remains version 24.
 - **CR-197 (2026-11-28) — Record owner-reported physical-device Pass for `O101`.**
   Marked `O101` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92` and `O94` remain `Not run`. Issue `#652`. Documentation only; schema remains version 24.
 - **P35-C-R9 / CR-196 (2026-11-28) — Remove Monthly take-home income from Settings Profile and save inline name with top-right checkmark.**
