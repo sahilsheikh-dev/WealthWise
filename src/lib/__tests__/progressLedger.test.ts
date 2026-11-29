@@ -3317,4 +3317,18 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-203 |'))).toHaveLength(1);
     expect(checklist).toContain('| O103 |');
   });
+
+  it('records qa-and-release PR CI workflow under CR-204', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const ci = readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-204 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-204 |'))).toHaveLength(1);
+    expect(ci).toContain('contents: read');
+    expect(ci).toContain('npm test -- --coverage');
+    expect(ci).toContain('npx tsc --noEmit');
+    expect(ci).toContain('npx expo lint');
+    expect(ci).toContain('npx expo-doctor');
+  });
 });
