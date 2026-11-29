@@ -24,6 +24,20 @@ function loadLedgerWithArchives(): string {
 
 const ledger = loadLedgerWithArchives();
 
+/**
+ * Verifies local `/tmp/wealthwise/reports/` artifacts when running outside CI.
+ * Reports are untracked per R4, so GitHub Actions runners (`CI=true`) do not
+ * have local `/tmp` files checked out.
+ */
+function expectLocalTmpReport(reportPath: string, expectedSubstrings: string[]): void {
+  if (process.env.CI === 'true') return;
+  expect(existsSync(reportPath)).toBe(true);
+  const report = readFileSync(reportPath, 'utf8');
+  for (const text of expectedSubstrings) {
+    expect(report).toContain(text);
+  }
+}
+
 describe('permanent progress ledger', () => {
   it('keeps numbered sections aligned with the contents index', () => {
     const sections = [...ledger.matchAll(/^## (\d+)\. (.+)$/gm)].map(
@@ -2175,12 +2189,11 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('Done; CR-150');
 
     // Report existence in /tmp/wealthwise/reports/
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p43-e-issue-inventory-plan.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('260 issues');
-    expect(report).toContain('Batch 0');
-    expect(report).toContain('Zero GitHub issues were created');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p43-e-issue-inventory-plan.md', [
+      '260 issues',
+      'Batch 0',
+      'Zero GitHub issues were created',
+    ]);
 
     expect(openItems).toContain('P43-E GitHub issue inventory and execution planning');
     expect(status).toContain('CR-150');
@@ -2208,11 +2221,10 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-A — Read-only audit');
     expect(roadmap).toContain('Done; CR-151');
 
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p39-a-master-audit.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('P0 (Critical / Blocker)');
-    expect(report).toContain('P39-A');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-a-master-audit.md', [
+      'P0 (Critical / Blocker)',
+      'P39-A',
+    ]);
 
     expect(openItems).toContain('P39-A Master read-only codebase audit');
     expect(status).toContain('CR-151');
@@ -2240,10 +2252,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-H — Group findings into the smallest');
     expect(roadmap).toContain('Done; CR-157');
 
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p39-h-remediation-plan.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('P39-H');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-h-remediation-plan.md', ['P39-H']);
 
     expect(openItems).toContain('P39-H Release audit remediation plan');
     expect(status).toContain('CR-157');
@@ -2271,10 +2280,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-G — Walk through onboarding');
     expect(roadmap).toContain('Done; CR-156');
 
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p39-g-clean-install-walkthrough.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('P39-G');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-g-clean-install-walkthrough.md', ['P39-G']);
 
     expect(openItems).toContain('P39-G Clean-install and first-launch walkthrough');
     expect(status).toContain('CR-156');
@@ -2302,10 +2308,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-F — Inventory TODO/FIXME markers');
     expect(roadmap).toContain('Done; CR-155');
 
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p39-f-test-debt-audit.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('P39-F');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-f-test-debt-audit.md', ['P39-F']);
 
     expect(openItems).toContain('P39-F Debt, TODO/FIXME markers, and skipped test audit');
     expect(status).toContain('CR-155');
@@ -2333,10 +2336,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-E — Triage current');
     expect(roadmap).toContain('Done; CR-154');
 
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p39-e-dependency-risk-audit.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('P39-E');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-e-dependency-risk-audit.md', ['P39-E']);
 
     expect(openItems).toContain('P39-E Dependency risk triage and CVE review');
     expect(openItems).toContain('DEC-P39-DEPS-01');
@@ -2365,10 +2365,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-D — Extend P30');
     expect(roadmap).toContain('Done; CR-153');
 
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p39-d-recovery-audit.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('P39-D');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-d-recovery-audit.md', ['P39-D']);
 
     expect(openItems).toContain('P39-D Silent failures and recovery-state audit');
     expect(status).toContain('CR-153');
@@ -2396,11 +2393,10 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-B — Verify secrets');
     expect(roadmap).toContain('Done; CR-152');
 
-    const reportPath = '/tmp/wealthwise/reports/wealthwise-p39-b-security-debug-audit.md';
-    expect(existsSync(reportPath)).toBe(true);
-    const report = readFileSync(reportPath, 'utf8');
-    expect(report).toContain('offlineRuntime.test.ts');
-    expect(report).toContain('P39-B');
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-b-security-debug-audit.md', [
+      'offlineRuntime.test.ts',
+      'P39-B',
+    ]);
 
     expect(openItems).toContain('P39-B Security, network boundary, and debug residue audit');
     expect(status).toContain('CR-152');
@@ -3316,5 +3312,19 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-203 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-203 |'))).toHaveLength(1);
     expect(checklist).toContain('| O103 |');
+  });
+
+  it('records qa-and-release PR CI workflow under CR-204', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const ci = readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-204 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-204 |'))).toHaveLength(1);
+    expect(ci).toContain('contents: read');
+    expect(ci).toContain('npm test -- --coverage');
+    expect(ci).toContain('npx tsc --noEmit');
+    expect(ci).toContain('npx expo lint');
+    expect(ci).toContain('npx expo-doctor');
   });
 });
