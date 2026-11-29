@@ -2,6 +2,22 @@
 
 # Open items
 
+## P44-D Spending Heat Map DEC-DEMO, layout/a11y checks & O104 (Done; CR-208; #480; device check O104 Not run)
+
+- Subtask P44-D (CR-208, 2026-11-29): Verified deterministic `DEC-DEMO` multi-month heatmap data in `demoData.test.ts`, simulated `320px`/`390px`/`768px` layout and accessibility checks in `SpendingHeatmapScreen.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O104` (`Not run`). Issue `#480`. Phase `P44` complete (`4/4`). Schema remains version 24.
+
+## P44-C Spending Heat Map screen & stack route (Done; CR-207; #479)
+
+- Subtask P44-C (CR-207, 2026-11-29): Added `app/spending-heatmap.tsx`, stack route registration, Transactions header `calendar` action, and `SpendingHeatmapScreen.test.tsx` (5/5 passing, font scales 1.0/1.3/2.0). Issue `#479`. Unblocks `P44-D` (`#480`). Schema remains version 24.
+
+## P44-B Pure Spending Heat Map domain selector (Done; CR-206; #478)
+
+- Subtask P44-B (CR-206, 2026-11-29): Added pure `src/domain/heatmap.ts` and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Issue `#478`. Unblocks `P44-C` (`#479`). Schema remains version 24.
+
+## P44-A Spending Heat Map design specification (Done; CR-205; #477; DEC-P44-01)
+
+- Subtask P44-A (CR-205, 2026-11-29): Finalized `DEC-P44-01` for `/spending-heatmap` Transactions stack route, counting rules (`Expense`, `Income` + `excludeNonEarnedInflows`, `Investment` + `holding-entry`), 5 intensity buckets (`month-max` and `trailing-12m-p95`), bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid, single-pass `O(N)` per month, and zero schema v24 impact. Issue `#477`. Unblocks `P44-B` (`#478`). Schema remains version 24.
+
 ## CR-204 qa-and-release PR CI workflow (Done; #664; branch protection pending owner authorization)
 
 - Subtask CR-204 (2026-11-29): Added `.github/workflows/ci.yml` running Gates 1–4 on pull requests targeting `develop` and `main` with pinned SHAs, `contents: read`, zero secrets, and documented network-only `expo-doctor` handling. Issue `#664`. Branch protection (`develop`, `main`) remains a separate owner-authorized follow-up. Schema remains version 24.

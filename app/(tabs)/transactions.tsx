@@ -174,6 +174,7 @@ export default function TransactionsScreen() {
               onPress: () => setFilterPanelOpen((open) => !open),
               expanded: filterPanelOpen,
             },
+            { icon: 'calendar', label: 'Spending heat map', onPress: () => router.push('/spending-heatmap' as Href) },
             { icon: 'plus', label: 'Add transaction', onPress: () => router.push('/transaction-form') },
           ]}
         />
