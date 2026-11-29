@@ -418,6 +418,9 @@ describe('permanent progress ledger', () => {
       if (id === 'P44-A') {
         expect(row).toContain('| Done |');
         expect(row).toContain('CR-205');
+      } else if (id === 'P44-B') {
+        expect(row).toContain('| Done |');
+        expect(row).toContain('CR-206');
       } else {
         expect(row).toContain('| Planned |');
         expect(row).toContain('Evidence: not started');
@@ -814,7 +817,7 @@ describe('permanent progress ledger', () => {
         expect(count?.done).toBe(2);
         expect(count?.total).toBe(2);
       } else if (phase === 44) {
-        expect(count?.done).toBe(1);
+        expect(count?.done).toBe(2);
         expect(count?.total).toBe(4);
       } else {
         expect(count?.done).toBe(count?.total);
@@ -3345,5 +3348,17 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-205 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-205 |'))).toHaveLength(1);
     expect(decisions).toContain('DEC-P44-01');
+  });
+
+  it('records P44-B pure Spending Heat Map domain selector under CR-206', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p44b = dashboard.split('\n').find((line) => line.startsWith('| P44-B |'));
+    expect(p44b).toContain('| Done |');
+    expect(p44b).toContain('CR-206');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-206 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-206 |'))).toHaveLength(1);
   });
 });
