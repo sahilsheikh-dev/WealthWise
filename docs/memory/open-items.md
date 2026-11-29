@@ -2,6 +2,10 @@
 
 # Open items
 
+## P44-C-R1 Spending Heat Map All metric, equal-width ordering, Month/Year jump + Today, and readable subtitle (Done; CR-209; #673; device check O105 Not run)
+
+- Subtask P44-C-R1 (CR-209, 2026-11-29): Revised `P44` (`DEC-P44-01`, `src/domain/heatmap.ts`, `src/lib/format.ts`, `app/spending-heatmap.tsx`) to use equal-width **All, Income, Investment, Expenses** tabs, aggregate `All` without double-counting `holding-entry`, remove peak/P95 controls, Peak day, and Intensity legend, add `MonthYearPicker` + **Today**, and format Day detail subtitles via `formatFullDate`. Updated `CHANGELOG.md` (`[Unreleased]`), tests, and added physical-device check `O105` (`Not run`). Issue `#673`. Schema remains version 24.
+
 ## P44-D Spending Heat Map DEC-DEMO, layout/a11y checks & O104 (Done; CR-208; #480; device check O104 Not run)
 
 - Subtask P44-D (CR-208, 2026-11-29): Verified deterministic `DEC-DEMO` multi-month heatmap data in `demoData.test.ts`, simulated `320px`/`390px`/`768px` layout and accessibility checks in `SpendingHeatmapScreen.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O104` (`Not run`). Issue `#480`. Phase `P44` complete (`4/4`). Schema remains version 24.
