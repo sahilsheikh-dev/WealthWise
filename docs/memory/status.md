@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P44-A / CR-205 (2026-11-29) — Complete Spending Heat Map design specification (`#477`, `DEC-P44-01`).**
+  Finalized `/spending-heatmap` Transactions stack route opened from Transactions header `calendar` action, single-pass `O(N)` per-month counting (`Expense` excluding `holding-entry`, `Income` with `excludeNonEarnedInflows` toggle, `Investment` including `holding-entry`), 5 intensity buckets (`0`–`4`) with `month-max` and `trailing-12m-p95` scales, bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid (`L1`–`L4` non-color badges, exact-amount accessibility labels, bucket-range legend), and zero schema v24 impact. Phase `P44` is now `25% (1/4)`. Schema remains version 24.
 - **CR-204 (2026-11-29) — Add `qa-and-release` PR CI workflow for Gates 1–4 (`#664`).**
   Added `.github/workflows/ci.yml` running Gates 1–4 on pull requests targeting `develop` and `main` using pinned action SHAs, `contents: read`, zero secrets, `.nvmrc` Node 26, and network-only warning handling for `expo-doctor` without weakening Gates 1–3. Branch protection on `develop`/`main` remains a separate owner-authorized follow-up. Schema remains version 24.
 - **P45-C / CR-203 (2026-11-28) — Implement skippable first-login setup and complete Phase P45 (`#641`).**
