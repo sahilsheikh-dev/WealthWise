@@ -2,6 +2,10 @@
 
 # Open items
 
+## CR-204 qa-and-release PR CI workflow (Done; #664; branch protection pending owner authorization)
+
+- Subtask CR-204 (2026-11-29): Added `.github/workflows/ci.yml` running Gates 1–4 on pull requests targeting `develop` and `main` with pinned SHAs, `contents: read`, zero secrets, and documented network-only `expo-doctor` handling. Issue `#664`. Branch protection (`develop`, `main`) remains a separate owner-authorized follow-up. Schema remains version 24.
+
 ## P45-C Skippable first-login setup & Budget income entry (Done; CR-203; #641; device check O103 Not run)
 
 - Subtask P45-C (CR-203, 2026-11-28): Implemented Name-only onboarding with Backup restore shortcut to Home and skippable `first-login-setup` hub for Budget & monthly income, Assets, Liabilities, Goals, and Insurance while preserving `P35-C-R9` Settings Name behavior. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O103` (`Not run`). Issue `#641`. Phase `P45` complete (`3/3`). Schema remains version 24.

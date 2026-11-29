@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **CR-204 (2026-11-29) — Add `qa-and-release` PR CI workflow for Gates 1–4 (`#664`).**
+  Added `.github/workflows/ci.yml` running Gates 1–4 on pull requests targeting `develop` and `main` using pinned action SHAs, `contents: read`, zero secrets, `.nvmrc` Node 26, and network-only warning handling for `expo-doctor` without weakening Gates 1–3. Branch protection on `develop`/`main` remains a separate owner-authorized follow-up. Schema remains version 24.
 - **P45-C / CR-203 (2026-11-28) — Implement skippable first-login setup and complete Phase P45 (`#641`).**
   Updated `app/onboarding.tsx` (Name-only + Backup restore shortcut to Home + Skip), `src/domain/schemas.ts`, `src/data/uiStore.ts`, `app/_layout.tsx`, `src/lib/routeKinds.ts`, and added `app/first-login-setup.tsx` for optional Budget & monthly income, Assets, Liabilities, Goals, and Insurance setup. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O103` (`Not run`). Phase `P45` is now `100% (3/3)`. Schema remains version 24.
 - **P45-B / CR-202 (2026-11-28) — Remove `settings.monthlySalary` baseline dependencies (`#640`).**

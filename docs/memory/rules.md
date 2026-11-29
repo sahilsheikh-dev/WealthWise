@@ -116,7 +116,13 @@
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
 - The ordered six gates are `npm test -- --coverage`, `npx tsc --noEmit`,
   `npx expo lint`, `npx expo-doctor`, `npx expo export --platform android`,
-  and `npx expo export --platform ios`. Expo exports are allowed. EAS Android
+  and `npx expo export --platform ios`. Expo exports are allowed. `.github/workflows/ci.yml`
+  runs Gates 1–4 on pull requests targeting `develop` and `main` using pinned
+  action SHAs, `contents: read` permissions, zero secrets, and Node.js from
+  `.nvmrc`; if `npx expo-doctor` fails solely due to a transient network/registry
+  reachability error (`ETIMEDOUT`/`ENOTFOUND`/`ECONNRESET`/`EAI_AGAIN`/etc.), CI
+  emits a warning while keeping Gates 1–3 and non-network `expo-doctor` failures
+  strict. EAS Android
   APK builds are authorized after owner Markdown approval, code merge to
   `develop`, and GitHub Release draft creation; use the `android-apk` profile
   and upload/verify the result. Other EAS builds and local Gradle builds need
