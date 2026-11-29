@@ -1513,6 +1513,15 @@ evidence for the fixes.
 
 > Earlier verification matrix records (CR-203 and earlier) are archived in [memory/archive/verification-matrix.md](memory/archive/verification-matrix.md).
 
+### CR-204 verification — qa-and-release CI workflow & CI `/tmp` report guard (2026-11-29)
+
+- **Implementation:** Added `.github/workflows/ci.yml` running Gates 1–4 (`npm test -- --coverage`, `npx tsc --noEmit`, `npx expo lint`, `npx expo-doctor`) on PRs targeting `develop` and `main` with pinned v4 action SHAs, `permissions: { contents: read }`, zero secrets, `.nvmrc` Node `26.13.0`, and network-reachability-only warning handling for `npx expo-doctor`; updated `docs/memory/rules.md`.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `CR-150`–`CR-157` ledger tests called `expect(existsSync('/tmp/wealthwise/reports/...')).toBe(true)` unconditionally, which failed on GitHub Actions (`CI=true`) because `/tmp` audit reports are untracked local artifacts per R4.
+  - Replacement: Extracted `expectLocalTmpReport()` so local runs (`CI !== 'true'`) still verify `/tmp/wealthwise/reports/*.md` existence and contents, while `CI === 'true'` skips only the `/tmp` file check and keeps all Git-tracked ledger/memory assertions active.
+  - Reason: Exercising `CI/Gates 1-4` on PR #666 caught the untracked `/tmp` path dependency in CI.
+- Ordered six gates: all run locally with actual exit codes recorded.
+
 ## 11. Session and release log
 
 ### DOCS-REMOTE-SYNC-2026-11-22
