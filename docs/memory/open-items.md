@@ -2,6 +2,10 @@
 
 # Open items
 
+## P45-C Skippable first-login setup & Budget income entry (Done; CR-203; #641; device check O103 Not run)
+
+- Subtask P45-C (CR-203, 2026-11-28): Implemented Name-only onboarding with Backup restore shortcut to Home and skippable `first-login-setup` hub for Budget & monthly income, Assets, Liabilities, Goals, and Insurance while preserving `P35-C-R9` Settings Name behavior. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O103` (`Not run`). Issue `#641`. Phase `P45` complete (`3/3`). Schema remains version 24.
+
 ## P45-B Remove monthlySalary baseline dependencies (Done; CR-202; #640)
 
 - Subtask P45-B (CR-202, 2026-11-28): Removed `settings.monthlySalary` fallback from `emergencyFundBaseline`, `incomeBaselineFor` (now falling back to budgeted monthly income), `createAppStore.ts`, and Emergency Fund/Goals/Liabilities screens while preserving v1–v24 backup-import compatibility. Issue `#640`. Schema remains version 24.

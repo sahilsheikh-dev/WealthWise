@@ -7104,3 +7104,33 @@ Gradle build, version bump, or release preparation was performed.
   - Replacement: Tests assert `Profile` removed from `appMenu` / `useAppMenu` / `profile-form`, inline `Profile` editing in `SettingsScreen.test.tsx` (with `app/settings.tsx` added to `EditActionOwnership.test.tsx` `approvedIcons`), absence of `"Data & developer actions"`, `Pending review drafts` on `TransactionsScreen` (`TransactionDetectionEntryPoints.test.tsx`) instead of `TransactionDetectionScreen`, and `progressLedger.test.ts` adds `'O97'`, `199/222`, `9/9` / `9`, `P35-C-R6` status, and `CR-190` test.
   - Reason: `P35-C-R6` consolidates Profile into Settings, removes the developer section title, and moves Pending review drafts to Transactions (`CR-190`, `#626`).
 - Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R8 / CR-192 verification — Settings Save/Cancel half-width buttons & UI rules (2026-11-28)
+
+- **Implementation:** Added `profileActionButton: { flex: 1 }` to `Cancel` and `Save` in `app/settings.tsx`; added standing UI action-icon and button-row sizing rules to `AGENTS.md` and `docs/memory/rules.md`; updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O100` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `progressLedger.test.ts` `expectedIds` ended at `O99`, `Overall progress` allowed `201/224`, `P35` expected `10/10` / `10`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6 and P35-C-R7`.
+  - Replacement: `SettingsScreen.test.tsx` asserts `Cancel` and `Save` each have `flex: 1`; `progressLedger.test.ts` adds `'O100'`, `202/225`, `11/11` / `11`, `P35-C-R8` status, and `CR-192` test.
+  - Reason: `P35-C-R8` makes Settings `Save`/`Cancel` equal half-width and records standing UI rules (`CR-192`, `#635`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R7 / CR-191 verification — Settings Profile top-right edit icon (2026-11-28)
+
+- **Implementation:** Updated `app/settings.tsx` to replace the `Edit profile` `Button` with a top-right `edit-2` `IconButton` (`label="Edit profile"`) inside the Profile summary card; updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O99` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `progressLedger.test.ts` `expectedIds` ended at `O98`, `Overall progress` allowed `200/223`, `P35` expected `9/9` / `9`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5 and P35-C-R6`.
+  - Replacement: `SettingsScreen.test.tsx` asserts `"Edit profile"` button text is absent and `accessibilityLabel: 'Edit profile'` uses `icon: 'edit-2'`; `progressLedger.test.ts` adds `'O99'`, `201/224`, `10/10` / `10`, `P35-C-R7` status, and `CR-191` test.
+  - Reason: `P35-C-R7` replaces the Settings `Edit profile` button with a top-right card edit icon (`CR-191`, `#632`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P20-AB / CR-190 verification — Transactions header conditional link icon (2026-11-28)
+
+- **Implementation:** Replaced `menuPlacement="leading"` and `menu={[{ label: 'Link missing transactions', ... }]}` in `app/(tabs)/transactions.tsx` with conditional `{ icon: 'link', label: 'Link missing transactions', onPress: () => router.push('/link-missing') }` in `rightActions` when `unlinkedCount > 0` (hidden otherwise); updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O98` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`TransactionsScreen.test.tsx`, `RouteRenderSmoke.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `TransactionsScreen.test.tsx` asserted `Link missing transactions` was present when `unlinkedCount === 0`; `RouteRenderSmoke.test.tsx` asserted Transactions header started with `['More options', 'Filter']`; `progressLedger.test.ts` `expectedIds` ended at `O97`, `Overall progress` allowed `199/222`, and `P20` expected `52/52` / `52`.
+  - Replacement: `TransactionsScreen.test.tsx` asserts `Link missing transactions` is absent when `unlinkedCount === 0` (and opens `/link-missing` when `unlinkedCount > 0`); `RouteRenderSmoke.test.tsx` asserts Transactions header excludes `'More options'` and starts with `['Filter', 'Add transaction']`; `progressLedger.test.ts` adds `'O98'`, `200/223`, `53/53` / `53`, and `P20-AB` test.
+  - Reason: `P20-AB` replaces the Transactions missing-link three-dot menu with a conditional header link icon (`CR-190`, `#629`).
+- Ordered six gates: all run with actual exit codes recorded.
