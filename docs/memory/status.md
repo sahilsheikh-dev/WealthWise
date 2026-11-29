@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P45-B / CR-202 (2026-11-28) — Remove `settings.monthlySalary` baseline dependencies (`#640`).**
+  Removed `settings.monthlySalary` fallback from `emergencyFundBaseline` (`src/domain/ef.ts`), `incomeBaselineFor` / `liabilitiesOverview` (`src/domain/summary.ts`, falling back to budgeted monthly income via `plannedIncomeOf`), `createAppStore.ts`, `emergency-fund.tsx`, `ef-allocation-form.tsx`, `goals.tsx`, `goal-form.tsx`, and `liabilities.tsx`, while preserving v1–v24 backup-import and saved-data compatibility. Schema remains version 24.
 - **P45-A / CR-201 (2026-11-28) — Design skippable first-login setup and `settings.monthlySalary` removal (`#639`).**
   Completed `P45-A` design specification in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md` covering skippable multi-step first-login setup (Name + Backup restore shortcut to Home, optional Budget income entry, Assets, Liabilities, Goals, Insurance), Emergency Fund & Liabilities baseline redesign without `settings.monthlySalary`, and v1–v24 backup compatibility. Schema remains version 24.
 - **P38-C / CR-200 (2026-11-28) — Test skeleton transitions and complete Phase P38 (`#452`).**
