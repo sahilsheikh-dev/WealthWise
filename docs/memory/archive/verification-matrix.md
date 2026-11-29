@@ -1,6 +1,44 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Verification Matrix (CR-149 and Earlier)
+# Archived Verification Matrix (CR-203 and Earlier)
+
+### P45-C / CR-203 verification — skippable first-login setup & Budget income entry (2026-11-28)
+
+- **Implementation:** Updated `app/onboarding.tsx` (Name-only + Backup restore shortcut to Home + Skip), `src/domain/schemas.ts` (`makeOnboardingFormSchema` picks `name`), `src/data/uiStore.ts` (`firstLoginSetupPending`), `app/_layout.tsx`, `src/lib/routeKinds.ts`, and added `app/first-login-setup.tsx` (skippable setup for Budget & monthly income, Assets, Liabilities, Goals, Insurance). Updated `CHANGELOG.md` (`[Unreleased]`) and added `O103` (`Not run`).
+- **Replaced assertions (`schemas.test.ts`, `OnboardingForms.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `schemas.test.ts` passed `monthlySalary` to `makeOnboardingFormSchema()`; `OnboardingForms.test.tsx` tested `Monthly take-home income` in `OnboardingScreen`; `progressLedger.test.ts` `expectedIds` ended at `O102`, `Overall progress` allowed `208/229`, and `P45-C` was in `plannedPartIds`.
+  - Replacement: `schemas.test.ts` tests `makeOnboardingFormSchema()` with `name` only (preserving `makeProfileFormSchema()` salary validation); `OnboardingForms.test.tsx` verifies no income field in `OnboardingScreen`, Backup restore shortcut to Home, and `FirstLoginSetupScreen` routes; `progressLedger.test.ts` adds `'O103'`, `209/229`, removes `P45-C` from `plannedPartIds`, and adds `CR-203` test.
+  - Reason: `P45-C` implements skippable first-login setup with Budget income entry (`CR-203`, `#641`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R9 / CR-196 verification — Settings Profile inline name checkmark save (2026-11-28)
+
+- **Implementation:** Updated `app/settings.tsx` to remove `Monthly take-home income` display and `MoneyField`, use `makeProfileFormSchema().pick({ name: true })`, make `Name` editable inline with a top-right `check` `IconButton` (`label="Save profile"`), remove separate `Save` and `Cancel` buttons, and preserve `profileSettings.monthlySalary` in `data.settings` so Emergency Fund, Liabilities EMI-to-income, and v1–v24 backup imports remain intact alongside planned `P45-B` (`#640`). Updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O101` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `SettingsScreen.test.tsx` asserted `Monthly take-home income`, `Cancel profile edit`, and `Save profile` `flex: 1` buttons; `progressLedger.test.ts` `expectedIds` ended at `O100`, `Overall progress` allowed `202/229`, `P35` expected `92% (11/12)`, and `P35-C-R9` was in `plannedPartIds`.
+  - Replacement: `SettingsScreen.test.tsx` asserts monthly income and Save/Cancel buttons are absent, `check` `IconButton` saves `Name` while preserving `monthlySalary: 75000`; `progressLedger.test.ts` adds `'O101'`, `203/229`, `12/12`, removes `P35-C-R9` from `plannedPartIds`, and adds `CR-196` test.
+  - Reason: `P35-C-R9` implements Settings Profile inline name checkmark save (`CR-196`, `#638`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-193 verification — plan first-login setup, Budget income entry, and Settings profile simplification (2026-11-28)
+
+- **Planning-only scope:** Added `P35-C-R9` (`#638`), `P45-A` (`#639`), `P45-B` (`#640`), and `P45-C` (`#641`) as `Planned` with zero application code changes.
+- **Dependency audit (`settings.monthlySalary`):** Identified Emergency Fund baseline (`src/domain/summary.ts` `emergencyFundBaseline`, `app/emergency-fund.tsx`, `app/ef-allocation-form.tsx`, `app/(tabs)/goals.tsx`, `app/goal-form.tsx`, `src/data/createAppStore.ts`), Liabilities EMI-to-income (`src/domain/summary.ts` `incomeBaselineFor`, `liabilitiesOverview`), onboarding/Settings forms (`app/onboarding.tsx`, `app/settings.tsx`), schemas/types/migrations (`src/domain/schemas.ts`, `src/domain/types.ts`, `src/data/migrate.ts`), and mock/demo/stress fixtures (`src/mock/data.ts`, `src/mock/demoData.ts`, `src/domain/stressData.ts`).
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `202/225`, `P35` expected `100% (11/11)` / `11`, `branchLabels` ended at `P44`, `Phase branch index` expected `38` rows, and `plannedPartIds` excluded `P35-C-R9`, `P45-A`, `P45-B`, `P45-C`.
+  - Replacement: `Overall progress` allows `88% (202/229)`, `P35` allows `92% (11/12)` / `12`, `branchLabels` includes `'P45'`, `Phase branch index` expects `39` rows with `P45` (`phase/45-first-login-setup`, `3`), `plannedPartIds` includes `'P35-C-R9'`, `'P45-A'`, `'P45-B'`, `'P45-C'`, and `CR-193` test added.
+  - Reason: `CR-193` records planned `P45-A`–`P45-C` and `P35-C-R9` work.
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P45-B / CR-202 verification — remove `settings.monthlySalary` baseline dependencies (2026-11-28)
+
+- **Implementation:** Removed `monthlySalary` fallback from `emergencyFundBaseline` (`src/domain/ef.ts`) and `incomeBaselineFor` (`src/domain/summary.ts`, falling back to `plannedIncomeOf` budgeted monthly income with `source: 'budget'`), updated callers (`createAppStore.ts`, `emergency-fund.tsx`, `ef-allocation-form.tsx`, `goals.tsx`, `goal-form.tsx`, `liabilities.tsx`), made `monthlySalary` optional in `completeOnboarding`, and preserved `settings.monthlySalary` for v1–v24 backup imports.
+- **Replaced assertions (`selectors.test.ts`, `EfAllocationForm.test.tsx`, `createAppStore.test.ts`, `EmergencyGoalScreens.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `selectors.test.ts`, `EfAllocationForm.test.tsx`, `createAppStore.test.ts`, and `EmergencyGoalScreens.test.tsx` tested `settings.monthlySalary` fallback for `emergencyFundBaseline` and `incomeBaselineFor` (`source: 'salary'`, `Add your monthly income to see cover`).
+  - Replacement: `selectors.test.ts` verifies `budget` fallback (`source: 'budget'`) and `monthlySalary` non-use; `EfAllocationForm.test.tsx` and `createAppStore.test.ts` seed expense history (`40_000`) for the 3-month floor; `EmergencyGoalScreens.test.tsx` verifies legacy `salary` is ignored without expenses (`Add expenses to see cover`); `progressLedger.test.ts` updates `208/229`, removes `P45-B` from `plannedPartIds`, and adds `CR-202` test.
+  - Reason: `P45-B` removes `settings.monthlySalary` from Emergency Fund and Liabilities calculations (`CR-202`, `#640`).
+- Ordered six gates: all run with actual exit codes recorded.
 
 ### P26-A-R1 / CR-188 verification — reorder bottom tabs to Home, Goals, Budget, Transactions (2026-11-28)
 
