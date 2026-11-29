@@ -2,6 +2,10 @@
 
 # Open items
 
+## P44-B Pure Spending Heat Map domain selector (Done; CR-206; #478)
+
+- Subtask P44-B (CR-206, 2026-11-29): Added pure `src/domain/heatmap.ts` and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Issue `#478`. Unblocks `P44-C` (`#479`). Schema remains version 24.
+
 ## P44-A Spending Heat Map design specification (Done; CR-205; #477; DEC-P44-01)
 
 - Subtask P44-A (CR-205, 2026-11-29): Finalized `DEC-P44-01` for `/spending-heatmap` Transactions stack route, counting rules (`Expense`, `Income` + `excludeNonEarnedInflows`, `Investment` + `holding-entry`), 5 intensity buckets (`month-max` and `trailing-12m-p95`), bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid, single-pass `O(N)` per month, and zero schema v24 impact. Issue `#477`. Unblocks `P44-B` (`#478`). Schema remains version 24.

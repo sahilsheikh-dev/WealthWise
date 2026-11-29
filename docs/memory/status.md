@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P44-B / CR-206 (2026-11-29) — Implement pure Spending Heat Map domain selector (`#478`).**
+  Added `src/domain/heatmap.ts` (`transactionMetric`, `heatmapMonthBounds`, `clampHeatmapMonth`, `buildMonthlyHeatmap`) and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Phase `P44` is now `50% (2/4)`. Schema remains version 24.
 - **P44-A / CR-205 (2026-11-29) — Complete Spending Heat Map design specification (`#477`, `DEC-P44-01`).**
   Finalized `/spending-heatmap` Transactions stack route opened from Transactions header `calendar` action, single-pass `O(N)` per-month counting (`Expense` excluding `holding-entry`, `Income` with `excludeNonEarnedInflows` toggle, `Investment` including `holding-entry`), 5 intensity buckets (`0`–`4`) with `month-max` and `trailing-12m-p95` scales, bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid (`L1`–`L4` non-color badges, exact-amount accessibility labels, bucket-range legend), and zero schema v24 impact. Phase `P44` is now `25% (1/4)`. Schema remains version 24.
 - **CR-204 (2026-11-29) — Add `qa-and-release` PR CI workflow for Gates 1–4 (`#664`).**
