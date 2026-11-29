@@ -2,6 +2,10 @@
 
 # Open items
 
+## P44-A Spending Heat Map design specification (Done; CR-205; #477; DEC-P44-01)
+
+- Subtask P44-A (CR-205, 2026-11-29): Finalized `DEC-P44-01` for `/spending-heatmap` Transactions stack route, counting rules (`Expense`, `Income` + `excludeNonEarnedInflows`, `Investment` + `holding-entry`), 5 intensity buckets (`month-max` and `trailing-12m-p95`), bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid, single-pass `O(N)` per month, and zero schema v24 impact. Issue `#477`. Unblocks `P44-B` (`#478`). Schema remains version 24.
+
 ## CR-204 qa-and-release PR CI workflow (Done; #664; branch protection pending owner authorization)
 
 - Subtask CR-204 (2026-11-29): Added `.github/workflows/ci.yml` running Gates 1–4 on pull requests targeting `develop` and `main` with pinned SHAs, `contents: read`, zero secrets, and documented network-only `expo-doctor` handling. Issue `#664`. Branch protection (`develop`, `main`) remains a separate owner-authorized follow-up. Schema remains version 24.
