@@ -2,6 +2,10 @@
 
 # Open items
 
+## P45-B Remove monthlySalary baseline dependencies (Done; CR-202; #640)
+
+- Subtask P45-B (CR-202, 2026-11-28): Removed `settings.monthlySalary` fallback from `emergencyFundBaseline`, `incomeBaselineFor` (now falling back to budgeted monthly income), `createAppStore.ts`, and Emergency Fund/Goals/Liabilities screens while preserving v1–v24 backup-import compatibility. Issue `#640`. Schema remains version 24.
+
 ## P45-A First-login setup & income redesign spec (Done; CR-201; #639)
 
 - Subtask P45-A (CR-201, 2026-11-28): Completed design specification in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md` for skippable multi-step first-login setup, Backup restore shortcut to Home, Budget income entry, `settings.monthlySalary` removal across Emergency Fund & Liabilities, and v1–v24 backup compatibility. Issue `#639`. Schema remains version 24.
