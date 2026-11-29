@@ -38,7 +38,7 @@ export default function GoalFormScreen() {
   const today = useMemo(() => todayISO(), []);
   const { colors } = useTheme();
   const goal = goalId ? data.goals.find((item) => item.id === goalId) : undefined;
-  const expenseBaseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, today).amount;
+  const expenseBaseline = emergencyFundBaseline(data.transactions, today).amount;
   const minimumTarget = emergencyMinimumTarget(expenseBaseline);
   const effectiveTarget = goal?.auto === 'ef'
     ? effectiveEmergencyTarget(goal, expenseBaseline).target
