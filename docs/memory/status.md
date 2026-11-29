@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P44-C-R1 / CR-209 (2026-11-29) — Update Spending Heat Map with `All`, equal-width metric order, Month/Year jump + `Today`, and readable day subtitle (`#673`).**
+  Updated `src/domain/heatmap.ts`, `src/lib/format.ts` (`formatFullDate`), and `app/spending-heatmap.tsx` to order equal-width tabs **All, Income, Investment, Expenses** (`All` without double-counting `holding-entry`), remove Month peak/P95 controls, Peak day, and Intensity legend (keeping **Month total** and **Active days**), add `MonthYearPicker` + **Today** navigation, and display readable Day detail subtitles. Updated `DEC-P44-01`, `CHANGELOG.md` (`[Unreleased]`), tests, and added `O105` (`Not run`). Phase `P44` is `100% (5/5)`. Schema remains version 24.
 - **P44-D / CR-208 (2026-11-29) — Complete Spending Heat Map `DEC-DEMO` data, layout/a11y tests, and `O104` (`#480`).**
   Verified deterministic `DEC-DEMO` multi-month heatmap data in `src/mock/__tests__/demoData.test.ts`, simulated `320px`/`390px`/`768px` width layout and accessibility checks in `src/components/__tests__/SpendingHeatmapScreen.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O104` (`Not run`) to `docs/releases/device-test-checklist.md`. Phase `P44` is now `100% (4/4)`. Schema remains version 24.
 - **P44-C / CR-207 (2026-11-29) — Implement Spending Heat Map screen and stack route (`#479`).**
