@@ -511,7 +511,7 @@ describe('six-month demo data', () => {
     expect(bounds.earliestMonth).toBe('2026-05');
     expect(bounds.latestMonth).toBe('2026-10');
 
-    for (const metric of ['expense', 'income', 'invest'] as const) {
+    for (const metric of ['all', 'income', 'invest', 'expense'] as const) {
       const firstMap = buildMonthlyHeatmap(data.transactions, { month: bounds.latestMonth, metric });
       const secondMap = buildMonthlyHeatmap(secondBuild.transactions, { month: bounds.latestMonth, metric });
       expect(firstMap.monthTotal).toBeGreaterThan(0);
