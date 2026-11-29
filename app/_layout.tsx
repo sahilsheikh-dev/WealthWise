@@ -75,6 +75,7 @@ function AppContent() {
                 <Stack.Screen name="emergency-fund" />
                 <Stack.Screen name="transaction-form" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="transaction-detection" />
+                <Stack.Screen name="spending-heatmap" />
                 <Stack.Screen name="link-missing" />
                 <Stack.Screen name="theme" />
                 <Stack.Screen name="investment-form" options={{ presentation: 'modal' }} />

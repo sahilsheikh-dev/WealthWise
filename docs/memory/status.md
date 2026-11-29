@@ -1,6 +1,8 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P44-C / CR-207 (2026-11-29) — Implement Spending Heat Map screen and stack route (`#479`).**
+  Added `app/spending-heatmap.tsx`, stack route registration (`app/_layout.tsx`, `src/lib/routeKinds.ts`), Transactions header `calendar` action (`app/(tabs)/transactions.tsx`), and `src/components/__tests__/SpendingHeatmapScreen.test.tsx` (5/5 passing, font scales 1.0/1.3/2.0). Phase `P44` is now `75% (3/4)`. Schema remains version 24.
 - **P44-B / CR-206 (2026-11-29) — Implement pure Spending Heat Map domain selector (`#478`).**
   Added `src/domain/heatmap.ts` (`transactionMetric`, `heatmapMonthBounds`, `clampHeatmapMonth`, `buildMonthlyHeatmap`) and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Phase `P44` is now `50% (2/4)`. Schema remains version 24.
 - **P44-A / CR-205 (2026-11-29) — Complete Spending Heat Map design specification (`#477`, `DEC-P44-01`).**
