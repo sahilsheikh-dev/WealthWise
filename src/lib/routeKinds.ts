@@ -16,6 +16,7 @@ export const ROUTE_KINDS: Readonly<Record<string, RouteKind>> = {
   'ef-bucket-form': 'form',
   'emergency-fund': 'stack',
   'erase-data': 'stack',
+  'first-login-setup': 'stack',
   'goal-form': 'form',
   'holding-valuation-form': 'form',
   insurance: 'stack',
