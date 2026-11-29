@@ -2,6 +2,10 @@
 
 # Open items
 
+## P44-C Spending Heat Map screen & stack route (Done; CR-207; #479)
+
+- Subtask P44-C (CR-207, 2026-11-29): Added `app/spending-heatmap.tsx`, stack route registration, Transactions header `calendar` action, and `SpendingHeatmapScreen.test.tsx` (5/5 passing, font scales 1.0/1.3/2.0). Issue `#479`. Unblocks `P44-D` (`#480`). Schema remains version 24.
+
 ## P44-B Pure Spending Heat Map domain selector (Done; CR-206; #478)
 
 - Subtask P44-B (CR-206, 2026-11-29): Added pure `src/domain/heatmap.ts` and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Issue `#478`. Unblocks `P44-C` (`#479`). Schema remains version 24.
