@@ -9,6 +9,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 import TransactionsScreen from '../../../app/(tabs)/transactions';
 import SpendingHeatmapScreen from '../../../app/spending-heatmap';
 import { useAppStore } from '../../data/store';
+import { formatFullDate } from '../../lib/format';
 import { routeKindForPath } from '../../lib/routeKinds';
 import { buildDemoData } from '../../mock/demoData';
 import { ThemeProvider } from '../../theme/ThemeProvider';
@@ -63,7 +64,7 @@ function collectText(node: TestRenderer.ReactTestInstance): string {
     .join(' ');
 }
 
-describe('SpendingHeatmapScreen (P44-C)', () => {
+describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
   const originalTransactions = useAppStore.getState().data.transactions;
 
   beforeEach(() => {
@@ -146,7 +147,7 @@ describe('SpendingHeatmapScreen (P44-C)', () => {
     act(() => renderer.unmount());
   });
 
-  it('renders bounded month navigation, metric toggles, 44pt cells, legend, and day detail', () => {
+  it('renders equal-width All/Income/Investment/Expenses metrics, removes peak/P95/legend, and shows readable day detail', () => {
     let renderer!: TestRenderer.ReactTestRenderer;
     act(() => {
       renderer = TestRenderer.create(
@@ -156,6 +157,31 @@ describe('SpendingHeatmapScreen (P44-C)', () => {
       );
     });
 
+    // Metric order is All, Income, Investment, Expenses and all 4 have equal width (flex: 1)
+    const metricLabels = ['All', 'Income', 'Investment', 'Expenses'];
+    const metricButtons = renderer.root.findAll((node) =>
+      typeof node.type !== 'string'
+      && typeof node.props.onPress === 'function'
+      && node.props.accessibilityRole === 'tab'
+      && metricLabels.includes(String(node.props.accessibilityLabel)),
+    ).filter((btn, idx, arr) =>
+      arr.findIndex((other) => other.props.accessibilityLabel === btn.props.accessibilityLabel) === idx,
+    );
+    expect(metricButtons.map((btn) => btn.props.accessibilityLabel)).toEqual(metricLabels);
+    for (const btn of metricButtons) {
+      expect(flattenStyle(btn.props.style).flex).toBe(1);
+    }
+
+    // All aggregates Income + Investment + Expenses without double-counting (50,000 + 10,000 + 1,200 = 61,200)
+    const initialText = collectText(renderer.root);
+    expect(initialText).toContain('Month total');
+    expect(initialText).toContain('Active days');
+    expect(initialText).toContain('61,200');
+    expect(initialText).not.toContain('Month peak');
+    expect(initialText).not.toContain('12-mo P95');
+    expect(initialText).not.toContain('Peak day');
+    expect(initialText).not.toContain('Intensity legend');
+
     // Day cell meets >= 44pt target and carries exact-amount accessibility text + non-color badge
     const dayCell = renderer.root.findByProps({ testID: 'heatmap-day-2026-04-05' });
     const cellStyle = flattenStyle(dayCell.props.style);
@@ -163,19 +189,24 @@ describe('SpendingHeatmapScreen (P44-C)', () => {
     expect(Number(cellStyle.minWidth)).toBeGreaterThanOrEqual(44);
     expect(String(dayCell.props.accessibilityLabel)).toContain('2026-04-05');
     expect(String(dayCell.props.accessibilityLabel)).toContain('1,200');
-    expect(String(dayCell.props.accessibilityLabel)).toContain('level 4 of 4');
 
-    // Tap day cell to inspect day detail
+    // Tap day cell to inspect readable day detail subtitle
     act(() => {
       dayCell.props.onPress();
     });
-    expect(collectText(renderer.root)).toContain('Market run');
-    expect(collectText(renderer.root)).toContain('Groceries');
+    const detailText = collectText(renderer.root);
+    expect(detailText).toContain(formatFullDate('2026-04-05'));
+    expect(detailText).toContain('Market run');
+    expect(detailText).toContain('Groceries');
 
     // Switch to Income and toggle non-earned inflows
-    const incomeChip = renderer.root.findByProps({ accessibilityLabel: 'Income' });
+    const incomeBtn = renderer.root.findAll((node) =>
+      typeof node.type !== 'string'
+      && node.props.accessibilityRole === 'tab'
+      && node.props.accessibilityLabel === 'Income',
+    )[0]!;
     act(() => {
-      incomeChip.props.onPress();
+      incomeBtn.props.onPress();
     });
     const excludeToggle = renderer.root.findByProps({ accessibilityLabel: 'Exclude non-earned inflows' });
     expect(collectText(renderer.root)).toContain('60,000');
@@ -184,23 +215,63 @@ describe('SpendingHeatmapScreen (P44-C)', () => {
     });
     expect(collectText(renderer.root)).toContain('50,000');
 
-    // Bounded month navigation: Next month is disabled at latestMonth, Previous moves to 2026-03
+    // Switch to Expenses
+    const expensesBtn = renderer.root.findAll((node) =>
+      typeof node.type !== 'string'
+      && node.props.accessibilityRole === 'tab'
+      && node.props.accessibilityLabel === 'Expenses',
+    )[0]!;
+    act(() => {
+      expensesBtn.props.onPress();
+    });
+    expect(collectText(renderer.root)).toContain('1,200');
+
+    // Bounded month navigation + MonthYearPicker + Today button
     const nextBtn = renderer.root.findByProps({ accessibilityLabel: 'Next month' });
     const prevBtn = renderer.root.findByProps({ accessibilityLabel: 'Previous month' });
     expect(nextBtn.props.disabled).toBe(true);
     expect(prevBtn.props.disabled).toBe(false);
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Go to current month' })).toHaveLength(0);
 
-    // Switch to Investment and navigate to 2026-03 where linked holding-entry lives
-    const investChip = renderer.root.findByProps({ accessibilityLabel: 'Investment' });
+    // Switch to Investment and jump via MonthYearPicker to March 2026
+    const investBtn = renderer.root.findAll((node) =>
+      typeof node.type !== 'string'
+      && node.props.accessibilityRole === 'tab'
+      && node.props.accessibilityLabel === 'Investment',
+    )[0]!;
     act(() => {
-      investChip.props.onPress();
+      investBtn.props.onPress();
     });
+    const monthTrigger = renderer.root.findAll((node) =>
+      typeof node.type !== 'string'
+      && node.props.accessibilityLabel === 'Select month and year',
+    )[0]!;
     act(() => {
-      prevBtn.props.onPress();
+      monthTrigger.props.onPress();
     });
+    expect(collectText(renderer.root)).toContain('Jump to month & year');
+    const marBtn = renderer.root.findAll((node) =>
+      typeof node.type !== 'string'
+      && node.props.accessibilityLabel === 'March 2026',
+    )[0]!;
+    act(() => {
+      marBtn.props.onPress();
+    });
+
     const marDay = renderer.root.findByProps({ testID: 'heatmap-day-2026-03-15' });
     expect(String(marDay.props.accessibilityLabel)).toContain('5,000');
     expect(renderer.root.findByProps({ accessibilityLabel: 'Previous month' }).props.disabled).toBe(true);
+
+    // Today button appears and jumps back to April 2026
+    const todayBtn = renderer.root.findAll((node) =>
+      typeof node.type !== 'string'
+      && node.props.accessibilityLabel === 'Go to current month',
+    )[0]!;
+    act(() => {
+      todayBtn.props.onPress();
+    });
+    expect(collectText(renderer.root)).toContain('April 2026');
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Go to current month' })).toHaveLength(0);
 
     act(() => renderer.unmount());
   });
@@ -216,7 +287,8 @@ describe('SpendingHeatmapScreen (P44-C)', () => {
       );
     });
     expect(collectText(renderer.root)).toContain('Spending heat map');
-    expect(collectText(renderer.root)).toContain('Intensity legend');
+    expect(collectText(renderer.root)).toContain('Month total');
+    expect(collectText(renderer.root)).toContain('Active days');
     act(() => renderer.unmount());
   });
 
@@ -237,11 +309,6 @@ describe('SpendingHeatmapScreen (P44-C)', () => {
           <SpendingHeatmapScreen />
         </ThemeProvider>,
       );
-    });
-
-    const p95Chip = renderer.root.findByProps({ accessibilityLabel: '12-mo P95' });
-    act(() => {
-      p95Chip.props.onPress();
     });
 
     const dayCells = renderer.root.findAll((node) =>

@@ -127,34 +127,31 @@ describe('heatmap domain selector', () => {
     expect(nonLeap.daysInMonth).toBe(28);
   });
 
-  it('supports trailing-12m-p95 scale so one outlier day does not flatten normal days', () => {
-    const txs: Transaction[] = [];
-    // 19 normal days of ~1000 across recent months + 1 huge 100,000 outlier in 2026-04
-    for (let i = 1; i <= 19; i += 1) {
-      txs.push(makeTx(`n-${i}`, {
+  it('aggregates All across Income, Investment, and Expenses without double-counting linked holding-entry', () => {
+    const txs: Transaction[] = [
+      makeTx('inc-1', { type: 'income', amount: 50_000, category: 'Salary', date: '2026-04-01' }),
+      makeTx('inv-1', {
         type: 'expense',
-        amount: 1000,
-        date: `2026-03-${String(i).padStart(2, '0')}` as ISODate,
-      }));
-    }
-    txs.push(makeTx('apr-1', { type: 'expense', amount: 1000, date: '2026-04-02' }));
-    txs.push(makeTx('apr-outlier', { type: 'expense', amount: 100_000, date: '2026-04-03' }));
+        amount: 5_000,
+        category: 'Mutual Fund',
+        date: '2026-04-01',
+        source: { kind: 'holding-entry', parentId: 'h1', entryId: 'e1' },
+      }),
+      makeTx('exp-1', { type: 'expense', amount: 1_200, category: 'Food', date: '2026-04-05' }),
+      makeTx('inv-2', { type: 'invest', amount: 3_000, category: 'PPF', date: '2026-04-10' }),
+    ];
 
-    const maxScaled = buildMonthlyHeatmap(txs, {
-      month: '2026-04',
-      metric: 'expense',
-      scaleMode: 'month-max',
-    });
-    const p95Scaled = buildMonthlyHeatmap(txs, {
-      month: '2026-04',
-      metric: 'expense',
-      scaleMode: 'trailing-12m-p95',
-    });
+    const allMap = buildMonthlyHeatmap(txs, { month: '2026-04', metric: 'all' });
+    expect(allMap.monthTotal).toBe(59_200);
+    expect(allMap.activeDays).toBe(3);
+    expect(allMap.days[0]?.total).toBe(55_000);
+    expect(allMap.days[0]?.count).toBe(2);
+    expect(allMap.days[4]?.total).toBe(1_200);
+    expect(allMap.days[9]?.total).toBe(3_000);
 
-    expect(maxScaled.days[1]?.bucket).toBe(1);
-    expect(p95Scaled.scaleCap).toBe(1000);
-    expect(p95Scaled.days[1]?.bucket).toBe(4);
-    expect(p95Scaled.days[2]?.bucket).toBe(4);
+    // Linked holding-entry is not double-counted in expense
+    const expMap = buildMonthlyHeatmap(txs, { month: '2026-04', metric: 'expense' });
+    expect(expMap.monthTotal).toBe(1_200);
   });
 
   it('computes bounded month navigation clamped to data range and injected today', () => {
@@ -263,8 +260,7 @@ describe('heatmap domain selector', () => {
       const bounds = heatmapMonthBounds(txs, today);
       const map = buildMonthlyHeatmap(txs, {
         month: '2026-04',
-        metric: 'expense',
-        scaleMode: 'trailing-12m-p95',
+        metric: 'all',
       });
       const elapsedMs = performance.now() - start;
 
@@ -287,12 +283,11 @@ describe('heatmap domain selector', () => {
     expect(clampHeatmapMonth('2025-01', bounds)).toBe('2026-04');
     expect(clampHeatmapMonth('2027-01', bounds)).toBe('2026-04');
 
-    const emptyTrailing = buildMonthlyHeatmap([], {
+    const emptyMap = buildMonthlyHeatmap([], {
       month: '2026-04',
-      metric: 'expense',
-      scaleMode: 'trailing-12m-p95',
+      metric: 'all',
     });
-    expect(emptyTrailing.scaleCap).toBe(0);
-    expect(emptyTrailing.days.every((day) => day.bucket === 0)).toBe(true);
+    expect(emptyMap.maxDayTotal).toBe(0);
+    expect(emptyMap.days.every((day) => day.bucket === 0)).toBe(true);
   });
 });
