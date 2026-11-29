@@ -132,6 +132,16 @@ describe('published release download documentation', () => {
         date: '2026-11-11',
         previous: 'v1.1.1',
       },
+      'v1.3.0': {
+        type: 'Minor',
+        date: '2026-11-22',
+        previous: 'v1.2.0',
+      },
+      'v1.4.0': {
+        type: 'Minor',
+        date: '2026-11-25',
+        previous: 'v1.3.0',
+      },
     } as const;
 
     for (const [version, metadata] of Object.entries(releases)) {
@@ -189,6 +199,8 @@ describe('published release download documentation', () => {
       join(publishedDirectory, 'v1.1.0.md'),
       join(publishedDirectory, 'v1.1.1.md'),
       join(publishedDirectory, 'v1.2.0.md'),
+      join(publishedDirectory, 'v1.3.0.md'),
+      join(publishedDirectory, 'v1.4.0.md'),
       join(root, 'docs', 'releases', 'TEMPLATE.md'),
     ];
 
@@ -231,12 +243,22 @@ describe('published release download documentation', () => {
         'transactions', 'backup-and-restore', 'reminders', 'security', 'profile', 'theme',
         'about',
       ],
+      'v1.3.0': [
+        'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
+        'transactions',
+      ],
+      'v1.4.0': [
+        'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
+        'transactions', 'backup-and-restore', 'reminders', 'security', 'profile', 'theme',
+      ],
     } as const;
     const markdownByVersion = {
       'v1.0.0': 'docs/releases/published/v1.0.0.md',
       'v1.1.0': 'docs/releases/published/v1.1.0.md',
       'v1.1.1': 'docs/releases/published/v1.1.1.md',
       'v1.2.0': 'docs/releases/published/v1.2.0.md',
+      'v1.3.0': 'docs/releases/published/v1.3.0.md',
+      'v1.4.0': 'docs/releases/published/v1.4.0.md',
     } as const;
 
     expect(template).toContain('## Screenshots');
@@ -382,15 +404,25 @@ describe('published release download documentation', () => {
       readFileSync(join(root, 'package-lock.json'), 'utf8'),
     );
     const releaseNote = readFileSync(
-      join(root, 'docs', 'releases', 'published', 'v1.2.0.md'),
+      join(root, 'docs', 'releases', 'published', 'v1.4.0.md'),
       'utf8',
     );
     const releaseVersion = releaseNote.match(/^# WealthWise v(\d+\.\d+\.\d+)$/m)?.[1];
 
-    expect(releaseVersion).toBe('1.2.0');
+    expect(releaseVersion).toBe('1.4.0');
     expect(appConfig.expo.version).toBe(releaseVersion);
     expect(packageManifest.version).toBe(releaseVersion);
     expect(lockfile.version).toBe(releaseVersion);
     expect(lockfile.packages[''].version).toBe(releaseVersion);
+  });
+
+  it('documents that v1.0.0 and v1.1.0 APKs are preview builds rather than production builds', () => {
+    const v100 = readFileSync(join(publishedDirectory, 'v1.0.0.md'), 'utf8');
+    const v110 = readFileSync(join(publishedDirectory, 'v1.1.0.md'), 'utf8');
+    const releaseHistory = readFileSync(join(root, 'docs', 'releases', 'release-history.md'), 'utf8');
+
+    expect(v100).toContain('preview build APK');
+    expect(v110).toContain('preview build APK');
+    expect(releaseHistory).toContain('preview build APK');
   });
 });

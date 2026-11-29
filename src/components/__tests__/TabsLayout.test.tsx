@@ -66,17 +66,17 @@ describe('bottom tab layout', () => {
     const tabs = renderer.root.findAll((node) => String(node.type) === 'tabs')[0];
     if (!tabs) throw new Error('Expo Tabs did not render.');
     expect(renderer.root.findAll((node) => String(node.type) === 'screen').map((node) => node.props.name))
-      .toEqual(['index', 'transactions', 'goals', 'budget']);
+      .toEqual(['index', 'goals', 'budget', 'transactions']);
     expect(tabs.props.screenOptions).toEqual({ headerShown: false, tabBarShowLabel: false });
 
-    const routes = ['index', 'transactions', 'goals', 'budget'];
+    const routes = ['index', 'goals', 'budget', 'transactions'];
     for (const [index, activeTab] of routes.entries()) {
-      const navigate = jest.fn();
+      const navigateToTab = jest.fn();
       let barRenderer: TestRenderer.ReactTestRenderer | undefined;
       act(() => {
         barRenderer = TestRenderer.create((tabs.props.tabBar as (props: unknown) => React.ReactElement)({
-          state: { index, routes: routes.map((name) => ({ name })) },
-          navigation: { navigate },
+          state: { index, routes: routes.map((name) => ({ key: `${name}-key`, name })) },
+          navigateToTab,
         }));
       });
       if (!barRenderer) throw new Error(`The shared bar renderer did not render for ${activeTab}.`);
@@ -84,7 +84,7 @@ describe('bottom tab layout', () => {
       expect(bars).toHaveLength(1);
       expect(bars[0]?.props.activeTab).toBe(activeTab);
       act(() => bars[0]?.props.onSelect('budget'));
-      expect(navigate).toHaveBeenCalledWith('budget');
+      expect(navigateToTab).toHaveBeenCalledWith('budget-key');
       act(() => barRenderer?.unmount());
     }
   });

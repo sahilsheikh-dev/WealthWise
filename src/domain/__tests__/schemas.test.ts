@@ -9,9 +9,12 @@ import {
   BUDGET_CATEGORIES,
   INVESTMENT_FORM_CATEGORIES,
   makeGoalFormSchema,
+  makeEmergencyFundTargetFormSchema,
   makeHoldingFormSchema,
   makeLiabilityFormSchema,
   makeLiabilityPaymentFormSchema,
+  makeLiabilityClosureFormSchema,
+  makeLiabilityClosureNoteSchema,
   makeOnboardingFormSchema,
   makeProfileFormSchema,
   makePlanFormSchema,
@@ -34,10 +37,30 @@ const validInput = {
 };
 
 describe('appDataSchema', () => {
-  it('accepts the typed mock app data and exports schema version twenty-three', () => {
+  it('accepts the typed mock app data and exports schema version twenty-four', () => {
     expect(appDataSchema.parse(mockAppData)).toEqual(mockAppData);
-    expect(SCHEMA_VERSION).toBe(23);
+    expect(SCHEMA_VERSION).toBe(24);
     expect(new Set(TRANSACTION_CATEGORIES.expense).size).toBe(TRANSACTION_CATEGORIES.expense.length);
+  });
+
+  it('accepts, trims and bounds custom earned-income categories in AppData', () => {
+    const data = structuredClone(mockAppData);
+    const plan = data.budgetPlan;
+    const income = plan?.incomes[0];
+    if (!plan || !income) throw new Error('Budget income fixture is missing.');
+    Object.assign(income, { category: '  Consulting  ' });
+    const parsed = appDataSchema.safeParse(data);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.budgetPlan?.incomes[0]?.category).toBe('Consulting');
+    }
+    for (const category of ['   ', 'x'.repeat(61)]) {
+      const invalid = structuredClone(data);
+      const invalidIncome = invalid.budgetPlan?.incomes[0];
+      if (!invalidIncome) throw new Error('Budget income fixture is missing.');
+      Object.assign(invalidIncome, { category });
+      expect(appDataSchema.safeParse(invalid).success).toBe(false);
+    }
   });
 
   it('accepts once-only Budget and policy schedules only with a first due date', () => {
@@ -315,22 +338,23 @@ describe('appDataSchema', () => {
   });
 
   describe('onboarding and profile schemas', () => {
-    it('trims names, allows a cleared salary and returns normalized salary values', () => {
-      expect(makeOnboardingFormSchema().parse({ name: '  Asha  ', monthlySalary: '50000' }))
-        .toEqual({ name: 'Asha', monthlySalary: 50_000 });
+    it('trims names in onboarding and normalizes profile salary values', () => {
+      expect(makeOnboardingFormSchema().parse({ name: '  Asha  ' }))
+        .toEqual({ name: 'Asha' });
       expect(makeProfileFormSchema().parse({ name: 'Asha', monthlySalary: '' }))
         .toEqual({ name: 'Asha', monthlySalary: null });
     });
 
     it('uses stable name and salary validation messages', () => {
-      const schema = makeOnboardingFormSchema();
-      expect(schema.safeParse({ name: '  ', monthlySalary: '' }).error?.issues[0]?.message)
+      const onboardingSchema = makeOnboardingFormSchema();
+      const profileSchema = makeProfileFormSchema();
+      expect(onboardingSchema.safeParse({ name: '  ' }).error?.issues[0]?.message)
         .toBe('Enter your name');
-      expect(schema.safeParse({ name: 'x'.repeat(41), monthlySalary: '' }).error?.issues[0]?.message)
+      expect(onboardingSchema.safeParse({ name: 'x'.repeat(41) }).error?.issues[0]?.message)
         .toBe('Keep your name under 40 characters');
-      expect(schema.safeParse({ name: 'Asha', monthlySalary: '1000000001' }).error?.issues[0]?.message)
+      expect(profileSchema.safeParse({ name: 'Asha', monthlySalary: '1000000001' }).error?.issues[0]?.message)
         .toBe('Monthly income must be 1,000,000,000 or less');
-      expect(schema.safeParse({ name: 'Asha', monthlySalary: 'not money' }).success).toBe(false);
+      expect(profileSchema.safeParse({ name: 'Asha', monthlySalary: 'not money' }).success).toBe(false);
     });
   });
 
@@ -584,6 +608,17 @@ describe('appDataSchema', () => {
   });
 });
 
+describe('Emergency Fund target form schema', () => {
+  it('requires a finite positive cent-precision target within the goal bound and above the three-month floor', () => {
+    const schema = makeEmergencyFundTargetFormSchema(60_000);
+    expect(schema.parse({ target: '60000.25' }).target).toBe(60_000.25);
+    expect(schema.safeParse({ target: '59999.99' }).success).toBe(false);
+    expect(schema.safeParse({ target: '0' }).success).toBe(false);
+    expect(schema.safeParse({ target: '12.345' }).success).toBe(false);
+    expect(schema.safeParse({ target: '10000000000.01' }).success).toBe(false);
+  });
+});
+
 describe('makeTransactionFormSchema', () => {
   const schema = makeTransactionFormSchema('2026-10-10');
 
@@ -604,6 +639,18 @@ describe('makeTransactionFormSchema', () => {
     ]) {
       expect(schema.safeParse({ ...validInput, category }).success).toBe(true);
     }
+  });
+
+  it('trims and bounds custom earned-income transaction categories', () => {
+    const customIncome = {
+      ...validInput,
+      type: 'income' as const,
+      category: '__custom-income-category__',
+      customCategory: '  Consulting  ',
+    };
+    expect(schema.parse(customIncome).category).toBe('Consulting');
+    expect(schema.safeParse({ ...customIncome, customCategory: '   ' }).success).toBe(false);
+    expect(schema.safeParse({ ...customIncome, customCategory: 'x'.repeat(61) }).success).toBe(false);
   });
 
   it('accepts a custom category only in the selected month budget', () => {
@@ -1045,6 +1092,104 @@ describe('makeTransactionFormSchema', () => {
       expect(holdingSchema.safeParse({ ...holding, name: 'pf' }).success).toBe(false);
       expect(holdingSchema.safeParse({ ...holding, invested: '10000000000.01' }).success).toBe(false);
 
+      // P29-U-R1: Dynamic valuation fields on holding schema
+      const unitBasedHolding = holdingSchema.parse({
+        name: 'TCS Shares',
+        type: 'Stocks / ETF',
+        valuationMethod: 'unitsPrice',
+        latestPrice: '3500',
+        unitCount: '10',
+      });
+      expect(unitBasedHolding).toMatchObject({
+        valuationMethod: 'unitsPrice',
+        latestPrice: 3500,
+        unitCount: 10,
+        invested: 35000,
+        value: 35000,
+      });
+
+      const balanceBasedHolding = holdingSchema.parse({
+        name: 'Wallet Cash',
+        type: 'Cash',
+        valuationMethod: 'balance',
+        invested: '5000',
+      });
+      expect(balanceBasedHolding).toMatchObject({
+        valuationMethod: 'balance',
+        invested: 5000,
+        value: 5000,
+      });
+
+      // Unit-based with invested + latestPrice deriving unitCount
+      const derivedUnitsHolding = holdingSchema.parse({
+        name: 'Wipro Shares',
+        type: 'Stocks / ETF',
+        valuationMethod: 'unitsPrice',
+        latestPrice: '500',
+        invested: '10000',
+        priceAsOf: '2026-11-20',
+      });
+      expect(derivedUnitsHolding).toMatchObject({
+        valuationMethod: 'unitsPrice',
+        latestPrice: 500,
+        unitCount: 20,
+        invested: 10000,
+        value: 10000,
+        priceAsOf: '2026-11-20',
+      });
+
+      // Unit-based validation errors
+      expect(holdingSchema.safeParse({
+        name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'unitsPrice', latestPrice: '100',
+      }).success).toBe(false);
+      expect(holdingSchema.safeParse({
+        name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'unitsPrice', unitCount: '10',
+      }).success).toBe(false);
+      expect(holdingSchema.safeParse({
+        name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'unitsPrice', latestPrice: '100', unitCount: 'invalid',
+      }).success).toBe(false);
+      expect(holdingSchema.safeParse({
+        name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'unitsPrice', latestPrice: '100', unitCount: '10000000001',
+      }).success).toBe(false);
+      expect(holdingSchema.safeParse({
+        name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'manual', invested: '1000',
+      }).success).toBe(false);
+
+      // Plan form schema with dynamic valuation fields
+      const planSchema = makePlanFormSchema('2026-11-23', { otherNames: [], earliestLogDate: null });
+      const planWithUnits = planSchema.parse({
+        ...planValues,
+        valuationMethod: 'unitsPrice',
+        latestPrice: '150',
+        unitCount: '100',
+      });
+      expect(planWithUnits).toMatchObject({
+        valuationMethod: 'unitsPrice',
+        latestPrice: 150,
+        unitCount: 100,
+        priceAsOf: '2026-11-23',
+      });
+
+      // Liability closure form schemas
+      const closureSchema = makeLiabilityClosureFormSchema('2026-11-23', '2026-01-01');
+      expect(closureSchema.parse({
+        date: '2026-11-01',
+        amountPaid: '50000',
+        note: 'Full settlement',
+      })).toMatchObject({ date: '2026-11-01', amountPaid: 50000, note: 'Full settlement' });
+      expect(closureSchema.safeParse({
+        date: '2026-11-25',
+        amountPaid: '50000',
+        note: '',
+      }).success).toBe(false);
+      expect(closureSchema.safeParse({
+        date: '2025-12-01',
+        amountPaid: '50000',
+        note: '',
+      }).success).toBe(false);
+
+      const closureNoteSchema = makeLiabilityClosureNoteSchema();
+      expect(closureNoteSchema.parse({ note: 'Closed early' })).toEqual({ note: 'Closed early' });
     });
   });
 
