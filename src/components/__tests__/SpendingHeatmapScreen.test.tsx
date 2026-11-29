@@ -1,5 +1,5 @@
 import React from 'react';
-import { PixelRatio } from 'react-native';
+import { Dimensions, PixelRatio } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -10,6 +10,7 @@ import TransactionsScreen from '../../../app/(tabs)/transactions';
 import SpendingHeatmapScreen from '../../../app/spending-heatmap';
 import { useAppStore } from '../../data/store';
 import { routeKindForPath } from '../../lib/routeKinds';
+import { buildDemoData } from '../../mock/demoData';
 import { ThemeProvider } from '../../theme/ThemeProvider';
 
 const mockPush = jest.fn();
@@ -216,6 +217,45 @@ describe('SpendingHeatmapScreen (P44-C)', () => {
     });
     expect(collectText(renderer.root)).toContain('Spending heat map');
     expect(collectText(renderer.root)).toContain('Intensity legend');
+    act(() => renderer.unmount());
+  });
+
+  it.each([320, 390, 768])('supports simulated layout width %spx and DEC-DEMO data with accessible controls (P44-D)', (width) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ width, height: 844, scale: 2, fontScale: 1 });
+    const demo = buildDemoData('2026-04-20');
+    act(() => {
+      useAppStore.setState((state) => ({
+        ...state,
+        data: demo,
+      }));
+    });
+
+    let renderer!: TestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = TestRenderer.create(
+        <ThemeProvider>
+          <SpendingHeatmapScreen />
+        </ThemeProvider>,
+      );
+    });
+
+    const p95Chip = renderer.root.findByProps({ accessibilityLabel: '12-mo P95' });
+    act(() => {
+      p95Chip.props.onPress();
+    });
+
+    const dayCells = renderer.root.findAll((node) =>
+      node.props.accessibilityRole === 'button'
+      && typeof node.props.testID === 'string'
+      && node.props.testID.startsWith('heatmap-day-'),
+    );
+    expect(new Set(dayCells.map((node) => node.props.testID)).size).toBe(30);
+    for (const cell of dayCells) {
+      const style = flattenStyle(cell.props.style);
+      expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
+      expect(Number(style.minWidth)).toBeGreaterThanOrEqual(44);
+      expect(typeof cell.props.accessibilityLabel).toBe('string');
+    }
     act(() => renderer.unmount());
   });
 });
