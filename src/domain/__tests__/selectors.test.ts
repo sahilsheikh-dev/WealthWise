@@ -3,6 +3,7 @@ import {
   defaultEfTarget,
   expenseCategoryBreakdown,
   effectiveEmergencyTarget,
+  emergencyFundBaseline,
   emergencyMinimumTarget,
   ensureEfGoal,
   filterRows,
@@ -59,7 +60,7 @@ const baseData = (changes: Partial<AppData> = {}): AppData => ({
 });
 
 describe('income baseline selection', () => {
-  it('prefers earned-income history, falls back to salary, and otherwise returns null', () => {
+  it('prefers earned-income history, falls back to budgeted income, ignores monthlySalary, and otherwise returns null', () => {
     expect(incomeBaselineFor(baseData({
       transactions: [
         tx('salary-history', 'income', 40_000, '2025-12-10', 'Salary', 'Salary'),
@@ -71,25 +72,47 @@ describe('income baseline selection', () => {
     }), '2026-01-01')).toEqual({ amount: 40_000, source: 'transactions' });
     expect(incomeBaselineFor(baseData({
       settings: { ...baseData().settings, monthlySalary: 70_000 },
+      budgetPlan: {
+        incomes: [{ id: 'inc-1', name: 'Salary', category: 'Salary', amount: 60_000, frequency: 'monthly' }],
+        sections: [],
+        items: [],
+        repeatMonthly: true,
+        repeatFrom: '2026-01',
+      },
       transactions: [tx('withdrawal', 'income', 20_000, '2025-12-12', 'Withdrawal', 'Withdrawal')],
-    }), '2026-01-01')).toEqual({ amount: 70_000, source: 'salary' });
+    }), '2026-01-01')).toEqual({ amount: 60_000, source: 'budget' });
+    expect(incomeBaselineFor(baseData({
+      settings: { ...baseData().settings, monthlySalary: 70_000 },
+    }), '2026-01-01')).toBeNull();
     expect(incomeBaselineFor(baseData(), '2026-01-01')).toBeNull();
   });
 
-  it('marks salary-based liability ratios without changing actual-history ratios', () => {
+  it('marks budget-based liability ratios without changing actual-history ratios', () => {
     const liability: RecurringLiability = {
       id: 'salary-liability', kind: 'recurring', name: 'Loan', type: 'Other',
       principal: 100_000, ratePct: 0, startDate: '2025-01-01', tenureMonths: 12, emi: 10_000, payments: [], settlement: null,
     };
     expect(liabilitiesOverview(baseData({
       liabilities: [liability],
-      settings: { ...baseData().settings, monthlySalary: 50_000 },
-    }), '2026-01-01', 0)).toMatchObject({ emiPctOfIncome: 20, incomeSource: 'salary' });
+      budgetPlan: {
+        incomes: [{ id: 'inc-1', name: 'Salary', category: 'Salary', amount: 50_000, frequency: 'monthly' }],
+        sections: [],
+        items: [],
+        repeatMonthly: true,
+        repeatFrom: '2026-01',
+      },
+    }), '2026-01-01', 0)).toMatchObject({ emiPctOfIncome: 20, incomeSource: 'budget' });
     expect(liabilitiesOverview(baseData({
       liabilities: [liability],
       settings: { ...baseData().settings, monthlySalary: 50_000 },
       transactions: [tx('salary', 'income', 40_000, '2025-12-10', 'Salary', 'Salary')],
     }), '2026-01-01', 0)).toMatchObject({ emiPctOfIncome: 25, incomeSource: 'transactions' });
+  });
+
+  it('ignores settings.monthlySalary in emergencyFundBaseline', () => {
+    expect(emergencyFundBaseline([], '2026-01-01')).toEqual({ amount: 0, source: null });
+    expect(emergencyFundBaseline([tx('exp', 'expense', 30_000, '2025-12-15')], '2026-01-01'))
+      .toEqual({ amount: 30_000, source: 'expenses' });
   });
 });
 

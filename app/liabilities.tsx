@@ -149,8 +149,8 @@ export default function LiabilitiesScreen() {
             />
             <StatPill label="Of income" value={overview.emiPctOfIncome === null ? '—' : `${overview.emiPctOfIncome.toFixed(1)}%`} />
           </StatPillRow>
-          {overview.incomeSource === 'salary' ? (
-            <AppText style={[typography.meta, { color: colors.text3 }]}>based on your stated monthly income</AppText>
+          {overview.incomeSource === 'budget' ? (
+            <AppText style={[typography.meta, { color: colors.text3 }]}>based on your budgeted monthly income</AppText>
           ) : null}
           {hasRecurring ? (
             <>

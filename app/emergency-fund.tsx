@@ -25,7 +25,7 @@ export default function EmergencyFundScreen() {
   const { colors } = useTheme();
   const data = useAppData();
   const asOf = todayISO();
-  const baseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, asOf);
+  const baseline = emergencyFundBaseline(data.transactions, asOf);
   const base = baseline.amount;
   const emergencyGoal = ensureEfGoal(data.goals, { expenseBaseline: base, asOf })
     .find((goal) => goal.auto === 'ef');
@@ -89,10 +89,10 @@ export default function EmergencyFundScreen() {
             ? `Based on your average monthly expenses, ${formatAmount(base, 'exact', 1)}`
             : baseline.source === 'salary'
               ? 'Based on your monthly income'
-              : 'Add your monthly income to see cover'}>
+              : 'Add expenses to see cover'}>
           {baseline.source === 'expenses' ? 'Based on your average monthly expenses' : baseline.source === 'salary'
             ? 'Based on your monthly income'
-            : 'Add your monthly income to see cover'}
+            : 'Add expenses to see cover'}
         </AppText>
       </Card>
 

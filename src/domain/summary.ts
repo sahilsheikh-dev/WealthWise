@@ -1,3 +1,5 @@
+import { plannedIncomeOf } from './budget';
+import { monthKey } from './dates';
 import { emergencyFundBaseline, monthlyBaseline, monthsCovered } from './ef';
 import { ensureEfGoal, goalView } from './goals';
 import {
@@ -36,7 +38,7 @@ export function homeSummary(data: AppData, asOf: ISODate, expenseBaselineInput?:
   const expenseBaseline = expenseBaselineInput ?? monthlyBaseline(data.transactions, 'expense', asOf);
   const emergencyBase = expenseBaseline > 0
     ? { amount: expenseBaseline, source: 'expenses' as const }
-    : emergencyFundBaseline(data.transactions, data.settings.monthlySalary, asOf);
+    : emergencyFundBaseline(data.transactions, asOf);
   const emergencyGoal = data.goals.find((goal) => goal.auto === 'ef');
   const emergencyBalance = emergencyGoal ? goalSavedFor(emergencyGoal, data, asOf) : 0;
   const goals = ensureEfGoal(data.goals, { expenseBaseline: emergencyBase.amount, asOf }).map((goal) => {
@@ -55,7 +57,7 @@ export type LiabilitiesOverview = {
   totalOutstanding: number;
   monthlyEmi: number;
   emiPctOfIncome: number | null;
-  incomeSource: 'transactions' | 'salary' | null;
+  incomeSource: 'transactions' | 'budget' | null;
   debtFreeBy: ISODate | 'never' | null;
   items: LiabilitySummary[];
 };
@@ -89,7 +91,7 @@ export function liabilitiesOverview(data: AppData, asOf: ISODate, extra: number)
 export function incomeBaselineFor(
   data: AppData,
   asOf: ISODate,
-): { amount: number; source: 'transactions' | 'salary' } | null {
+): { amount: number; source: 'transactions' | 'budget' } | null {
   const earnedIncome = monthlyBaseline(
     data.transactions,
     'income',
@@ -97,8 +99,15 @@ export function incomeBaselineFor(
     { excludeCategories: NON_EARNED_INCOME_CATEGORIES },
   );
   if (earnedIncome > 0) return { amount: earnedIncome, source: 'transactions' };
-  if (data.settings.monthlySalary !== null) {
-    return { amount: data.settings.monthlySalary, source: 'salary' };
+  const month = monthKey(asOf);
+  const monthBudget = data.monthBudgets?.find((item) => item.month === month);
+  const budgetIncome = monthBudget
+    ? plannedIncomeOf(monthBudget, month)
+    : data.budgetPlan
+      ? plannedIncomeOf(data.budgetPlan, month)
+      : 0;
+  if (budgetIncome > 0) {
+    return { amount: budgetIncome, source: 'budget' };
   }
   return null;
 }

@@ -208,6 +208,16 @@ local Gradle builds still require explicit authorization.
   labels, `SortChip.tsx`, `src/lib/sorting.ts`, frozen inputs in
   `src/components/form/`, and the `formComponentsFrozen` test unless the task
   explicitly requires a change.
+- **UI action controls & button-row sizing:** For edit, add, or delete
+  operations, default to a top-right icon (`IconButton` / header icon); ask the
+  owner if a top-right icon is needed and render a labeled `Button` for those
+  operations only when the owner explicitly requests a button. When multiple
+  buttons share a horizontal row/pattern, text buttons must each use `flex: 1`
+  so they split and cover the full available row width equally (e.g. `Save` /
+  `Cancel` half each), icon buttons (`IconButton`) keep their intrinsic icon
+  size without stretching, and multi-button text rows must size/rearrange the
+  number of buttons per row based on text length to prevent awkward wrapping or
+  clipping.
 - Do not weaken assertions. If a design is superseded, document the old
   assertion, its replacement and the reason in `docs/PROGRESS.md`.
 - Check the installed Expo major version before using Expo APIs and consult
@@ -294,7 +304,15 @@ local Gradle builds still require explicit authorization.
   comment with verified commits, PRs, merge SHAs, and gate evidence, and close
   the issue. Never create speculative issues for unapproved work; never
   include personal financial data, tokens, secrets, or private audit findings in
-  issue or PR titles or bodies. PR #39 (`DO_NOT_MERGE-...`) is verified Closed Unmerged
+  issue or PR titles or bodies. Every issue must have a complete, concise title
+  (never ending in `...`), a structured body (context/scope or bug/docs fields,
+  clear acceptance criteria, dependencies, and privacy-safe verified links),
+  matching phase/lifecycle, type, status, and semantic labels, and a Fibonacci
+  story-point estimate (`1, 2, 3, 5, 8, 13`) with a brief basis. Explicitly mark
+  estimates for completed work as `Retrospective estimate (not recorded actuals)`,
+  or mark `Unavailable — insufficient evidence` for owner input when history is
+  unrecoverable; never invent facts. Post meaningful activity comments at key
+  milestones without duplicating existing summaries. PR #39 (`DO_NOT_MERGE-...`) is verified Closed Unmerged
   (`status:superseded`, `wontfix`); its commit `b779c21` was connected as ancestry-only
   in P28-E-R3 and released in `v1.1.1`.
 

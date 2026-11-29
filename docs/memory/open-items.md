@@ -2,6 +2,134 @@
 
 # Open items
 
+## P45-C Skippable first-login setup & Budget income entry (Done; CR-203; #641; device check O103 Not run)
+
+- Subtask P45-C (CR-203, 2026-11-28): Implemented Name-only onboarding with Backup restore shortcut to Home and skippable `first-login-setup` hub for Budget & monthly income, Assets, Liabilities, Goals, and Insurance while preserving `P35-C-R9` Settings Name behavior. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O103` (`Not run`). Issue `#641`. Phase `P45` complete (`3/3`). Schema remains version 24.
+
+## P45-B Remove monthlySalary baseline dependencies (Done; CR-202; #640)
+
+- Subtask P45-B (CR-202, 2026-11-28): Removed `settings.monthlySalary` fallback from `emergencyFundBaseline`, `incomeBaselineFor` (now falling back to budgeted monthly income), `createAppStore.ts`, and Emergency Fund/Goals/Liabilities screens while preserving v1–v24 backup-import compatibility. Issue `#640`. Schema remains version 24.
+
+## P45-A First-login setup & income redesign spec (Done; CR-201; #639)
+
+- Subtask P45-A (CR-201, 2026-11-28): Completed design specification in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md` for skippable multi-step first-login setup, Backup restore shortcut to Home, Budget income entry, `settings.monthlySalary` removal across Emergency Fund & Liabilities, and v1–v24 backup compatibility. Issue `#639`. Schema remains version 24.
+
+## P38-C Skeleton loader transition tests (Done; CR-200; #452; device check O102 Not run)
+
+- Subtask P38-C (CR-200, 2026-11-28): Added `src/components/__tests__/Skeleton.test.tsx` verifying accessibility, reduced-motion suppression, async loading/success/failure transitions, and zero sync flashes. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O102` (`Not run`). Issue `#452`. Phase `P38` complete (`3/3`). Schema remains version 24.
+
+## P38-B Reusable skeleton loaders (Done; CR-199; #451)
+
+- Subtask P38-B (CR-199, 2026-11-28): Implemented `src/components/Skeleton.tsx` (`SkeletonBlock`, `SkeletonCard`, `SkeletonGroup`, `AppBootSkeleton`, `useReduceMotion`) and connected it to `app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx` while keeping errors and empty states explicit. Issue `#451`. Schema remains version 24.
+
+## P38-A Genuine async loading inventory and skeleton spec (Done; CR-198; #450)
+
+- Subtask P38-A (CR-198, 2026-11-28): Inventoried genuine async loading states (`app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, Android `app/transaction-detection.tsx`) vs synchronous Zustand reads and documented theme, accessibility, reduced-motion, and explicit error/empty-state rules in `/tmp/wealthwise/reports/p38-a-loading-inventory.md`. Issue `#450`. Schema remains version 24.
+
+## CR-197 Record physical-device check O101 as Pass (Done; #652; O92, O94 remain Not run)
+
+- Subtask CR-197 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O101` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92` and `O94` remain `Not run`. Issue `#652`. Documentation only; schema remains version 24.
+
+## P35-C-R9 Settings Profile inline name checkmark save (Done; CR-196; #638; device check O101 Not run)
+
+- Subtask P35-C-R9 (CR-196, 2026-11-28): Removed `Monthly take-home income` from `app/settings.tsx` Profile card, made Name editable inline with a top-right `check` `IconButton` to save, removed separate Save/Cancel buttons, and preserved `profileSettings.monthlySalary` in `data.settings` until `P45-B` (`#640`) removes the domain dependency. Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O101` (`Not run`). Issue `#638`. Schema remains version 24.
+
+## CR-195 Record physical-device check O93 as Pass (Done; #647; O92, O94 remain Not run)
+
+- Subtask CR-195 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O93` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92` and `O94` remain `Not run`. Issue `#647`. Documentation only; schema remains version 24.
+
+## CR-194 Record physical-device checks O97–O100 as Pass (Done; #644; O92–O94 remain Not run)
+
+- Subtask CR-194 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O97`, `O98`, `O99`, and `O100` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92`, `O93`, and `O94` remain `Not run`. Issue `#644`. Documentation only; schema remains version 24.
+
+## CR-193 First-login setup overhaul and Settings profile simplification (Planned; P45-A #639, P45-B #640, P45-C #641, P35-C-R9 #638)
+
+- **Planned work only (no app code changes yet):**
+  - `P45-A` (`#639`): Design skippable first-login setup (Name + Backup restore fast-path to Home skipping remaining steps + initial Budget setup with income entry + Assets, Liabilities, Goals, and other applicable areas) and `settings.monthlySalary` dependency removal/redesign.
+  - `P45-B` (`#640`, depends on `P45-A`): Remove `settings.monthlySalary` dependency from Emergency Fund baseline (`emergencyFundBaseline`), Liabilities EMI-to-income (`incomeBaselineFor`), and domain/store callers while preserving v1–v24 backup-import and saved-data compatibility.
+  - `P45-C` (`#641`, depends on `P45-A`, `P45-B`): Implement skippable multi-step first-login setup flow with Budget income entry and Backup restore shortcut to Home.
+  - `P35-C-R9` (`#638`, depends on `P35-C-R8`, `P45-B`): Remove `Monthly take-home income` from Settings Profile (`app/settings.tsx`) and make Settings `Name` editable inline with a top-right checkmark to save (removing separate Save and Cancel buttons).
+
+## P35-C-R8 Settings Save/Cancel equal half-width buttons and UI action/button rules (Done; CR-192; #635; device check O100 Not run)
+
+- Subtask P35-C-R8 (CR-192, 2026-11-28): Added `flex: 1` (`profileActionButton`) to `Cancel` and `Save` in `app/settings.tsx` so they span the full row equally (half each), and documented standing UI rules in `AGENTS.md`, `docs/memory/rules.md`, and `docs/PROGRESS.md` for edit/add/delete top-right icon defaults and equal-width/text-sized button rows. Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O100` (`Not run`). Issue `#635`. Schema remains version 24.
+
+## P35-C-R7 Settings Profile top-right edit icon (Done; CR-191; #632; device check O99 Not run)
+
+- Subtask P35-C-R7 (CR-191, 2026-11-28): Replaced the `Edit profile` `Button` in `app/settings.tsx` with a top-right `edit-2` `IconButton` inside the Profile summary card for inline name and monthly income editing. Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O99` (`Not run`). Issue `#632`. Schema remains version 24.
+
+## P20-AB Transactions header missing-link icon (Done; CR-190; #629; device check O98 Not run)
+
+- Subtask P20-AB (CR-190, 2026-11-28): Replaced the Transactions header three-dot `menu` for missing linked transactions with a conditional `link` icon in `rightActions` (`app/(tabs)/transactions.tsx`) opening `/link-missing` only while `unlinkedCount > 0` and hidden otherwise. Updated `TransactionsScreen.test.tsx`, `RouteRenderSmoke.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O98` (`Not run`). Issue `#629`. Schema remains version 24.
+
+## P35-C-R6 Inline Profile in Settings and Pending review drafts in Transactions (Done; CR-190; #626; device check O97 Not run)
+
+- Subtask P35-C-R6 (CR-190, 2026-11-28): Removed `Data & developer actions` title from `app/settings.tsx`, removed `app/profile-form.tsx` and its navigation/menu entries, added inline Profile display and editing above Transaction detection in `app/settings.tsx` preserving `data.settings`, and moved `Pending review drafts` from `app/transaction-detection.tsx` to `app/(tabs)/transactions.tsx`. Updated tests, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O97` (`Not run`). Issue `#626`. Schema remains version 24.
+
+## CR-189 Record physical-device checks O86–O91, O95, O96 as Pass (Done; #623; O92–O94 remain Not run)
+
+- Subtask CR-189 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O86`, `O87`, `O88`, `O89`, `O90`, `O91`, `O95`, and `O96` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92`, `O93`, and `O94` remain `Not run`. Issue `#623`. Documentation only; schema remains version 24.
+
+## P26-A-R1 Reorder bottom tabs to Home, Goals, Budget, Transactions (Done; CR-188; #620; device check O96 Pass)
+
+- Subtask P26-A-R1 (CR-188, 2026-11-28): Reordered `bottomTabs` in `src/components/ui.tsx` and `<Tabs.Screen>` in `app/(tabs)/_layout.tsx` to **Home, Goals, Budget, Transactions** on both platforms while preserving each tab's behavior and navigation state. Updated `BottomTabBar.test.tsx`, `TabsLayout.test.tsx`, `docs/memory/rules.md`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O96` (`Not run`). Issue `#620`. Schema remains version 24.
+
+## P35-C-R5 Hide automatic transaction detection on iOS (Done; CR-188; #617; device check O95 Not run)
+
+- Subtask P35-C-R5 (CR-188, 2026-11-28): Hidden automatic transaction detection controls and entry points on iOS across `app/settings.tsx`, `app/(tabs)/index.tsx` (explicitly authorized), `app/(tabs)/transactions.tsx`, and `TransactionDetectionRuntime`, while keeping Android behavior intact and keeping `/transaction-detection` on iOS as a graceful Android-only manual-entry fallback. Updated `SettingsScreen.test.tsx`, `TransactionDetectionEntryPoints.test.tsx`, `TransactionDetectionScreen.test.tsx`, `rules.md`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O95` (`Not run`). Issue `#617`. Schema remains version 24.
+
+## P35-C-R4 Improve Android transaction-detection reliability and parser coverage (Done; CR-187; #614; device check O94 Not run)
+
+- Subtask P35-C-R4 (CR-187, 2026-11-28): Fixed backgrounded `emitIfActive()` dropping events in `plugins/withNotificationListener.js` (`onHostResume`/`onHostPause`), added `EXTRA_BIG_TEXT` / `EXTRA_TEXT_LINES` / `EXTRA_MESSAGES` extraction, OEM SMS packages, `reviewLatest=1` draft hydration (`app/transaction-form.tsx`), active-drain routing (`ReminderRuntime.tsx`), full default source-app selection + troubleshooting note (`app/transaction-detection.tsx`), and broadened domain parsing (`src/domain/transactionDetection.ts`) without `READ_SMS` or `QUERY_ALL_PACKAGES`. Updated `PRIVACY.md`, `CHANGELOG.md` (`[Unreleased]`), tests, and added physical-device check `O94` (`Not run`). Issue `#614`. Schema remains version 24.
+
+## P35-C-R3 Direct draft modal review flow and compliant source-app picker (Done; CR-186; #611; device checks O92, O93 Not run)
+
+- Subtask P35-C-R3 (CR-186, 2026-11-28): Updated `ReminderRuntime.tsx`, `app/transaction-form.tsx`, `plugins/withNotificationListener.js`, `src/domain/transactionDetection.ts`, `src/lib/notificationListener.ts`, `app/transaction-detection.tsx`, and `PRIVACY.md` so foreground detections and background notification taps open `/transaction-form` directly (Save/Dismiss/Discard semantics, no stacked modals) and the Add app picker uses scoped `<queries>` + observed listener apps without `QUERY_ALL_PACKAGES` (`Trusted` only for verified catalogue packages). Added `TransactionDraftReviewFlow.test.tsx`, updated `TransactionDetectionScreen.test.tsx` and `CHANGELOG.md` (`[Unreleased]`), and added physical-device checks `O92` and `O93` (`Not run`). Issue `#611`. Schema remains version 24.
+
+## P20-AA Month and year jump selectors for Transactions and Budget (Done; CR-185; #608; device check O91 Not run)
+
+- Subtask P20-AA (CR-185, 2026-11-28): Added `src/components/MonthYearPicker.tsx` and integrated month/year jump selectors into `app/(tabs)/transactions.tsx` and `app/(tabs)/budget.tsx`, preserving previous/next-month controls, sorting, filters, empty periods, and Budget's 24-month forward bound. Added `MonthYearJump.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O91` (`Not run`). Issue `#608`. Schema remains version 24.
+
+## P25-B-R1 Confirm backup import after file selection (Done; CR-184; #605; device check O90 Not run)
+
+- Subtask P25-B-R1 (CR-184, 2026-11-28): Updated `app/backup.tsx` to prompt `Import backup` / `Cancel` after plain or decrypted backup validation with a clear data-replacement warning, keeping Cancel non-mutating and temp-file safe, and replacing `"Replace my data"` preview action wording with `"Import backup"`. Added `BackupImportConfirm.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O90` (`Not run`). Issue `#605`. Schema remains version 24.
+
+## P35-C-R2 Add Settings screen and hide enabled detection entry points (Done; CR-183; #602; device check O89 Not run)
+
+- Subtask P35-C-R2 (CR-183, 2026-11-28): Added `app/settings.tsx` (`Settings` screen with all `useAppMenu()` items and `Automatically detect transactions` control), replaced Home header's three-dot menu with a `Settings` gear button (`app/(tabs)/index.tsx`), hid Home/Transactions auto-detection entry points while `status === 'enabled'`, added `SettingsScreen.test.tsx`, updated `TransactionDetectionEntryPoints.test.tsx` and `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O89` (`Not run`). Issue `#602`. Schema remains version 24.
+
+## CR-182 Align Expo SDK 58 package versions (Done; cleanup; #599)
+
+- Subtask CR-182 (2026-11-28): Aligned `expo` (`~58.1.0`), `expo-crypto` (`~58.0.9`), `expo-file-system` (`~58.0.15`), `expo-notifications` (`~58.1.10`), `expo-router` (`~58.0.33`), `expo-sharing` (`~58.0.24`), `expo-splash-screen` (`~58.0.15`), and `jest-expo` (`~58.0.16` in `devDependencies`) under `cleanup` lifecycle (`#599`), preserving `.npmrc` (`legacy-peer-deps=true`). `npx expo install --check` (`0`) and `npx expo-doctor` (`20/20`, `0`) pass. Schema remains version 24.
+
+## P35-C-R1 Add Home & Transactions auto-detection entry points (Done; CR-181; device check O88 Not run)
+
+- Subtask P35-C-R1 (CR-181, 2026-11-27): Added `src/lib/transactionDetectionStatus.ts` and `"Automatically detect transactions"` setup/status entry points on Home (`app/(tabs)/index.tsx`, explicitly authorized) and Transactions (`app/(tabs)/transactions.tsx`), displaying accurate status (`Unavailable on iOS`, `Not set up`, `Notification access needed`, `Notification permission needed`, `Enabled`), routing to `/transaction-detection`, adding `transactionDetectionStatus.test.ts` and `TransactionDetectionEntryPoints.test.tsx`, updating `CHANGELOG.md` (`[Unreleased]`), and adding physical-device check `O88` (`Not run`). Schema remains version 24.
+
+## P24-A-R1 Fix payment-reminder permission failure (Done; CR-180; device check O87 Not run)
+
+- Subtask P24-A-R1 (CR-180, 2026-11-27): Fixed `_this.ensureChannel is not a function` in `src/lib/reminderNotifications.ts` by extracting standalone `ensureRemindersChannel()` so unbound `requestPermission` / `scheduleTest` callbacks create the Android `reminders` channel before `requestPermissionsAsync()`, clarified Android 12 vs 13+ and `POST_NOTIFICATIONS` vs Notification Access in `app/reminders.tsx`, added `reminderNotifications.test.ts`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O87` (`Not run`). Schema remains version 24.
+
+## CR-179 GitHub issue inventory audit and durable templates (Done)
+
+- Subtask CR-179 (2026-11-27): Audited all 276 non-PR GitHub issues (23 open, 253 closed), completed 205 truncated `...` titles and sparse bodies, posted activity summaries on 23 open zero-comment issues, updated `AGENTS.md` and `docs/memory/rules.md` with Fibonacci (`1, 2, 3, 5, 8, 13`) estimate & issue-writing rules, and updated `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, `planned_task.yml`). 13 historical `P1`–`P14` issues lack recoverable Git history for a retrospective estimate and are flagged `Unavailable` for owner input if desired. Schema remains version 24.
+
+## P35-C Opt-in Android notification-based transaction detection (Done; CR-178; #442; device check O86 Not run)
+
+- Subtask P35-C (CR-178, 2026-11-25): Implemented opt-in Android `NotificationListenerService` transaction detection (`plugins/withNotificationListener.js`, zero SMS permissions), local-only parsing/dedup/7-day expiry (`src/domain/transactionDetection.ts`), `metaStore.ts` draft queue (schema v24), prominent disclosure & source-app allowlist (`app/transaction-detection.tsx`), dynamic credit/debit/Investment categorization (`app/transaction-form.tsx`), foreground review & generic background `Review` notification (`TransactionDetectionRuntime`), and `PRIVACY.md` / `CHANGELOG.md` (`[Unreleased]`) updates. Physical-device check `O86` added in `Not run` status (requires installable native Android build). Issue `#442`. Schema remains version 24.
+
+## P35-B Transaction auto-detection scope validation and design (Done; CR-177; #441)
+
+- Subtask P35-B (CR-177, 2026-11-25): Validated P35-A research and finalized P35-C implementation design in `/tmp/wealthwise/reports/p35-b-implementation-design.md`. Confirmed Android-only `NotificationListenerService`, zero SMS permissions, `metaStore` draft queue/dedup/7-day expiry (schema v24), dynamic credit/debit/Investment categorization, prominent disclosure, foreground review vs generic background `Review` notification, and acceptance criteria. Unblocks `P35-C` (`#442`). Issue `#441`. Schema remains version 24.
+
+## P35-A Transaction auto-detection research and plan (Done; CR-176; #440)
+
+- Subtask P35-A (CR-176, 2026-11-25): Completed SMS/notification transaction detection research and implementation plan in `/tmp/wealthwise/reports/p35-a-transaction-detection-research.md`. Recommended Android `NotificationListenerService` (no `READ_SMS`/`RECEIVE_SMS`), 100% local-only parsing with zero raw-message storage, in-app Prominent Disclosure + affirmative opt-in consent, Android 13+ Restricted Settings walkthrough for sideloaded APKs, and reviewable drafts in `metaStore` (iOS unsupported). Unresolved owner questions for P35-B validation: confirm dropping `READ_SMS`, `metaStore` draft queue (schema stays v24), iOS unsupported posture, and `PRIVACY.md` update in P35-C. Issue `#440`. Schema remains version 24.
+
+## P34-A Quick-capture research and implementation plan (Done; CR-175; #437)
+
+- Subtask P34-A (CR-175, 2026-11-25): Completed quick-capture platform and policy research for Expo SDK 58 / React Native `0.88.1` in `/tmp/wealthwise/reports/p34-a-quick-capture-research.md`. Recommended P34-B (`expo-quick-actions` + Android `TileService` via config plugin + opt-in `expo-notifications` action behind `LockGate`) and P34-C (opt-in foreground-only shake via `expo-sensors`), with double-tap back, key combos, and background gestures out of scope. Unresolved owner questions: whether to include the persistent Notification Action in P34-B, preferred default shortcut items, and P34-C sequencing. Issue `#437`. Schema remains version 24.
+
 ## P28-F-R8 Prepare and publish v1.4.0 release (Done; CR-174; #574)
 
 - Subtask P28-F-R8 (CR-174, 2026-11-25): Published **WealthWise v1.4.0** (`main` `40cc7a2`, tag `v1.4.0`, EAS build `21c0f156-39ff-4087-a4e2-df0519121650`, `android-apk`, `versionCode` `6`, `106,032,738` bytes). Renamed `v1.3.0` asset to `WealthWise-android-v1.3.0.apk`, verified all APK and 13 screenshot URLs (`HTTP 200`), updated `release-history.md`, and back-merged `main` into `develop`. Issue `#574`.
