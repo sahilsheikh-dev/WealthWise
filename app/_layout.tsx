@@ -5,7 +5,7 @@ import {
   Montserrat_700Bold,
 } from '@expo-google-fonts/montserrat';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, router, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -26,6 +26,7 @@ import {
 } from '../src/components/ReminderRuntime';
 import { FirstLaunchReminderPrompt } from '../src/components/FirstLaunchReminderPrompt';
 import { useAppStore } from '../src/data/store';
+import { useUIStore } from '../src/data/uiStore';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -38,6 +39,15 @@ function AppContent() {
   const status = useAppStore((state) => state.status);
   const recoveryReason = useAppStore((state) => state.recoveryReason);
   const onboarded = useAppStore((state) => state.data.settings.onboarded);
+  const firstLoginSetupPending = useUIStore((state) => state.firstLoginSetupPending);
+
+  useEffect(() => {
+    if (status === 'ready' && onboarded && firstLoginSetupPending) {
+      useUIStore.getState().setFirstLoginSetupPending(false);
+      router.replace('/first-login-setup' as Href);
+    }
+  }, [status, onboarded, firstLoginSetupPending]);
+
   if (status === 'loading') return <AppBootSkeleton />;
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
@@ -80,6 +90,7 @@ function AppContent() {
                 <Stack.Screen name="payment-confirm" />
                 <Stack.Screen name="security" />
                 <Stack.Screen name="settings" />
+                <Stack.Screen name="first-login-setup" />
                 <Stack.Screen name="erase-data" />
                 <Stack.Screen name="clear-dues" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="budget-section-form" options={{ presentation: 'modal' }} />

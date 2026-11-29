@@ -832,10 +832,18 @@ describe('createAppStore persistence', () => {
     expect(persistedState.state.data.goals.find((goal) => goal.auto === 'ef')?.target).toBe(300_000);
   });
 
-  it('uses monthly salary as the target floor when expense history is unavailable', async () => {
+  it('uses monthly expense history as the target floor and ignores legacy monthlySalary', async () => {
     const storage = new MemoryStorage();
     const data = emptyAppData('2026-10-10');
     data.settings.monthlySalary = 40_000;
+    data.transactions = [{
+      id: 'exp-floor',
+      type: 'expense',
+      amount: 40_000,
+      category: 'Living',
+      note: 'Rent',
+      date: '2026-09-10',
+    }];
     data.goals[0] = { ...data.goals[0]!, target: 120_000 };
     storage.values.set('wealthwise.app.v1', JSON.stringify({ state: { data }, version: 23 }));
     const store = makeStore(storage, { isDev: false });

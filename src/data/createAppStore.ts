@@ -202,7 +202,7 @@ export type AppActions = {
   setEfBucketLinks: (bucketId: string, holdingIds: string[]) => void;
   saveEfPlan: (plan: EfPlanDraft) => void;
   updateSettings: (patch: Partial<Settings>) => void;
-  completeOnboarding: (profile: { name: string; monthlySalary: number | null }) => void;
+  completeOnboarding: (profile: { name: string; monthlySalary?: number | null }) => void;
   dismissStorageError: () => void;
   reportStorageWarning: (message: string) => void;
   dismissStorageWarning: () => void;
@@ -549,7 +549,7 @@ export function createAppStore(
         },
         setEmergencyFundTarget(target) {
           applyDataActionWithUndo((data) => updateEmergencyFundTarget(data, target, {
-            expenseBaseline: emergencyFundBaseline(data.transactions, data.settings.monthlySalary, deps.today()).amount,
+            expenseBaseline: emergencyFundBaseline(data.transactions, deps.today()).amount,
           }), 'Emergency fund target updated');
         },
         setGoalLinks(goalId, links) {
@@ -667,7 +667,6 @@ export function createAppStore(
           applyDataActionWithUndo((data) => saveEfPlan(data, plan, deps.newId, {
             expenseBaseline: emergencyFundBaseline(
               data.transactions,
-              data.settings.monthlySalary,
               deps.today(),
             ).amount,
           }), 'Emergency fund updated');

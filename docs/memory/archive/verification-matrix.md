@@ -7061,3 +7061,76 @@ Gradle build, version bump, or release preparation was performed.
 - Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
 - Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-D Done and CR-153 ledger entries.
 - Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-152 verification — security, network boundary, and debug residue audit (P39-B) (2026-11-24)
+
+- Delivered security, network boundary, and debug residue verification across tracked files, Git history, EAS config, and exported bundles.
+- Verified zero leaked credentials or `.env` files; verified zero `debugger` statements; verified zero source maps in `dist/`.
+- Inspected exported Hermes bytecode in `dist/`: proved dev menu unreachable at runtime, but confirmed static imports of mock/stress fixtures in `createAppStore.ts` bundle fixtures into production binary (P2 finding).
+- Added regression test coverage for the no-network boundary in `src/lib/__tests__/offlineRuntime.test.ts`, explicitly forbidding `EventSource` and `sendBeacon` alongside `fetch`, `XMLHttpRequest`, and `WebSocket`.
+- Detailed report written to `/tmp/wealthwise-p39-b-security-debug-audit.md`.
+- Pure audit/documentation scope with boundary regression test; schema version remains 24; no application behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-B Done and CR-152 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-151 verification — master read-only codebase audit (P39-A) (2026-11-24)
+
+- Delivered read-only master audit covering 12 focus areas: dead code, secrets/config, app lock, notification response routes, deep links, silent failures, performance, dependencies, debug residue, TODO debt, permissions, and first launch.
+- Recorded 12 findings with file/line evidence and P0–P3 severities; zero P0/P1 blockers identified.
+- Detailed report written to `/tmp/wealthwise-p39-a-master-audit.md`.
+- Pure audit and documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-A Done and CR-151 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-150 verification — GitHub issue inventory and execution planning (P43-E) (2026-11-24)
+
+- Delivered complete documentation and repository-process inventory and execution planning for P43-E:
+  1. *Inventory & Breakdown:* Verified 209 active dashboard subtasks (173 done, 36 planned) and 145 change requests in `docs/PROGRESS.md`. Mapped 94 CRs to specific subtask parts/revisions and 51 CRs to standalone repository lifecycle activities (documentation, cleanup, QA/release, schema-migration, rules).
+  2. *Deduplication & Issue Volume:* Evaluated three models; confirmed Model A (atomic ledger mapping of 209 subtask issues + 51 standalone CR issues = 260 total issues; 224 closed retrospective, 36 open planned) as the optimal approved strategy preserving full traceability without artificial consolidation.
+  3. *Metadata & Taxonomy:* Designed phase/lifecycle labels (`phase:p01`–`phase:p44`, `lifecycle:*`), type labels (`type:feat`, `type:fix`, `type:docs`, `type:chore`, `type:test`, `type:audit`), status labels (`status:done`, `status:planned`, `status:superseded`, `status:cancelled`), and release milestones (`v1.0.0`, `v1.1.0`, `v1.1.1`, `v1.2.0`, `v1.3.0`, `v1.3.1 (Next release)`, `v1.4.0 (Planned)`).
+  4. *Truthful Timestamps & Body Contract:* Specified issue body format capturing original ledger dates, owning phase, placement rationale, and verified Git commits, PR numbers, and first-parent merge SHAs; standardized retrospective closure comments for completed work; confirmed GitHub server timestamps cannot and will not be backdated.
+  5. *API Rate Limits & Batching:* Mitigated primary (5,000 req/hr) and secondary abuse limits via a 7-stage batch execution schedule with 2–3 second inter-request pacing; recommended notification muting during bulk creation.
+  6. *Governance Boundary:* Zero GitHub issues were created, edited, commented on, or closed during this task; confirmed that issue creation requires a separate, dedicated execution task. Detailed report persisted to `/tmp/wealthwise-p43-e-issue-inventory-plan.md`.
+- Pure documentation and repository-process scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P43-E Done and CR-150 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### P35-C-R6 / CR-190 verification — Settings Profile, remove developer title, move Pending review drafts (2026-11-28)
+
+- **Implementation:** Updated `app/settings.tsx`, `app/transaction-detection.tsx`, `app/(tabs)/transactions.tsx`, `app/_layout.tsx`, `src/lib/routeKinds.ts`, `src/lib/appMenu.ts`, `src/components/useAppMenu.ts`, `CHANGELOG.md` (`[Unreleased]`), and removed `app/profile-form.tsx`.
+- **Physical-device check:** Added `O97` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`appMenu.test.ts`, `useAppMenu.test.tsx`, `FormShell.test.tsx`, `OnboardingForms.test.tsx`, `RouteRenderSmoke.test.tsx`, `TransactionDetectionScreen.test.tsx`, `SettingsScreen.test.tsx`, `TransactionDetectionEntryPoints.test.tsx`, `EditActionOwnership.test.tsx`, `progressLedger.test.ts`):**
+  - Old: Tests expected `'Profile'` in `appMenu` / `useAppMenu` / `profile-form` route, `"Data & developer actions"` title in `app/settings.tsx`, `Pending review drafts` on `app/transaction-detection.tsx`, `EditActionOwnership.test.tsx` did not include `app/settings.tsx` in `approvedIcons`, and `progressLedger.test.ts` `expectedIds` ended at `O96`, `Overall progress` allowed `198/221`, `P35` expected `8/8` / `8`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4 and P35-C-R5`.
+  - Replacement: Tests assert `Profile` removed from `appMenu` / `useAppMenu` / `profile-form`, inline `Profile` editing in `SettingsScreen.test.tsx` (with `app/settings.tsx` added to `EditActionOwnership.test.tsx` `approvedIcons`), absence of `"Data & developer actions"`, `Pending review drafts` on `TransactionsScreen` (`TransactionDetectionEntryPoints.test.tsx`) instead of `TransactionDetectionScreen`, and `progressLedger.test.ts` adds `'O97'`, `199/222`, `9/9` / `9`, `P35-C-R6` status, and `CR-190` test.
+  - Reason: `P35-C-R6` consolidates Profile into Settings, removes the developer section title, and moves Pending review drafts to Transactions (`CR-190`, `#626`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R8 / CR-192 verification — Settings Save/Cancel half-width buttons & UI rules (2026-11-28)
+
+- **Implementation:** Added `profileActionButton: { flex: 1 }` to `Cancel` and `Save` in `app/settings.tsx`; added standing UI action-icon and button-row sizing rules to `AGENTS.md` and `docs/memory/rules.md`; updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O100` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `progressLedger.test.ts` `expectedIds` ended at `O99`, `Overall progress` allowed `201/224`, `P35` expected `10/10` / `10`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6 and P35-C-R7`.
+  - Replacement: `SettingsScreen.test.tsx` asserts `Cancel` and `Save` each have `flex: 1`; `progressLedger.test.ts` adds `'O100'`, `202/225`, `11/11` / `11`, `P35-C-R8` status, and `CR-192` test.
+  - Reason: `P35-C-R8` makes Settings `Save`/`Cancel` equal half-width and records standing UI rules (`CR-192`, `#635`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R7 / CR-191 verification — Settings Profile top-right edit icon (2026-11-28)
+
+- **Implementation:** Updated `app/settings.tsx` to replace the `Edit profile` `Button` with a top-right `edit-2` `IconButton` (`label="Edit profile"`) inside the Profile summary card; updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O99` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `progressLedger.test.ts` `expectedIds` ended at `O98`, `Overall progress` allowed `200/223`, `P35` expected `9/9` / `9`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5 and P35-C-R6`.
+  - Replacement: `SettingsScreen.test.tsx` asserts `"Edit profile"` button text is absent and `accessibilityLabel: 'Edit profile'` uses `icon: 'edit-2'`; `progressLedger.test.ts` adds `'O99'`, `201/224`, `10/10` / `10`, `P35-C-R7` status, and `CR-191` test.
+  - Reason: `P35-C-R7` replaces the Settings `Edit profile` button with a top-right card edit icon (`CR-191`, `#632`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P20-AB / CR-190 verification — Transactions header conditional link icon (2026-11-28)
+
+- **Implementation:** Replaced `menuPlacement="leading"` and `menu={[{ label: 'Link missing transactions', ... }]}` in `app/(tabs)/transactions.tsx` with conditional `{ icon: 'link', label: 'Link missing transactions', onPress: () => router.push('/link-missing') }` in `rightActions` when `unlinkedCount > 0` (hidden otherwise); updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O98` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`TransactionsScreen.test.tsx`, `RouteRenderSmoke.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `TransactionsScreen.test.tsx` asserted `Link missing transactions` was present when `unlinkedCount === 0`; `RouteRenderSmoke.test.tsx` asserted Transactions header started with `['More options', 'Filter']`; `progressLedger.test.ts` `expectedIds` ended at `O97`, `Overall progress` allowed `199/222`, and `P20` expected `52/52` / `52`.
+  - Replacement: `TransactionsScreen.test.tsx` asserts `Link missing transactions` is absent when `unlinkedCount === 0` (and opens `/link-missing` when `unlinkedCount > 0`); `RouteRenderSmoke.test.tsx` asserts Transactions header excludes `'More options'` and starts with `['Filter', 'Add transaction']`; `progressLedger.test.ts` adds `'O98'`, `200/223`, `53/53` / `53`, and `P20-AB` test.
+  - Reason: `P20-AB` replaces the Transactions missing-link three-dot menu with a conditional header link icon (`CR-190`, `#629`).
+- Ordered six gates: all run with actual exit codes recorded.
