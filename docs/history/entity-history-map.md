@@ -17,6 +17,7 @@
 | `d36103e` | P20-S-R1-R1 | P20 (budget) | No | feat(forms): standardize dropdowns and input titles |
 | `99bf9a3` | P20-A-R4 | P20 | No | test(P20-A-R4): cover investment clearing and labels |
 | `1422eba` | P20-A-R4 | P20 | No | fix(P20-A-R4): correct one-time investment clearing |
+| `bfa6284` | P20-A-R4 | P20 | Yes (documentation) | docs(P20-A-R4): record fix evidence and O110 |
 | `a2fa24f` | P43-A | P43 (lifecycle setup) | No | cleanup: remove P27-A Cleanup Audit Report |
 | `5cb4957` | CR-108 | documentation | Yes (documentation) | Merge pull request #109 from sahilsheikh-dev/phase/41-types-frequency-completion |
 | `9ab6e79` | CR-108 | documentation | Yes (documentation) | Merge pull request #101 from sahilsheikh-dev/task/P41-B-once-only-frequency |
@@ -559,12 +560,13 @@
 | #687 | P20-AA-R1 |
 | #688 | P29-U-R2 |
 | #689 | P29-O1-R3 |
+| #690 | P20-A-R4 |
 
 ### Review notes for previously map-only PRs
 
-The 2026-12-01 remote snapshot records PRs #686–#689 as open/unmerged; their
-heads and reserved device checks O106–O109 are reconciled in the current
-`DOCS-REMOTE-SYNC-2026-12-01` ledger entry. These mappings identify their
+The 2026-12-02 remote snapshot records PRs #686–#690 as open/unmerged; their
+heads and reserved device checks O106–O110 are reconciled in the current
+`DOCS-REMOTE-SYNC-2026-12-02` ledger entry. These mappings identify their
 owning tasks and do not imply merge evidence.
 
 The remote snapshot resolves the eight entries previously lacking a matching

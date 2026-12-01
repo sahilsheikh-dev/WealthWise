@@ -4,7 +4,7 @@
 
 ## P20-A-R4 One-time investment clearing and type-specific pending labels (In progress; CR-210; #677; device check O110 Not run)
 
-- Subtask P20-A-R4 (2026-12-01): Attribute one-time manual-holding actuals to the intended Budget item without duplicate rows; use type-specific pending labels across screens. Commits `99bf9a3` (test-first), `1422eba` (fix). Focused tests: 6 suites / 315 passed. Standard Gate 1 exit 1 (local reports absent); `CI=true` coverage rerun exit 0; Gates 2–6 exit 0. PR integration and device check `O110` remain pending. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and affected code; related P20-A/#677; reason: revise completed P20-A clearing/status behavior. Schema v24.
+- Subtask P20-A-R4 (2026-12-01): Attribute one-time manual-holding actuals to the intended Budget item without duplicate rows; use type-specific pending labels across screens. Commits `99bf9a3` (test-first), `1422eba` (fix). Focused tests: 6 suites / 315 passed. Standard Gate 1 exit 1 (local reports absent); `CI=true` coverage rerun exit 0; Gates 2–6 exit 0. Task PR #690 is open/unmerged; device check `O110` remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and affected code; related P20-A/#677; reason: revise completed P20-A clearing/status behavior. Schema v24.
 
 ## P44-C-R1 Spending Heat Map All metric, equal-width ordering, Month/Year jump + Today, and readable subtitle (Done; CR-209; #673; device check O105 Not run)
 

@@ -338,6 +338,7 @@ describe('permanent progress ledger', () => {
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
     const reconciliation = ledger.split('### DOCS-REMOTE-SYNC-2026-12-01')[1]?.split('### Owner-run actions log')[0] ?? '';
+    const latestReconciliation = ledger.split('### DOCS-REMOTE-SYNC-2026-12-02')[1]?.split('### DOCS-REMOTE-SYNC-2026-12-01')[0] ?? '';
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
@@ -365,6 +366,9 @@ describe('permanent progress ledger', () => {
       expect(reconciliation).toContain(deviceCheck);
       expect(historyMap).toContain(`| #${pr} |`);
     }
+    expect(latestReconciliation).toContain('PR #690 Open/Unmerged');
+    expect(latestReconciliation).toContain('bfa62846a5f6d8fe543948fa99144d8edb9203fd');
+    expect(historyMap).toContain('| #690 | P20-A-R4 |');
   });
 
   it('records completed P20-U-R1 findings and fix evidence', () => {
