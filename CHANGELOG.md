@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Asset cards now clearly separate the gain/loss amount from the signed
+  absolute-return percentage, which is hidden when unavailable.
+
 ## [1.1.0] - TBD
 
 - Budget plans recurring income only in its due months. Other recurring

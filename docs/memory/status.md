@@ -1,6 +1,12 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-23 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
 
 # Status
+- **P29-U-R2 / CR-212 (2026-12-01) — Asset-card gain presentation.**
+  Manual asset cards now separate the currency gain/loss amount from the
+  signed absolute-return percentage and omit percentages when unavailable.
+  Portfolio calculations, plan cards, Cash/Bank display, and persisted data
+  are unchanged. Focused domain and Assets route regressions pass; all six
+  gates and PR integration remain pending. Device check O108 is `Not run`.
 - **P29-U-R1 / CR-147 (2026-11-23) — Dynamic asset valuation inputs and calculations, and owner-reported O80 Pass.**
   Implemented dynamic asset valuation inputs and calculations depending on the selected valuation type
   across both recurring and one-time assets in `app/investment-form.tsx` and `app/holding-valuation-form.tsx`:

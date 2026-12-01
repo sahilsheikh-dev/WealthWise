@@ -74,7 +74,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress ████████░░ 80% (167/209)
+Overall progress ████████░░ 80% (167/210)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -101,7 +101,7 @@ P23         ██████████ 100% (4/4)
 P24         ██████████ 100% (1/1)
 P25         ██████████ 100% (6/6)
 P26         ██████████ 100% (1/1)
-P29         ██████████ 100% (43/43)
+P29         ██████████ 98% (43/44)
 P30         ██████████ 100% (3/3)
 P31         ░░░░░░░░░░ 0% (0/4)
 P33         ░░░░░░░░░░ 0% (0/3)
@@ -278,7 +278,7 @@ P44         ░░░░░░░░░░ 0% (0/4)
 | P29-R | — | Done | The local schema-v13 backup passed through the real v13-to-v18 backup import pipeline; anonymized pre/post comparisons found no differences in holding, goal, net-worth, liability, pending-due or reminder outputs. The backup remains outside the repository. | 2026-11-05 |
 | P29-S | — | Done | Removed the uncalled v18-to-v19 converter, unused v19 validation/types and test-only ledger prototype; preserved P29-O1, schema v18 and migration compatibility. Six ordered gates pass with coverage thresholds met. | 2026-11-05 |
 | P29-T | — | Done | Backdated/on-snapshot deposits and withdrawals now adjust manual and plan stored values within the same write; linked transaction Undo and downstream selectors are covered at store level. No schema change. | 2026-11-05 |
-| P29-U | — | Done; Revised by P29-U-R1 | Additive schema-v19 valuation methods, value/price confirmation, shared configured values and default-off monthly update reminders. Unconfigured holdings preserve legacy amounts; focused tests and all six ordered gates pass. | 2026-11-05 |
+| P29-U | — | Done; Revised by P29-U-R1 and P29-U-R2 | Additive schema-v19 valuation methods, value/price confirmation, shared configured values and default-off monthly update reminders. Unconfigured holdings preserve legacy amounts; focused tests and all six ordered gates pass. | 2026-11-05 |
 | P29-V | — | Done | SQLite migration verifies read-back bytes before removing legacy data and retains legacy fallback on SQLite failures. Date validation accepts records from 1900; stress tiers are 50/100/126 years plus dense 200-year record counts within the window. Backup export refuses data that would not round-trip or exceeds the 5,000,000-character import limit. Six ordered gates pass. | 2026-11-05 |
 | P29-W | — | Done; Revised by P29-W-R1 and P29-W-R2 | Report-only inventory committed first; recurring-liability foreclosure now records an optional closure state, linked payment and separate excess charge, suppresses later dues, supports note-only edits and one-step Undo. Schema v20 is additive; native-device checks remain open. | 2026-11-05 |
 | P29-W-R1 | — | Done | Recurring liability Entries show completed/pending EMI counts and collapsed Paid EMIs, with route coverage proving pending rows stop at the final EMI date at font scales 1.0, 1.3 and 2.0. No schema change. | 2026-11-08 |
@@ -292,6 +292,7 @@ P44         ░░░░░░░░░░ 0% (0/4)
 | P29-AB-R2 | — | Done; Revised by P29-AB-R2-R1 | Budget hides non-due recurring income from planned/due rows and totals, retaining it only in the collapsed editable Recurring income group. Route coverage spans 12 months and font scales 1.0, 1.3 and 2.0. | 2026-11-08 |
 | P29-AB-R2-R1 | — | Done | Make the recurrence-route diagnostic safe when monthBudgets is absent; Gate 2 type-checks the route test. | 2026-11-08 |
 | P29-U-R1 | — | Done | Dynamic asset valuation inputs and calculations depending on selected valuation type (manual value input, interest-based rate calculation with compounding and maturity, unit-based 2-way auto-calculation between units, unit price, and purchase amount, balance-based current balance calculation) across recurring and one-time assets; type-specific valuation update route; unitCount support on holding valuation; regression tests pass; physical-device check O81 added (Not run). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, valuation.ts, holding-valuation-form.tsx, investment-form.tsx; related P29-U, P8, P29-S; reason: adjusts valuation method mechanics and dynamic form inputs established by completed subtask P29-U. | 2026-11-23 |
+| P29-U-R2 | — | In progress | Asset cards clearly separate the gain/loss amount from the signed absolute-return percentage and omit percentages when unavailable; portfolio calculations are unchanged; focused tests pass and physical-device check O108 is Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, instrumentCard.ts, instrumentCard.test.ts, and RouteRenderSmoke.test.tsx; related P29-U and P29-U-R1; reason: corrects the asset-card presentation of valuation metrics established by completed subtask P29-U. | 2026-12-01 |
 | P30-A | — | Done | Real-store action persistence/hydration and eight screen refresh checks pass; three SQLite fallback/restart tests reproduce stale-value restoration. Source scan finds no module-level Map caches; the prior-state mutation harness passes. | 2026-11-08 |
 | P30-B | — | Done | Durable legacy authority markers win over stale SQLite after failed writes, read-back mismatch and fallback; deletion tombstones prevent removed values returning. Restart regressions now pass, and a mounted banner test verifies persistence failures are visible. | 2026-11-08 |
 | P30-C | — | Done | TypeScript source scan guards hook closure inputs, explicit memo dependencies and module-level Map caches; a dev-only diagnostic reports hydration source and last-write verification. | 2026-11-08 |
@@ -3396,6 +3397,8 @@ View notes with `git log --notes=phases --oneline`; view tags with `git tag -n`.
 | P15-SEED | Seed backup tool prompt/work. | No corresponding prompt, output, or commit was found in available Git history or export files; scope and outcome are unknown. | Unknown; none identified. | Unknown |
 | P15-LEDGER | Merge both exports and local checkpoints, audit form labels/save widths, remove prompt archive and test ledger invariants. | Current repository already contained the earlier P15-LEDGER removal; recovery commit found as `5aeefb9`. Current form audit found CR-3; no application code changed. | This commit. | Verbatim current request |
 
+| P29-U-R2 | — | In progress | Asset cards clearly separate the gain/loss amount and signed absolute-return percentage, hide unavailable percentages, and preserve portfolio calculations. Focused tests pass; check O108 is Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, and affected asset-card code/tests; related P29-U and P29-U-R1; reason: corrects the asset-card presentation of valuation metrics established by completed subtask P29-U. | 2026-12-01 |
+
 ## 6. Prompt and session log
 
 Prompt text is not duplicated here. RECOVERY is the last Git commit with the
@@ -3765,6 +3768,10 @@ verification.
 | P28-F-R6-R3-R1 | qa-and-release | P28-F-R6-R3 | complete | 2026-11-11 | Record the verified P28-F-R6-R3 task-to-phase and phase-to-develop PR integrations. | Done; task PR #138 merged into `qa-and-release` (historical branch name: `phase/28-qa-and-release`) at `6f5b1cb`; phase PR #139 merged into `develop` at `fd7ba55`. The task's owner-reported Pass evidence is present in the integrated develop tree. | Test-first commit `1220b8a`; docs/test follow-up commit and PR chain recorded with this integration. | Old assertion: the ledger and memory said the phase-to-develop merge was pending. New assertion: task PR #138 and phase PR #139 are recorded as merged with their verified merge SHAs. Reason: reconcile status with GitHub integration evidence. | current request |
 | P28-F-R7 | qa-and-release | P28-F-R6 | complete | 2026-11-22 | Prepare and publish owner-approved v1.3.0 minor release candidate: bump app and package manifests to 1.3.0, publish v1.3.0 release notes with 8 owner-supplied screenshots, align device-test checklist and build configuration, and verify all six gates. | Done; candidate integrated via PR #211 (afeb987); release/v1.3.0 created; EAS build c2ec9414-ae63-44cc-b34a-0f67f6cb51cb (profile android-apk, versionCode 4) verified and uploaded to GitHub draft; build records integrated via PR #213 (58d9a26); README.md, release notes, release history, and release rules aligned for v1.3.0; release/v1.3.0 merged to main via PR #216 (341dbcb); tag v1.3.0 created; GitHub Release v1.3.0 published as Latest by sahilsheikh-dev; post-publication sync PR #217 (97c6d02) merged to develop. | Task branch task/P28-F-R7-align-v1.3.0-readme-screenshots-details; phase branch qa-and-release (historical branch name: phase/28-qa-and-release). | Old: app version 1.2.0, schema 24 unreleased. New: app version 1.3.0, published v1.3.0 release notes with 8 owner-supplied screenshots. Reason: prepare verified v1.3.0 candidate for release. | current request |
 
+| CR-212 | P29 | P29-U-R2 | current | 2026-12-01 | Fix asset-card formatting so gain/loss amounts and signed absolute-return percentages are distinct and correctly labeled; hide unsupported percentages without changing portfolio calculations. | In progress; added positive, negative, zero, null-percentage, and exact accessibility-label regressions; focused tests pass. O108 added as Not run. Full gates, PR integration, and physical-device verification remain pending. | Test-first commit `462e48e`; implementation and records commit pending; task branch `task/P29-U-R2-asset-gain-format`, phase branch `phase/29-income-recurrence`; issue #681. | Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, its tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects asset-card presentation of valuation metrics established by completed subtask P29-U. | current request |
+
+| P29-U-R2 | P29 | P29-U | current | 2026-12-01 | Fix manual asset-card display so the gain/loss amount and signed absolute-return percentage are distinctly and accessibly labeled; hide null percentages without changing calculations. | In progress; positive, negative, zero, null-percentage, and screen accessibility regressions pass. Device check O108 is Not run; full gates and PR integration are pending. | Test-first commit `462e48e`; implementation and records commit pending. | Old: annualized or generic return text was concatenated with the currency amount. New: manual non-cash cards use the absolute signed percentage from `PortfolioRow.gainPct`, omit it when null, and keep portfolio calculations unchanged. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects asset-card presentation established by completed P29-U. | current request |
+
 ## 7. Change-request register
 
 | ID | Request | Status | Owner / evidence |
@@ -3923,6 +3930,8 @@ verification.
 | CR-140 | Record owner-reported physical-device validation Pass for O77 | Check O77 marked Pass in Next release device checks table after owner physical device validation on realme Narzo 60 Pro 5g (Android 15 Vanilla Ice Cream, tester sahilsheikh-dev, 2026-11-23); ledger and memory updated; all six gates pass with exit 0. | Commits on task/docs-device-checks-pass-o77, merged into documentation and develop via PRs. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, device checklist and tests; related documentation lifecycle; reason: recording owner-reported physical-device validation is ongoing documentation work. | 2026-11-23 |
 | CR-146 | Implement persistent sorting preferences across screens and sections | Done; in-memory cache and writeQueue serialization added to createMetaStore in src/data/metaStore.ts to ensure atomic sort preferences and eliminate mount delay; useSort subscribed to metaStore updates for real-time sync across mounted hooks; sort preferences persist independently per screen/section across navigation and app restarts; filter states remain completely separate and unaffected; physical-device check O80 added in Not run status; O78 and O79 marked Pass based on owner report. | Commits on task/P17-C-R1-persistent-sorting-preferences, merged into phase/17-cash-flow-budgets-sorting and develop via PRs. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and sorting code; related P17-C; reason: revise completed sorting preferences in Phase P17 to ensure reliable persistence across all screens and sections. | 2026-11-23 |
 | CR-147 | Implement P29-U-R1 dynamic asset valuation forms and calculations, and record owner-reported O80 Pass | Done; valuation forms in investment-form.tsx and holding-valuation-form.tsx dynamically render type-dependent inputs for manual, accrual, unitsPrice, and balance; unit-based 2-way auto-calculation between units, unit price, and purchase amount; type-specific update route; schema v24 preserved; regression tests in valuation.test.ts, schemas.test.ts, HoldingValuationDynamic.test.tsx, and RouteRenderSmoke.test.tsx pass. Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed). Physical-device check O81 added in Not run status; O80 marked Pass based on owner report. | Commits on task/P29-U-R1-dynamic-asset-valuation, merged into phase/29-income-recurrence and develop via PRs. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, valuation.ts, holding-valuation-form.tsx, investment-form.tsx; related P29-U, P8, P29-S; reason: adjusts valuation method mechanics and dynamic form inputs established by completed subtask P29-U. | 2026-11-23 |
+| CR-212 | Fix P29-U-R2 asset-card gain formatting and correctly label absolute-return percentages | In progress; `instrumentCard.ts` now formats signed `PortfolioRow.gainPct` separately from the absolute currency gain/loss, hides null percentages, and leaves plan/cash-bank display and portfolio calculations intact. Positive, negative, zero, unsupported, and exact accessibility-label regressions pass. O108 added (Not run); all six gates, task/phase PR integration, and physical-device verification remain pending. | Test-first commit `462e48e`; implementation/records commit pending; task branch `task/P29-U-R2-asset-gain-format`; issue #681. | Old: manual asset cards appended annualized/XIRR or unlabelled absolute-return text directly after the currency amount, making values ambiguous and not reliably presenting the absolute percentage. New: non-cash manual cards show a labeled signed absolute-return percentage separated from gain/loss amount; null percentages are omitted. No calculations, schema, or backup data changed. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, its tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects asset-card presentation of valuation metrics established by completed subtask P29-U. | 2026-12-01 |
+
 ## 8. Known issues and risks
 
 On 2026-10-15 the user confirmed that every item previously marked user-reported, unverified is done, available in the app and working. Items that were never labelled that way keep their own device-check lists.
@@ -4172,7 +4181,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
    [P15-L]; P25-C release blockers and shared AI memory (Done).
 8. **P26 — Accessibility, performance and final gates** (Done)
    [P15-M]; physical-device checks remain open.
-9. **P29 — Product delivery** (43/43 closed; 43 Done): P29-O-R1 closes the
+9. **P29 — Product delivery** (43/44 closed; 43 Done): P29-O-R1 closes the
     cancelled ledger-migration scope; P29-O1-R1 and P29-W-R1 add schedule
     counts, collapsed paid entries and maturity/final-EMI caps; P29-AB-R2
     removes non-due recurring income from planned/due rows and totals while
@@ -4180,7 +4189,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
     confirmation call with a scalable centered selection dialog; P29-U-R1 — Dynamic asset valuation inputs and calculations
     (Done; CR-147): implements type-dependent dynamic valuation inputs and calculations
     (manual value input, interest-based rate calculation with compounding and maturity, unit-based 2-way auto-calculation between units, unit price, and purchase amount,
-    balance-based current balance calculation) across recurring and one-time assets; type-specific valuation update route; schema v24 preserved; physical-device check O81 added (Not run) under Rule 2.
+    balance-based current balance calculation) across recurring and one-time assets; type-specific valuation update route; schema v24 preserved; physical-device check O81 added (Not run) under Rule 2. P29-U-R2 (In progress; CR-212) fixes asset-card gain presentation without changing calculations; O108 is Not run.
 10. **P30 — Release 2 stabilization** (Done; physical-device re-test
     pending):
     - P30-A — Failing persistence/restart tests and mounted-screen refresh
@@ -4476,6 +4485,15 @@ work remain in their original phase and use `<ID>-R<n>` (for example,
 An item is `Done` only when its named source and test evidence are available.
 Paths below are repository-relative. Baseline results are not completion
 evidence for the fixes.
+
+### 2026-12-01 — P29-U-R2 asset-card gain presentation (CR-212)
+
+- Manual asset cards now show the signed gain/loss currency amount separately from `PortfolioRow.gainPct`, labeled as the absolute return and formatted to one decimal place. Positive percentages receive an explicit `+`; negative and zero signs remain clear. A null percentage is omitted. Cash/bank and plan-card presentation and all portfolio calculations remain unchanged.
+- Added domain regressions for positive, negative, zero, and null percentages, plus an Assets-screen accessibility-label regression.
+- Test-first reproduction: `npm test -- --runInBand --runTestsByPath src/domain/__tests__/instrumentCard.test.ts -t 'separates signed absolute gain amounts'` failed before implementation because the old card returned the unrelated absolute-return summary (`23.1% absolute`) instead of `PortfolioRow.gainPct`.
+- Focused verification: `npm test -- --runInBand --runTestsByPath src/domain/__tests__/instrumentCard.test.ts src/components/__tests__/RouteRenderSmoke.test.tsx -t 'separates signed absolute gain amounts|renders ledger-based asset totals and Cash/Bank details'` passed (2 suites; 3 selected tests).
+- Updated the ledger assertion from recognizing only the P29-U-R1 revision to recognizing the new sequential P29-U-R2 revision; the assertion remains strict about the exact revision chain. Added check O108 as `Not run`.
+- Gates 1–6 have not yet been run; they remain pending in the required order. Physical-device check O108 remains unverified.
 
 ### 2026-11-22 — P20-Y Budget payment date, multi-asset budget links, and limited expense categories
 
@@ -10357,6 +10375,15 @@ invented accrual span. The current model also has no opening-unit price; an
 opening amount is valued at the latest price until the owner records priced
 entries. No live prices are fetched. Plan `ratePct` supplies its accrual rate.
 
+#### DEC-P29U-R2-GAIN-PRESENTATION
+
+For non-cash manual asset cards, present the currency gain/loss amount and
+`PortfolioRow.gainPct` as distinct values. Label the percentage `Absolute
+return`, preserve its sign, and omit it when null. Do not substitute XIRR/CAGR
+or a generic “No return yet” message for this absolute percentage. This is a
+display-only choice: portfolio calculations, plan-card summaries, persisted
+records, and backup compatibility remain unchanged.
+
 #### Before/after compatibility evidence
 
 The prior v18 manual formula was reimplemented in the test and compared with
@@ -12960,7 +12987,7 @@ are guarded by `progressLedger.test.ts`.
 | P26 | `phase/26-accessibility-and-performance` | `phase-26-complete` | `643ef5bbb5b8481332d1416754d71b0647431f2f` | 1 |
 | P27 | Empty (reserved); `cleanup` (historical branch name: `phase/27-cleanup`) | `phase-27-complete` | `a2fa24f930da15c49f779577eb749b33f11a7059` | 0 |
 | P28 | Empty (reserved); `qa-and-release` (historical branch name: `phase/28-qa-and-release`) | `phase-28-complete` | `421e53f974b72f6869a725d39fd1a8dfd95baa99` | 0 |
-| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 43 |
+| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 44 |
 | P30 | `phase/30-release-2-stabilization` | `phase-30-complete` | `a258579c4b580d6f3a157b8d13de53334aa8d34d` | 3 |
 | P32 | Empty (reserved) | — | — | 0 |
 | P41 | `phase/41-types-frequency-completion` | — | — | 5 |
