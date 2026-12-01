@@ -4571,6 +4571,9 @@ describe('route render smoke audit', () => {
       })).toBeDefined();
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
+      expect(fixedCard.findByProps({
+        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+      })).toBeDefined();
       expect(fixedCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
       expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
       expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(1);
