@@ -165,6 +165,26 @@ function budgetCategoryForTransaction(transaction: Transaction, customCategories
     : transaction.category;
 }
 
+function oneTimeManualHoldingCategory(
+  data: AppData,
+  transaction: Transaction,
+  items: readonly BudgetItem[],
+): string | undefined {
+  const source = transaction.source;
+  if (transaction.type !== 'invest' || source?.kind !== 'holding-entry') return undefined;
+  const holding = data.holdings.find((item) => item.id === source.parentId);
+  if (holding?.kind !== 'manual') return undefined;
+  const linkedItems = items.filter((item) =>
+    item.holdingId === holding.id && item.frequency === 'once');
+  const categories = new Set(linkedItems.map((item) => item.name));
+  if (categories.size === 0) return undefined;
+  const entry = holding.logs.find((item) => item.id === source.entryId);
+  if (entry?.kind !== 'Deposit') return undefined;
+  if (categories.size === 1) return linkedItems[0]?.name;
+  return [entry.note, transaction.note, transaction.category]
+    .find((candidate) => categories.has(candidate));
+}
+
 export function customBudgetCategories(data: AppData): ReadonlySet<string> {
   return new Set([
     ...(data.budgetPlan?.items.map((item) => item.name) ?? []),
@@ -1954,10 +1974,19 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     });
   }
 
+  const matchedEntryIds = new Set<string>();
+  const budgetItems = [
+    ...(data.budgetPlan?.items ?? []),
+    ...(data.monthBudgets?.flatMap((snapshot) => snapshot.items) ?? []),
+  ];
   const actualByCategory = new Map<string, number>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'expense' && transaction.type !== 'invest') continue;
-    const category = budgetCategoryForTransaction(transaction, customCategories);
+    const linkedCategory = oneTimeManualHoldingCategory(data, transaction, budgetItems);
+    if (linkedCategory && transaction.source?.kind === 'holding-entry') {
+      matchedEntryIds.add(transaction.source.entryId);
+    }
+    const category = linkedCategory ?? budgetCategoryForTransaction(transaction, customCategories);
     actualByCategory.set(
       category,
       normalizeMoney((actualByCategory.get(category) ?? 0) + transaction.amount),
@@ -1965,7 +1994,6 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   }
 
   const linkedRows = linkedRecurringForMonth(data, month, monthEndDate(month), scheduleCache);
-  const matchedEntryIds = new Set<string>();
   const linkedPlannedByCategory = new Map<string, number>();
   const linkedActualByCategory = new Map<string, number>();
   for (const row of linkedRows) {
