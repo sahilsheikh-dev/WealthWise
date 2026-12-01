@@ -327,7 +327,7 @@ export default function TransactionsScreen() {
                 router.setParams({ month: currentMonth });
               }}
               style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText weight="semibold">Today</AppText>
+              <Feather name="calendar" size={18} color={colors.text2} />
             </Pressable>
           ) : null}
         </View>
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 100 },
   monthRow: { minHeight: 48, marginHorizontal: 20, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
-  todayButton: { minWidth: 44, height: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   monthLabel: { fontSize: 14 },
   monthAdjustable: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   monthPickerTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4 },

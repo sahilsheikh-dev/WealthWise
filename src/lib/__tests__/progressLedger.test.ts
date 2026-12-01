@@ -2989,12 +2989,17 @@ describe('permanent progress ledger', () => {
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
 
     const p20aa = dashboard.split('\n').find((line) => line.startsWith('| P20-AA |'));
-    expect(p20aa).toContain('| Done |');
+    const p20aaRevision = dashboard.split('\n').find((line) => line.startsWith('| P20-AA-R1 |'));
+    expect(p20aa).toContain('Done; Revised by P20-AA-R1');
+    expect(p20aaRevision).toContain('| In Progress |');
     expect(p20aa).toMatch(/Placement:\s+rule 4/);
-    expect(dashboard).toMatch(/P20\s+██████████ 100% \((?:52\/52|53\/53)\)/);
+    expect(dashboard).toMatch(/P20\s+██████████ 100% \(54\/54\)/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-185 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-185 |'))).toHaveLength(1);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-211 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-211 |'))).toHaveLength(1);
     expect(checklist).toContain('| O91 |');
+    expect(checklist).toContain('| O107 |');
   });
 
   it('records P35-C-R3 direct draft modal review and compliant source-app picker under CR-186', () => {

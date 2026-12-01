@@ -440,7 +440,7 @@ export default function BudgetScreen() {
                   router.replace({ pathname: '/(tabs)/budget', params: { month: currentMonth } });
                 }}
                 style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <AppText weight="semibold">Today</AppText>
+                <Feather name="calendar" size={18} color={colors.text2} />
               </Pressable>
             ) : null}
           </View>
@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
   filterPanel: { marginBottom: 8 },
   monthHeader: { marginHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 42 },
   monthSelectorButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 },
-  todayButton: { minWidth: 44, minHeight: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   disabled: { opacity: 0.45 },
   cardTitle: { marginBottom: 8 },
   screenCard: { marginTop: 0 },

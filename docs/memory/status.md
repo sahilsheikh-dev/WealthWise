@@ -1,6 +1,8 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
 
 # Status
+- **P20-AA-R1 / CR-211 (2026-12-01) — Return Transactions and Budget to current month with calendar icons (`#679`).**
+  Replaced visible Today labels with accessible calendar icons while preserving current-month return behavior, Month/Year selection, and previous/next navigation. Route regressions pass. Added `O107` (`Not run`) with owner-confirmed metadata. Work is on `task/P20-AA-R1-calendar-current-month`; test-first commit `08607c0` is present, with implementation commit, full gates, and integration evidence pending. Schema remains version 24.
 - **P20-AB / CR-190 (2026-11-28) — Replace Transactions missing-link three-dot menu with conditional link icon.**
   Replaced `menuPlacement="leading"` and `menu={[{ label: 'Link missing transactions', ... }]}` on `AppHeader` in `app/(tabs)/transactions.tsx` with a conditional `link` action in `rightActions` opening `/link-missing` only while `unlinkedCount > 0` (hidden otherwise). Updated `TransactionsScreen.test.tsx`, `RouteRenderSmoke.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O98` (`Not run`). Issue `#629`. Schema remains version 24.
 - **P35-C-R6 / CR-190 (2026-11-28) — Inline Profile in Settings, remove Data & developer actions title, and move Pending review drafts to Transactions.**

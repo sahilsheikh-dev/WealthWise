@@ -1,6 +1,10 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
 
 # Open items
+
+## P20-AA-R1 Transactions and Budget current-month calendar actions (In Progress; CR-211; #679; device check O107 Not run)
+
+- Subtask P20-AA-R1 (CR-211, 2026-12-01): Replace visible Today text with an accessible calendar icon on Transactions and Budget, returning to the current month while preserving Month/Year selection and previous/next navigation. Route regressions pass. Test-first commit `08607c0` is on `task/P20-AA-R1-calendar-current-month`; implementation commit, six gates, and phase/develop integration remain pending. Device check O107 remains Not run. Schema remains version 24.
 
 ## P20-AB Transactions header missing-link icon (Done; CR-190; #629; device check O98 Not run)
 

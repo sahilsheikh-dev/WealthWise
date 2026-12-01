@@ -12,7 +12,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | 2026-11-28 |
+| Date | 2026-12-01 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -33,6 +33,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O96 | Verify bottom tab order on a physical device: confirm bottom tabs render in the order **Home, Goals, Budget, Transactions**, tapping each tab opens the corresponding screen with active state highlighted, and navigation state is preserved across tab switches. | Pass | P26-A-R1; owner-reported physical-device verification, 2026-11-28 (realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev). |
 | O97 | Verify Settings profile & Transactions pending drafts on a physical device: in Settings confirm `Data & developer actions` title is removed, `Profile` no longer appears in the menu list, user name and monthly income display above Transaction detection with inline editing preserving existing data; on Android Transactions confirm `Pending review drafts` supports `Review & add`, Save/Dismiss, and confirmed `Discard`. | Not run | P35-C-R6; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-11-28. |
 | O98 | Verify Transactions missing-link header icon on a physical device: when at least one unlinked holding/liability entry exists, confirm the Transactions header shows a `link` icon (instead of a three-dot menu) that opens `/link-missing`; when zero missing-link entries exist, confirm the `link` icon is hidden. | Not run | P20-AB; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-11-28. |
+| O107 | Verify Transactions and Budget return to the current month using the calendar icon: navigate away from the current month, confirm the icon has an accessible "Go to current month" label and no visible Today text, activate it, and verify both screens return to the current month while Month/Year selection and previous/next navigation remain available. | Not run | P20-AA-R1; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-01. |
 
 ## v1.0.0 device checks
 
