@@ -15,6 +15,8 @@
 | `e5808c4` | CR-118 | documentation | Yes (documentation) | chore(docs): sync documentation with develop |
 | `fc50970` | CR-118 | documentation | No | test(docs): assert owner-run action tracking rule |
 | `d36103e` | P20-S-R1-R1 | P20 (budget) | No | feat(forms): standardize dropdowns and input titles |
+| `99bf9a3` | P20-A-R4 | P20 | No | test(P20-A-R4): cover investment clearing and labels |
+| `1422eba` | P20-A-R4 | P20 | No | fix(P20-A-R4): correct one-time investment clearing |
 | `a2fa24f` | P43-A | P43 (lifecycle setup) | No | cleanup: remove P27-A Cleanup Audit Report |
 | `5cb4957` | CR-108 | documentation | Yes (documentation) | Merge pull request #109 from sahilsheikh-dev/phase/41-types-frequency-completion |
 | `9ab6e79` | CR-108 | documentation | Yes (documentation) | Merge pull request #101 from sahilsheikh-dev/task/P41-B-once-only-frequency |
@@ -553,8 +555,17 @@
 | #181 | P20 |
 | #182 | P20-W |
 | #183 | P20 |
+| #686 | P45-C-R1 |
+| #687 | P20-AA-R1 |
+| #688 | P29-U-R2 |
+| #689 | P29-O1-R3 |
 
 ### Review notes for previously map-only PRs
+
+The 2026-12-01 remote snapshot records PRs #686–#689 as open/unmerged; their
+heads and reserved device checks O106–O109 are reconciled in the current
+`DOCS-REMOTE-SYNC-2026-12-01` ledger entry. These mappings identify their
+owning tasks and do not imply merge evidence.
 
 The remote snapshot resolves the eight entries previously lacking a matching
 PR-numbered local merge subject. Each is `MERGED` with a GitHub merge commit
