@@ -1948,6 +1948,44 @@ describe('budget plans and monthly views', () => {
       expect(after.transactions).toEqual(transactions);
     });
 
+    it('creates only the missing monthly budget when adding income during first setup', () => {
+      const priorMonth = monthBudgetFromLines('2026-02', [{ category: 'Food', planned: 250 }], {
+        incomes: [{ id: 'existing-income', name: 'Existing', category: 'Salary', amount: 2_500 }],
+      });
+      const before = { ...emptyAppData(today), monthBudgets: [priorMonth] };
+      const added = addIncomeItem(before, '2026-03', {
+        id: 'setup-income',
+        name: 'Salary',
+        category: 'Salary',
+        amount: 5_000,
+      }, 'following', today);
+
+      expect(added.monthBudgets).toHaveLength(2);
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-03')).toMatchObject({
+        month: '2026-03',
+        source: 'custom',
+        incomes: [{ id: 'setup-income', name: 'Salary', category: 'Salary', amount: 5_000 }],
+        items: [],
+      });
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-03')?.sections)
+        .toEqual(expect.arrayContaining([
+          expect.objectContaining({ id: 'income', system: 'income' }),
+        ]));
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-02')).toEqual(priorMonth);
+      expect(added.transactions).toBe(before.transactions);
+      expect(added.goals).toBe(before.goals);
+      expect(added.budgetPlan?.incomes).toEqual(
+        added.monthBudgets?.find((budget) => budget.month === '2026-03')?.incomes,
+      );
+      expect(() => addIncomeItem(added, '2026-03', {
+        id: 'setup-income',
+        name: 'Salary',
+        category: 'Salary',
+        amount: 5_000,
+      }, 'following', today)).toThrow('Income item IDs must be unique');
+      expect(added.monthBudgets).toHaveLength(2);
+    });
+
     it.each<BudgetItemScope>(['month', 'following'])('edits income details and category for %s scope', (scope) => {
       const before = fixture('2026-03', false);
       const original = before.monthBudgets?.[0]?.incomes[0];
