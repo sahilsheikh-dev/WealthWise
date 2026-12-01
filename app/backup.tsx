@@ -5,9 +5,10 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppHeader } from '../src/components/AppHeader';
+import { SkeletonGroup } from '../src/components/Skeleton';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { createMetaStore, type BackupMeta } from '../src/data/metaStore';
@@ -313,10 +314,7 @@ export default function BackupScreen() {
           Approximate data size: {storageSummary(utf8ByteLength(JSON.stringify(data)))}
         </AppText>
         {busy ? (
-          <View accessibilityLiveRegion="polite" style={styles.busy}>
-            <ActivityIndicator color={colors.primary} />
-            <AppText style={[typography.meta, { color: colors.text2 }]}>{busyMessage}</AppText>
-          </View>
+          <SkeletonGroup testID="backup-busy-skeleton" label={busyMessage} message={busyMessage} />
         ) : null}
         <Button
           label={encryptExport ? 'Export encrypted backup' : 'Export plain backup'}

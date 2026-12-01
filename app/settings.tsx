@@ -6,12 +6,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { Alert, AppState, Pressable, StyleSheet, View } from 'react-native';
 import type { z } from 'zod';
 
-import { AmountText } from '../src/components/AmountText';
 import { AppHeader } from '../src/components/AppHeader';
 import { FieldTitle } from '../src/components/form/FieldTitle';
-import { MoneyField } from '../src/components/form/MoneyField';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { TextField } from '../src/components/form/TextField';
+import { IconButton } from '../src/components/IconButton';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
 import { useAppMenu } from '../src/components/useAppMenu';
 import { DEFAULT_TRANSACTION_DETECTION, type BackupMeta } from '../src/data/metaStore';
@@ -29,7 +28,7 @@ import { useTheme } from '../src/theme/useTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
-const profileSchema = makeProfileFormSchema();
+const profileSchema = makeProfileFormSchema().pick({ name: true });
 type ProfileInput = z.input<typeof profileSchema>;
 type ProfileOutput = z.output<typeof profileSchema>;
 
@@ -47,27 +46,25 @@ export default function SettingsScreen() {
     control,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ProfileInput, undefined, ProfileOutput>({
     resolver: zodResolver(profileSchema),
     mode: 'onTouched',
     reValidateMode: 'onChange',
     defaultValues: {
       name: profileSettings.name,
-      monthlySalary: profileSettings.monthlySalary === null ? '' : String(profileSettings.monthlySalary),
     },
   });
 
   const startProfileEdit = () => {
     reset({
       name: profileSettings.name,
-      monthlySalary: profileSettings.monthlySalary === null ? '' : String(profileSettings.monthlySalary),
     });
     setEditingProfile(true);
   };
 
   const saveProfile = (value: ProfileOutput) => {
-    actions.updateSettings({ name: value.name, monthlySalary: value.monthlySalary });
+    actions.updateSettings({ name: value.name, monthlySalary: profileSettings.monthlySalary });
     const error = useAppStore.getState().lastError;
     if (error) {
       void confirmAsync({ title: 'Could not save your profile', message: error, confirmLabel: 'OK' });
@@ -140,58 +137,33 @@ export default function SettingsScreen() {
       <View testID="settings-profile-card">
       <Card style={styles.sectionCard}>
         {editingProfile ? (
-          <View style={styles.profileForm}>
-            <Controller
-              control={control}
-              name="name"
-              render={({ field }) => (
-                <FieldTitle title="Name">
-                  <TextField
-                    label="Name"
-                    value={field.value}
-                    onChangeText={field.onChange}
-                    onBlur={field.onBlur}
-                    placeholder="What should we call you?"
-                    accessibilityLabel="Your name"
-                    maxLength={41}
-                    autoCapitalize="words"
-                    error={errors.name?.message}
-                  />
-                </FieldTitle>
-              )}
-            />
-            <Controller
-              control={control}
-              name="monthlySalary"
-              render={({ field }) => (
-                <FieldTitle title="Monthly take-home income">
-                  <MoneyField
-                    label="Monthly take-home income"
-                    value={field.value ?? ''}
-                    onChangeText={field.onChange}
-                    onBlur={field.onBlur}
-                    accessibilityLabel="Monthly take-home income"
-                    error={errors.monthlySalary?.message}
-                  />
-                </FieldTitle>
-              )}
-            />
-            <View style={styles.profileActions}>
-              <Button
-                label="Cancel"
-                variant="soft"
-                accessibilityLabel="Cancel profile edit"
-                onPress={() => setEditingProfile(false)}
-              />
-              <Button
-                label="Save"
-                icon="save"
-                variant="primary"
-                accessibilityLabel="Save profile"
-                disabled={isSubmitting}
-                onPress={() => void handleSubmit(saveProfile)()}
+          <View style={styles.profileSummary}>
+            <View style={styles.profileFields}>
+              <Controller
+                control={control}
+                name="name"
+                render={({ field }) => (
+                  <FieldTitle title="Name">
+                    <TextField
+                      label="Name"
+                      value={field.value}
+                      onChangeText={field.onChange}
+                      onBlur={field.onBlur}
+                      placeholder="What should we call you?"
+                      accessibilityLabel="Your name"
+                      maxLength={41}
+                      autoCapitalize="words"
+                      error={errors.name?.message}
+                    />
+                  </FieldTitle>
+                )}
               />
             </View>
+            <IconButton
+              icon="check"
+              label="Save profile"
+              onPress={() => void handleSubmit(saveProfile)()}
+            />
           </View>
         ) : (
           <View style={styles.profileSummary}>
@@ -202,28 +174,10 @@ export default function SettingsScreen() {
                   {profileSettings.name.trim() || 'Not set'}
                 </AppText>
               </View>
-              <View style={styles.profileField}>
-                <AppText style={[typography.meta, { color: colors.text3 }]}>Monthly income</AppText>
-                {profileSettings.monthlySalary !== null ? (
-                  <View testID="settings-profile-income">
-                    <AmountText
-                      value={profileSettings.monthlySalary}
-                      tier="tile"
-                      weight="semibold"
-                    />
-                  </View>
-                ) : (
-                  <AppText testID="settings-profile-income" weight="semibold" style={{ color: colors.text2 }}>
-                    Not set
-                  </AppText>
-                )}
-              </View>
             </View>
-            <Button
-              label="Edit profile"
+            <IconButton
               icon="edit-2"
-              variant="soft"
-              accessibilityLabel="Edit profile"
+              label="Edit profile"
               onPress={startProfileEdit}
             />
           </View>
@@ -345,11 +299,12 @@ function SettingsRow({
 
 const styles = StyleSheet.create({
   sectionCard: { gap: 10 },
-  profileSummary: { gap: 10 },
-  profileFields: { gap: 8 },
+  profileSummary: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
+  profileFields: { flex: 1, minWidth: 0, gap: 8 },
   profileField: { gap: 2 },
   profileForm: { gap: 10 },
   profileActions: { flexDirection: 'row', gap: 8 },
+  profileActionButton: { flex: 1 },
   detectionDetails: { gap: 8 },
   menuCard: { paddingVertical: 4 },
   row: {
