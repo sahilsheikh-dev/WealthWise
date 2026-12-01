@@ -4493,6 +4493,7 @@ evidence for the fixes.
 - Test-first reproduction: `npm test -- --runInBand --runTestsByPath src/domain/__tests__/instrumentCard.test.ts -t 'separates signed absolute gain amounts'` failed before implementation because the old card returned the unrelated absolute-return summary (`23.1% absolute`) instead of `PortfolioRow.gainPct`.
 - Focused verification: `npm test -- --runInBand --runTestsByPath src/domain/__tests__/instrumentCard.test.ts src/components/__tests__/RouteRenderSmoke.test.tsx -t 'separates signed absolute gain amounts|renders ledger-based asset totals and Cash/Bank details'` passed (2 suites; 3 selected tests).
 - Updated the ledger assertion from recognizing only the P29-U-R1 revision to recognizing the new sequential P29-U-R2 revision; the assertion remains strict about the exact revision chain. Added check O108 as `Not run`.
+- Test-first commit `462e48efd86ffedb08a16aea97c1e3282ae4fd82`; implementation and records commit `d8b3b56afd2b668424623306a06870c3c6946b94`. PR #688 is open against `phase/29-income-recurrence`; issue #681 has a progress comment with verified commits, tests, and PR link.
 - Gates 1–6 have not yet been run; they remain pending in the required order. Physical-device check O108 remains unverified.
 
 ### 2026-11-22 — P20-Y Budget payment date, multi-asset budget links, and limited expense categories

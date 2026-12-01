@@ -1084,7 +1084,8 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 - **Goal:** Clearly separate asset-card gain/loss amounts from signed absolute-return percentages, label both correctly, and omit unsupported percentages.
 - **Placement:** Rule 2; searched the dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, its tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects the asset-card presentation of valuation metrics established by completed subtask P29-U.
 - **Branch:** `phase/29-income-recurrence`, task branch `task/P29-U-R2-asset-gain-format`; GitHub issue #681.
-- **Status:** Implementation and focused regressions pass; full gates and PR integration remain pending.
+- **Status:** Implementation and focused regressions pass; PR #688 is open, and full gates and integration remain pending.
+- **Commits:** Test-first `462e48efd86ffedb08a16aea97c1e3282ae4fd82`; implementation and records `d8b3b56afd2b668424623306a06870c3c6946b94`. Issue #681 has a verified progress comment with test results and the PR link.
 - **Device check:** O108 added to Next release device checks in `Not run` status. Checklist metadata confirmed as realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`, date 2026-12-01.
 
 ## Phase P7 Google Drive automated backup (planned)
