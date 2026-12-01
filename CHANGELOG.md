@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- One-time and recurring asset maturities now appear as planned Budget income
+  and pending Transactions; receiving proceeds records one linked withdrawal
+  and income transaction without changing the backup format.
+
 ## [1.1.0] - TBD
 
 - Budget plans recurring income only in its due months. Other recurring

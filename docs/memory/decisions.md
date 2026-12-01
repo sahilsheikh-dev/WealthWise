@@ -24,6 +24,7 @@ authoritative rationale and history.
 - [DEC-P29L-SIMPLE-INSURANCE](../PROGRESS.md#dec-p29l-simple-insurance)
 - [DEC-P29M2-POLICY-DUE-IDENTITY](../PROGRESS.md#dec-p29m2-policy-due-identity)
 - [DEC-P29O-LEDGER-INVENTORY](../PROGRESS.md#dec-p29o-ledger-inventory--step-1-report-only-inventory)
+- [DEC-P29O1-MATURITY-PAYOUT](../PROGRESS.md#dec-p29o1-maturity-payout-2026-12-01)
 - [DEC-P29S-CANCEL-LEDGER-ONLY-STORAGE](../PROGRESS.md#dec-p29s-cancel-ledger-only-storage-redesign-2026-11-05)
 - [DEC-P29T-HISTORICAL-ENTRY-SNAPSHOT](../PROGRESS.md#dec-p29t-historical-entry-snapshot--p29-t-decision-2026-11-05)
 - [DEC-P29U-LEGACY-VALUATION-COMPAT](../PROGRESS.md#dec-p29u-legacy-valuation-compat-2026-11-05)

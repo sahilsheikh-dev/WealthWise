@@ -1,6 +1,15 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-11-23 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
 
 # Open items
+
+## P29-O1-R3 Asset maturity Budget and Transactions scheduling (In progress; issue #676)
+
+- Placement: rule 2; searched the dashboard, register, phase history, roadmap, memory, and affected schedule/Budget/Transactions code; related P29-O1 and P29-U-R1; this revises the completed holding maturity workflow.
+- Planned maturity rows are derived, not persisted. The planned amount is the total projected holding value at maturity; receiving records one linked Withdrawal and Income transaction, avoids duplicate Budget actuals, and remains undoable. No schema or backup-format change.
+- Focused verification passes 8 suites / 452 tests. Test-first commit: `cdeec35`; implementation and documentation are in progress on `task/P29-O1-R3-asset-maturity-due`, targeting `phase/29-income-recurrence`.
+- Device check O109 is added under Next release checks as `Not run` using owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`, date 2026-12-01.
+- Full six-gate verification, task PR, phase integration, and physical-device verification remain pending. The task branch predates current `develop`; no phase-to-develop merge has been attempted.
+- Remote reconciliation: snapshot `2026-12-01T23:15:25+05:30` and Git refs verify PRs #686–#688 are open, reserving O106–O108; PR #675 is merged to `develop` at `0d58e8b`. Latest `origin/develop` has O105 while this phase/task baseline ends at O81. No push, merge, or other remote modification was performed for this revision.
 
 ## CR-143 Plan Budget category filter (P20-Z) and Dynamic asset valuation (P29-U-R1) (Planned)
 

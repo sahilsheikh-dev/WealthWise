@@ -74,7 +74,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress ████████░░ 80% (167/209)
+Overall progress ████████░░ 80% (167/210)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -101,7 +101,7 @@ P23         ██████████ 100% (4/4)
 P24         ██████████ 100% (1/1)
 P25         ██████████ 100% (6/6)
 P26         ██████████ 100% (1/1)
-P29         ██████████ 100% (43/43)
+P29         ██████████ 98% (43/44)
 P30         ██████████ 100% (3/3)
 P31         ░░░░░░░░░░ 0% (0/4)
 P33         ░░░░░░░░░░ 0% (0/3)
@@ -269,9 +269,10 @@ P44         ░░░░░░░░░░ 0% (0/4)
 | P29-M2 | — | Done | PolicyPayment dueDate, shared exact-slot schedule matching and v17-to-v18 migration; store, backup, selector and Undo tests pass. All six gates pass. | 2026-11-04 |
 | P29-O | — | Superseded by P29-O1 and P29-S; Revised by P29-O-R1 | Report-only inventory is retained as historical evidence. The owner later confirmed the ledger-only migration was neither authorized nor needed: P29-O1 provides the accepted unified holding workflow, and P29-S removed the cancelled prototype. | 2026-11-08 |
 | P29-O-R1 | — | Done | Closed P29-O against the explicit P29-S owner decision; no code/schema migration remains in scope. P29-O1 device checks remain open separately. Progress-ledger assertions pass (10 tests). | 2026-11-08 |
-| P29-O1 | P29-O | Done; Revised by P29-O1-R1 and P29-O1-R2 | Shared Deposit/Withdraw/Entries presentation and net-invested display on the existing v18 model; 90 suites/1140 tests and all six ordered gates pass, with no schema change. | 2026-11-04 |
+| P29-O1 | P29-O | Done; Revised by P29-O1-R1, P29-O1-R2, and P29-O1-R3 | Shared Deposit/Withdraw/Entries presentation and net-invested display on the existing v18 model; 90 suites/1140 tests and all six ordered gates pass, with no schema change. | 2026-11-04 |
 | P29-O1-R1 | — | Done | Recurring entries show completed/pending month counts, visible pending installments and collapsed paid investments; schedules stop at maturity. Domain and route tests pass at font scales 1.0, 1.3 and 2.0. No schema change. | 2026-11-08 |
 | P29-O1-R2 | — | Done | Completed and pending month counts use adjacent two-column summary cells. Visible plan installments and entries follow the selected date order, with newest first by default. Route regressions pass at font scales 1.0, 1.3 and 2.0; schema unchanged. | 2026-11-08 |
+| P29-O1-R3 | — | In progress | Asset maturity now derives a planned income row in Budget and Transactions for one-time and recurring holdings; receiving/clearing records the linked withdrawal and income once, with Undo and no schema or backup-format change. Focused tests pass (8 suites / 452 tests); physical-device check O109 is Not run, and the six gates and PR integration remain pending. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `schedule.ts`, `budget.ts`, `pending.ts`, `dues.ts`, Transactions/Budget routes and related tests; related P29-O1 and P29-U-R1; reason: extends the completed holding maturity workflow without changing schema or backup compatibility. | 2026-12-01 |
 | P29-O2 | — | Cancelled by owner | The ledger-only schema-v19 storage redesign was cancelled; its converter, validation additions and uncalled prototype are removed. P29-O1's unified actions remain on schema v18. | 2026-11-05 |
 | P29-Q | — | Done; Revised by P29-Q-R1 | Owner-approved Expo SQLite native persistence, lazy legacy AsyncStorage migration, seeded stress loader with Undo, measured selector optimizations and five-sample Node benchmarks; no AppData schema change. Device checks remain open. | 2026-11-04 |
 | P29-Q-R1 | — | Done | Replaced the four-choice stress picker with a centered selection dialog; retained the two-choice adapter limit. Four tiers, cancellation, Undo, all app-menu handler paths, and simulated 1.3x/2.0x text scaling are covered. Focused tests and TypeScript pass; task PR #93 and phase PR #94 are merged to `develop` at `80eb0e4`; device checks remain unverified. | 2026-11-10 |
@@ -3765,6 +3766,8 @@ verification.
 | P28-F-R6-R3-R1 | qa-and-release | P28-F-R6-R3 | complete | 2026-11-11 | Record the verified P28-F-R6-R3 task-to-phase and phase-to-develop PR integrations. | Done; task PR #138 merged into `qa-and-release` (historical branch name: `phase/28-qa-and-release`) at `6f5b1cb`; phase PR #139 merged into `develop` at `fd7ba55`. The task's owner-reported Pass evidence is present in the integrated develop tree. | Test-first commit `1220b8a`; docs/test follow-up commit and PR chain recorded with this integration. | Old assertion: the ledger and memory said the phase-to-develop merge was pending. New assertion: task PR #138 and phase PR #139 are recorded as merged with their verified merge SHAs. Reason: reconcile status with GitHub integration evidence. | current request |
 | P28-F-R7 | qa-and-release | P28-F-R6 | complete | 2026-11-22 | Prepare and publish owner-approved v1.3.0 minor release candidate: bump app and package manifests to 1.3.0, publish v1.3.0 release notes with 8 owner-supplied screenshots, align device-test checklist and build configuration, and verify all six gates. | Done; candidate integrated via PR #211 (afeb987); release/v1.3.0 created; EAS build c2ec9414-ae63-44cc-b34a-0f67f6cb51cb (profile android-apk, versionCode 4) verified and uploaded to GitHub draft; build records integrated via PR #213 (58d9a26); README.md, release notes, release history, and release rules aligned for v1.3.0; release/v1.3.0 merged to main via PR #216 (341dbcb); tag v1.3.0 created; GitHub Release v1.3.0 published as Latest by sahilsheikh-dev; post-publication sync PR #217 (97c6d02) merged to develop. | Task branch task/P28-F-R7-align-v1.3.0-readme-screenshots-details; phase branch qa-and-release (historical branch name: phase/28-qa-and-release). | Old: app version 1.2.0, schema 24 unreleased. New: app version 1.3.0, published v1.3.0 release notes with 8 owner-supplied screenshots. Reason: prepare verified v1.3.0 candidate for release. | current request |
 
+| P29-O1-R3 | P29 | P29-O1 | current | 2026-12-01 | Add planned Budget/Transactions income for one-time and recurring asset maturities, receive proceeds as one linked withdrawal/income entry, prevent duplicate schedule/actual rows, and preserve Undo and backup compatibility. | In progress; test-first commit `cdeec35`; focused tests pass (8 suites / 452 tests); implementation and records are uncommitted. Issue #676 is assigned; PR and full gates are pending. Device check O109 is Not run. | Test-first commit `cdeec35`; task branch `task/P29-O1-R3-asset-maturity-due`, phase branch `phase/29-income-recurrence`; issue #676. | Old: maturity had no planned Budget or Transactions income row and only an existing manual withdrawal route. New: derive one income commitment from projected holding value at maturity; clearing records a linked Withdrawal and Income transaction, suppresses the matching duplicate actual, and supports Undo without a schema/backup change. Remote snapshot 2026-12-01 confirms PRs #686–#688 are open with device checks O106–O108; this revision uses O109. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `schedule.ts`, `budget.ts`, `pending.ts`, `dues.ts`, Transactions/Budget routes and related tests; related P29-O1 and P29-U-R1; reason: extends the completed asset maturity workflow without changing schema or backup compatibility. | current request |
+
 ## 7. Change-request register
 
 | ID | Request | Status | Owner / evidence |
@@ -4172,7 +4175,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
    [P15-L]; P25-C release blockers and shared AI memory (Done).
 8. **P26 — Accessibility, performance and final gates** (Done)
    [P15-M]; physical-device checks remain open.
-9. **P29 — Product delivery** (43/43 closed; 43 Done): P29-O-R1 closes the
+9. **P29 — Product delivery** (43/44 closed; 43 Done, 1 In progress): P29-O-R1 closes the
     cancelled ledger-migration scope; P29-O1-R1 and P29-W-R1 add schedule
     counts, collapsed paid entries and maturity/final-EMI caps; P29-AB-R2
     removes non-due recurring income from planned/due rows and totals while
@@ -4180,7 +4183,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
     confirmation call with a scalable centered selection dialog; P29-U-R1 — Dynamic asset valuation inputs and calculations
     (Done; CR-147): implements type-dependent dynamic valuation inputs and calculations
     (manual value input, interest-based rate calculation with compounding and maturity, unit-based 2-way auto-calculation between units, unit price, and purchase amount,
-    balance-based current balance calculation) across recurring and one-time assets; type-specific valuation update route; schema v24 preserved; physical-device check O81 added (Not run) under Rule 2.
+    balance-based current balance calculation) across recurring and one-time assets; type-specific valuation update route; schema v24 preserved; physical-device check O81 added (Not run) under Rule 2. P29-O1-R3 is in progress to add planned Budget/Transactions income for asset maturities, with linked receipt/Undo and check O109 pending.
 10. **P30 — Release 2 stabilization** (Done; physical-device re-test
     pending):
     - P30-A — Failing persistence/restart tests and mounted-screen refresh
@@ -6326,6 +6329,7 @@ was resolved in CR-26. No schema change was made; `SCHEMA_VERSION` remains 7.
 | P20-N-R3 Budget overview text removal | Done | `src/components/BudgetCharts.tsx`, `app/(tabs)/budget.tsx` | Old: visible `Left ₹250`, Pace, Over by/Left summary text was expected or not prohibited, and the route assertion rejected absolute positioning anywhere in Overview. New: visible summary text is absent at font scales 1.0, 1.3 and 2.0; table Left row and chart/table accessible descriptions remain; only the chart is asserted free of absolute-positioned children. Reason: owner-directed removal of redundant visible lines while preserving accessibility and chart behavior. |
 | P20-A-R1 paid sync | Done | Shared `clearDue` action and linked plan/liability paid-entry routes | Old: one linked planned row used plain `addTransaction`, omitting the holding entry/liability payment. New: all paid entry points use `clearDue`/Undo with one store write. Reason: keep transaction, holding and liability ledgers consistent atomically. |
 | P29-O1-R1 investment Entries | Done | Recurring investment Entries selectors and route | Old: no completed/pending counts or collapsed paid group; generated schedule could extend past maturity. New: counts, visible pending rows, collapsed Paid investments and maturity cap. The fixed seven-row assertion is replaced by a schedule-derived expected row set because pending scheduled rows are now rendered. |
+| P29-O1-R3 maturity scheduling | In progress | `src/domain/schedule.ts`, `src/domain/pending.ts`, `src/domain/budget.ts`, `src/domain/dues.ts`, Transactions/Budget routes | Focused regressions cover one-time and recurring maturity projections, linked receipt/actual behavior, duplicate suppression, Undo, and preserved schema/backup shape. |
 | P29-W-R1 liability Entries | Done | Liability Entries selectors and route | Old: no counts or collapsed Paid EMIs, with coverage checking only summary text. New: counts, collapsed paid rows, and actual rendered pending rows bounded by final EMI date. Reason: verify the rendered schedule, not only its label. |
 
 ### Fix round
@@ -9788,6 +9792,26 @@ Entries, editing the opening amount, and Recurring plan details at font scales
 seven-row example; Fixed-deposit maturity withdrawal. Jest renderer tests and
 Expo exports do not establish native device layout or interaction.
 
+### DEC-P29O1-MATURITY-PAYOUT (2026-12-01)
+
+For one-time and recurring holdings with a maturity date, derive one planned
+Budget income and Transactions pending item in the maturity month. Use
+`holdingValue(holding, maturityDate)` for projected proceeds, so the planned
+amount represents the total holding value rather than interest alone. Keep the
+planned row derived instead of persisted: no schema or backup-format change is
+needed. Receiving/clearing records a linked Withdrawal entry and its Income
+transaction through the existing holding-entry action; Budget excludes that
+linked maturity transaction from generic other-income actuals to avoid
+double-counting it. Undo removes the linked holding entry and transaction.
+
+The existing holding model treats a Withdrawal on or after maturity as the
+recorded payout, preserving compatibility with existing entries and preventing
+repeat maturity dues. A future requirement to distinguish unrelated
+post-maturity withdrawals would need an explicit payout marker.
+The payout-suppression fixture's `asOf` date was corrected from February 1 to
+February 28 because its recorded withdrawal is dated February 20; this tests
+suppression after the payout rather than before it and removes no assertion.
+
 ### DEC-P29O2-UNIFIED-LEDGER — staged v19 persisted holding model (2026-11-04)
 
 **Assumed:** legacy recurring plans retain `trackFrom` and `stepUpPct` inside
@@ -12960,7 +12984,7 @@ are guarded by `progressLedger.test.ts`.
 | P26 | `phase/26-accessibility-and-performance` | `phase-26-complete` | `643ef5bbb5b8481332d1416754d71b0647431f2f` | 1 |
 | P27 | Empty (reserved); `cleanup` (historical branch name: `phase/27-cleanup`) | `phase-27-complete` | `a2fa24f930da15c49f779577eb749b33f11a7059` | 0 |
 | P28 | Empty (reserved); `qa-and-release` (historical branch name: `phase/28-qa-and-release`) | `phase-28-complete` | `421e53f974b72f6869a725d39fd1a8dfd95baa99` | 0 |
-| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 43 |
+| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 44 |
 | P30 | `phase/30-release-2-stabilization` | `phase-30-complete` | `a258579c4b580d6f3a157b8d13de53334aa8d34d` | 3 |
 | P32 | Empty (reserved) | — | — | 0 |
 | P41 | `phase/41-types-frequency-completion` | — | — | 5 |

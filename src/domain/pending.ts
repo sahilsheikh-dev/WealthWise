@@ -12,7 +12,7 @@ import { investCategoryFor } from './links';
 import { isInsuranceBudgetCategory, policyPremiumCategory } from './policyCategories';
 import { policySchedule } from './policySchedule';
 import { holdingCapabilities } from './holdingCapabilities';
-import { liabilitySchedule, planSchedule } from './schedule';
+import { liabilitySchedule, maturitySchedule, planSchedule } from './schedule';
 import type { AppData, ISODate, Transaction } from './types';
 
 export type PendingStatus = 'overdue' | 'due-today' | 'upcoming' | 'planned';
@@ -21,6 +21,7 @@ export type PendingSource =
   | { kind: 'plan'; parentId: string; slotId: string }
   | { kind: 'liability'; parentId: string; slotId: string; paymentKind: 'EMI' | 'Payment' }
   | { kind: 'policy'; parentId: string; slotId: string }
+  | { kind: 'maturity'; parentId: string; slotId: string }
   | { kind: 'budget'; category: string; type: 'expense' | 'invest'; month: string; holdingId?: string }
   | { kind: 'income'; incomeId: string };
 
@@ -70,6 +71,26 @@ function compareItems(left: PendingItem, right: PendingItem): number {
 
 export function pendingItems(data: AppData, month: string, today: ISODate): PendingItem[] {
   return createPendingItemsReader(data, today)(month);
+}
+
+export function pendingItemsWithMaturities(data: AppData, month: string, today: ISODate): PendingItem[] {
+  const items = pendingItems(data, month, today);
+  for (const holding of data.holdings) {
+    const row = maturitySchedule(holding, today).rows[0];
+    if (!row || row.status === 'paid' || monthKey(row.dueDate) !== month) continue;
+    items.push({
+      id: `due:maturity:${holding.id}:${row.id}`,
+      kind: 'due',
+      title: `${holding.name} maturity`,
+      category: 'Withdrawal',
+      amount: row.amount,
+      dueDate: row.dueDate,
+      status: dueStatus(row.dueDate, month, today),
+      source: { kind: 'maturity', parentId: holding.id, slotId: row.id },
+      actionable: true,
+    });
+  }
+  return items.sort(compareItems);
 }
 
 export function createPendingItemsReader(
@@ -272,6 +293,7 @@ function dueDateForLine(month: string, dueDay: number | undefined): ISODate | un
 
 export function pendingTransactionType(item: PendingItem): Transaction['type'] {
   if (item.source.kind === 'income') return 'income';
+  if (item.source.kind === 'maturity') return 'income';
   if (item.source.kind === 'plan') return 'invest';
   if (item.source.kind === 'liability' || item.source.kind === 'policy') return 'expense';
   return item.source.type;

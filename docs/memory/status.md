@@ -1,6 +1,16 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-23 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
 
 # Status
+- **P29-O1-R3 / issue #676 (2026-12-01) — Asset maturity Budget and Transactions scheduling.**
+  Adds a derived planned-income due for one-time and recurring holdings in their maturity month.
+  Receiving/clearing records a linked Withdrawal entry and Income transaction through the existing
+  holding action, excludes the linked transaction from generic Budget income actuals, and supports
+  Undo. The projected payout is the holding's total value at its maturity date; schema v24 and
+  backup format remain unchanged. Decision: `DEC-P29O1-MATURITY-PAYOUT`.
+  The test-first commit is `cdeec35`; focused regression verification passes 8 suites / 452 tests.
+  Task branch `task/P29-O1-R3-asset-maturity-due` targets `phase/29-income-recurrence`; issue #676
+  is assigned to `sahilsheikh-dev`. Physical-device check O109 is Not run; the six ordered gates,
+  task PR, phase integration, and physical-device verification remain pending.
 - **P29-U-R1 / CR-147 (2026-11-23) — Dynamic asset valuation inputs and calculations, and owner-reported O80 Pass.**
   Implemented dynamic asset valuation inputs and calculations depending on the selected valuation type
   across both recurring and one-time assets in `app/investment-form.tsx` and `app/holding-valuation-form.tsx`:

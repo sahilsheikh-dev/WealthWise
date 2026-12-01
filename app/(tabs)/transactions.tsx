@@ -29,7 +29,7 @@ import { availableBalance } from '../../src/domain/cashFlow';
 import { shiftMonth } from '../../src/domain/dates';
 import { findUnlinkedEntries } from '../../src/domain/instruments';
 import { describeSource } from '../../src/domain/links';
-import { pendingItems, pendingTransactionType } from '../../src/domain/pending';
+import { pendingItemsWithMaturities, pendingTransactionType } from '../../src/domain/pending';
 import { filterTransactions, groupByDate, monthSummary, transactionCategoryLabel } from '../../src/domain/transactions';
 import type { Transaction } from '../../src/domain/types';
 import { formatAmount } from '../../src/lib/amountDisplay';
@@ -79,7 +79,10 @@ export default function TransactionsScreen() {
   }), [month, setTxMonth, touchingChips]);
   const summary = useMemo(() => monthSummary(data.transactions, month), [data.transactions, month]);
   const budgetCategories = useMemo(() => customBudgetCategories(data), [data]);
-  const monthPendingItems = useMemo(() => pendingItems(data, month, today), [data, month, today]);
+  const monthPendingItems = useMemo(
+    () => pendingItemsWithMaturities(data, month, today),
+    [data, month, today],
+  );
   const visiblePendingItems = useMemo(() => monthPendingItems.filter((item) => {
     const type = pendingTransactionType(item);
     return (filter === 'all' || type === filter)

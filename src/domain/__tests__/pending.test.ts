@@ -2,7 +2,7 @@ import { emptyAppData } from '../actions';
 import { deletePolicy } from '../policyActions';
 import { availableBalance, monthPositionAt } from '../cashFlow';
 import { budgetMonthView } from '../budget';
-import { pendingActionLabel, pendingItems } from '../pending';
+import { pendingActionLabel, pendingItems, pendingItemsWithMaturities } from '../pending';
 import { clearDue, undoClearDue } from '../dues';
 import { validateIntegrity } from '../links';
 import { monthSummary } from '../transactions';
@@ -119,7 +119,7 @@ describe('pending item projection', () => {
       }],
     });
     const data = { ...base(), holdings: [fixedDeposit, recurringDeposit, alreadyPaid] };
-    const maturityItems = pendingItems(data, '2026-02', '2026-02-01')
+    const maturityItems = pendingItemsWithMaturities(data, '2026-02', '2026-02-28')
       .filter((item) => item.source.kind === 'maturity');
 
     expect(maturityItems.map(({ title, category, amount, dueDate, source }) => ({
@@ -144,9 +144,9 @@ describe('pending item projection', () => {
         source: { kind: 'maturity', parentId: 'recurring-deposit', slotId: 'maturity:recurring-deposit' },
       },
     ]);
-    expect(pendingItems(data, '2026-02', '2026-02-01')
+    expect(pendingItemsWithMaturities(data, '2026-02', '2026-02-28')
       .filter((item) => item.source.kind === 'maturity')).toEqual(maturityItems);
-    expect(pendingItems(data, '2026-03', '2026-02-01')
+    expect(pendingItemsWithMaturities(data, '2026-03', '2026-02-28')
       .filter((item) => item.source.kind === 'maturity')).toEqual([]);
   });
 
