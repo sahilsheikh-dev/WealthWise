@@ -1,6 +1,8 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
 
 # Status
+- **P20-A-R4 / CR-210 (2026-12-01) — Fix one-time investment clearing and type-specific pending status labels (`#677`).**
+  Fixed Budget overview attribution for one-time manual-holding investment entries so actuals appear on the linked Budget line without a duplicate investment row. Pending Expenses, Income, and Investments now use `Paid`, `Received`, and `Invested` with matching negative labels. Focused tests: 6 suites / 315 passed. Commits: test `99bf9a3`, fix `1422eba`. Standard Gate 1 exited 1 (local reports absent); `CI=true` coverage rerun exited 0 (130 suites, 1,671 passed, 1 skipped); Gates 2–6 exited 0. Task PR #690 is open/unmerged; O110 is `Not run`. Schema v24.
 - **P44-C-R1 / CR-209 (2026-11-29) — Update Spending Heat Map with `All`, equal-width metric order, Month/Year jump + `Today`, and readable day subtitle (`#673`).**
   Updated `src/domain/heatmap.ts`, `src/lib/format.ts` (`formatFullDate`), and `app/spending-heatmap.tsx` to order equal-width tabs **All, Income, Investment, Expenses** (`All` without double-counting `holding-entry`), remove Month peak/P95 controls, Peak day, and Intensity legend (keeping **Month total** and **Active days**), add `MonthYearPicker` + **Today** navigation, and display readable Day detail subtitles. Updated `DEC-P44-01`, `CHANGELOG.md` (`[Unreleased]`), tests, and added `O105` (`Not run`). Phase `P44` is `100% (5/5)`. Schema remains version 24.
 - **P44-D / CR-208 (2026-11-29) — Complete Spending Heat Map `DEC-DEMO` data, layout/a11y tests, and `O104` (`#480`).**

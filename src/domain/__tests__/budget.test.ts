@@ -8,6 +8,7 @@ import {
 } from '../schemas';
 import { mockAppData } from '../../mock/data';
 import { validateIntegrity } from '../links';
+import { clearDue } from '../dues';
 import { INSURANCE_BUDGET_CATEGORIES } from '../policyCategories';
 import { buildDemoData } from '../../mock/demoData';
 import {
@@ -1499,6 +1500,84 @@ describe('budget plans and monthly views', () => {
     expect(transactionCategoryLabel('Fund', 'invest', customBudgetCategories(data))).toBe('Fund');
     expect(view.unallocated).toBeNull();
     expect(outstandingAt(emptyAppData('2026-03-01'), '2026-03-31')).toEqual({ count: 0, amount: 0 });
+  });
+
+  it('attributes one-time linked holding entries to their Budget line without a duplicate investment row', () => {
+    const month = '2026-03';
+    const today = '2026-03-15';
+    const section: BudgetSection = {
+      id: 'savings-investments',
+      name: 'Savings and Investments',
+      type: 'invest',
+    };
+    const item: BudgetItem = {
+      id: 'emergency-savings',
+      sectionId: section.id,
+      name: 'Emergency savings',
+      mode: 'amount',
+      value: 5_000,
+      frequency: 'once',
+      firstDueMonth: month,
+      dueDay: 10,
+      holdingId: 'manual-savings',
+    };
+    const siblingItem: BudgetItem = {
+      ...item,
+      id: 'tax-free-fd',
+      name: 'Tax-free FD',
+      value: 2_000,
+    };
+    const snapshot = monthBudgetFromLines(month, [
+      { category: item.name, planned: item.value, frequency: 'once', firstDueMonth: month, dueDay: 10 },
+      { category: siblingItem.name, planned: siblingItem.value, frequency: 'once', firstDueMonth: month, dueDay: 10 },
+    ], { incomes: [], sections: [section] });
+    snapshot.items = [item, siblingItem];
+    const data: AppData = {
+      ...emptyAppData(today),
+      holdings: [{
+        id: 'manual-savings',
+        kind: 'manual',
+        name: 'Savings reserve',
+        type: 'Savings account',
+        invested: 10_000,
+        value: 10_000,
+        valueAsOf: today,
+        logs: [],
+      }],
+      budgetPlan: {
+        sections: [section],
+        items: [item, siblingItem],
+        incomes: [],
+        repeatMonthly: true,
+        repeatFrom: month,
+      },
+      monthBudgets: [snapshot],
+    };
+    const paid = clearDue(data, { kind: 'holding', id: 'manual-savings' }, {
+      date: today,
+      actualAmount: item.value,
+      note: item.name,
+      newId: (() => { let id = 0; return () => `paid-${++id}`; })(),
+    }).data;
+
+    const overview = budgetOverview(paid, month, today);
+    const savings = overview.sections.find((row) => row.id === section.id);
+    expect(savings?.items).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        kind: 'line',
+        title: item.name,
+        planned: item.value,
+        actual: item.value,
+      }),
+      expect.objectContaining({
+        kind: 'line',
+        title: siblingItem.name,
+        planned: siblingItem.value,
+        actual: 0,
+      }),
+    ]));
+    expect(savings?.items).toHaveLength(2);
+    expect(overview.stacked.invest).toEqual({ planned: 7_000, actual: 5_000 });
   });
 
   it('keeps deleted custom categories on their section or the unbudgeted system row', () => {

@@ -395,7 +395,6 @@ export default function TransactionsScreen() {
                         item={item}
                         today={today}
                         compact
-                        actionLabel={pendingTransactionType(item) === 'income' ? 'Received' : 'Paid'}
                       />
                     )}
                   />

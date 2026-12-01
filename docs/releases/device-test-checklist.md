@@ -12,7 +12,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | 2026-11-28 |
+| Date | 2026-12-01 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -40,6 +40,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O103 | Verify skippable first-login setup and income redesign on a physical device: on fresh install confirm onboarding asks for Name only (no monthly income field) and offers Backup restore (restoring a backup lands directly on Home and skips remaining setup) plus Skip for now; tapping Continue opens Initial setup with skippable Budget & monthly income, Assets, Liabilities, Goals, and Insurance links and Go to Home; confirm Liabilities uses Budget income when transaction history is empty and Settings Name-only edit still saves via checkmark. | Not run | P45-B/C; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-11-28. |
 | O104 | Verify Spending Heat Map (`/spending-heatmap`) on a physical device: open from Transactions header calendar icon, verify bounded month navigation (`Previous`/`Next`), switch between Expense/Income/Investment, toggle `Exclude non-earned inflows` under Income and `Month peak`/`12-mo P95`, tap a day cell to inspect day detail, and confirm `L1`–`L4` badges, legend, and layout across font scales. | Not run | P44-A..D; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-11-29. |
 | O105 | Verify updated Spending Heat Map (`P44-C-R1`) on a physical device: confirm equal-width `All, Income, Investment, Expenses` tabs fill the row, `All` totals match Income + Investment + Expenses without double-counting linked investments, only `Month total` and `Active days` appear (no peak/P95 or legend), Day detail shows a readable date subtitle (e.g. `Tuesday, November 10, 2026`), and `MonthYearPicker` jump + `Today` button return to the current month. | Not run | P44-C-R1; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-11-29. |
+| O110 | Verify pending Income, Investment, and Expense actions across Transactions, Budget, Home, and payment confirmation use `Received`/`Invested`/`Paid` and matching `Not received`/`Not invested`/`Not paid` labels; clearing a one-time manual-holding investment updates only its intended linked entry and Budget actual without duplicate rows; recurring investment, Undo, and backup compatibility remain intact. | Not run | P20-A-R4; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-01. |
 
 ## v1.0.0 device checks
 
