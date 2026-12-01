@@ -564,10 +564,11 @@
 
 ### Review notes for previously map-only PRs
 
-The 2026-12-02 remote snapshot records PRs #686–#690 as open/unmerged; their
-heads and reserved device checks O106–O110 are reconciled in the current
-`DOCS-REMOTE-SYNC-2026-12-02` ledger entry. These mappings identify their
-owning tasks and do not imply merge evidence.
+The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
+merged into their phase branches; PRs #687 and #689 remain open. Their verified
+merge SHAs, open heads, and reserved device checks O106–O110 are reconciled in
+the current `DOCS-REMOTE-SYNC-2026-12-02` ledger entry. These mappings identify
+their owning tasks; merge evidence is recorded only where the snapshot verifies it.
 
 The remote snapshot resolves the eight entries previously lacking a matching
 PR-numbered local merge subject. Each is `MERGED` with a GitHub merge commit

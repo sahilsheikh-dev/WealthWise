@@ -1,10 +1,14 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-02 | Updates: owner and AI agents -->
 
 # Open items
 
+## P20-AA-R1 Calendar return-to-current-month action (In progress; CR-211; #679; device check O107 Not run)
+
+- Subtask P20-AA-R1 (2026-12-01): Replace visible `Today` text with an accessible calendar icon on Transactions and Budget; preserve Month/Year selection and previous/next navigation. Route regressions pass. Task PR #687 remains open; six gates and phase/develop integration remain pending. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `transactions.tsx`, `budget.tsx`, `MonthYearJump.test.tsx`, and `MonthYearPicker.tsx`; related P20-AA, P20-AB, #679; reason: sequential revision of completed P20-AA month navigation. O107 is `Not run`.
+
 ## P20-A-R4 One-time investment clearing and type-specific pending labels (In progress; CR-210; #677; device check O110 Not run)
 
-- Subtask P20-A-R4 (2026-12-01): Attribute one-time manual-holding actuals to the intended Budget item without duplicate rows; use type-specific pending labels across screens. Commits `99bf9a3` (test-first), `1422eba` (fix). Focused tests: 6 suites / 315 passed. Standard Gate 1 exit 1 (local reports absent); `CI=true` coverage rerun exit 0; Gates 2–6 exit 0. Task PR #690 is open/unmerged; device check `O110` remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and affected code; related P20-A/#677; reason: revise completed P20-A clearing/status behavior. Schema v24.
+- Subtask P20-A-R4 (2026-12-01): Attribute one-time manual-holding actuals to the intended Budget item without duplicate rows; use type-specific pending labels across screens. Commits `99bf9a3` (test-first), `1422eba` (fix). Focused tests: 6 suites / 315 passed. Standard Gate 1 exit 1 (local reports absent); `CI=true` coverage rerun exit 0; Gates 2–6 exit 0. Task PR #690 merged into `phase/20-budget` at `5dc43a2ce66f4ab2974d3f87e2c2cf7ba2c1c692`; phase gates and develop integration remain pending. Device check `O110` remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and affected code; related P20-A/#677; reason: revise completed P20-A clearing/status behavior. Schema v24.
 
 ## P44-C-R1 Spending Heat Map All metric, equal-width ordering, Month/Year jump + Today, and readable subtitle (Done; CR-209; #673; device check O105 Not run)
 
