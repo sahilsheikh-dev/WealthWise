@@ -9,8 +9,10 @@
   backup format remain unchanged. Decision: `DEC-P29O1-MATURITY-PAYOUT`.
   The test-first commit is `cdeec35`, and implementation commit is `78816fa`; focused regression verification passes 8 suites / 452 tests.
   Task branch `task/P29-O1-R3-asset-maturity-due` targets `phase/29-income-recurrence`; issue #676
-  is assigned to `sahilsheikh-dev`. Physical-device check O109 is Not run; the six ordered gates,
-  task PR, phase integration, and physical-device verification remain pending.
+  is assigned to `sahilsheikh-dev`; PR #689 is open and assigned to the same user, targeting
+  `phase/29-income-recurrence` at head `c333d946ff841ee076bc54c3d158b15566853017`.
+  Physical-device check O109 is Not run; the six ordered gates, review, phase integration, and
+  physical-device verification remain pending.
 - **P29-U-R1 / CR-147 (2026-11-23) — Dynamic asset valuation inputs and calculations, and owner-reported O80 Pass.**
   Implemented dynamic asset valuation inputs and calculations depending on the selected valuation type
   across both recurring and one-time assets in `app/investment-form.tsx` and `app/holding-valuation-form.tsx`:
