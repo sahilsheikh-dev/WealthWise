@@ -1,4 +1,4 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-02 | Updates: owner and AI agents -->
 
 # Status
 - **P29-O1-R3 / issue #676 (2026-12-01) — Asset maturity Budget and Transactions scheduling.**
@@ -14,6 +14,14 @@
   `71d9d6b5f4d07041a4d60ac02d076d5b37a05267`.
   Physical-device check O109 is Not run; the six ordered gates, review, phase integration, and
   physical-device verification remain pending.
+- **P29-U-R2 / CR-212 (2026-12-01) — Asset-card gain presentation.**
+  Manual asset cards now separate the currency gain/loss amount from the
+  signed absolute-return percentage and omit percentages when unavailable.
+  Portfolio calculations, plan cards, Cash/Bank display, and persisted data
+  are unchanged. Focused domain and Assets route regressions pass. Task PR #688
+  merged into `phase/29-income-recurrence` at
+  `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`; CM-2 completed. All six gates and
+  phase-to-develop integration remain pending. Device check O108 is `Not run`.
 - **P29-U-R1 / CR-147 (2026-11-23) — Dynamic asset valuation inputs and calculations, and owner-reported O80 Pass.**
   Implemented dynamic asset valuation inputs and calculations depending on the selected valuation type
   across both recurring and one-time assets in `app/investment-form.tsx` and `app/holding-valuation-form.tsx`:

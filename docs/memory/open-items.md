@@ -1,4 +1,4 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-02 | Updates: owner and AI agents -->
 
 # Open items
 
@@ -8,8 +8,8 @@
 - Planned maturity rows are derived, not persisted. The planned amount is the total projected holding value at maturity; receiving records one linked Withdrawal and Income transaction, avoids duplicate Budget actuals, and remains undoable. No schema or backup-format change.
 - Focused verification passes 8 suites / 452 tests. Test-first commit: `cdeec35`; implementation commit: `78816fa`. PR and full gates remain pending on `task/P29-O1-R3-asset-maturity-due`, targeting `phase/29-income-recurrence`.
 - Device check O109 is added under Next release checks as `Not run` using owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`, date 2026-12-01.
-- PR #689 is open and assigned to `sahilsheikh-dev`, with Planned milestone and base `phase/29-income-recurrence`. Full six-gate verification, review, phase integration, and physical-device verification remain pending. The task branch predates current `develop`; no phase-to-develop merge has been attempted.
-- Remote reconciliation: refreshed snapshot `2026-12-01T23:35:27+05:30` verifies PR #689 open at head `71d9d6b5f4d07041a4d60ac02d076d5b37a05267`; PRs #686–#688 are also open and reserve O106–O108, and this revision uses O109. PR #675 is merged to `develop` at `0d58e8b`. Latest `origin/develop` has O105 while this phase/task baseline ends at O81. The task branch was pushed; no merge was performed.
+- PR #689 is open and assigned to `sahilsheikh-dev`, with Planned milestone and base `phase/29-income-recurrence`. After PR #688 advanced the phase, GitHub reported a conflict in shared ledger/test files. A normal phase-to-task merge is being resolved; the six gates, phase integration, and physical-device verification remain pending. The task branch predates current `develop`; no phase-to-develop merge has been attempted.
+- Remote reconciliation: snapshot `2026-12-02T00:31:39+05:30` verifies PR #686 and #688 merged into their phase branches, and PR #687 and #689 open/conflicting; O106–O109 remain Not run. PR #675 is merged to `develop` at `0d58e8b`. Latest `origin/develop` has O105 while this phase/task baseline ends at O81. PR #689's prior remote head was `71d9d6b5f4d07041a4d60ac02d076d5b37a05267`.
 
 ## CR-143 Plan Budget category filter (P20-Z) and Dynamic asset valuation (P29-U-R1) (Planned)
 
@@ -1086,7 +1086,16 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 11. **P43-E (GitHub Issue Management):** Verify GitHub issue inventory and assess batching, API limits, and noise before separately tracked issue-creation work.
 12. **P44 (Spending Heat Map):** Transactions spending heat map with selector, screen, demo data, accessibility, and device checks (P44-A through P44-D).
 
-*(Note: P21-F and P43-B were previously completed, verified, and released; P29-U-R1 is completed under CR-147; device check O80 is Pass; O81 is Not run; no release candidate or release lifecycle work is pending.)*
+*(Note: P21-F and P43-B were previously completed, verified, and released; P29-U-R1 is completed under CR-147; P29-U-R2 is in progress under CR-212; O80 is Pass; O81 and O108 are Not run; no release candidate or release lifecycle work is pending.)*
+
+## P29-U-R2 Asset-card gain presentation (In progress; CR-212)
+
+- **Goal:** Clearly separate asset-card gain/loss amounts from signed absolute-return percentages, label both correctly, and omit unsupported percentages.
+- **Placement:** Rule 2; searched the dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, its tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects the asset-card presentation of valuation metrics established by completed subtask P29-U.
+- **Branch:** `phase/29-income-recurrence`, task branch `task/P29-U-R2-asset-gain-format`; GitHub issue #681.
+- **Status:** Implementation and focused regressions pass; PR #688 merged into `phase/29-income-recurrence` at `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`, and CM-2 synchronization completed. Six gates, phase-to-develop integration, and physical-device verification remain pending.
+- **Commits:** Test-first `462e48efd86ffedb08a16aea97c1e3282ae4fd82`; implementation and records `d8b3b56afd2b668424623306a06870c3c6946b94`. Issue #681 has a verified progress comment with test results and the PR link.
+- **Device check:** O108 added to Next release device checks in `Not run` status. Device metadata is not recorded for this check; confirm Device model, Android version, tester username, and verification date before updating its checklist metadata.
 
 ## Phase P7 Google Drive automated backup (planned)
 

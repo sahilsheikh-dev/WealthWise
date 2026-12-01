@@ -28,6 +28,7 @@ authoritative rationale and history.
 - [DEC-P29S-CANCEL-LEDGER-ONLY-STORAGE](../PROGRESS.md#dec-p29s-cancel-ledger-only-storage-redesign-2026-11-05)
 - [DEC-P29T-HISTORICAL-ENTRY-SNAPSHOT](../PROGRESS.md#dec-p29t-historical-entry-snapshot--p29-t-decision-2026-11-05)
 - [DEC-P29U-LEGACY-VALUATION-COMPAT](../PROGRESS.md#dec-p29u-legacy-valuation-compat-2026-11-05)
+- [DEC-P29U-R2-GAIN-PRESENTATION](../PROGRESS.md#dec-p29u-r2-gain-presentation)
 - [DEC-P29V-SQLITE-VERIFIED-FALLBACK](../PROGRESS.md#dec-p29v-sqlite-verified-fallback)
 - [DEC-P29V-DATE-STRESS-BOUNDS](../PROGRESS.md#dec-p29v-date-stress-bounds)
 - [DEC-P29V-BACKUP-ROUNDTRIP](../PROGRESS.md#dec-p29v-backup-roundtrip)
