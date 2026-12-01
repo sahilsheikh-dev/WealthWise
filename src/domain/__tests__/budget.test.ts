@@ -411,6 +411,40 @@ describe('budget plans and monthly views', () => {
     });
   });
 
+  describe('asset maturity budget entries', () => {
+    it('shows a planned maturity receipt in Budget income and projected cash flow', () => {
+      const today = '2026-01-15';
+      const holding = {
+        id: 'fixed-deposit',
+        kind: 'manual' as const,
+        name: 'Fixed deposit',
+        type: 'Fixed deposit' as const,
+        invested: 1_000,
+        value: 1_250,
+        valueAsOf: '2026-01-01',
+        maturityDate: '2026-02-15',
+        logs: [],
+      };
+      const data = {
+        ...emptyAppData(today),
+        holdings: [holding],
+        monthBudgets: [monthBudgetFromLines('2026-02', [], { incomes: [] })],
+      };
+
+      const incomeItems = budgetOverview(data, '2026-02', today)
+        .sections.find(({ id }) => id === 'income')?.items ?? [];
+      expect(incomeItems).toContainEqual(expect.objectContaining({
+        title: 'Fixed deposit maturity',
+        planned: 1_250,
+        actual: 0,
+        kind: 'income',
+        editable: false,
+        source: { kind: 'maturity', parentId: 'fixed-deposit' },
+      }));
+      expect(projectedCashFlow(data, '2026-02', today).closing).toBe(1_250);
+    });
+  });
+
   describe('budget linked and unlinked investment mix', () => {
     it('never counts linked plans twice across linked and unlinked item mixes', () => {
       for (let seed = 0; seed < 200; seed += 1) {
