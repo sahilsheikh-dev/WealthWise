@@ -3343,8 +3343,12 @@ describe('permanent progress ledger', () => {
     expect(p45c).toContain('| In Progress |');
     expect(p45c).toContain('CR-210');
     expect(dashboard).toContain('Revised by P45-C-R1');
-    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-210 |'))).toHaveLength(1);
-    expect(register.split('\n').filter((line) => line.startsWith('| CR-210 |'))).toHaveLength(1);
+    const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-210 |'));
+    const registerRow = register.split('\n').find((line) => line.startsWith('| CR-210 |'));
+    expect(promptRow).toContain('80293b24f469b9b1cf08ef8acbb657d400399c24');
+    expect(promptRow).toContain('#686');
+    expect(registerRow).toContain('3489aa83aebb24296b8cf09c6add53369a47b0e0');
+    expect(registerRow).toContain('#686');
     expect(checklist).toContain('| O106 |');
     expect(decisions).toContain('DEC-P45-01');
   });

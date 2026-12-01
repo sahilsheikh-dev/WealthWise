@@ -4,7 +4,7 @@
 
 ## P45-C-R1 First-login Budget income creation and Goal Save recovery (In Progress; CR-210; #684; device check O106 Not run)
 
-- Subtask P45-C-R1 (CR-210, 2026-12-01): Create a missing custom monthly budget snapshot before adding first-login income while preserving existing month data; keep Goal Save available after validation errors so users can correct fields. Added focused domain and route regressions; focused tests pass. Issue #684. Full gates, PR, and merge evidence remain pending. Device check O106 remains Not run. Schema remains version 24.
+- Subtask P45-C-R1 (CR-210, 2026-12-01): Create a missing custom monthly budget snapshot before adding first-login income while preserving existing month data; keep Goal Save available after validation errors so users can correct fields. Focused domain and route regressions pass. Test-first commit `80293b2`, fix/records commit `3489aa8`, and open task PR #686 to `phase/45-first-login-setup`; no checks were reported when queried. Six gates and phase/develop integration remain pending. Device check O106 remains Not run. Schema remains version 24.
 
 ## P44-C-R1 Spending Heat Map All metric, equal-width ordering, Month/Year jump + Today, and readable subtitle (Done; CR-209; #673; device check O105 Not run)
 
