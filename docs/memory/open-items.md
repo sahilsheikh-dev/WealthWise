@@ -1077,7 +1077,16 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 11. **P43-E (GitHub Issue Management):** Verify GitHub issue inventory and assess batching, API limits, and noise before separately tracked issue-creation work.
 12. **P44 (Spending Heat Map):** Transactions spending heat map with selector, screen, demo data, accessibility, and device checks (P44-A through P44-D).
 
-*(Note: P21-F and P43-B were previously completed, verified, and released; P29-U-R1 is completed under CR-147; device check O80 is Pass; O81 is Not run; no release candidate or release lifecycle work is pending.)*
+*(Note: P21-F and P43-B were previously completed, verified, and released; P29-U-R1 is completed under CR-147; P29-U-R2 is in progress under CR-212; O80 is Pass; O81 and O108 are Not run; no release candidate or release lifecycle work is pending.)*
+
+## P29-U-R2 Asset-card gain presentation (In progress; CR-212)
+
+- **Goal:** Clearly separate asset-card gain/loss amounts from signed absolute-return percentages, label both correctly, and omit unsupported percentages.
+- **Placement:** Rule 2; searched the dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, its tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects the asset-card presentation of valuation metrics established by completed subtask P29-U.
+- **Branch:** `phase/29-income-recurrence`, task branch `task/P29-U-R2-asset-gain-format`; GitHub issue #681.
+- **Status:** Implementation and focused regressions pass; PR #688 is open, and full gates and integration remain pending.
+- **Commits:** Test-first `462e48efd86ffedb08a16aea97c1e3282ae4fd82`; implementation and records `d8b3b56afd2b668424623306a06870c3c6946b94`. Issue #681 has a verified progress comment with test results and the PR link.
+- **Device check:** O108 added to Next release device checks in `Not run` status. Checklist metadata confirmed as realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`, date 2026-12-01.
 
 ## Phase P7 Google Drive automated backup (planned)
 
