@@ -2998,6 +2998,9 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-185 |'))).toHaveLength(1);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-211 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-211 |'))).toHaveLength(1);
+    expect(promptLog).toContain('976e919bec892abdef4899c46a10c1c1b9f9c2fd');
+    expect(register).toContain('#687');
+    expect(register).toContain('2026-12-01T22:47:31+05:30');
     expect(checklist).toContain('| O91 |');
     expect(checklist).toContain('| O107 |');
   });
