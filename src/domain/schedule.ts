@@ -1,5 +1,6 @@
-import { addMonths } from './dates';
+import { addDays, addMonths } from './dates';
 import { loanState } from './liability';
+import { holdingValue } from './portfolio';
 import {
   classifySlot,
   generateSlots,
@@ -14,6 +15,7 @@ import { holdingCapabilities } from './holdingCapabilities';
 import { PERIODS_PER_YEAR, scheduledDate, totalPeriods } from './sip';
 import type {
   AppData,
+  Holding,
   ISODate,
   Liability,
   PlanHolding,
@@ -135,6 +137,29 @@ export function planNextRows(plan: PlanHolding, asOf: ISODate, count: number): S
     amount: slot.amount,
     status: classifySlot(slot.dueDate, slot.nextDueDate, asOf),
   }));
+}
+
+export function maturitySchedule(holding: Holding, asOf: ISODate): PlanSchedule {
+  const maturityDate = holding.maturityDate;
+  if (!maturityDate) return { rows: [], summary: summarizeSlots([]) };
+
+  const amount = holdingValue(holding, maturityDate);
+  if (!Number.isFinite(amount) || amount <= 0) return { rows: [], summary: summarizeSlots([]) };
+
+  const payout = orderedByDate(holding.logs.filter((entry) =>
+    entry.kind === 'Withdrawal' && entry.date >= maturityDate && entry.date <= asOf,
+  ))[0];
+  const row: ScheduleRow = {
+    id: `maturity:${holding.id}`,
+    index: 0,
+    dueDate: maturityDate,
+    amount,
+    status: payout
+      ? 'paid'
+      : classifySlot(maturityDate, addDays(maturityDate, 1), asOf),
+    ...(payout ? { paidOn: payout.date, paidAmount: payout.amount, entryId: payout.id } : {}),
+  };
+  return { rows: [row], summary: summarizeSlots([row]) };
 }
 
 function liabilityDueDate(liability: RecurringLiability, index: number): ISODate {

@@ -1,4 +1,4 @@
-import { liabilitySchedule, planSchedule } from './schedule';
+import { liabilitySchedule, maturitySchedule, planSchedule } from './schedule';
 import { policySchedule } from './policySchedule';
 import { investCategoryFor } from './links';
 import { holdingCapabilities } from './holdingCapabilities';
@@ -81,7 +81,7 @@ function cachedPolicySchedule(
 }
 
 export type BudgetCommitment = {
-  kind: 'plan' | 'liability' | 'policy';
+  kind: 'plan' | 'liability' | 'policy' | 'maturity';
   id: string;
   name: string;
   category: string;
@@ -89,6 +89,7 @@ export type BudgetCommitment = {
   plannedAmount: number;
   status: 'paid' | 'overdue' | 'ongoing' | 'upcoming';
   paidAmount: number;
+  entryId?: string;
 };
 
 export type LinkedRecurringRow = {
@@ -289,6 +290,22 @@ export function monthlyCommitments(
         category: investCategoryFor(holding.type),
         dueDate: row.dueDate, plannedAmount: row.amount, status: row.status,
         paidAmount: row.paidAmount ?? 0,
+      });
+    }
+  }
+  for (const holding of data.holdings) {
+    for (const row of maturitySchedule(holding, asOf).rows) {
+      if (monthKey(row.dueDate) !== month) continue;
+      rows.push({
+        kind: 'maturity',
+        id: holding.id,
+        name: holding.name,
+        category: 'Withdrawal',
+        dueDate: row.dueDate,
+        plannedAmount: row.amount,
+        status: row.status,
+        paidAmount: row.paidAmount ?? 0,
+        ...(row.entryId === undefined ? {} : { entryId: row.entryId }),
       });
     }
   }
@@ -1502,6 +1519,7 @@ export type BudgetMonthView = {
     extra: number;
   };
   otherMoneyIn: number;
+  plannedOtherMoneyIn: number;
   lines: { category: string; planned: number; actual: number; remaining: number; usedPct: number | null; status: 'ok' | 'near' | 'over' }[];
   unbudgetedByGroup: { groupId: string; groupName: string; amount: number }[];
   commitments: BudgetCommitment[];
@@ -1657,6 +1675,9 @@ export function budgetMonthView(
   const otherMoneyIn = monthIncome
     .filter((row) => (NON_EARNED_INCOME_CATEGORIES as readonly string[]).includes(row.category))
     .reduce((sum, row) => sum + row.amount, 0);
+  const plannedOtherMoneyIn = commitments
+    .filter((item) => item.kind === 'maturity' && item.status !== 'paid')
+    .reduce((sum, item) => sum + item.plannedAmount, 0);
   const actualEarned = position.earnedIncome;
   const plannedIncome = budget && budget.incomes.length > 0
     ? plannedIncomeOf(budget, key)
@@ -1672,7 +1693,7 @@ export function budgetMonthView(
         .sort((a, b) => a.category.localeCompare(b.category)),
       extra: plannedIncome === null ? 0 : Math.max(0, actualEarned - plannedIncome),
     },
-    otherMoneyIn,
+    otherMoneyIn, plannedOtherMoneyIn,
     lines, unbudgetedByGroup, commitments, plannedSpend, actualSpend, plannedSave, actualSave,
     ...(includeLinked ? { linkedByCategory, groupTotals } : {}),
     debt: {
@@ -1712,12 +1733,14 @@ export function projectedCashFlow(
     const plannedIncome = plannedIncomeOf(budget, month);
     return {
       opening,
-      closing: normalizeMoney(opening + plannedIncome - view.plannedSpend - view.plannedSave),
+      closing: normalizeMoney(
+        opening + plannedIncome + view.plannedOtherMoneyIn - view.plannedSpend - view.plannedSave,
+      ),
       projected: true,
     };
   }
   const plannedIncome = plannedIncomeOf(budget, month);
-  const income = Math.max(0, plannedIncome - view.actualEarned);
+  const income = Math.max(0, plannedIncome - view.actualEarned) + view.plannedOtherMoneyIn;
   const spend = Math.max(0, view.plannedSpend - view.actualSpend);
   const save = Math.max(0, view.plannedSave - view.actualSave);
   return {
@@ -1739,6 +1762,7 @@ export type BudgetOverviewItem = {
   source: { kind: 'line'; category: string }
     | { kind: 'income'; incomeId: string; category: string }
     | { kind: 'other-income'; category: string }
+    | { kind: 'maturity'; parentId: string }
     | { kind: 'plan' | 'liability' | 'policy'; parentId: string };
 };
 
@@ -1840,6 +1864,9 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const customCategories = customBudgetCategories(data);
   const view = budgetMonthView(data, month, today, scheduleCache);
   const actualTransactions = monthActualTransactions(data, month, today);
+  const maturityEntryIds = new Set(view.commitments
+    .filter((item) => item.kind === 'maturity' && item.entryId !== undefined)
+    .map((item) => item.entryId));
   const overviewDefinitions = budget.sections.map((section) => ({ ...section }));
   const incomeSectionId = budget.sections.find((section) => section.system === 'income')?.id ?? 'income';
   if (!overviewDefinitions.some((section) => section.id === incomeSectionId)) {
@@ -1869,6 +1896,9 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const actualOtherIncomeByCategory = new Map<string, number>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'income') continue;
+    if (transaction.source?.kind === 'holding-entry' && maturityEntryIds.has(transaction.source.entryId)) {
+      continue;
+    }
     const category = transaction.category;
     if (plannedEarnedCategories.has(category)
       && !(NON_EARNED_INCOME_CATEGORIES as readonly string[]).includes(category)) {
@@ -1951,6 +1981,18 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       kind: 'income',
       editable: false,
       source: { kind: 'other-income', category },
+    });
+  }
+  for (const commitment of view.commitments) {
+    if (commitment.kind !== 'maturity') continue;
+    itemsForSection(incomeSectionId).push({
+      id: `maturity:${commitment.id}`,
+      title: `${commitment.name} maturity`,
+      planned: normalizeMoney(commitment.plannedAmount),
+      actual: normalizeMoney(commitment.paidAmount),
+      kind: 'income',
+      editable: false,
+      source: { kind: 'maturity', parentId: commitment.id },
     });
   }
 

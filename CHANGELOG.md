@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- One-time and recurring asset maturities now appear as planned Budget income
+  and pending Transactions; receiving proceeds records one linked withdrawal
+  and income transaction without changing the backup format.
 - Asset cards now clearly separate the gain/loss amount from the signed
   absolute-return percentage, which is hidden when unavailable.
 

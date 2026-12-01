@@ -273,6 +273,35 @@ describe('Transactions available-balance card', () => {
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
   });
 
+  it('shows a maturity receipt in the Transactions pending list as Received', () => {
+    const previousHoldings = mockData.holdings;
+    const previousTxMonth = mockTxMonth;
+    mockTxMonth = '2026-10';
+    mockData.holdings = [{
+      id: 'maturing-deposit',
+      kind: 'manual',
+      name: 'Fixed deposit',
+      type: 'Fixed deposit',
+      invested: 1_000,
+      value: 1_250,
+      valueAsOf: '2026-10-01',
+      maturityDate: '2026-10-15',
+      logs: [],
+    }];
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      act(() => { renderer = TestRenderer.create(<TransactionsScreen />); });
+      if (!renderer) throw new Error('Transactions renderer was not created.');
+      const pendingSection = renderer.root.findByProps({ testID: 'pending-items-section' });
+      expect(renderedText(pendingSection)).toContain('Fixed deposit maturity');
+      expect(pendingSection.findAllByType('button').filter((button) => button.props.label === 'Received'))
+        .toHaveLength(1);
+    } finally {
+      mockData.holdings = previousHoldings;
+      mockTxMonth = previousTxMonth;
+    }
+  });
+
   it('shows and routes the unlinked-entry notice and header action at font scale 2.0', () => {
     const previousHoldings = mockData.holdings;
     mockData.holdings = [{

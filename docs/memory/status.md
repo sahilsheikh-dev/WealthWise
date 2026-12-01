@@ -1,13 +1,27 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-01 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-02 | Updates: owner and AI agents -->
 
 # Status
+- **P29-O1-R3 / issue #676 (2026-12-01) — Asset maturity Budget and Transactions scheduling.**
+  Adds a derived planned-income due for one-time and recurring holdings in their maturity month.
+  Receiving/clearing records a linked Withdrawal entry and Income transaction through the existing
+  holding action, excludes the linked transaction from generic Budget income actuals, and supports
+  Undo. The projected payout is the holding's total value at its maturity date; schema v24 and
+  backup format remain unchanged. Decision: `DEC-P29O1-MATURITY-PAYOUT`.
+  The test-first commit is `cdeec35`, and implementation commit is `78816fa`; focused regression verification passes 8 suites / 452 tests.
+  Task branch `task/P29-O1-R3-asset-maturity-due` targets `phase/29-income-recurrence`; issue #676
+  is assigned to `sahilsheikh-dev`; PR #689 is open and assigned to the same user, targeting
+  `phase/29-income-recurrence`. Snapshot `2026-12-01T23:35:27+05:30` verified head
+  `71d9d6b5f4d07041a4d60ac02d076d5b37a05267`.
+  Physical-device check O109 is Not run; the six ordered gates, review, phase integration, and
+  physical-device verification remain pending.
 - **P29-U-R2 / CR-212 (2026-12-01) — Asset-card gain presentation.**
   Manual asset cards now separate the currency gain/loss amount from the
   signed absolute-return percentage and omit percentages when unavailable.
   Portfolio calculations, plan cards, Cash/Bank display, and persisted data
-  are unchanged. Focused domain and Assets route regressions pass; PR #688 is
-  open and all six gates and integration remain pending. Device check O108 is
-  `Not run`.
+  are unchanged. Focused domain and Assets route regressions pass. Task PR #688
+  merged into `phase/29-income-recurrence` at
+  `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`; CM-2 completed. All six gates and
+  phase-to-develop integration remain pending. Device check O108 is `Not run`.
 - **P29-U-R1 / CR-147 (2026-11-23) — Dynamic asset valuation inputs and calculations, and owner-reported O80 Pass.**
   Implemented dynamic asset valuation inputs and calculations depending on the selected valuation type
   across both recurring and one-time assets in `app/investment-form.tsx` and `app/holding-valuation-form.tsx`:

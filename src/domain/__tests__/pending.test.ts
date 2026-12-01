@@ -2,11 +2,11 @@ import { emptyAppData } from '../actions';
 import { deletePolicy } from '../policyActions';
 import { availableBalance, monthPositionAt } from '../cashFlow';
 import { budgetMonthView } from '../budget';
-import { pendingActionLabel, pendingItems } from '../pending';
+import { pendingActionLabel, pendingItems, pendingItemsWithMaturities } from '../pending';
 import { clearDue, undoClearDue } from '../dues';
 import { validateIntegrity } from '../links';
 import { monthSummary } from '../transactions';
-import type { AppData, OneTimeLiability, PlanHolding, Policy, RecurringLiability } from '../types';
+import type { AppData, ManualHolding, OneTimeLiability, PlanHolding, Policy, RecurringLiability } from '../types';
 import { budgetPlanFromLines, monthBudgetFromLines } from '../../testFixtures/budget';
 
 const base = () => emptyAppData('2026-01-01');
@@ -26,6 +26,19 @@ const plan = (changes: Partial<PlanHolding> = {}): PlanHolding => ({
   opening: 0,
   actualValue: null,
   actualValueDate: null,
+  logs: [],
+  ...changes,
+});
+
+const manual = (changes: Partial<ManualHolding> = {}): ManualHolding => ({
+  id: 'fixed-deposit',
+  kind: 'manual',
+  name: 'Fixed deposit',
+  type: 'Fixed deposit',
+  invested: 1_000,
+  value: 1_250,
+  valueAsOf: '2026-01-01',
+  maturityDate: '2026-02-15',
   logs: [],
   ...changes,
 });
@@ -80,6 +93,61 @@ describe('pending item projection', () => {
     const data = { ...base(), holdings: [plan({ type: 'Fixed deposit' })] };
 
     expect(pendingItems(data, '2026-02', '2026-02-01')).toEqual([]);
+  });
+
+  it('projects one maturity due for one-time and recurring assets and suppresses recorded payouts', () => {
+    const fixedDeposit = manual();
+    const recurringDeposit = plan({
+      id: 'recurring-deposit',
+      name: 'Recurring deposit',
+      type: 'Recurring deposit',
+      maturityDate: '2026-02-20',
+      valuationMethod: 'accrual',
+      actualValue: 2_400,
+      actualValueDate: '2026-02-01',
+      compounding: 'simple',
+    });
+    const alreadyPaid = manual({
+      id: 'paid-deposit',
+      name: 'Paid deposit',
+      logs: [{
+        id: 'maturity-payout',
+        date: '2026-02-20',
+        amount: 1_500,
+        note: '',
+        kind: 'Withdrawal',
+      }],
+    });
+    const data = { ...base(), holdings: [fixedDeposit, recurringDeposit, alreadyPaid] };
+    const maturityItems = pendingItemsWithMaturities(data, '2026-02', '2026-02-28')
+      .filter((item) => item.source.kind === 'maturity');
+
+    expect(maturityItems.map(({ title, category, amount, dueDate, source }) => ({
+      title,
+      category,
+      amount,
+      dueDate,
+      source,
+    }))).toEqual([
+      {
+        title: 'Fixed deposit maturity',
+        category: 'Withdrawal',
+        amount: 1_250,
+        dueDate: '2026-02-15',
+        source: { kind: 'maturity', parentId: 'fixed-deposit', slotId: 'maturity:fixed-deposit' },
+      },
+      {
+        title: 'Recurring deposit maturity',
+        category: 'Withdrawal',
+        amount: 2_400,
+        dueDate: '2026-02-20',
+        source: { kind: 'maturity', parentId: 'recurring-deposit', slotId: 'maturity:recurring-deposit' },
+      },
+    ]);
+    expect(pendingItemsWithMaturities(data, '2026-02', '2026-02-28')
+      .filter((item) => item.source.kind === 'maturity')).toEqual(maturityItems);
+    expect(pendingItemsWithMaturities(data, '2026-03', '2026-02-28')
+      .filter((item) => item.source.kind === 'maturity')).toEqual([]);
   });
 
   it('creates recurring budget dues only in due months and clamps the due day', () => {
