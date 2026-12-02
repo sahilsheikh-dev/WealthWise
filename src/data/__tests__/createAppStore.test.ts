@@ -342,6 +342,47 @@ async function waitForHydration(store: ReturnType<typeof makeStore>) {
 }
 
 describe('createAppStore persistence', () => {
+  it('persists and rehydrates a first-login goal after its valid setup save', async () => {
+    const storage = new MemoryStorage();
+    let sequence = 0;
+    const store = makeStore(storage, {
+      newId: () => `first-login-goal-${++sequence}`,
+      today: () => '2026-12-02',
+      isDev: false,
+    });
+    await waitForHydration(store);
+
+    store.getState().actions.addGoal({
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    });
+
+    expect(store.getState().lastError).toBeNull();
+    expect(store.getState().data.goals).toContainEqual(expect.objectContaining({
+      id: 'first-login-goal-1',
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    }));
+
+    const restarted = makeStore(storage, {
+      newId: () => 'unexpected-new-id',
+      today: () => '2026-12-02',
+      isDev: false,
+    });
+    await waitForHydration(restarted);
+    expect(restarted.getState().data.goals).toContainEqual(expect.objectContaining({
+      id: 'first-login-goal-1',
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    }));
+  });
+
   it('records an early premium against its selected due date in one write and undoes both records', async () => {
     let sequence = 0;
     const storage = new MemoryStorage();
