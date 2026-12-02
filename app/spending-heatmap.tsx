@@ -197,9 +197,7 @@ export default function SpendingHeatmapScreen() {
               accessibilityLabel="Go to current month"
               onPress={() => selectMonth(currentMonth)}
               style={[styles.todayButton, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
-              <AppText weight="semibold" style={styles.todayText}>
-                Today
-              </AppText>
+              <Feather name="calendar" size={18} color={colors.text2} />
             </Pressable>
           ) : null}
         </View>
@@ -248,22 +246,6 @@ export default function SpendingHeatmapScreen() {
           </View>
         ) : null}
 
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryItem}>
-            <AppText style={[styles.captionText, { color: colors.text3 }]}>
-              Month total
-            </AppText>
-            <AmountText value={heatmap.monthTotal} tier="exact" weight="bold" style={styles.summaryValue} />
-          </View>
-          <View style={styles.summaryItem}>
-            <AppText style={[styles.captionText, { color: colors.text3 }]}>
-              Active days
-            </AppText>
-            <AppText weight="bold" style={styles.summaryValue}>
-              {heatmap.activeDays}/{heatmap.daysInMonth}
-            </AppText>
-          </View>
-        </View>
       </Card>
 
       <Card style={styles.sectionCard}>
@@ -304,6 +286,19 @@ export default function SpendingHeatmapScreen() {
                       borderWidth: isSelected ? 2 : day.bucket >= 3 ? 1.5 : 1,
                     },
                   ]}>
+                  {metric === 'all' ? (
+                    <View style={styles.overlapColorRow}>
+                      {day.incomeTotal > 0 ? (
+                        <View testID="heatmap-color-income" style={[styles.overlapColorSegment, { backgroundColor: colors.ok }]} />
+                      ) : null}
+                      {day.investmentTotal > 0 ? (
+                        <View testID="heatmap-color-investment" style={[styles.overlapColorSegment, { backgroundColor: colors.purple }]} />
+                      ) : null}
+                      {day.expenseTotal > 0 ? (
+                        <View testID="heatmap-color-expense" style={[styles.overlapColorSegment, { backgroundColor: colors.err }]} />
+                      ) : null}
+                    </View>
+                  ) : null}
                   <AppText weight="semibold" style={styles.dayNumber}>
                     {day.dayOfMonth}
                   </AppText>
@@ -413,26 +408,25 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   todayButton: {
-    minHeight: 36,
-    paddingHorizontal: 10,
+    width: 44,
+    minHeight: 44,
     borderRadius: radii.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  todayText: {
-    fontSize: 12,
   },
   captionText: {
     fontSize: 12,
   },
   metricRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
     width: '100%',
   },
   metricButton: {
-    flex: 1,
+    flexBasis: '48%',
+    flexGrow: 1,
     minHeight: 40,
     borderRadius: radii.pill,
     borderWidth: 1,
@@ -494,12 +488,26 @@ const styles = StyleSheet.create({
   dayNumber: {
     fontSize: 12,
   },
+  overlapColorRow: {
+    width: '70%',
+    height: 4,
+    flexDirection: 'row',
+    gap: 2,
+    marginBottom: 2,
+  },
+  overlapColorSegment: {
+    flex: 1,
+    borderRadius: 2,
+  },
   detailList: {
     gap: 8,
+    paddingHorizontal: 0,
   },
   detailSubtitle: {
     fontSize: 14,
     marginBottom: 2,
+    marginLeft: 0,
+    paddingLeft: 0,
   },
   detailSummary: {
     flexDirection: 'row',
