@@ -4,6 +4,7 @@
 
 ## P45-C-R1 First-login Budget income and Goal persistence (In progress; #684; O106 Not run)
 - Missing-month income now creates a budget snapshot without replacing existing data; real-store Goal rehydration coverage verifies persistence. PR #686 is merged into `phase/45-first-login-setup`. Promotion to `develop`, all ordered gates/checks, and issue close-out remain pending.
+- Revision task PR #711 merged via `18dbc80403864487a7652630a7e81bb4625aeb80`. Promotion PR #712 is open with `mergeStateStatus: BLOCKED`; GitHub reports no `Gates 1-4` check rollup/run, so no develop merge or issue close-out has occurred.
 
 ## P43-H GitHub governance and branch protection (Done; #706)
 - Issue #706 closed. 292 issues/393 PRs audited, 0 unassigned. v1.4.0 milestone 8 and P28-F-R8 reconciled. `develop`/`main` protected. PR #707/#708 merged; SHA `c33a826af918f26d6d673fb14955b29bfd7e3ca7`. Gates: exact Gate 1 exit 1 (missing local reports); CI=true Gate 1 exit 0 (130 suites, 1682 passed, 1 skipped); Gates 2–6 exit 0.
