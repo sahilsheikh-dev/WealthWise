@@ -2,6 +2,15 @@
 
 # Open items
 
+## P44-C-R2 Heat Map layout and overlap colors (In progress; CR-209 revision; #680; device check O112 Not run)
+- Subtask P44-C-R2 (2026-12-02): Added two-row equal-width controls, All-mode overlapping category colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693 merged to `phase/44-spending-heatmap`; develop integration and gates remain.
+
+## P20-AB-R1 Missing-link action below search (In progress; CR-190 revision; #683; device check O111 Not run)
+- Subtask P20-AB-R1 (2026-12-02): Kept Transactions header Filter/Heat Map/Add actions and placed the conditional labeled missing-link action below search. PR #692 merged to `phase/20-budget`; develop integration and gates remain.
+
+## P29-W-R3 Separate Liability loan and EMI dates (In progress; #685; device check O113 Not run)
+- Subtask P29-W-R3 (2026-12-02): Added optional EMI start date with legacy fallback to `startDate`, independent EMI schedules/reminders/closure boundaries, and backup validation. PR #691 merged to `phase/29-income-recurrence`; develop integration and gates remain.
+
 ## CR-197 Record physical-device check O101 as Pass (Done; #652; O92, O94 remain Not run)
 
 - Subtask CR-197 (2026-11-28): Recorded owner-reported physical-device verification **Pass** for `O101` in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`). `O92` and `O94` remain `Not run`. Issue `#652`. Documentation only; schema remains version 24.
