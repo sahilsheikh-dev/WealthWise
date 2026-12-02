@@ -76,7 +76,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 91% (215/237)
+Overall progress █████████░ 91% (216/237)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -118,7 +118,7 @@ P41         ██████████ 100% (5/5)
 P42         ██████████ 100% (2/2)
 P43         ██████████ 100% (8/8)
 P44         ██████████ 100% (5/5)
-P45         ████████░░ 75% (3/4)
+P45         ██████████ 100% (4/4)
 ```
 
 | ID | Legacy ID | Status | Evidence | Last updated |
