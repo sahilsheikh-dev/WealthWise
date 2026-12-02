@@ -50,6 +50,7 @@ import { clearDue as clearDueDomain, duesThroughPreview, undoClearDue as undoCle
 import { liabilitySchedule, planSchedule } from '../../domain/schedule';
 import { suggestedValuationMethod } from '../../domain/valuation';
 import { emptyAppData } from '../../domain/actions';
+import { addGoal as addGoalDomain } from '../../domain/goalActions';
 import { createBackup } from '../../domain/backup';
 import { encryptBackup, isEncryptedBackup } from '../../domain/backupCrypto';
 import type { AppData, Goal, ManualHolding, OneTimeLiability, PlanHolding, RecurringLiability } from '../../domain/types';
@@ -1212,6 +1213,124 @@ describe('route render smoke audit', () => {
         act(() => renderer?.unmount());
         renderer = undefined;
       }
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+      Object.assign(routeData, previousRouteData);
+      storeState.data = previousStoreData;
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
+  it('saves a valid first-login goal after correcting validation errors', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const storeState = useAppStore((state) => state);
+    const actions = jest.requireMock('../../data/useAppData').useAppActions() as {
+      addGoal: jest.Mock;
+    };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousRouteData = { ...routeData };
+    const previousStoreData = storeState.data;
+    const previousParams = routeParams();
+    const data = emptyAppData(todayISO());
+    Object.assign(routeData, data);
+    storeState.data = data;
+    storeState.lastError = null;
+    routeParams.mockReturnValue({});
+    actions.addGoal.mockClear();
+    actions.addGoal.mockImplementationOnce((input) => {
+      const saved = addGoalDomain(storeState.data, input, () => 'first-login-goal');
+      storeState.data = saved;
+      Object.assign(routeData, saved);
+    });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(GoalFormScreen));
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Save' }).props.disabled).toBe(false);
+
+      await act(async () => {
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal name' }).props.onChangeText('First home');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target' }).props.onChangeText('25000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal saved amount' }).props.onChangeText('0');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target year' }).props.onChangeText('2030');
+      });
+
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Save' }).props.disabled).toBe(false);
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+
+      expect(actions.addGoal).toHaveBeenCalledTimes(1);
+      expect(storeState.data.goals).toContainEqual(expect.objectContaining({
+        id: 'first-login-goal',
+        name: 'First home',
+        target: 25_000,
+        saved: 0,
+        year: 2030,
+      }));
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+      Object.assign(routeData, previousRouteData);
+      storeState.data = previousStoreData;
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
+  it('creates a monthly budget when saving first-login income into empty data', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const storeState = useAppStore((state) => state);
+    const actions = jest.requireMock('../../data/useAppData').useAppActions() as {
+      addBudgetIncome: jest.Mock;
+    };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousRouteData = { ...routeData };
+    const previousStoreData = storeState.data;
+    const previousParams = routeParams();
+    const month = monthKey(todayISO());
+    const data = emptyAppData(todayISO());
+    Object.assign(routeData, data);
+    storeState.data = data;
+    storeState.lastError = null;
+    routeParams.mockReturnValue({ month, scope: 'following' });
+    actions.addBudgetIncome.mockClear();
+    actions.addBudgetIncome.mockImplementationOnce((actionMonth, input, scope, today) => {
+      try {
+        const next = addIncomeItem(storeState.data, actionMonth, {
+          ...input,
+          id: 'first-login-income',
+        }, scope, today);
+        storeState.data = next;
+        Object.assign(routeData, next);
+        storeState.lastError = null;
+      } catch (error) {
+        storeState.lastError = error instanceof Error ? error.message : 'Unexpected income error';
+      }
+    });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(BudgetIncomeFormScreen));
+      await act(async () => {
+        renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Salary');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('5000');
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+      await act(async () => {
+        const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
+        if (!scopeDialog) throw new Error('First-login income scope dialog missing.');
+        scopeDialog.findAllByProps({ children: 'This and following months' })[0].props.onPress();
+        await Promise.resolve();
+      });
+
+      expect(actions.addBudgetIncome).toHaveBeenCalledTimes(1);
+      expect(storeState.lastError).toBeNull();
+      expect(storeState.data.monthBudgets?.find((budget) => budget.month === month)?.incomes)
+        .toEqual([expect.objectContaining({ id: 'first-login-income', name: 'Salary', amount: 5_000 })]);
+      expect(storeState.data.budgetPlan?.incomes)
+        .toEqual(storeState.data.monthBudgets?.find((budget) => budget.month === month)?.incomes);
     } finally {
       if (renderer) act(() => renderer?.unmount());
       Object.assign(routeData, previousRouteData);

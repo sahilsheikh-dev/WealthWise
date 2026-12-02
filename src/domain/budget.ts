@@ -916,26 +916,33 @@ export function addIncomeItem(
     throw new BudgetMutationError('invalid-item', 'Enter a valid income category, amount, and due day.');
   }
   const schedule = validateItemFrequency('amount', input.frequency, input.firstDueMonth);
-  const { budget } = effectiveMonthBudget(data, month, today);
-  if (!budget) throw new BudgetMutationError('invalid-item', `There is no budget to edit for ${month}.`);
+  const effective = effectiveMonthBudget(data, month, today);
+  const budget = effective.budget ?? {
+    month,
+    source: 'custom' as const,
+    incomes: [],
+    sections: defaultBudgetSections(),
+    items: [],
+  };
+  const dataWithBudget = effective.budget ? data : replaceMonth(data, budget);
   if (budget.incomes.some((income) => income.id === input.id)) {
     throw new BudgetMutationError('duplicate-name', 'Income item IDs must be unique.');
   }
   const income = { ...input, ...schedule, name, category, amount: normalizedAmount };
   if (scope === 'month') {
-    return replaceMonth(data, { ...budget, source: 'custom', incomes: [...budget.incomes, income] });
+    return replaceMonth(dataWithBudget, { ...budget, source: 'custom', incomes: [...budget.incomes, income] });
   }
-  const stored = monthRows(data).find((row) => row.month === month);
-  const plan = data.budgetPlan ?? snapshotAsPlan(budget);
+  const stored = monthRows(dataWithBudget).find((row) => row.month === month);
+  const plan = dataWithBudget.budgetPlan ?? snapshotAsPlan(budget);
   if (plan.incomes.some((row) => row.id === input.id)) {
     throw new BudgetMutationError('duplicate-name', 'Income item IDs must be unique.');
   }
   const updatedPlan = { ...plan, incomes: [...plan.incomes, income] };
-  if (!stored) return { ...data, budgetPlan: updatedPlan };
+  if (!stored) return { ...dataWithBudget, budgetPlan: updatedPlan };
   return {
-    ...data,
+    ...dataWithBudget,
     budgetPlan: updatedPlan,
-    monthBudgets: monthRows(data).map((row) => row.month === month
+    monthBudgets: monthRows(dataWithBudget).map((row) => row.month === month
       ? { ...row, incomes: [...row.incomes, income] }
       : row),
   };

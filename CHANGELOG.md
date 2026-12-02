@@ -18,6 +18,7 @@ Update this file for every release: add the new version heading and confirmed re
 - Revised transaction-detection review flow to open `/transaction-form` directly as a modal over the current screen on foreground detection or background notification tap, preserving Save/Dismiss/confirmed Discard semantics, and replaced the source-app list with a Play-policy-compliant searchable picker using scoped `<queries>` for verified payment apps and observed listener apps (without `QUERY_ALL_PACKAGES`).
 
 ### Fixes
+- Fixed first-login setup Budget income for months without a budget: creates the missing monthly budget snapshot without replacing existing month data, and keeps valid first-login Goals persistently saved after the form has been submitted (`P45-C-R1`, `#684`).
 - Revised Transactions missing-link placement: kept header Filter, Heat Map, and Add actions, and moved the conditional labeled `Link missing transactions` action below search (`P20-AB-R1`, `#683`).
 - Revised Spending Heat Map: two equal-width rows, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls (`P44-C-R2`, `#680`).
 - Separated recurring Liability loan-taking and EMI start dates while preserving legacy schedule behavior and backup compatibility (`P29-W-R3`, `#685`).
