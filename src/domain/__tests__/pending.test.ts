@@ -2,7 +2,7 @@ import { emptyAppData } from '../actions';
 import { deletePolicy } from '../policyActions';
 import { availableBalance, monthPositionAt } from '../cashFlow';
 import { budgetMonthView } from '../budget';
-import { pendingActionLabel, pendingItems, pendingItemsWithMaturities } from '../pending';
+import { pendingActionLabel, pendingItems, pendingNotActionLabel } from '../pending';
 import { clearDue, undoClearDue } from '../dues';
 import { validateIntegrity } from '../links';
 import { monthSummary } from '../transactions';
@@ -270,10 +270,13 @@ describe('pending item projection', () => {
       .some((item) => item.source.kind === 'income')).toBe(false);
   });
 
-  it('uses Paid wording for expense/investment rows and Received for income rows', () => {
-    expect(pendingActionLabel('expense')).toBe('Marked as paid');
-    expect(pendingActionLabel('invest')).toBe('Marked as paid');
+  it('uses type-specific action wording for pending transaction rows', () => {
+    expect(pendingActionLabel('expense')).toBe('Paid');
+    expect(pendingActionLabel('invest')).toBe('Invested');
     expect(pendingActionLabel('income')).toBe('Received');
+    expect(pendingNotActionLabel('expense')).toBe('Not paid');
+    expect(pendingNotActionLabel('invest')).toBe('Not invested');
+    expect(pendingNotActionLabel('income')).toBe('Not received');
   });
 
   it('places unpaid schedule slots into past, current, and future months with FIFO actions', () => {

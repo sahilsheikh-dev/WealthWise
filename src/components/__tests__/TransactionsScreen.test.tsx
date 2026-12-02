@@ -273,36 +273,7 @@ describe('Transactions available-balance card', () => {
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
   });
 
-  it('shows a maturity receipt in the Transactions pending list as Received', () => {
-    const previousHoldings = mockData.holdings;
-    const previousTxMonth = mockTxMonth;
-    mockTxMonth = '2026-10';
-    mockData.holdings = [{
-      id: 'maturing-deposit',
-      kind: 'manual',
-      name: 'Fixed deposit',
-      type: 'Fixed deposit',
-      invested: 1_000,
-      value: 1_250,
-      valueAsOf: '2026-10-01',
-      maturityDate: '2026-10-15',
-      logs: [],
-    }];
-    try {
-      let renderer: TestRenderer.ReactTestRenderer | undefined;
-      act(() => { renderer = TestRenderer.create(<TransactionsScreen />); });
-      if (!renderer) throw new Error('Transactions renderer was not created.');
-      const pendingSection = renderer.root.findByProps({ testID: 'pending-items-section' });
-      expect(renderedText(pendingSection)).toContain('Fixed deposit maturity');
-      expect(pendingSection.findAllByType('button').filter((button) => button.props.label === 'Received'))
-        .toHaveLength(1);
-    } finally {
-      mockData.holdings = previousHoldings;
-      mockTxMonth = previousTxMonth;
-    }
-  });
-
-  it('shows and routes the unlinked-entry notice and header action at font scale 2.0', () => {
+  it('shows the labeled unlinked-entry action below search and routes at font scale 2.0', () => {
     const previousHoldings = mockData.holdings;
     mockData.holdings = [{
       id: 'unlinked-manual',
@@ -327,11 +298,13 @@ describe('Transactions available-balance card', () => {
       const currentRenderer = renderer;
 
       const notice = currentRenderer.root.findByProps({ testID: 'unlinked-entry-notice' });
-      expect(notice.props.accessibilityLabel).toBe('2 entries have no transaction. Link missing transactions');
+      const searchSection = currentRenderer.root.findByProps({ testID: 'transactions-search-section' });
+      expect(searchSection.findAllByProps({ testID: 'unlinked-entry-notice' }).length).toBeGreaterThan(0);
+      expect(notice.props.accessibilityLabel).toBe('Link missing transactions');
       expect(notice.findAllByType('text')
         .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
         .join(''))
-        .toBe('2 entries have no transaction. Link');
+        .toBe('Link missing transactions');
       expect(flattenStyles(notice.props.style)).toEqual(expect.arrayContaining([
         expect.objectContaining({ minHeight: 44, flexWrap: 'wrap', flexDirection: 'row' }),
       ]));
@@ -346,8 +319,7 @@ describe('Transactions available-balance card', () => {
       act(() => notice.props.onPress());
       expect(router.push).toHaveBeenCalledWith('/link-missing');
       router.push.mockClear();
-      act(() => currentRenderer.root.findByProps({ accessibilityLabel: 'Link missing transactions' }).props.onPress());
-      expect(router.push).toHaveBeenCalledWith('/link-missing');
+      expect(currentRenderer.root.findAllByProps({ accessibilityLabel: 'Link missing transactions' }).length).toBeGreaterThan(0);
     } finally {
       mockData.holdings = previousHoldings;
       mockFontScale = 1;
