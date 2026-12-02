@@ -165,9 +165,6 @@ export default function TransactionsScreen() {
         <AppHeader
           title="Transactions"
           rightActions={[
-            ...(unlinkedCount > 0
-              ? [{ icon: 'link' as const, label: 'Link missing transactions', onPress: () => router.push('/link-missing') }]
-              : []),
             {
               icon: 'filter',
               label: 'Filter',
@@ -275,16 +272,6 @@ export default function TransactionsScreen() {
             ))}
           </View>
         ) : null}
-        {unlinkedCount > 0 ? (
-          <Pressable
-            testID="unlinked-entry-notice"
-            accessibilityRole="button"
-            accessibilityLabel={`${unlinkedCount} entries have no transaction. Link missing transactions`}
-            onPress={() => router.push('/link-missing')}
-            style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <AppText>{unlinkedCount} entries have no transaction. <AppText weight="semibold" style={{ color: colors.primary }}>Link</AppText></AppText>
-          </Pressable>
-        ) : null}
         <View testID="transactions-month-row" style={styles.monthRow}>
           <Pressable
             accessibilityRole="button"
@@ -365,12 +352,24 @@ export default function TransactionsScreen() {
           </WarningBanner>
         ) : null}
 
-        <SearchField
-          accessibilityLabel="Search transactions"
-          placeholder="Search note or category"
-          value={query}
-          onChangeText={setQuery}
-        />
+        <View testID="transactions-search-section">
+          <SearchField
+            accessibilityLabel="Search transactions"
+            placeholder="Search note or category"
+            value={query}
+            onChangeText={setQuery}
+          />
+          {unlinkedCount > 0 ? (
+            <Pressable
+              testID="unlinked-entry-notice"
+              accessibilityRole="button"
+              accessibilityLabel="Link missing transactions"
+              onPress={() => router.push('/link-missing')}
+              style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText weight="semibold" style={{ color: colors.primary }}>Link missing transactions</AppText>
+            </Pressable>
+          ) : null}
+        </View>
 
         {visiblePendingItems.length > 0 ? (
           <View testID="pending-items-section" style={styles.pendingSection}>
