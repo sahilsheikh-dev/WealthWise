@@ -78,17 +78,21 @@ apply only that exception and preserve all other rules.
   an `Owner actions pending` list.
 
   Record manual owner terminal sessions with
-  `script -a /tmp/wealthwise-remote-snapshot/owner-terminal-$(date +%F).log`
+  `script -a /tmp/wealthwise/remote-snapshot/owner-terminal-$(date +%F).log`
   and finish the session with `exit`. `pbpaste` only copies the clipboard; it
   is not session evidence unless the full terminal text was copied first.
-  The owner exports the snapshot with `export-remote-snapshot.sh`; its PR
+  The owner exports the snapshot with `scripts/export-remote-snapshot.sh`; its PR
   records include number, title, state, base (`baseRefName`), head
   (`headRefName`), headRefOid, createdAt,
   updatedAt, mergedAt, closedAt, mergeCommit, mergedBy, url, author, labels
   and body, plus detail files for the latest 60 PRs, releases, tags, issues and
-  remote branches. After every manual merge, refresh the snapshot before the
-  next agent task. Export and capture procedures are maintained in
-  `docs/memory/README.md`.
+  remote branches. Refresh the snapshot with `scripts/export-remote-snapshot.sh`
+  whenever remote state changes (after manual merges, PR/issue updates, or
+  tag/release changes) and at task start if the latest snapshot is older than
+  current remote changes (unless network access is prohibited). Export and capture
+  procedures are maintained in `docs/memory/README.md`, and WealthWise `/tmp`
+  artifacts are organized under `/tmp/wealthwise/` (`remote-snapshot/`,
+  `reports/`, `logs/`, `build-artifacts/`).
 - **R7 — Slot-filling and empty phase reservations:** empty phase numbers freed
   by independent entity separation or cancellation (P7, P27, P28, P32) stay
   reserved as empty slots so no existing phase is renumbered and no
@@ -204,6 +208,16 @@ local Gradle builds still require explicit authorization.
   labels, `SortChip.tsx`, `src/lib/sorting.ts`, frozen inputs in
   `src/components/form/`, and the `formComponentsFrozen` test unless the task
   explicitly requires a change.
+- **UI action controls & button-row sizing:** For edit, add, or delete
+  operations, default to a top-right icon (`IconButton` / header icon); ask the
+  owner if a top-right icon is needed and render a labeled `Button` for those
+  operations only when the owner explicitly requests a button. When multiple
+  buttons share a horizontal row/pattern, text buttons must each use `flex: 1`
+  so they split and cover the full available row width equally (e.g. `Save` /
+  `Cancel` half each), icon buttons (`IconButton`) keep their intrinsic icon
+  size without stretching, and multi-button text rows must size/rearrange the
+  number of buttons per row based on text length to prevent awkward wrapping or
+  clipping.
 - Do not weaken assertions. If a design is superseded, document the old
   assertion, its replacement and the reason in `docs/PROGRESS.md`.
 - Check the installed Expo major version before using Expo APIs and consult
@@ -230,8 +244,11 @@ local Gradle builds still require explicit authorization.
   platform-generated asset digest that cannot be removed by editing the
   release.
   Release sequence: obtain approval of the Markdown draft first, then commit
-  the approved code and finalized note (already moved to `published/`) on the
-  task branch and merge task -> phase -> `develop` through PRs. After the
+  the approved code, finalized note (already moved to `published/`), and
+  `CHANGELOG.md` update (adding the new version heading with the confirmed
+  release date and verified change summary) on the task branch and merge
+  task -> phase -> `develop` through PRs. Never assign a version or date in
+  `CHANGELOG.md` before the owner authorizes release-candidate preparation. After the
   merge, create the GitHub Release as a draft at the merged code, attach every
   version screenshot and use each absolute asset URL in the draft body.
   Run `eas build --platform android --profile android-apk`, wait for
@@ -273,6 +290,31 @@ local Gradle builds still require explicit authorization.
   commits or digests. Follow `docs/releases/build-config.md`; production
   Android AABs go to Google Play and APKs to GitHub. iOS distribution is not
   currently offered.
+- **GitHub issue tracking:** Every approved ledger subtask and standalone Change
+  Request maps 1:1 to a GitHub issue under Model A. Every pull request must carry
+  matching phase/lifecycle, type, and semantic standard labels. When work is approved
+  into the ledger—or if any approved work starts or completes without a
+  corresponding GitHub issue—create or link its issue immediately with
+  phase/lifecycle (`phase:pNN` or `lifecycle:*`), type (`type:*`), status
+  (`status:planned`), semantic standard
+  label (`enhancement`, `bug`, `documentation`), and milestone (`v1.0.0`–`v1.3.1`,
+  `Planned`). Update issue and PR bodies with verified task commits, PR links, and
+  merge evidence as work proceeds. Once merged to `develop` via PR and verified by all six ordered gates,
+  update the issue status label to `status:done`, post a retrospective completion
+  comment with verified commits, PRs, merge SHAs, and gate evidence, and close
+  the issue. Never create speculative issues for unapproved work; never
+  include personal financial data, tokens, secrets, or private audit findings in
+  issue or PR titles or bodies. Every issue must have a complete, concise title
+  (never ending in `...`), a structured body (context/scope or bug/docs fields,
+  clear acceptance criteria, dependencies, and privacy-safe verified links),
+  matching phase/lifecycle, type, status, and semantic labels, and a Fibonacci
+  story-point estimate (`1, 2, 3, 5, 8, 13`) with a brief basis. Explicitly mark
+  estimates for completed work as `Retrospective estimate (not recorded actuals)`,
+  or mark `Unavailable — insufficient evidence` for owner input when history is
+  unrecoverable; never invent facts. Post meaningful activity comments at key
+  milestones without duplicating existing summaries. PR #39 (`DO_NOT_MERGE-...`) is verified Closed Unmerged
+  (`status:superseded`, `wontfix`); its commit `b779c21` was connected as ancestry-only
+  in P28-E-R3 and released in `v1.1.1`.
 
 ## Schema and verification
 

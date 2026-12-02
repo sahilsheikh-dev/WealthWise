@@ -73,17 +73,29 @@
   an `Owner actions pending` list.
 
   Record manual owner terminal sessions with
-  `script -a /tmp/wealthwise-remote-snapshot/owner-terminal-$(date +%F).log`
+  `script -a /tmp/wealthwise/remote-snapshot/owner-terminal-$(date +%F).log`
   and finish the session with `exit`. `pbpaste` only copies the clipboard; it
   is not session evidence unless the full terminal text was copied first.
-  The owner exports the snapshot with `export-remote-snapshot.sh`; its PR
+  The owner exports the snapshot with `scripts/export-remote-snapshot.sh`; its PR
   records include number, title, state, base (`baseRefName`), head
   (`headRefName`), headRefOid, createdAt,
   updatedAt, mergedAt, closedAt, mergeCommit, mergedBy, url, author, labels
   and body, plus detail files for the latest 60 PRs, releases, tags, issues and
-  remote branches. After every manual merge, refresh the snapshot before the
-  next agent task. Export and capture procedures are maintained in
-  `docs/memory/README.md`.
+  remote branches. Refresh the snapshot with `scripts/export-remote-snapshot.sh`
+  whenever remote state changes (after manual merges, PR/issue updates, or
+  tag/release changes) and at task start if the latest snapshot is older than
+  current remote changes (unless network access is prohibited). Export and capture
+  procedures are maintained in `docs/memory/README.md`.
+- **UI action controls & button-row sizing:** For edit, add, or delete
+  operations, default to a top-right icon (`IconButton` / header icon); ask the
+  owner if a top-right icon is needed and render a labeled `Button` for those
+  operations only when the owner explicitly requests a button. When multiple
+  buttons share a horizontal row/pattern, text buttons must each use `flex: 1`
+  so they split and cover the full available row width equally (e.g. `Save` /
+  `Cancel` half each), icon buttons (`IconButton`) keep their intrinsic icon
+  size without stretching, and multi-button text rows must size/rearrange the
+  number of buttons per row based on text length to prevent awkward wrapping or
+  clipping.
 - Branching: `main` is stable released code; `develop` is integration and
   must pass all six gates; phase branches use `phase/NN-slug`, task branches
   use `task/ID-slug`, release branches use `release/vX.Y.Z`, hotfix branches
@@ -104,7 +116,13 @@
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
 - The ordered six gates are `npm test -- --coverage`, `npx tsc --noEmit`,
   `npx expo lint`, `npx expo-doctor`, `npx expo export --platform android`,
-  and `npx expo export --platform ios`. Expo exports are allowed. EAS Android
+  and `npx expo export --platform ios`. Expo exports are allowed. `.github/workflows/ci.yml`
+  runs Gates 1–4 on pull requests targeting `develop` and `main` using pinned
+  action SHAs, `contents: read` permissions, zero secrets, and Node.js from
+  `.nvmrc`; if `npx expo-doctor` fails solely due to a transient network/registry
+  reachability error (`ETIMEDOUT`/`ENOTFOUND`/`ECONNRESET`/`EAI_AGAIN`/etc.), CI
+  emits a warning while keeping Gates 1–3 and non-network `expo-doctor` failures
+  strict. EAS Android
   APK builds are authorized after owner Markdown approval, code merge to
   `develop`, and GitHub Release draft creation; use the `android-apk` profile
   and upload/verify the result. Other EAS builds and local Gradle builds need
@@ -163,7 +181,7 @@
 - No null-silencing `!` or `as` in `app/` or `src/components/`.
 - Format monetary values through `AmountText`/`formatAmount` with an explicit
   display tier.
-- Tabs remain Home, Transactions, Goals, Budget.
+- Tabs are Home, Goals, Budget, Transactions.
 - Add/Edit/Delete are Feather icon actions. Reuse the established
   `plus`/`edit-2`/`trash-2` naming through shared icon/action components; do not
   substitute text or emoji for these actions.
@@ -216,7 +234,7 @@ blob remains unchanged.
 
 | File | Git blob ID | Rule |
 |---|---|---|
-| `app/(tabs)/index.tsx` | `d3d1e465fe9f5d238d338afeb033e2a54889ddc6` | User-owned; no Copilot edits authorized. |
+| `app/(tabs)/index.tsx` | `6ab2e7107e67434dba4898cfe8e348bf3c6b4e70035e5b07ea9e0b9adf78f7cb` | User-owned; updated under explicit `P35-C-R1`, `P35-C-R2`, and `P35-C-R5` authorizations for Home gear and Android-only conditional auto-detection entry point. |
 | `app/(tabs)/budget.tsx` | `eca7607015cb3c8b85dfc7e0d4001235166742a2` | Updated only for authorized CR-108 Part 2 overview text removal and CR-125 / P20-X Budget category and item sorting; preserve Opening/Closing balance labels, Cash flow labels, removed controls, no bottom border on Insurance/Transactions balance sections, and Stop/Resume investment labels. |
 | `src/components/SortChip.tsx` | `837a675af94dd056532bc63fc4697efc905a5af3` | Leave unchanged. |
 | `src/lib/sorting.ts` | `7491663f0987d83d03f3ed72b01de5b376e3572d` | Leave unchanged. |
@@ -233,6 +251,51 @@ asks; release publication and tag changes require explicit owner approval.
 Every reported/recorded commit hash must
 be copied from `git log` and verified with `git cat-file -t`. Record assumptions
 as `Assumed: ...`; state superseded assertions and the replacement/reason.
+
+## GitHub issue tracking
+
+- **Atomic issue mapping (Model A):** Every approved ledger subtask and standalone
+  Change Request maintains an exact 1:1 GitHub issue mapping.
+- **Issue quality, estimates & activity comments:** Every issue must use a
+  complete, concise title (never ending in `...`) and a structured body
+  covering context/scope (or observed/expected behavior for bugs, purpose/deliverables
+  for docs), acceptance criteria, dependencies, and privacy-safe verified links.
+  Include a Fibonacci story-point estimate (`1, 2, 3, 5, 8, 13`) with a brief
+  basis; label completed-work estimates as `Retrospective estimate (not recorded actuals)`,
+  or mark `Unavailable — insufficient evidence` for owner input when historical
+  records are unrecoverable. Post concise activity comments at meaningful
+  milestones (reusing/updating existing summaries rather than duplicating).
+- **PR labeling & alignment:** Every pull request requires phase/lifecycle, type,
+  status, and semantic standard labels matching its underlying task.
+- **Taxonomy:**
+  - Milestones: `v1.0.0`–`v1.3.0` for published historical releases, `v1.3.1`
+    for the next release candidate, and `Planned` for future roadmap items.
+  - Phase/Lifecycle labels: `phase:p01`–`phase:p44` (excluding reserved slots
+    P27, P28, P32) or `lifecycle:documentation`, `lifecycle:cleanup`,
+    `lifecycle:qa-and-release`, `lifecycle:schema-migration`.
+  - Type labels: `type:feat`, `type:fix`, `type:docs`, `type:chore`,
+    `type:test`, `type:audit`.
+  - Semantic standard labels: `enhancement` (for new capabilities/features),
+    `bug` (for defects/fixes), `documentation` (for documentation/policies),
+    `wontfix` (for unmerged/rejected changes like PR #39).
+  - Status labels: `status:planned`, `status:done`, `status:superseded`,
+    `status:cancelled`.
+- **Issue and PR protocol:**
+  - Create issue when a subtask or standalone CR enters the ledger (`status:planned`,
+    open); if any approved work starts or completes without a corresponding GitHub
+    issue, create and link it immediately before finishing.
+  - Update issue and PR bodies with task commit links and PR references as implementation proceeds.
+  - Transition to `status:done` and close with verified commits, PRs, merge SHAs, and
+    gate evidence only after merge to `develop` via PR and all six ordered gates pass.
+  - Issue and PR bodies capture original ledger date, owning phase/lifecycle, deliverable
+    description, dependencies, and verifiable commits/PRs. Server timestamps are never backdated.
+  - Public safety: Zero user financial amounts, account numbers, secrets,
+    credentials, tokens, or private audit findings in issue or PR titles or bodies.
+  - No speculative issues: Agents never open GitHub issues for unapproved ideas.
+  - Historical PR #39 is verified Closed Unmerged (`status:superseded`, `wontfix`); its
+    commit `b779c21` was connected as ancestry in P28-E-R3 and released in `v1.1.1`.
+- **Test enforcement:** Workflow is test-enforced by `progressLedger.test.ts`,
+  asserting 1:1 issue coverage and policy invariants.
 
 ## Gates
 
