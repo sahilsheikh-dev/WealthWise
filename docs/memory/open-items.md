@@ -2,8 +2,8 @@
 
 # Open items
 
-## P43-H GitHub governance and branch protection (In progress; #706)
-- Issue #706 is assigned to verified contributor `sahilsheikh-dev`. Completed-record audit: 292 closed issues and 393 merged PRs, 0 remaining unassigned. Missing `v1.4.0` milestone created as milestone 8; verifiable P28-F-R8 issue/PR records assigned to it. `develop` and `main` return verified protection with PRs, strict `Gates 1-4`, admin enforcement, no force pushes/deletions. Local six-gate verification and task PR/merge remain pending.
+## P43-H GitHub governance and branch protection (Done; #706)
+- Issue #706 closed. 292 issues/393 PRs audited, 0 unassigned. v1.4.0 milestone 8 and P28-F-R8 reconciled. `develop`/`main` protected. PR #707/#708 merged; SHA `c33a826af918f26d6d673fb14955b29bfd7e3ca7`. Gates: exact Gate 1 exit 1 (missing local reports); CI=true Gate 1 exit 0 (130 suites, 1682 passed, 1 skipped); Gates 2–6 exit 0.
 
 ## P44-C-R2 Heat Map layout and overlap colors (Done in develop; #680; O112 Not run)
 - Subtask P44-C-R2: 2x2 equal-width controls, All category overlap colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693/P44 promotion merged to develop; gates pass.
