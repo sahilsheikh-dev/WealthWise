@@ -3935,7 +3935,7 @@ describe('route render smoke audit', () => {
       const historicalStart = `${shiftMonth(monthKey(todayISO()), -1)}-01`;
       expect(receivedSwitch().props.value).toBe(true);
       await act(async () => {
-        renderer.root.findByProps({ accessibilityLabel: 'Liability start date' }).props.onChange(historicalStart);
+        renderer.root.findByProps({ accessibilityLabel: 'Liability loan taken date' }).props.onChange(historicalStart);
         await new Promise((resolve) => setTimeout(resolve, 0));
       });
       expect(receivedSwitch().props.value).toBe(false);
