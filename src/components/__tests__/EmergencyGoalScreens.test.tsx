@@ -151,7 +151,7 @@ const scenarios = [
   { label: 'without expense history or salary', stored: 100_000, expenses: 0, salary: null, linkedValue: 0, rowTarget: '₹1,00,000', heroTarget: '₹0', raised: false },
   { label: 'below the minimum', stored: 50_000, expenses: 20_000, salary: null, linkedValue: 0, rowTarget: '₹60,000', heroTarget: '₹0', raised: true },
   { label: 'above the minimum', stored: 80_000, expenses: 20_000, salary: null, linkedValue: 0, rowTarget: '₹80,000', heroTarget: '₹0', raised: false },
-  { label: 'salary fallback', stored: 100_000, expenses: 0, salary: 75_000, linkedValue: 200_000, rowTarget: '₹2,25,000', heroTarget: '₹2.00 L', raised: true },
+  { label: 'legacy salary ignored without expenses', stored: 100_000, expenses: 0, salary: 75_000, linkedValue: 200_000, rowTarget: '₹1,00,000', heroTarget: '₹2.00 L', raised: false },
 ] as const;
 
 function renderedText(root: TestRenderer.ReactTestInstance): string {
@@ -175,7 +175,7 @@ describe('three-month emergency target screens', () => {
   });
 
   it('shows the Home asset, emergency fund and liability pills with net worth as assets minus liabilities', async () => {
-    const data = fixture(300_000, 0, 75_000, 200_000);
+    const data = fixture(300_000, 75_000, null, 200_000);
     mockData.current = {
       ...data,
       liabilities: [{
@@ -263,17 +263,10 @@ describe('three-month emergency target screens', () => {
       expect(homeText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(goalsText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(emergencyText).toContain('Based on your average monthly expenses');
-      } else if (salary !== null) {
-        expect(homeText).toContain('Based on your monthly income');
-        expect(goalsText).toContain('Based on your monthly income');
-        expect(emergencyText).toContain('Based on your monthly income');
-        expect(homeText).toContain('2.6 mo');
-        expect(goalsText).toContain('2.6 mo of cover');
-        expect(emergencyText).toContain('2.6 mo');
       } else {
       expect(homeText).toContain('Add your monthly income to see cover');
       expect(goalsText).toContain('Add your monthly income to see cover');
-      expect(emergencyText).toContain('Add your monthly income to see cover');
+      expect(emergencyText).toContain('Add expenses to see cover');
       }
     },
   );

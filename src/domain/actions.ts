@@ -73,7 +73,7 @@ export function updateSettings(data: AppData, patch: Partial<Settings>): AppData
 
 export function completeOnboarding(
   data: AppData,
-  profile: { name: string; monthlySalary: number | null },
+  profile: { name: string; monthlySalary?: number | null },
 ): AppData {
   return updateSettings(data, { ...profile, onboarded: true });
 }

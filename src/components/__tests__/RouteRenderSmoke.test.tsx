@@ -557,11 +557,13 @@ jest.mock('../../lib/confirm', () => ({
 jest.mock('../../components/PaidAmountDialog', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    PaidAmountDialog: ({ visible, title, dueAmount, dueDate, onPaid, onNotPaid }: {
+    PaidAmountDialog: ({ visible, title, dueAmount, dueDate, actionLabel = 'Paid', notActionLabel = 'Not paid', onPaid, onNotPaid }: {
       visible: boolean;
       title: string;
       dueAmount: number;
       dueDate?: string;
+      actionLabel?: 'Paid' | 'Received' | 'Invested';
+      notActionLabel?: 'Not paid' | 'Not received' | 'Not invested';
       onPaid: (amount: number) => void;
       onNotPaid: () => void;
     }) => visible ? ReactModule.createElement('paid-dialog', {
@@ -569,16 +571,18 @@ jest.mock('../../components/PaidAmountDialog', () => {
       title,
       dueAmount,
       dueDate,
+      actionLabel,
+      notActionLabel,
       onPaid,
       onNotPaid,
     }, ReactModule.createElement('button', {
-      accessibilityLabel: 'Paid',
+      accessibilityLabel: actionLabel,
       onPress: () => onPaid(dueAmount),
-    }, 'Paid'),
+    }, actionLabel),
     ReactModule.createElement('button', {
-      accessibilityLabel: 'Not paid',
+      accessibilityLabel: notActionLabel,
       onPress: onNotPaid,
-    }, 'Not paid')) : null,
+    }, notActionLabel)) : null,
   };
 });
 jest.mock('../../components/ApplyScopeDialog', () => {
@@ -867,20 +871,33 @@ describe('route render smoke audit', () => {
 
   it.each([1, 1.3, 2])('renders the combined Emergency Fund editor at font scale %s', async (fontScale) => {
     mockFontScale = fontScale;
+    const prevTransactions = useAppStore.getState().data.transactions;
+    useAppStore.getState().data.transactions = [{
+      id: 'ef-smoke-exp',
+      type: 'expense',
+      amount: 40_000,
+      category: 'Living',
+      note: 'Rent',
+      date: '2026-09-10',
+    }];
     let renderer: TestRenderer.ReactTestRenderer | undefined;
-    await act(async () => {
-      renderer = renderScreen(React.createElement(EfAllocationFormScreen));
-      await Promise.resolve();
-    });
-    if (!renderer) throw new Error(`Combined Emergency Fund editor did not render at ${fontScale}x.`);
-    expect(visibleText(renderer)).toContain('Edit Emergency Fund');
-    expect(findPressable(renderer, 'Save changes')).toBeDefined();
-    expect(renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' })).toBeDefined();
-    expect(visibleText(renderer)).toContain('3 months of cover');
-    expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
-    act(() => renderer?.unmount());
-    mockFontScale = 1;
-    jest.clearAllMocks();
+    try {
+      await act(async () => {
+        renderer = renderScreen(React.createElement(EfAllocationFormScreen));
+        await Promise.resolve();
+      });
+      if (!renderer) throw new Error(`Combined Emergency Fund editor did not render at ${fontScale}x.`);
+      expect(visibleText(renderer)).toContain('Edit Emergency Fund');
+      expect(findPressable(renderer, 'Save changes')).toBeDefined();
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' })).toBeDefined();
+      expect(visibleText(renderer)).toContain('3 months of cover');
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
+      act(() => renderer?.unmount());
+    } finally {
+      useAppStore.getState().data.transactions = prevTransactions;
+      mockFontScale = 1;
+      jest.clearAllMocks();
+    }
   });
 
   it.each(screens)('%s renders without verb text', async (name, screen) => {
@@ -2730,9 +2747,9 @@ describe('route render smoke audit', () => {
       expect(textOf(dueHome)).toContain('Test plan');
       expect(textOf(dueHome)).toContain(formatAmount(1_000, 'exact', 1));
       expect(textOf(dueHome)).toContain(formatDate(today));
-      const markPaid = dueRow.findByProps({ accessibilityLabel: 'Paid' });
+      const markPaid = dueRow.findByProps({ accessibilityLabel: 'Invested' });
       expect(markPaid.type).toBe('button');
-      expect(markPaid.children).toContain('Paid');
+      expect(markPaid.children).toContain('Invested');
       expect(mockConfirmAsync).not.toHaveBeenCalled();
       await act(async () => {
         markPaid.props.onPress();
@@ -2742,6 +2759,8 @@ describe('route render smoke audit', () => {
       const paidDialog = home.root.findByProps({ testID: 'paid-amount-dialog' });
       expect(paidDialog.props.title).toBe('Test plan');
       expect(paidDialog.props.dueAmount).toBe(1_000);
+      expect(paidDialog.props.actionLabel).toBe('Invested');
+      expect(paidDialog.props.notActionLabel).toBe('Not invested');
       expect(textOf(dueHome)).toContain('Test plan');
       expect(dueHome.root.findAll((node) =>
         node.type === 'button' && ['Pay', 'Clear due', 'View schedule'].includes(String(node.children[0])),
@@ -2749,7 +2768,7 @@ describe('route render smoke audit', () => {
       expect(dueHome.root.findAllByProps({ testID: 'pending-item-action-sheet' })).toHaveLength(0);
       expect(dueRow.props.onPress).toBeUndefined();
       await act(async () => {
-        paidDialog.findByProps({ accessibilityLabel: 'Not paid' }).props.onPress();
+        paidDialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
         await Promise.resolve();
       });
       const actions = (jest.requireMock('../../data/useAppData') as {
@@ -2788,7 +2807,7 @@ describe('route render smoke audit', () => {
       expect(actions?.props.style).toEqual(expect.arrayContaining([
         expect.objectContaining({ justifyContent: 'flex-end' }),
       ]));
-      expect(dueRow.findByProps({ accessibilityLabel: 'Paid' }).type).toBe('button');
+      expect(dueRow.findByProps({ accessibilityLabel: 'Invested' }).type).toBe('button');
     } finally {
       act(() => home?.unmount());
       Object.assign(routeData, previousData);
@@ -2820,16 +2839,19 @@ describe('route render smoke audit', () => {
       renderer = renderScreen(React.createElement(PaymentConfirmScreen));
       expect(renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' '))
         .toContain(due.title);
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Not invested' }).type).toBe('button');
       await act(async () => {
-        renderer?.root.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        renderer?.root.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
         await Promise.resolve();
       });
       const dialog = renderer.root.findByProps({ testID: 'paid-amount-dialog' });
       expect(dialog.props.title).toBe(due.title);
       expect(dialog.props.dueAmount).toBe(due.amount);
       expect(dialog.props.dueDate).toBe(due.dueDate);
+      expect(dialog.props.actionLabel).toBe('Invested');
+      expect(dialog.props.notActionLabel).toBe('Not invested');
       await act(async () => {
-        dialog.findByProps({ accessibilityLabel: 'Not paid' }).props.onPress();
+        dialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'paid-amount-dialog' })).toHaveLength(0);
@@ -2905,6 +2927,7 @@ describe('route render smoke audit', () => {
         await Promise.resolve();
       });
       const dialog = renderer.root.findByProps({ testID: 'paid-amount-dialog' });
+      expect(dialog.props.actionLabel).toBe('Paid');
       await act(async () => {
         dialog.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
         await Promise.resolve();
@@ -2979,19 +3002,21 @@ describe('route render smoke audit', () => {
       const dueRow = renderer.root.findAll((node) =>
         typeof node.props.testID === 'string' && node.props.testID.startsWith('pending-item-'),
       ).find((node) => node.props.testID === due.id || node.findAllByProps({
-        accessibilityLabel: 'Paid',
+        accessibilityLabel: 'Invested',
       }).length > 0);
       if (!dueRow) throw new Error('Transactions pending row did not render.');
       await act(async () => {
-        dueRow.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        dueRow.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
         await Promise.resolve();
       });
       const dialog = renderer.root.findByProps({ testID: 'paid-amount-dialog' });
       expect(dialog.props.title).toBe(due.title);
       expect(dialog.props.dueAmount).toBe(due.amount);
       expect(dialog.props.dueDate).toBe(due.dueDate);
+      expect(dialog.props.actionLabel).toBe('Invested');
+      expect(dialog.props.notActionLabel).toBe('Not invested');
       await act(async () => {
-        dialog.findByProps({ accessibilityLabel: 'Not paid' }).props.onPress();
+        dialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'paid-amount-dialog' })).toHaveLength(0);
@@ -3088,12 +3113,12 @@ describe('route render smoke audit', () => {
       renderer = renderScreen(React.createElement(TransactionsScreen));
       const row = renderer.root.findByProps({ testID: `pending-item-${linkedBudgetRow.id}` });
       await act(async () => {
-        row.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        row.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
         await Promise.resolve();
       });
       const dialog = renderer.root.findByProps({ testID: 'paid-amount-dialog' });
       await act(async () => {
-        dialog.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        dialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
         await Promise.resolve();
       });
 
@@ -3195,14 +3220,14 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-row-due:plan:investment-plan-test'),
       )[0];
       if (!oldestRow) throw new Error('Oldest due row did not render.');
-      const markPaid = oldestRow.findByProps({ accessibilityLabel: 'Paid' });
+      const markPaid = oldestRow.findByProps({ accessibilityLabel: 'Invested' });
       await act(async () => {
         markPaid.props.onPress();
         await Promise.resolve();
       });
       const singlePaidDialog = home.root.findByProps({ testID: 'paid-amount-dialog' });
       await act(async () => {
-        singlePaidDialog.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        singlePaidDialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(actions.clearDue).toHaveBeenCalledWith(
@@ -3210,7 +3235,7 @@ describe('route render smoke audit', () => {
         expect.any(String),
         1_000,
       );
-      expect(useUIStore.getState().actionToast?.message).toBe(`${formatAmount(1_000, 'exact', 1)} marked as paid`);
+      expect(useUIStore.getState().actionToast?.message).toBe(`Invested ${formatAmount(1_000, 'exact', 1)}`);
       const singleUndo = useUIStore.getState().actionToast?.onAction;
       if (!singleUndo) throw new Error('Single-due Undo action was not set.');
       act(() => singleUndo());
@@ -3233,7 +3258,7 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-row-due:plan:older-plan:'),
       )[0];
       if (!laterRow) throw new Error('Later due row did not render.');
-      const laterMarkPaid = laterRow.findByProps({ accessibilityLabel: 'Paid' });
+      const laterMarkPaid = laterRow.findByProps({ accessibilityLabel: 'Invested' });
       const preview = duesThroughPreview(routeData, { kind: 'plan', id: laterPlan.id }, currentMonth + '-01', today);
       expect(preview.count).toBeGreaterThan(1);
       await act(async () => {
@@ -3244,7 +3269,7 @@ describe('route render smoke audit', () => {
       const laterPaidDialog = home.root.findByProps({ testID: 'paid-amount-dialog' });
       expect(laterPaidDialog.props.title).toBe('Test plan');
       await act(async () => {
-        laterPaidDialog.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        laterPaidDialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(actions.clearDuesThrough).toHaveBeenCalledWith(
@@ -3588,7 +3613,7 @@ describe('route render smoke audit', () => {
       expect(pendingList.findAll((node) =>
         node.type === 'view' && node.props.testID === `pending-item-budget:${month}:fixture-item-1`,
       )).toHaveLength(1);
-      expect(pendingList.findAllByProps({ children: 'Paid' })).toHaveLength(3);
+      expect(pendingList.findAllByProps({ children: 'Paid' })).toHaveLength(2);
       expect(pendingList.findAllByProps({ children: 'Pay' })).toHaveLength(0);
       const firstDueRow = pendingList.find((node) =>
         node.type === 'view' && node.props.testID === `pending-item-budget:${month}:fixture-item-1`,
@@ -3604,7 +3629,8 @@ describe('route render smoke audit', () => {
         node.findAllByType('text').some((text) => text.children.join(' ').startsWith('Review ')),
       )).toHaveLength(0);
       act(() => renderer.root.findByProps({ accessibilityLabel: 'Filter' }).props.onPress());
-      act(() => renderer.root.findByProps({ accessibilityLabel: 'Invested' }).props.onPress());
+      act(() => renderer.root.findByProps({ testID: 'transaction-filter-panel' })
+        .findByProps({ children: 'Invested' }).props.onPress());
       expect(renderer.root.findAll((node) =>
         node.type === 'view' && node.props.testID === `pending-item-budget:${month}:fixture-item-3`,
       )).toHaveLength(1);
@@ -3922,7 +3948,7 @@ describe('route render smoke audit', () => {
       const historicalStart = `${shiftMonth(monthKey(todayISO()), -1)}-01`;
       expect(receivedSwitch().props.value).toBe(true);
       await act(async () => {
-        renderer.root.findByProps({ accessibilityLabel: 'Liability start date' }).props.onChange(historicalStart);
+        renderer.root.findByProps({ accessibilityLabel: 'Liability loan taken date' }).props.onChange(historicalStart);
         await new Promise((resolve) => setTimeout(resolve, 0));
       });
       expect(receivedSwitch().props.value).toBe(false);
@@ -4570,6 +4596,9 @@ describe('route render smoke audit', () => {
       })).toBeDefined();
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
+      expect(fixedCard.findByProps({
+        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+      })).toBeDefined();
       expect(fixedCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
       expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
       expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(1);
