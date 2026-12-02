@@ -317,7 +317,7 @@ export default function LiabilityFormScreen() {
       {kind === 'recurring' ? (
         <>
           <Controller control={control} name="emiStartDate" render={({ field }) => (
-            <DateField label="EMI start date" value={field.value ?? ''} onChange={field.onChange} error={errors.emiStartDate?.message} accessibilityLabel="Liability EMI start date" />
+            <DateField label="EMI start date" value={field.value ?? ''} onChange={field.onChange} maximumDate="2100-12-31" error={errors.emiStartDate?.message} accessibilityLabel="Liability EMI start date" />
           )} />
           <Controller control={control} name="tenureMonths" render={({ field }) => (
             <FieldTitle title="Tenure (months)">
