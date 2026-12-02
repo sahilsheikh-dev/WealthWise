@@ -5,7 +5,13 @@ import { useState } from 'react';
 import { useAppStore } from '../data/store';
 import { useAppActions } from '../data/useAppData';
 import { duesThroughPreview, type ClearDueTarget, type DueTarget } from '../domain/dues';
-import { pendingActionLabel, pendingItems, pendingTransactionType, type PendingItem } from '../domain/pending';
+import {
+  pendingActionLabel,
+  pendingItems,
+  pendingNotActionLabel,
+  pendingTransactionType,
+  type PendingItem,
+} from '../domain/pending';
 import { formatAmount } from '../lib/amountDisplay';
 import { useUIStore } from '../data/uiStore';
 import { Button } from './ui';
@@ -215,9 +221,7 @@ export function PendingItemActions({
       };
     }
     setActionToast({
-      message: pendingTransactionType(item) === 'income'
-        ? `Received ${formatAmount(clearedAmount, 'exact', 1)}`
-        : `Marked ${formatAmount(clearedAmount, 'exact', 1)} as paid`,
+      message: `${pendingActionLabel(pendingTransactionType(item))} ${formatAmount(clearedAmount, 'exact', 1)}`,
       actionLabel: 'Undo',
       onAction: undo,
     });
@@ -259,7 +263,7 @@ export function PendingItemActions({
     }
     const total = transactions.reduce((sum, transaction) => sum + (transaction?.amount ?? 0), 0);
     setActionToast({
-      message: `Marked ${formatAmount(total, 'exact', 1)} as paid`,
+      message: `${pendingActionLabel(pendingTransactionType(item))} ${formatAmount(total, 'exact', 1)}`,
       actionLabel: 'Undo',
       onAction: () => {
         actions.undoClearDuesThrough(target, entryIds);
@@ -279,6 +283,8 @@ export function PendingItemActions({
           dueAmount={item.amount}
           dueDate={item.dueDate}
           defaultDate={today}
+          actionLabel={pendingActionLabel(pendingTransactionType(item))}
+          notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
           onPaid={(amount, date) => {
             setPaidDialogVisible(false);
             if (item.actionable) clear(amount, date);
@@ -307,6 +313,8 @@ export function PendingItemActions({
       dueAmount={item.amount}
       dueDate={item.dueDate}
       defaultDate={today}
+      actionLabel={pendingActionLabel(pendingTransactionType(item))}
+      notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
       onPaid={(amount, date) => {
         setPaidDialogVisible(false);
         if (item.actionable) clear(amount, date);

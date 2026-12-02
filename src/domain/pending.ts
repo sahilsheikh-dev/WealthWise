@@ -299,6 +299,13 @@ export function pendingTransactionType(item: PendingItem): Transaction['type'] {
   return item.source.type;
 }
 
-export function pendingActionLabel(type: Transaction['type']): 'Marked as paid' | 'Received' {
-  return type === 'income' ? 'Received' : 'Marked as paid';
+export function pendingActionLabel(type: Transaction['type']): 'Paid' | 'Received' | 'Invested' {
+  if (type === 'income') return 'Received';
+  return type === 'invest' ? 'Invested' : 'Paid';
+}
+
+export function pendingNotActionLabel(type: Transaction['type']): 'Not paid' | 'Not received' | 'Not invested' {
+  const actionLabel = pendingActionLabel(type);
+  if (actionLabel === 'Received') return 'Not received';
+  return actionLabel === 'Invested' ? 'Not invested' : 'Not paid';
 }
