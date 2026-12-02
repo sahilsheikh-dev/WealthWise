@@ -267,9 +267,18 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
   milestones (reusing/updating existing summaries rather than duplicating).
 - **PR labeling & alignment:** Every pull request requires phase/lifecycle, type,
   status, and semantic standard labels matching its underlying task.
+- **Assignment protocol:** Resolve the contributor from Git identity and verify
+  against `gh api user` before implementation. Assign the issue before work starts
+  and the PR when it is created. Preserve existing assignees in completed-record
+  audits. Audit closed issues and merged PRs in rate-limit-safe batches; never
+  infer ownership. Update issue/PR progress, commits, PR links, merge evidence,
+  and completion status with verified remote facts.
 - **Taxonomy:**
-  - Milestones: `v1.0.0`–`v1.3.0` for published historical releases, `v1.3.1`
-    for the next release candidate, and `Planned` for future roadmap items.
+  - Milestones: every published version, including `v1.4.0`, has a matching
+    milestone. Use `Planned` for work with no decided next-release version.
+    Create/reuse the release milestone during release preparation; after
+    publication reconcile only verifiable issue/PR associations to the finalized
+    version and release evidence consistently with the device checklist.
   - Phase/Lifecycle labels: `phase:p01`–`phase:p44` (excluding reserved slots
     P27, P28, P32) or `lifecycle:documentation`, `lifecycle:cleanup`,
     `lifecycle:qa-and-release`, `lifecycle:schema-migration`.
@@ -294,6 +303,17 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
   - No speculative issues: Agents never open GitHub issues for unapproved ideas.
   - Historical PR #39 is verified Closed Unmerged (`status:superseded`, `wontfix`); its
     commit `b779c21` was connected as ancestry in P28-E-R3 and released in `v1.1.1`.
+- **Branch protection and merge protocol:** If repository admin permission is
+  available, require pull requests and successful applicable `Gates 1-4` checks
+  on `develop` and `main`, enforce protection for administrators, and block direct
+  pushes, force pushes, and deletions. If GitHub returns 404 or permission limits
+  block configuration, record the exact verified blocker and do not claim protection
+  is enabled.
+- **Quality gate protocol:** Before commit or PR creation, satisfy task acceptance
+  criteria and run all six local gates in order. Required GitHub Actions checks must
+  pass before merge. Do not commit, push, create a merge-ready PR, or merge while
+  gates or required checks are failing or blocked; record exact exit codes and
+  network-only blockers accurately.
 - **Test enforcement:** Workflow is test-enforced by `progressLedger.test.ts`,
   asserting 1:1 issue coverage and policy invariants.
 
