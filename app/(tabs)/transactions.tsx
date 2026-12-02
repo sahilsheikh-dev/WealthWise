@@ -165,9 +165,6 @@ export default function TransactionsScreen() {
         <AppHeader
           title="Transactions"
           rightActions={[
-            ...(unlinkedCount > 0
-              ? [{ icon: 'link' as const, label: 'Link missing transactions', onPress: () => router.push('/link-missing') }]
-              : []),
             {
               icon: 'filter',
               label: 'Filter',
@@ -275,16 +272,6 @@ export default function TransactionsScreen() {
             ))}
           </View>
         ) : null}
-        {unlinkedCount > 0 ? (
-          <Pressable
-            testID="unlinked-entry-notice"
-            accessibilityRole="button"
-            accessibilityLabel={`${unlinkedCount} entries have no transaction. Link missing transactions`}
-            onPress={() => router.push('/link-missing')}
-            style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <AppText>{unlinkedCount} entries have no transaction. <AppText weight="semibold" style={{ color: colors.primary }}>Link</AppText></AppText>
-          </Pressable>
-        ) : null}
         <View testID="transactions-month-row" style={styles.monthRow}>
           <Pressable
             accessibilityRole="button"
@@ -328,7 +315,7 @@ export default function TransactionsScreen() {
                 router.setParams({ month: currentMonth });
               }}
               style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText weight="semibold">Today</AppText>
+              <Feather name="calendar" size={18} color={colors.text2} />
             </Pressable>
           ) : null}
         </View>
@@ -365,12 +352,24 @@ export default function TransactionsScreen() {
           </WarningBanner>
         ) : null}
 
-        <SearchField
-          accessibilityLabel="Search transactions"
-          placeholder="Search note or category"
-          value={query}
-          onChangeText={setQuery}
-        />
+        <View testID="transactions-search-section">
+          <SearchField
+            accessibilityLabel="Search transactions"
+            placeholder="Search note or category"
+            value={query}
+            onChangeText={setQuery}
+          />
+          {unlinkedCount > 0 ? (
+            <Pressable
+              testID="unlinked-entry-notice"
+              accessibilityRole="button"
+              accessibilityLabel="Link missing transactions"
+              onPress={() => router.push('/link-missing')}
+              style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText weight="semibold" style={{ color: colors.primary }}>Link missing transactions</AppText>
+            </Pressable>
+          ) : null}
+        </View>
 
         {visiblePendingItems.length > 0 ? (
           <View testID="pending-items-section" style={styles.pendingSection}>
@@ -395,7 +394,6 @@ export default function TransactionsScreen() {
                         item={item}
                         today={today}
                         compact
-                        actionLabel={pendingTransactionType(item) === 'income' ? 'Received' : 'Paid'}
                       />
                     )}
                   />
@@ -460,7 +458,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 100 },
   monthRow: { minHeight: 48, marginHorizontal: 20, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
-  todayButton: { minWidth: 44, height: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   monthLabel: { fontSize: 14 },
   monthAdjustable: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   monthPickerTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4 },
