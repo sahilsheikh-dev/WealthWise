@@ -76,7 +76,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 91% (215/237)
+Overall progress █████████░ 91% (216/237)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -118,7 +118,7 @@ P41         ██████████ 100% (5/5)
 P42         ██████████ 100% (2/2)
 P43         ██████████ 100% (8/8)
 P44         ██████████ 100% (5/5)
-P45         ████████░░ 75% (3/4)
+P45         ██████████ 100% (4/4)
 ```
 
 | ID | Legacy ID | Status | Evidence | Last updated |
@@ -377,7 +377,7 @@ P45         ████████░░ 75% (3/4)
 | P45-A | — | Done | Designed skippable first-login setup and monthly-salary baseline removal; report in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md` (`CR-201`, `#639`). Placement: rule 5; searched P45 and onboarding/backup/calculation code; related P45-B/C. | 2026-11-28 |
 | P45-B | — | Done | Removed `settings.monthlySalary` baselines from Emergency Fund and Liabilities, preserving v1–v24 backups (`CR-202`, `#640`). Placement: rule 5; related P45-A/C. | 2026-11-28 |
 | P45-C | — | Done; Revised by P45-C-R1 | Implemented skippable setup, Budget income, Assets, Liabilities, Goals, and Insurance while preserving backup compatibility (`CR-203`, `#641`). Placement: rule 5; related P45-A/B. | 2026-11-28 |
-| P45-C-R1 | — | In Progress | Missing-month income and Goal persistence fixed. Existing month data is preserved; real-store restart proves Goal persistence. PR #686 is merged to P45; promotion pending. O106 Not run. Placement: rule 2; searched setup/store/tests and ledger/memory; related P45-C/P45-B/#684. | 2026-12-01 |
+| P45-C-R1 | — | Done | Missing-month income and Goal persistence fixed. Existing month data is preserved; real-store restart proves Goal persistence. PR #686 and task PR #711 merged to P45; promotion PR #712 merged to `develop` at `455811ab94f554c41822169c78fcc9751096fc38`; issue #684 closed. O106 remains owner-handled. Placement: rule 2; searched setup/store/tests and ledger/memory; related P45-C/P45-B/#684. | 2026-12-02 |
 | CR-92 | — | Done | Local schema-v13 backup reconciled against monthly income, expense, loan and emergency-fund trackers; focused import/reconciliation verification passed. This data-only deliverable does not change application phase progress. | 2026-11-01 |
 
 
