@@ -354,7 +354,7 @@ describe('pending dues', () => {
 describe('one-tap dues and undo', () => {
   it('records and undoes a maturity receipt once with its linked income transaction', () => {
     const data = { ...base(), holdings: [manual()] };
-    const target = { kind: 'maturity', id: 'fixed-deposit' };
+    const target = { kind: 'maturity' as const, id: 'fixed-deposit' };
     const cleared = clearDue(data, target, {
       date: '2026-02-15',
       newId: (() => {
