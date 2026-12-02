@@ -284,6 +284,7 @@ export default function BudgetScreen() {
         });
         return;
       case 'other-income':
+      case 'maturity':
         return;
       case 'plan':
         router.push({ pathname: '/investment-form', params: { id: item.source.parentId } });

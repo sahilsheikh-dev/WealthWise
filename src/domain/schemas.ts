@@ -181,14 +181,18 @@ const recurringLiabilitySchema = z.object({
   kind: z.literal('recurring'),
   tenureMonths: z.number().int().min(1).max(1200),
   emi: moneySchema.positive(),
+  emiStartDate: isoDateSchema.optional(),
   settlement: liabilitySettlementSchema.nullable(),
   closure: liabilityClosureSchema.optional(),
 }).superRefine((liability, context) => {
   if (liability.settlement !== null && liability.settlement.asOf < liability.startDate) {
     context.addIssue({ code: 'custom', path: ['settlement', 'asOf'], message: 'Settlement cannot predate the liability start date' });
   }
+  if (liability.emiStartDate && liability.emiStartDate < liability.startDate) {
+    context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
+  }
   if (liability.closure) {
-    if (liability.closure.date < addMonths(liability.startDate, 1)) {
+    if (liability.closure.date < (liability.emiStartDate ?? addMonths(liability.startDate, 1))) {
       context.addIssue({ code: 'custom', path: ['closure', 'date'], message: 'Closure cannot predate the first payment' });
     }
     if (liability.settlement?.asOf !== liability.closure.date || liability.settlement.balance !== 0) {
@@ -878,6 +882,7 @@ export function makeLiabilityFormSchema(
     ratePct: optionalRate(60, 'Enter a rate between 0 and 60', true),
     startDate: dateInputSchema()
       .refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future'),
+    emiStartDate: z.string().optional(),
     received: z.boolean().default(false),
   };
   const recurring = z.object({
@@ -893,6 +898,10 @@ export function makeLiabilityFormSchema(
         .transform(Number).refine((value) => value >= 1 && value <= 600, 'Enter whole months from 1 to 600'),
     ]),
     emi: moneyInputSchema({ minimum: 0.01, maximum: 1_000_000_000, optional: true }),
+    emiStartDate: z.union([
+      z.literal('').transform(() => undefined),
+      dateInputSchema(),
+    ]).optional(),
     dueDate: z.string().optional(),
   }).superRefine((value, context) => {
     if (value.type === 'Custom' && !value.customTypeName) {
@@ -900,6 +909,11 @@ export function makeLiabilityFormSchema(
     }
     if (ctx.earliestPaymentDate && value.startDate > ctx.earliestPaymentDate) {
       context.addIssue({ code: 'custom', path: ['startDate'], message: 'A payment is dated before this start date' });
+    }
+    if (value.emiStartDate && !isValidISO(value.emiStartDate)) {
+      context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'Enter a valid EMI start date' });
+    } else if (value.emiStartDate && value.emiStartDate < value.startDate) {
+      context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
     }
     const knownCount = [value.ratePct, value.tenureMonths, value.emi]
       .filter((field) => field !== null && field !== undefined).length;
@@ -939,6 +953,7 @@ export function makeLiabilityFormSchema(
     return {
       ...value,
       customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
+      emiStartDate: value.emiStartDate,
       ratePct: solved.ratePct,
       tenureMonths: solved.tenureMonths,
       emi: solved.emi,
@@ -964,7 +979,7 @@ export function makeLiabilityFormSchema(
         context.addIssue({ code: 'custom', path: ['dueDate'], message: 'Due date cannot be before the liability started' });
       }
     }
-  }).transform(({ tenureMonths: _tenureMonths, emi: _emi, dueDate, customTypeName, ...value }) => ({
+  }).transform(({ tenureMonths: _tenureMonths, emi: _emi, emiStartDate: _emiStartDate, dueDate, customTypeName, ...value }) => ({
     ...value,
     ...(value.type === 'Custom' && customTypeName ? { customTypeName } : {}),
     dueDate: dueDate || null,

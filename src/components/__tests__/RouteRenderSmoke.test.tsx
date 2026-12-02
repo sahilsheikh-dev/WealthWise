@@ -3948,7 +3948,7 @@ describe('route render smoke audit', () => {
       const historicalStart = `${shiftMonth(monthKey(todayISO()), -1)}-01`;
       expect(receivedSwitch().props.value).toBe(true);
       await act(async () => {
-        renderer.root.findByProps({ accessibilityLabel: 'Liability start date' }).props.onChange(historicalStart);
+        renderer.root.findByProps({ accessibilityLabel: 'Liability loan taken date' }).props.onChange(historicalStart);
         await new Promise((resolve) => setTimeout(resolve, 0));
       });
       expect(receivedSwitch().props.value).toBe(false);
@@ -4596,6 +4596,9 @@ describe('route render smoke audit', () => {
       })).toBeDefined();
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
+      expect(fixedCard.findByProps({
+        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+      })).toBeDefined();
       expect(fixedCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
       expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
       expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(1);

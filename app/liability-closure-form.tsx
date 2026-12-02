@@ -33,7 +33,9 @@ export default function LiabilityClosureFormScreen() {
   const liability = useAppStore((state) => state.data.liabilities.find((entry) => entry.id === liabilityId));
   const actions = useAppActions();
   const today = useMemo(() => todayISO(), []);
-  const firstPaymentDate = liability?.kind === 'recurring' ? addMonths(liability.startDate, 1) : today;
+  const firstPaymentDate = liability?.kind === 'recurring'
+    ? (liability.emiStartDate ?? addMonths(liability.startDate, 1))
+    : today;
   const form = useForm<LiabilityClosureFormInput, undefined, LiabilityClosureFormOutput>({
     resolver: zodResolver(makeLiabilityClosureFormSchema(today, firstPaymentDate)),
     mode: 'onTouched',
