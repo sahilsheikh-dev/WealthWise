@@ -168,6 +168,7 @@ export type RecurringLiability = LiabilityBase & {
   kind: 'recurring';
   tenureMonths: number;
   emi: number;
+  emiStartDate?: ISODate;
   settlement: LiabilitySettlement | null;
   closure?: LiabilityClosure;
 };

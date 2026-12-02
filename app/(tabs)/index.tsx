@@ -27,7 +27,13 @@ import { budgetMonthView, createDefaultBudgetPlan } from '../../src/domain/budge
 import { addDays } from '../../src/domain/dates';
 import { duesThroughPreview, type DueTarget } from '../../src/domain/dues';
 import { goalProjection } from '../../src/domain/goalLinks';
-import { pendingItems, type PendingItem } from '../../src/domain/pending';
+import {
+  pendingActionLabel,
+  pendingItems,
+  pendingNotActionLabel,
+  pendingTransactionType,
+  type PendingItem,
+} from '../../src/domain/pending';
 import { policySummary } from '../../src/domain/policySummary';
 import { homeSummary } from '../../src/domain/summary';
 import { expenseCategoryBreakdown, transactionCategoryLabel } from '../../src/domain/transactions';
@@ -75,6 +81,12 @@ export default function HomeScreen() {
   const [backupMeta, setBackupMeta] = useState<BackupMeta>({});
   const [detectionStatus, setDetectionStatus] = useState<TransactionDetectionStatusInfo | null>(null);
   const [homePayment, setHomePayment] = useState<PendingItem | null>(null);
+  const homeActionLabel = homePayment
+    ? pendingActionLabel(pendingTransactionType(homePayment))
+    : 'Paid';
+  const homeNotActionLabel = homePayment
+    ? pendingNotActionLabel(pendingTransactionType(homePayment))
+    : 'Not paid';
   const persistedBytes = useUIStore((state) => state.persistedBytes);
   const setActionToast = useUIStore((state) => state.setActionToast);
   useEffect(() => {
@@ -141,6 +153,7 @@ export default function HomeScreen() {
     if (!item || !item.dueDate) return;
     const source = item.source;
     if (source.kind !== 'plan' && source.kind !== 'liability' && source.kind !== 'policy') return;
+    const actionLabel = pendingActionLabel(pendingTransactionType(item));
     const target: DueTarget = { kind: source.kind, id: source.parentId };
     if (!item.actionable) {
       const entryIds = actions.clearDuesThrough(target, item.dueDate, actualAmount);
@@ -148,7 +161,7 @@ export default function HomeScreen() {
         Alert.alert('Unable to clear due', useAppStore.getState().lastError ?? 'The due could not be cleared.');
         return;
       }
-      setActionToast({ message: `${formatAmount(actualAmount, 'exact', 1)} marked as paid`, actionLabel: 'Undo', onAction: () => {
+      setActionToast({ message: `${actionLabel} ${formatAmount(actualAmount, 'exact', 1)}`, actionLabel: 'Undo', onAction: () => {
         actions.undoClearDuesThrough(target, entryIds);
       } });
     } else {
@@ -157,7 +170,7 @@ export default function HomeScreen() {
         Alert.alert('Unable to clear due', useAppStore.getState().lastError ?? 'The due could not be cleared.');
         return;
       }
-      setActionToast({ message: `${formatAmount(actualAmount, 'exact', 1)} marked as paid`, actionLabel: 'Undo', onAction: () => {
+      setActionToast({ message: `${actionLabel} ${formatAmount(actualAmount, 'exact', 1)}`, actionLabel: 'Undo', onAction: () => {
         actions.undoClearDue(target, entryId);
       } });
     }
@@ -370,8 +383,8 @@ export default function HomeScreen() {
                   testID={`home-due-actions-${item.id}`}
                   style={[styles.dueActions, fontScale >= 1.3 && styles.dueActionsStacked]}>
                   <Button
-                    label={'Paid'}
-                    accessibilityHint="Confirms whether this scheduled item was paid."
+                    label={pendingActionLabel(pendingTransactionType(item))}
+                    accessibilityHint={`Confirms whether this scheduled item was ${pendingActionLabel(pendingTransactionType(item)).toLowerCase()}.`}
                     style={styles.markPaidButton}
                     onPress={() => { void handleDuePress(item); }}
                   />
@@ -489,6 +502,8 @@ export default function HomeScreen() {
         title={homePayment?.title ?? ''}
         dueAmount={homePayment?.amount ?? 0}
         dueDate={homePayment?.dueDate}
+        actionLabel={homeActionLabel}
+        notActionLabel={homeNotActionLabel}
         onPaid={saveHomePayment}
         onNotPaid={() => setHomePayment(null)}
       />
