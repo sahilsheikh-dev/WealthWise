@@ -1,6 +1,9 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-02 | Updates: owner and AI agents -->
 
 # Status
+- **P44-C-R2 / CR-209 (2026-12-02) — Refine Heat Map layout and overlap colors (`#680`).** Added 2x2 controls, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693 merged to P44 and P44 promotion PR #698 merged to develop. O112 Not run.
+- **P20-AB-R1 / CR-190 (2026-12-02) — Move labeled missing-link action below Transactions search (`#683`).** Header Filter/Heat Map/Add remain; conditional text action appears below search. PR #692 and P20 promotion PR #696 merged to develop. O111 Not run.
+- **P29-W-R3-R4 / P29-O1-R3 (2026-12-02) — Liability EMI dates and maturity scheduling (`#685`, `#676`).** P29 work and gate fixes merged via PR #697 to develop; O109/O113 Not run.
 - **P20-AA-R1 / CR-211 (2026-12-01) — Use an accessible calendar icon to return Transactions and Budget to the current month (`#679`).**
   Replaced visible `Today` text with an accessible calendar icon on Transactions and Budget while preserving Month/Year selection and previous/next controls. Route regressions pass; task PR #687 is open, with phase integration and six gates pending. O107 is `Not run`.
 - **P20-A-R4 / CR-210 (2026-12-01) — Fix one-time investment clearing and type-specific pending status labels (`#677`).**

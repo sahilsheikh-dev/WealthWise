@@ -2,6 +2,15 @@
 
 # Open items
 
+## P44-C-R2 Heat Map layout and overlap colors (Done in develop; #680; O112 Not run)
+- Subtask P44-C-R2: 2x2 equal-width controls, All category overlap colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693/P44 promotion merged to develop; gates pass.
+
+## P20-AB-R1 Missing-link action below search (Done in develop; #683; O111 Not run)
+- Subtask P20-AB-R1: conditional full-text missing-link action below search while header Filter/Heat Map/Add remain. PR #692/P20 promotion merged to develop; gates pass.
+
+## P29-W-R3 and P29-O1-R3 Liability/maturity work (Done in develop; #685/#676; O109/O113 Not run)
+- P29 work, Gate 1–4 reruns and P29 promotion PR #697 merged to develop; P29-W-R3-R4 type fixes and P29-W-R3-R3 backup coverage are included.
+
 ## P20-AA-R1 Calendar return-to-current-month action (In progress; CR-211; #679; device check O107 Not run)
 
 - Subtask P20-AA-R1 (2026-12-01): Replace visible `Today` text with an accessible calendar icon on Transactions and Budget; preserve Month/Year selection and previous/next navigation. Route regressions pass. Task PR #687 remains open; six gates and phase/develop integration remain pending. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `transactions.tsx`, `budget.tsx`, `MonthYearJump.test.tsx`, and `MonthYearPicker.tsx`; related P20-AA, P20-AB, #679; reason: sequential revision of completed P20-AA month navigation. O107 is `Not run`.

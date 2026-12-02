@@ -18,6 +18,9 @@ Update this file for every release: add the new version heading and confirmed re
 - Revised transaction-detection review flow to open `/transaction-form` directly as a modal over the current screen on foreground detection or background notification tap, preserving Save/Dismiss/confirmed Discard semantics, and replaced the source-app list with a Play-policy-compliant searchable picker using scoped `<queries>` for verified payment apps and observed listener apps (without `QUERY_ALL_PACKAGES`).
 
 ### Fixes
+- Revised Transactions missing-link placement: kept header Filter, Heat Map, and Add actions, and moved the conditional labeled `Link missing transactions` action below search (`P20-AB-R1`, `#683`).
+- Revised Spending Heat Map: two equal-width rows, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls (`P44-C-R2`, `#680`).
+- Separated recurring Liability loan-taking and EMI start dates while preserving legacy schedule behavior and backup compatibility (`P29-W-R3`, `#685`).
 - Fixed one-time investment clearing to attribute the linked holding entry to its intended Budget line without adding a duplicate overview row, and made pending actions type-specific across Expenses, Income, and Investments (`P20-A-R4`).
 - Removed `Monthly take-home income` from the Settings Profile card (`app/settings.tsx`), made the user name editable inline with a top-right checkmark icon to save, and removed separate `Save` and `Cancel` buttons while preserving existing saved `settings.monthlySalary` data (`P35-C-R9`).
 - Made the `Save` and `Cancel` buttons in Settings inline Profile editing (`app/settings.tsx`) equal half-width (`flex: 1` each) covering the full row (`P35-C-R8`).
