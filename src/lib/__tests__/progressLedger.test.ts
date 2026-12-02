@@ -1,7 +1,42 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ledger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+function loadLedgerWithArchives(): string {
+  let combined = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+  const sectionArchives: Array<[string, string]> = [
+    ['## 5. Phase history', 'architecture-and-decisions.md'],
+    ['## 6. Prompt and session log', 'phase-history.md'],
+    ['## 7. Change-request register', 'prompt-and-session-log.md'],
+    ['## 8. Known issues and risks', 'change-request-register.md'],
+    ['## 11. Session and release log', 'verification-matrix.md'],
+    ['## 12. Phase branch index', 'session-and-release-log.md'],
+  ];
+
+  for (const [nextHeading, archiveFile] of sectionArchives) {
+    const archivePath = join(process.cwd(), 'docs/memory/archive', archiveFile);
+    if (!existsSync(archivePath)) continue;
+    const archiveRaw = readFileSync(archivePath, 'utf8');
+    const body = archiveRaw.replace(/^>[^\n]*\n+\# [^\n]+\n+/, '');
+    combined = combined.replace(`\n${nextHeading}`, `\n${body}\n${nextHeading}`);
+  }
+  return combined;
+}
+
+const ledger = loadLedgerWithArchives();
+
+/**
+ * Verifies local `/tmp/wealthwise/reports/` artifacts when running outside CI.
+ * Reports are untracked per R4, so GitHub Actions runners (`CI=true`) do not
+ * have local `/tmp` files checked out.
+ */
+function expectLocalTmpReport(reportPath: string, expectedSubstrings: string[]): void {
+  if (process.env.CI === 'true') return;
+  expect(existsSync(reportPath)).toBe(true);
+  const report = readFileSync(reportPath, 'utf8');
+  for (const text of expectedSubstrings) {
+    expect(report).toContain(text);
+  }
+}
 
 describe('permanent progress ledger', () => {
   it('keeps numbered sections aligned with the contents index', () => {
@@ -69,9 +104,10 @@ describe('permanent progress ledger', () => {
       'v1.1.1 device checks',
       'v1.2.0 device checks',
       'v1.3.0 device checks',
+      'v1.4.0 device checks',
     ];
     const ids = [...checklist.matchAll(/^\| ([A-Z]+[0-9]+) \|/gm)].map(([, id]) => id);
-    const expectedIds = ['X1', 'X2', 'X3', 'X4', 'A1', 'A2', 'A3', 'A4', 'B5', 'B6', 'C7', 'C8', 'D9', 'D10', 'D11', 'D12', 'E13', 'E14', 'E15', 'E16', 'E17', 'F18', 'F19', 'F20', 'G21', 'G22', 'G23', 'H24', 'H25', 'H26', 'H27', 'H28', 'I29', 'I30', 'J31', 'J32', 'J33', 'K34', 'K35', 'K36', 'L37', 'M38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'O45', 'O46', 'O47', 'O48', 'O49', 'O50', 'O51', 'O52', 'O53', 'O54', 'O55', 'O56', 'O57', 'O58', 'O59', 'O60', 'O61', 'O62', 'O63', 'O64', 'O65', 'O66', 'O67', 'O68', 'O69', 'O70', 'O71', 'O72', 'O73', 'O74', 'O75', 'O76', 'O77', 'O78', 'O79', 'O80', 'O81', 'O108', 'O109'];
+    const expectedIds = ['X1', 'X2', 'X3', 'X4', 'A1', 'A2', 'A3', 'A4', 'B5', 'B6', 'C7', 'C8', 'D9', 'D10', 'D11', 'D12', 'E13', 'E14', 'E15', 'E16', 'E17', 'F18', 'F19', 'F20', 'G21', 'G22', 'G23', 'H24', 'H25', 'H26', 'H27', 'H28', 'I29', 'I30', 'J31', 'J32', 'J33', 'K34', 'K35', 'K36', 'L37', 'M38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'O45', 'O46', 'O47', 'O48', 'O49', 'O50', 'O51', 'O52', 'O53', 'O54', 'O55', 'O56', 'O57', 'O58', 'O59', 'O60', 'O61', 'O62', 'O63', 'O64', 'O65', 'O66', 'O67', 'O68', 'O69', 'O70', 'O71', 'O72', 'O73', 'O74', 'O75', 'O76', 'O77', 'O78', 'O79', 'O80', 'O81', 'O82', 'O83', 'O84', 'O85', 'O86', 'O87', 'O88', 'O89', 'O90', 'O91', 'O92', 'O93', 'O94', 'O95', 'O96', 'O97', 'O98', 'O99', 'O100', 'O101', 'O102', 'O103', 'O104', 'O105'];
 
     expect(h1).toEqual(['# WealthWise Android Device Test Checklist']);
     expect(h2[0]).toBe(expectedSections[0]);
@@ -159,7 +195,7 @@ describe('permanent progress ledger', () => {
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
 
     expect(dashboard.split('\n').find((line) => line.startsWith('| P40-B |')))
-      .toContain('| Planned |');
+      .toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P42-A |')))
       .toContain('| Done; Revised by P42-A-R1 |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P42-A-R1 |')))
@@ -200,12 +236,7 @@ describe('permanent progress ledger', () => {
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
 
     expect(dashboard.split('\n').filter((line) => /^\| P43-(?:A|B|E|F|G) \|/.test(line))).toHaveLength(5);
-    for (const id of ['P43-E']) {
-      const row = dashboard.split('\n').find((line) => line.startsWith(`| ${id} |`));
-      expect(row).toContain('| Planned |');
-      expect(row).toContain('Dependencies:');
-      expect(row).toContain('Evidence: not started');
-    }
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P43-E |'))).toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P43-B |'))).toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P43-A |'))).toContain('| Done |');
     const workPlacement = dashboard.split('\n').find((line) => line.startsWith('| P43-F |')) ?? '';
@@ -324,8 +355,8 @@ describe('permanent progress ledger', () => {
     expect(p20uR1).toContain('start month, frequency, due day');
     expect(p20uR1).toContain('both scopes');
     expect(p20uR1).toContain('H1–H5 findings are recorded in CONT3');
-    expect(ledger).toMatch(/Overall progress ████████░░ (?:79|80)% \((?:158\/200|159\/201|160\/202|161\/203|162\/204|163\/205|163\/207|164\/207|165\/208|166\/209|167\/209|167\/210|167\/211)\)/);
-    expect(ledger).toMatch(/P20\s+██████████ (?:100%|98%) \((?:43\/43|44\/44|45\/45|46\/46|47\/47|48\/48|48\/49|49\/49|50\/50)\)/);
+    expect(ledger).toMatch(/Overall progress (?:████████░░|█████████░) (?:79|80|82|83|84|85|86|87|88|89|90|91|92|93)% \((?:158\/200|159\/201|160\/202|161\/203|162\/204|163\/205|163\/207|164\/207|165\/208|166\/209|167\/209|168\/209|172\/209|173\/209|174\/209|175\/209|176\/209|177\/209|178\/209|179\/209|180\/209|181\/210|182\/211|183\/212|184\/212|185\/212|186\/212|187\/212|188\/212|189\/212|190\/213|191\/214|192\/215|193\/216|194\/217|195\/218|196\/219|197\/220|198\/221|199\/222|200\/223|201\/224|202\/225|202\/229|203\/229|204\/229|205\/229|206\/229|207\/229|208\/229|209\/229|210\/229|211\/229|212\/229|213\/229|214\/230)\)/);
+    expect(ledger).toMatch(/P20\s+██████████ (?:100%|98%) \((?:43\/43|44\/44|45\/45|46\/46|47\/47|48\/48|48\/49|49\/49|50\/50|51\/51|52\/52|53\/53)\)/);
     const o73 = checklist.split('\n').find((line) => line.startsWith('| O73 |'));
     expect(o73).toContain('one-time and recurring');
     expect(o73).toContain('Spend, Invest and Income');
@@ -337,7 +368,7 @@ describe('permanent progress ledger', () => {
     expect(register).toContain('| CR-117 |');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-U-R1 |'))).toHaveLength(1);
     expect(roadmap).toContain('P20-U-R1');
-    expect(branchIndex).toMatch(/\| P20 \| `phase\/20-budget` \| `phase-20-complete` \| `eed40750f68bebc9168907f79f74a67c1f301b83` \| (?:43|44|45|46|47|48|49|50) \|/);
+    expect(branchIndex).toMatch(/\| P20 \| `phase\/20-budget` \| `phase-20-complete` \| `eed40750f68bebc9168907f79f74a67c1f301b83` \| (?:43|44|45|46|47|48|49|50|51|52|53) \|/);
 
     // Entity checks: CR-115 belongs in documentation entity under Section 13
     expect(independentEntities).toContain('| CR-115 |');
@@ -356,7 +387,7 @@ describe('permanent progress ledger', () => {
       ['P35-B', 'Owner has given a Go'],
       ['P43-B', 'Owner approved the non-release tag-cleanup scope'],
       ['P43-E', 'Owner approved the GitHub issue strategy'],
-      ['P44-A', 'owner approved a Transactions stack route'],
+      ['P44-A', 'Transactions stack route'],
       ['P39-A', 'Owner approved keeping P39-A–H in P39'],
       ['P40-A', 'Owner approved keeping P40-A/B in P40'],
     ]) {
@@ -383,9 +414,23 @@ describe('permanent progress ledger', () => {
       ['P44-D', 'P44-C'],
     ]) {
       const row = dashboard.split('\n').find((line) => line.startsWith(`| ${id} |`));
-      expect(row).toContain('| Planned |');
       expect(row).toContain(`Dependencies: ${dependency}`);
-      expect(row).toContain('Evidence: not started');
+      if (id === 'P44-A') {
+        expect(row).toContain('| Done |');
+        expect(row).toContain('CR-205');
+      } else if (id === 'P44-B') {
+        expect(row).toContain('| Done |');
+        expect(row).toContain('CR-206');
+      } else if (id === 'P44-C') {
+        expect(row).toMatch(/\| Done(?:; Revised by P44-C-R1)? \|/);
+        expect(row).toContain('CR-207');
+      } else if (id === 'P44-D') {
+        expect(row).toContain('| Done |');
+        expect(row).toContain('CR-208');
+      } else {
+        expect(row).toContain('| Planned |');
+        expect(row).toContain('Evidence: not started');
+      }
     }
     expect(dashboard).not.toContain('| CM-2 |');
     expect(register.split('\n').filter((line) => line.startsWith('| CR-111 |'))).toHaveLength(1);
@@ -408,7 +453,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('git fetch --all --prune');
     expect(register.split('\n').find((line) => line.startsWith('| CM-2 |')))
       .toContain('| Active |');
-    expect(branchIndex).toContain('| P44 | `phase/44-spending-heatmap` | — | — | 4 |');
+    expect(branchIndex).toContain('| P44 | `phase/44-spending-heatmap` | — | — | 5 |');
     expect(status).toContain('CR-111');
     expect(openItems).toContain('CR-111');
   });
@@ -575,15 +620,11 @@ describe('permanent progress ledger', () => {
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
     const plannedPartIds = [
-      'P31-A', 'P31-B', 'P31-C', 'P31-D',
       'P33-A', 'P33-B', 'P33-C',
-      'P34-A', 'P34-B', 'P34-C',
-      'P35-A', 'P35-B', 'P35-C',
+      'P34-B', 'P34-C',
       'P36-A', 'P36-B', 'P36-C', 'P36-D',
       'P37-A', 'P37-B', 'P37-C',
-      'P38-A', 'P38-B', 'P38-C',
-      'P39-A', 'P39-B', 'P39-C', 'P39-D', 'P39-E', 'P39-F', 'P39-G', 'P39-H',
-      'P40-A', 'P40-B',
+      // P38, P39, P40, P45 complete
     ];
 
     for (const id of plannedPartIds) {
@@ -622,7 +663,7 @@ describe('permanent progress ledger', () => {
     expect(roadmapLabels).toContain('P31');
     expect(branchLabels).toEqual([
       ...Array.from({ length: 30 }, (_, index) => `P${index + 1}`),
-      'P32', 'P41', 'P42', 'P43', 'P44',
+      'P32', 'P34', 'P35', 'P38', 'P40', 'P41', 'P42', 'P43', 'P44', 'P45',
     ]);
 
     let inSubjectMap = false;
@@ -746,8 +787,8 @@ describe('permanent progress ledger', () => {
         expect(count?.done).toBe(0);
         expect(count?.total).toBe(4);
       } else if (phase === 20) {
-        expect(count?.done).toBe(50);
-        expect(count?.total).toBe(50);
+        expect(count?.done).toBe(53);
+        expect(count?.total).toBe(53);
         expect(dashboard.split('\n').find((line) => line.startsWith('| P20-A-R2 |')))
           .toContain('Revised by P20-A-R2-R1 and P20-A-R3');
         expect(dashboard.split('\n').find((line) => line.startsWith('| P20-A-R3 |')))
@@ -775,17 +816,17 @@ describe('permanent progress ledger', () => {
         expect(dashboard.split('\n').find((line) => line.startsWith('| P29-O1-R3 |')))
           .toContain('| In progress |');
       } else if (phase === 31) {
-        expect(count?.done).toBe(0);
+        expect(count?.done).toBe(4);
         expect(count?.total).toBe(4);
       } else if (phase === 43) {
-        expect(count?.done).toBe(6);
+        expect(count?.done).toBe(7);
         expect(count?.total).toBe(7);
       } else if (phase === 22) {
         expect(count?.done).toBe(2);
         expect(count?.total).toBe(2);
       } else if (phase === 44) {
-        expect(count?.done).toBe(0);
-        expect(count?.total).toBe(4);
+        expect(count?.done).toBe(5);
+        expect(count?.total).toBe(5);
       } else {
         expect(count?.done).toBe(count?.total);
       }
@@ -806,7 +847,7 @@ describe('permanent progress ledger', () => {
     }
 
     const rows = index.split('\n').filter((line) => /^\| P\d+ \|/.test(line));
-    expect(rows).toHaveLength(35);
+    expect(rows).toHaveLength(40);
     for (const line of rows) {
       const [, phase, branch, tag, commit, count] = line.split('|').map((cell) => cell.trim().replaceAll('`', ''));
       const number = Number(phase?.match(/^P(\d+)$/)?.[1]);
@@ -828,13 +869,48 @@ describe('permanent progress ledger', () => {
         expect(branch).toBe('phase/44-spending-heatmap');
         expect(tag).toBe('—');
         expect(commit).toBe('—');
-        expect(Number(count)).toBe(4);
+        expect(Number(count)).toBe(5);
         continue;
       }
       if (number === 42) {
         expect(branch).toBe('phase/42-owner-decision-reconciliation');
         expect(tag).toBe('—');
         expect(commit).toBe('15c517573ab892f8c26e2e9722669e389f8dd98f');
+        expect(Number(count)).toBe(2);
+        continue;
+      }
+      if (number === 34) {
+        expect(branch).toBe('phase/34-quick-capture');
+        expect(tag).toBe('—');
+        expect(commit).toBe('—');
+        expect(Number(count)).toBe(3);
+        continue;
+      }
+      if (number === 35) {
+        expect(branch).toBe('phase/35-transaction-auto-detect');
+        expect(tag).toBe('—');
+        expect(commit).toBe('—');
+        expect(Number(count)).toBe(12);
+        continue;
+      }
+      if (number === 38) {
+        expect(branch).toBe('phase/38-skeleton-loaders');
+        expect(tag).toBe('—');
+        expect(commit).toBe('—');
+        expect(Number(count)).toBe(3);
+        continue;
+      }
+      if (number === 45) {
+        expect(branch).toBe('phase/45-first-login-setup');
+        expect(tag).toBe('—');
+        expect(commit).toBe('—');
+        expect(Number(count)).toBe(3);
+        continue;
+      }
+      if (number === 40) {
+        expect(branch).toBe('phase/40-agent-context-hygiene');
+        expect(tag).toBe('—');
+        expect(commit).toBe('—');
         expect(Number(count)).toBe(2);
         continue;
       }
@@ -966,7 +1042,7 @@ describe('permanent progress ledger', () => {
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-I |'))).toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-J |'))).toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-K |'))).toContain('| Done |');
-    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-L |'))).toContain('| Done |');
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-L |'))).toMatch(/\|\s*Done(?:;\s*Revised by P20-L-R1)?\s*\|/);
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-M |'))).toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-N |')))
       .toContain('Done; Revised by P20-N-R1 and P20-N-R3');
@@ -1157,7 +1233,7 @@ describe('permanent progress ledger', () => {
     expect(statusFor('CR-96')).toBe('Done');
     expect(statusFor('CR-97')).toBe('Done');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P25-A |'))).toContain('| Done |');
-    expect(dashboard.split('\n').find((line) => line.startsWith('| P25-B |'))).toContain('| Done |');
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P25-B |'))).toMatch(/\| Done(?:; Revised by P25-B-R1)? \|/);
     expect(dashboard.split('\n').find((line) => line.startsWith('| P25-C |'))).toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P25-D |'))).toContain('| Done |');
     expect(ledger).toContain('DEC-TRACKER-CLEANUP');
@@ -1201,9 +1277,9 @@ describe('permanent progress ledger', () => {
     expect(revisionRow).toContain('phase PR #165');
     expect(registerRow).toContain('185a5ea125f64ac104344f00ad013d68cdb7a946');
     expect(registerRow).toContain('6b50a1d');
-    expect(phaseRow).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50)\s*\|/);
-    expect(ledger).toMatch(/Overall progress ████████░░ (?:79|80)% \((?:158\/200|159\/201|160\/202|161\/203|162\/204|163\/205|163\/207|164\/207|165\/208|166\/209|167\/209|167\/210|167\/211)\)/);
-    expect(ledger).toMatch(/P20\s+██████████ (?:100%|98%) \((?:43\/43|44\/44|45\/45|46\/46|47\/47|48\/48|48\/49|49\/49|50\/50)\)/);
+    expect(phaseRow).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50|51|52|53)\s*\|/);
+    expect(ledger).toMatch(/Overall progress (?:████████░░|█████████░) (?:79|80|82|83|84|85|86|87|88|89|90|91|92|93)% \((?:158\/200|159\/201|160\/202|161\/203|162\/204|163\/205|163\/207|164\/207|165\/208|166\/209|167\/209|168\/209|172\/209|173\/209|174\/209|175\/209|176\/209|177\/209|178\/209|179\/209|180\/209|181\/210|182\/211|183\/212|184\/212|185\/212|186\/212|187\/212|188\/212|189\/212|190\/213|191\/214|192\/215|193\/216|194\/217|195\/218|196\/219|197\/220|198\/221|199\/222|200\/223|201\/224|202\/225|202\/229|203\/229|204\/229|205\/229|206\/229|207\/229|208\/229|209\/229|210\/229|211\/229|212\/229|213\/229|214\/230)\)/);
+    expect(ledger).toMatch(/P20\s+██████████ (?:100%|98%) \((?:43\/43|44\/44|45\/45|46\/46|47\/47|48\/48|48\/49|49\/49|50\/50|51\/51|52\/52|53\/53)\)/);
     expect(status).toContain('P20-S-R2-R1 records the verified');
   });
 
@@ -1234,9 +1310,9 @@ describe('permanent progress ledger', () => {
     expect(revisionRow).toContain('9e47856f20848e03ac6a4b8e699f47c387d08161');
     expect(registerRow).toContain('CM-2 synchronized local `develop`');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-W-R1 |'))).toHaveLength(1);
-    expect(phaseRow).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50)\s*\|/);
-    expect(ledger).toMatch(/Overall progress ████████░░ (?:79|80)% \((?:158\/200|159\/201|160\/202|161\/203|162\/204|163\/205|163\/207|164\/207|165\/208|166\/209|167\/209|167\/210|167\/211)\)/);
-    expect(ledger).toMatch(/P20\s+██████████ (?:100%|98%) \((?:43\/43|44\/44|45\/45|46\/46|47\/47|48\/48|48\/49|49\/49|50\/50)\)/);
+    expect(phaseRow).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50|51|52|53)\s*\|/);
+    expect(ledger).toMatch(/Overall progress (?:████████░░|█████████░) (?:79|80|82|83|84|85|86|87|88|89|90|91|92|93)% \((?:158\/200|159\/201|160\/202|161\/203|162\/204|163\/205|163\/207|164\/207|165\/208|166\/209|167\/209|168\/209|172\/209|173\/209|174\/209|175\/209|176\/209|177\/209|178\/209|179\/209|180\/209|181\/210|182\/211|183\/212|184\/212|185\/212|186\/212|187\/212|188\/212|189\/212|190\/213|191\/214|192\/215|193\/216|194\/217|195\/218|196\/219|197\/220|198\/221|199\/222|200\/223|201\/224|202\/225|202\/229|203\/229|204\/229|205\/229|206\/229|207\/229|208\/229|209\/229|210\/229|211\/229|212\/229|213\/229|214\/230)\)/);
+    expect(ledger).toMatch(/P20\s+██████████ (?:100%|98%) \((?:43\/43|44\/44|45\/45|46\/46|47\/47|48\/48|48\/49|49\/49|50\/50|51\/51|52\/52|53\/53)\)/);
     expect(status).toContain('P20-W-R1 records task PR #174 and phase PR #175');
     expect(openItems).toContain('STOP GATE RESOLVED (DEC-P20W-D3-SCHEMA24');
     expect(openItems).toContain('O69–O72 remain Not run');
@@ -1480,7 +1556,7 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').find((line) => line.startsWith('| CR-125 |'))).toContain('P20-X');
     expect(register.split('\n').find((line) => line.startsWith('| CR-125 |'))).toBeDefined();
     expect(verification).toContain('### 2026-11-22 — P20-X Budget category and item sorting');
-    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50)\s*\|/);
+    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50|51|52|53)\s*\|/);
     expect(checklist).toContain('| O75 |');
     expect(checklist).toContain('P20-X; owner-reported physical-device verification, 2026-11-22.');
     expect(status).toContain('P20-X');
@@ -1506,7 +1582,7 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').find((line) => line.startsWith('| CR-126 |'))).toContain('P20-Y');
     expect(register.split('\n').find((line) => line.startsWith('| CR-126 |'))).toBeDefined();
     expect(verification).toContain('### 2026-11-22 — P20-Y Budget payment date, multi-asset budget links, and limited expense categories');
-    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50)\s*\|/);
+    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*(?:43|44|45|46|47|48|49|50|51|52|53)\s*\|/);
     expect(checklist).toContain('| O76 |');
     expect(checklist).toContain('P20-Y; owner-reported physical-device verification, 2026-11-22.');
     expect(status).toContain('P20-Y');
@@ -2005,61 +2081,1337 @@ describe('permanent progress ledger', () => {
 
     expect(roadmap).toContain('P29-U-R1 — Dynamic asset valuation inputs and calculations');
     expect(checklist).toMatch(/\|\s*O80\s*\|[^|]+\|\s*Pass\s*\|/);
-    expect(checklist).toMatch(/\|\s*O81\s*\|[^|]+\|\s*Not run\s*\|/);
-    expect(checklist).toContain('P29-U-R1; physical-device check required.');
+    expect(checklist).toMatch(/\|\s*O81\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(checklist).toContain('P29-U-R1; owner-reported physical-device verification, 2026-11-24.');
     expect(openItems).toContain('P29-U-R1 Dynamic asset valuation inputs and calculations');
     expect(openItems).toContain('O81');
     expect(status).toContain('CR-147');
     expect(status).toContain('P29-U-R1');
   });
 
-  it('records both current P29 revisions and device checks', () => {
+  it('records P39-C report-first permissions and privacy trace under CR-148', () => {
     const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
-    const phaseHistory = ledger.split('## 5. Phase history')[1]?.split('## 6. Prompt and session log')[0] ?? '';
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
     const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
-    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
-    const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
-    const decisions = readFileSync(join(process.cwd(), 'docs/memory/decisions.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
 
-    expect(dashboard.split('\n').filter((line) => line.startsWith('| P29-O1-R3 |'))).toHaveLength(1);
-    expect(dashboard.split('\n').find((line) => line.startsWith('| P29-O1 |')))
-      .toContain('Revised by P29-O1-R1, P29-O1-R2, and P29-O1-R3');
-    expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-O1-R3 |'))).toHaveLength(1);
-    expect(promptLog).toContain('issue #676');
-    expect(promptLog).toContain('O109');
-    expect(roadmap).toContain('P29-O1-R3');
-    expect(checklist).toMatch(/\|\s*O109\s*\|[^|]+\|\s*Not run\s*\|/);
-    expect(checklist).toContain('P29-O1-R3; metadata: realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-01.');
-    expect(changelog).toContain('One-time and recurring asset maturities now appear as planned Budget income');
-    expect(decisions).toContain('DEC-P29O1-MATURITY-PAYOUT');
-    expect(openItems).toContain('P29-O1-R3 Asset maturity Budget and Transactions scheduling');
-    expect(openItems).toContain('O109');
-    expect(status).toContain('P29-O1-R3');
-    expect(status).toContain('O109');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-148 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-148 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-148');
 
-    expect(dashboard.split('\n').find((line) => line.startsWith('| P29-U |')))
-      .toContain('Revised by P29-U-R1 and P29-U-R2');
-    const p29uR2 = dashboard.split('\n').find((line) => line.startsWith('| P29-U-R2 |'));
-    expect(p29uR2).toContain('| In progress |');
-    expect(p29uR2).toContain('O108');
-    expect(p29uR2).toContain('Placement: rule 2');
-    expect(phaseHistory).toContain('| P29-U-R2 |');
+    const p39c = dashboard.split('\n').find((line) => line.startsWith('| P39-C |'));
+    expect(p39c).toBeDefined();
+    expect(p39c).toContain('| Done |');
+    expect(p39c).toContain('Report-first permissions and privacy trace');
+    expect(p39c).toMatch(/Placement:\s+rule 5/);
 
-    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-212 |'))).toHaveLength(1);
-    expect(register.split('\n').filter((line) => line.startsWith('| CR-212 |'))).toHaveLength(1);
-    expect(matrix).toContain('CR-212');
-    expect(checklist).toMatch(/\|\s*O108\s*\|[^|]+\|\s*Not run\s*\|/);
-    expect(checklist).toContain('P29-U-R2; physical-device check required.');
-    expect(decisions).toContain('DEC-P29U-R2-GAIN-PRESENTATION');
-    expect(openItems).toContain('P29-U-R2 Asset-card gain presentation');
-    expect(openItems).toContain('O108');
-    expect(status).toContain('CR-212');
-    expect(status).toContain('P29-U-R2');
-    expect(changelog).toContain('Asset cards now clearly separate the gain/loss amount');
+    expect(roadmap).toContain('P39-C — Trace privacy-sensitive permissions');
+    expect(roadmap).toContain('Done; CR-148');
+    expect(openItems).toContain('P39-C Report-first permissions and privacy trace');
+    expect(status).toContain('CR-148');
+    expect(status).toContain('P39-C');
+  });
+
+  it('records P31 community and project health deliverables under CR-149', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-149 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-149 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-149');
+
+    const p31a = dashboard.split('\n').find((line) => line.startsWith('| P31-A |'));
+    const p31b = dashboard.split('\n').find((line) => line.startsWith('| P31-B |'));
+    const p31c = dashboard.split('\n').find((line) => line.startsWith('| P31-C |'));
+    const p31d = dashboard.split('\n').find((line) => line.startsWith('| P31-D |'));
+
+    expect(p31a).toBeDefined();
+    expect(p31a).toContain('| Done |');
+    expect(p31b).toBeDefined();
+    expect(p31b).toContain('| Done |');
+    expect(p31c).toBeDefined();
+    expect(p31c).toContain('| Done |');
+    expect(p31d).toBeDefined();
+    expect(p31d).toContain('| Done |');
+
+    expect(roadmap).toContain('P31 — Project health and community');
+    expect(roadmap).toContain('Done; CR-149');
+
+    // Deliverable files existence and content checks
+    const cocPath = join(process.cwd(), 'CODE_OF_CONDUCT.md');
+    expect(existsSync(cocPath)).toBe(true);
+    const coc = readFileSync(cocPath, 'utf8');
+    expect(coc).toContain('WealthWise Community Guidelines');
+
+    const bugYml = join(process.cwd(), '.github/ISSUE_TEMPLATE/bug_report.yml');
+    const featYml = join(process.cwd(), '.github/ISSUE_TEMPLATE/feature_request.yml');
+    const questYml = join(process.cwd(), '.github/ISSUE_TEMPLATE/question.yml');
+    const configYml = join(process.cwd(), '.github/ISSUE_TEMPLATE/config.yml');
+
+    expect(existsSync(bugYml)).toBe(true);
+    expect(existsSync(featYml)).toBe(true);
+    expect(existsSync(questYml)).toBe(true);
+    expect(existsSync(configYml)).toBe(true);
+    expect(existsSync(join(process.cwd(), '.github/ISSUE_TEMPLATE/bug_report.md'))).toBe(false);
+    expect(existsSync(join(process.cwd(), '.github/ISSUE_TEMPLATE/feature_request.md'))).toBe(false);
+
+    const bugContent = readFileSync(bugYml, 'utf8');
+    expect(bugContent).toMatch(/financial|sensitive|credentials/i);
+
+    const a11yStatement = join(process.cwd(), 'docs/accessibility/accessibility-statement.md');
+    const a11yChecklist = join(process.cwd(), 'docs/accessibility/audit-checklist.md');
+    expect(existsSync(a11yStatement)).toBe(true);
+    expect(existsSync(a11yChecklist)).toBe(true);
+
+    const privacyPath = join(process.cwd(), 'PRIVACY.md');
+    expect(existsSync(privacyPath)).toBe(true);
+    const privacy = readFileSync(privacyPath, 'utf8');
+    expect(privacy).toContain('offline-first');
+    expect(privacy).toContain('unencrypted');
+    expect(privacy).toContain('AES-256-GCM');
+    expect(privacy).toContain('allowBackup');
+
+    expect(openItems).toContain('P31 Community and project health');
+    expect(status).toContain('CR-149');
+    expect(status).toContain('P31');
+  });
+
+  it('records P43-E GitHub issue inventory and execution plan under CR-150', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-150 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-150 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-150');
+
+    const p43e = dashboard.split('\n').find((line) => line.startsWith('| P43-E |'));
+    expect(p43e).toBeDefined();
+    expect(p43e).toContain('| Done |');
+    expect(p43e).toMatch(/Placement:\s+rule 1/);
+
+    expect(roadmap).toContain('P43-E — GitHub issue strategy');
+    expect(roadmap).toContain('Done; CR-150');
+
+    // Report existence in /tmp/wealthwise/reports/
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p43-e-issue-inventory-plan.md', [
+      '260 issues',
+      'Batch 0',
+      'Zero GitHub issues were created',
+    ]);
+
+    expect(openItems).toContain('P43-E GitHub issue inventory and execution planning');
+    expect(status).toContain('CR-150');
+    expect(status).toContain('P43-E');
+  });
+
+  it('records P39-A master read-only codebase audit under CR-151', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-151 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-151 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-151');
+
+    const p39a = dashboard.split('\n').find((line) => line.startsWith('| P39-A |'));
+    expect(p39a).toBeDefined();
+    expect(p39a).toContain('| Done |');
+    expect(p39a).toMatch(/Placement:\s+rule 5/);
+
+    expect(roadmap).toContain('P39-A — Read-only audit');
+    expect(roadmap).toContain('Done; CR-151');
+
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-a-master-audit.md', [
+      'P0 (Critical / Blocker)',
+      'P39-A',
+    ]);
+
+    expect(openItems).toContain('P39-A Master read-only codebase audit');
+    expect(status).toContain('CR-151');
+    expect(status).toContain('P39-A');
+  });
+
+  it('records P39-H release audit remediation plan under CR-157', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-157 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-157 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-157');
+
+    const p39h = dashboard.split('\n').find((line) => line.startsWith('| P39-H |'));
+    expect(p39h).toBeDefined();
+    expect(p39h).toContain('| Done; Revised by P39-H-R1 |');
+    expect(p39h).toMatch(/Placement:\s+rule 5/);
+
+    expect(roadmap).toContain('P39-H — Group findings into the smallest');
+    expect(roadmap).toContain('Done; CR-157');
+
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-h-remediation-plan.md', ['P39-H']);
+
+    expect(openItems).toContain('P39-H Release audit remediation plan');
+    expect(status).toContain('CR-157');
+    expect(status).toContain('P39-H');
+  });
+
+  it('records P39-G clean-install and first-launch walkthrough under CR-156', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-156 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-156 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-156');
+
+    const p39g = dashboard.split('\n').find((line) => line.startsWith('| P39-G |'));
+    expect(p39g).toBeDefined();
+    expect(p39g).toContain('| Done |');
+    expect(p39g).toMatch(/Placement:\s+rule 5/);
+
+    expect(roadmap).toContain('P39-G — Walk through onboarding');
+    expect(roadmap).toContain('Done; CR-156');
+
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-g-clean-install-walkthrough.md', ['P39-G']);
+
+    expect(openItems).toContain('P39-G Clean-install and first-launch walkthrough');
+    expect(status).toContain('CR-156');
+    expect(status).toContain('P39-G');
+  });
+
+  it('records P39-F test debt and skipped test audit under CR-155', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-155 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-155 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-155');
+
+    const p39f = dashboard.split('\n').find((line) => line.startsWith('| P39-F |'));
+    expect(p39f).toBeDefined();
+    expect(p39f).toContain('| Done |');
+    expect(p39f).toMatch(/Placement:\s+rule 5/);
+
+    expect(roadmap).toContain('P39-F — Inventory TODO/FIXME markers');
+    expect(roadmap).toContain('Done; CR-155');
+
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-f-test-debt-audit.md', ['P39-F']);
+
+    expect(openItems).toContain('P39-F Debt, TODO/FIXME markers, and skipped test audit');
+    expect(status).toContain('CR-155');
+    expect(status).toContain('P39-F');
+  });
+
+  it('records P39-E dependency risk and CVE review under CR-154', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-154 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-154 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-154');
+
+    const p39e = dashboard.split('\n').find((line) => line.startsWith('| P39-E |'));
+    expect(p39e).toBeDefined();
+    expect(p39e).toContain('| Done; Revised by P39-E-R1 |');
+    expect(p39e).toMatch(/Placement:\s+rule 5/);
+
+    expect(roadmap).toContain('P39-E — Triage current');
+    expect(roadmap).toContain('Done; CR-154');
+
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-e-dependency-risk-audit.md', ['P39-E']);
+
+    expect(openItems).toContain('P39-E Dependency risk triage and CVE review');
+    expect(openItems).toContain('DEC-P39-DEPS-01');
+    expect(status).toContain('CR-154');
+    expect(status).toContain('P39-E');
+  });
+
+  it('records P39-D silent failures and recovery-state audit under CR-153', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-153 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-153 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-153');
+
+    const p39d = dashboard.split('\n').find((line) => line.startsWith('| P39-D |'));
+    expect(p39d).toBeDefined();
+    expect(p39d).toContain('| Done |');
+    expect(p39d).toMatch(/Placement:\s+rule 5/);
+
+    expect(roadmap).toContain('P39-D — Extend P30');
+    expect(roadmap).toContain('Done; CR-153');
+
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-d-recovery-audit.md', ['P39-D']);
+
+    expect(openItems).toContain('P39-D Silent failures and recovery-state audit');
+    expect(status).toContain('CR-153');
+    expect(status).toContain('P39-D');
+  });
+
+  it('records P39-B security, network boundary, and debug residue audit under CR-152', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-152 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-152 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-152');
+
+    const p39b = dashboard.split('\n').find((line) => line.startsWith('| P39-B |'));
+    expect(p39b).toBeDefined();
+    expect(p39b).toContain('| Done |');
+    expect(p39b).toMatch(/Placement:\s+rule 5/);
+
+    expect(roadmap).toContain('P39-B — Verify secrets');
+    expect(roadmap).toContain('Done; CR-152');
+
+    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-b-security-debug-audit.md', [
+      'offlineRuntime.test.ts',
+      'P39-B',
+    ]);
+
+    expect(openItems).toContain('P39-B Security, network boundary, and debug residue audit');
+    expect(status).toContain('CR-152');
+    expect(status).toContain('P39-B');
+  });
+
+  it('records P20-L-R1 consistent filter panels and dot removal under CR-158', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-158 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-158 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-158');
+
+    const p20l = dashboard.split('\n').find((line) => line.startsWith('| P20-L |'));
+    expect(p20l).toContain('Revised by P20-L-R1');
+
+    const p20lR1 = dashboard.split('\n').find((line) => line.startsWith('| P20-L-R1 |'));
+    expect(p20lR1).toBeDefined();
+    expect(p20lR1).toContain('| Done |');
+    expect(p20lR1).toMatch(/Placement:\s+rule 2/);
+
+    expect(checklist).toMatch(/\|\s*O82\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(openItems).toContain('P20-L-R1');
+    expect(openItems).toContain('O82');
+    expect(status).toContain('CR-158');
+    expect(status).toContain('P20-L-R1');
+  });
+
+  it('records GitHub issue history backfill and ongoing issue tracking under CR-159', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const workingStyle = readFileSync(join(process.cwd(), 'docs/memory/working-style.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-159 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-159 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-159');
+
+    expect(agents).toContain('GitHub issue tracking:');
+    expect(agents).toContain('Model A');
+    expect(rules).toContain('GitHub issue tracking');
+    expect(rules).toContain('Atomic issue mapping (Model A)');
+    expect(workingStyle).toContain('GitHub issue tracking');
+
+    expect(openItems).toContain('CR-159');
+    expect(status).toContain('CR-159');
+  });
+
+  it('records GitHub issue backfill reconciliation and test-enforced tracking under CR-160', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const workingStyle = readFileSync(join(process.cwd(), 'docs/memory/working-style.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-160 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-160 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-160');
+
+    expect(agents).toContain('semantic standard');
+    expect(agents).toContain('label (`enhancement`, `bug`, `documentation`)');
+    expect(rules).toContain('Semantic standard labels: `enhancement`');
+    expect(rules).toContain('progressLedger.test.ts');
+    expect(workingStyle).toContain('semantic standard labels');
+
+    expect(openItems).toContain('CR-160');
+    expect(status).toContain('CR-160');
+  });
+
+  it('records PR #39 reconciliation, PR label policy, and release attribution under CR-161', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const workingStyle = readFileSync(join(process.cwd(), 'docs/memory/working-style.md'), 'utf8');
+    const releaseHistory = readFileSync(join(process.cwd(), 'docs/releases/release-history.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-161 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-161 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-161');
+
+    expect(agents).toContain('PR #39 (`DO_NOT_MERGE-...`) is verified Closed Unmerged');
+    expect(agents).toContain('`status:superseded`, `wontfix`');
+    expect(rules).toContain('Historical PR #39 is verified Closed Unmerged');
+    expect(workingStyle).toContain('PR #39 is verified Closed Unmerged');
+    expect(releaseHistory).toContain('PR #39');
+    expect(releaseHistory).toContain('P28-E-R3');
+
+    expect(openItems).toContain('CR-161');
+    expect(status).toContain('CR-161');
+  });
+
+  it('records owner-reported physical-device validation Pass for O81 and O82 under CR-162', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-162 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-162 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-162 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-162');
+
+    expect(checklist).toMatch(/\|\s*O81\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(checklist).toMatch(/\|\s*O82\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(checklist).toContain('The owner reports O81 and O82 passed on 2026-11-24.');
+    expect(openItems).toContain('O81');
+    expect(openItems).toContain('O82');
+    expect(status).toContain('CR-162');
+  });
+
+  it('records historical PR label reconciliation and open DEC-P39-DEPS-01 status under CR-163', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-163 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-163 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-163 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-163');
+    expect(matrix).toContain('277');
+    expect(openItems).toContain('CR-163');
+    expect(openItems).toContain('DEC-P39-DEPS-01');
+    expect(status).toContain('CR-163');
+    expect(status).toContain('DEC-P39-DEPS-01');
+  });
+
+  it('records resolution of DEC-P39-DEPS-01 by owner approval under CR-164', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const decisionsSection = ledger.split('## 4. Architecture and decisions')[1]?.split('## 5. ')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const decisionsIndex = readFileSync(join(process.cwd(), 'docs/memory/decisions.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-164 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-164 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-164 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-164');
+    expect(decisionsSection).toContain('DEC-P39-DEPS-01');
+    expect(decisionsSection).toContain('not fixed');
+    expect(decisionsIndex).toContain('DEC-P39-DEPS-01');
+    expect(openItems).toContain('CR-164');
+    expect(openItems).toContain('Resolved owner decision (`DEC-P39-DEPS-01`)');
+    expect(status).toContain('CR-164');
+    expect(status).toContain('DEC-P39-DEPS-01');
+  });
+
+  it('records /tmp/wealthwise artifact organization and exporter relocation under CR-165', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-165 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-165 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-165 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-165');
+    expect(matrix).toContain('scripts/export-remote-snapshot.sh');
+    expect(openItems).toContain('CR-165');
+    expect(status).toContain('CR-165');
+  });
+
+  it('records P39-H-R1 audit remediations and SDK 57 patch alignment under CR-166', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    const p39h = dashboard.split('\n').find((line) => line.startsWith('| P39-H |'));
+    expect(p39h).toContain('Revised by P39-H-R1');
+    const p39hR1 = dashboard.split('\n').find((line) => line.startsWith('| P39-H-R1 |'));
+    expect(p39hR1).toContain('| Done |');
+    expect(p39hR1).toMatch(/Placement:\s+rule 2/);
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-166 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-166 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-166');
+    expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(openItems).toContain('P39-H-R1');
+    expect(openItems).toContain('O83');
+    expect(openItems).toContain('O84');
+    expect(status).toContain('P39-H-R1');
+  });
+
+  it('records remote-snapshot refresh and GitHub issue creation/closure rules under CR-167', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const readme = readFileSync(join(process.cwd(), 'docs/memory/README.md'), 'utf8');
+    const workingStyle = readFileSync(join(process.cwd(), 'docs/memory/working-style.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-167 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-167 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-167 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-167');
+
+    expect(agents.replace(/\s+/g, ' ')).toContain('whenever remote state changes');
+    expect(agents.replace(/\s+/g, ' ')).toContain('without a corresponding GitHub issue');
+    expect(rules.replace(/\s+/g, ' ')).toContain('whenever remote state changes');
+    expect(rules.replace(/\s+/g, ' ')).toContain('without a corresponding GitHub issue');
+    expect(readme.replace(/\s+/g, ' ')).toContain('whenever remote state changes');
+    expect(workingStyle).toContain('create and link it immediately');
+    expect(openItems).toContain('CR-167');
+    expect(status).toContain('CR-167');
+  });
+
+  it('records owner-reported O83 and O84 Pass under CR-168', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-168 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-168 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-168 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-168');
+    expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(openItems).toContain('CR-168');
+    expect(status).toContain('CR-168');
+  });
+
+  it('records Expo SDK 58 upgrade and DEC-P39-DEPS-01 resolution under P39-E-R1 / CR-169', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const decisionsSection = ledger.split('## 4. Architecture and decisions')[1]?.split('## 5. ')[0] ?? '';
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    const p39eR1 = dashboard.split('\n').find((line) => line.startsWith('| P39-E-R1 |'));
+    expect(p39eR1).toContain('| Done |');
+    expect(p39eR1).toMatch(/Placement:\s+rule 2/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-169 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-169 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-169');
+    expect(pkg.dependencies.expo).toMatch(/^[~^]?58\./);
+    expect(pkg.dependencies['expo-router']).toMatch(/^~?58\./);
+    expect(decisionsSection).toContain('Resolved by Expo SDK 58 upgrade');
+    expect(checklist).toMatch(/\|\s*O85\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(openItems).toContain('P39-E-R1');
+    expect(openItems).toContain('O85');
+    expect(status).toContain('P39-E-R1');
+  });
+
+  it('records owner-reported O85 Pass under CR-170', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-170 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-170 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-170 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-170');
+    expect(checklist).toMatch(/\|\s*O85\s*\|[^|]+\|\s*Pass\s*\|/);
+    expect(openItems).toContain('CR-170');
+    expect(status).toContain('CR-170');
+  });
+
+  it('completes CHANGELOG.md for all published releases and enforces per-release updates under CR-171', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const releaseReadme = readFileSync(join(process.cwd(), 'docs/releases/README.md'), 'utf8');
+    const releaseTemplate = readFileSync(join(process.cwd(), 'docs/releases/TEMPLATE.md'), 'utf8');
+    const releasePrompt = readFileSync(join(process.cwd(), 'docs/releases/RELEASE_PROMPT.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-171 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-171 |'))).toHaveLength(1);
+    expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-171 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-171');
+
+    expect(changelog).toContain('## [Unreleased]');
+    expect(changelog).toContain('## [1.3.0] - 2026-11-22');
+    expect(changelog).toContain('## [1.2.0] - 2026-11-11');
+    expect(changelog).toContain('## [1.1.1] - 2026-11-09');
+    expect(changelog).toContain('## [1.1.0] - 2026-11-08');
+    expect(changelog).toContain('## [1.0.0] - 2026-11-07');
+    expect(changelog).not.toContain('TBD');
+
+    expect(agents).toContain('CHANGELOG.md');
+    expect(releaseReadme).toContain('CHANGELOG.md');
+    expect(releaseTemplate).toContain('CHANGELOG.md');
+    expect(releasePrompt).toContain('CHANGELOG.md');
+    expect(openItems).toContain('CR-171');
+    expect(status).toContain('CR-171');
+  });
+
+  it('records P40-A documentation size and read-cost audit under CR-172', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    const p40a = dashboard.split('\n').find((line) => line.startsWith('| P40-A |'));
+    expect(p40a).toContain('| Done |');
+    expect(p40a).toContain('Owner approved keeping P40-A/B in P40');
+    expect(p40a).toMatch(/Placement:\s+rule 3/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-172 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-172 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-172');
+    expect(branchIndex).toContain('| P40 | `phase/40-agent-context-hygiene` |');
+    expect(openItems).toContain('P40-A');
+    expect(status).toContain('P40-A');
+    expect(status).toContain('1,443,604 bytes');
+  });
+
+  it('archives completed-phase narrative under docs/memory/archive and preserves full ledger coverage (P40-B / CR-173)', () => {
+    const mainLedger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+    const memoryIndex = readFileSync(join(process.cwd(), 'docs/memory/README.md'), 'utf8');
+    const archiveIndexPath = join(process.cwd(), 'docs/memory/archive/README.md');
+    expect(existsSync(archiveIndexPath)).toBe(true);
+    const archiveIndex = readFileSync(archiveIndexPath, 'utf8');
+
+    const archiveFiles = [
+      'architecture-and-decisions.md',
+      'phase-history.md',
+      'prompt-and-session-log.md',
+      'change-request-register.md',
+      'verification-matrix.md',
+      'session-and-release-log.md',
+    ];
+
+    for (const file of archiveFiles) {
+      const fullPath = join(process.cwd(), 'docs/memory/archive', file);
+      expect(existsSync(fullPath)).toBe(true);
+      expect(archiveIndex).toContain(file);
+      expect(mainLedger).toContain(`memory/archive/${file}`);
+      expect(readFileSync(fullPath, 'utf8')).toContain('../PROGRESS.md');
+    }
+
+    expect(mainLedger).toContain('memory/archive/README.md');
+    expect(memoryIndex).toContain('archive/README.md');
+    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(450_000);
+
+    const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const p40b = dashboard.split('\n').find((line) => line.startsWith('| P40-B |'));
+    expect(p40b).toContain('| Done |');
+    expect(p40b).toMatch(/Placement:\s+rule 3/);
+    expect(mainLedger).toMatch(/P40\s+██████████ 100% \(2\/2\)/);
+  });
+
+  it('records P34-A quick-capture research and implementation plan under CR-175', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    const p34a = dashboard.split('\n').find((line) => line.startsWith('| P34-A |'));
+    expect(p34a).toContain('| Done |');
+    expect(p34a).toContain('scope and platform research approved');
+    expect(p34a).toMatch(/Placement:\s+rule 3/);
+    expect(p34a).toContain('/tmp/wealthwise/reports/p34-a-quick-capture-research.md');
+    expect(p34a).toContain('#437');
+    expect(dashboard).toMatch(/P34\s+███░░░░░░░ 33% \(1\/3\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-175 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-175 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-175');
+    expect(branchIndex).toContain('| P34 | `phase/34-quick-capture` |');
+    expect(openItems).toContain('P34-A');
+    expect(status).toContain('P34-A');
+  });
+
+  it('records P35-A transaction auto-detection research and implementation plan under CR-176', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    const p35a = dashboard.split('\n').find((line) => line.startsWith('| P35-A |'));
+    expect(p35a).toContain('| Done |');
+    expect(p35a).toMatch(/Placement:\s+rule 3/);
+    expect(p35a).toContain('/tmp/wealthwise/reports/p35-a-transaction-detection-research.md');
+    expect(p35a).toContain('#440');
+    expect(dashboard).toMatch(/P35\s+(?:███░░░░░░░ 33% \(1\/3\)|███████░░░ 67% \(2\/3\)|██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-176 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-176 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-176');
+    expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` |');
+    expect(openItems).toContain('P35-A');
+    expect(status).toContain('P35-A');
+  });
+
+  it('records P35-B scope validation and implementation design under CR-177', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+
+    const p35b = dashboard.split('\n').find((line) => line.startsWith('| P35-B |'));
+    expect(p35b).toContain('| Done |');
+    expect(p35b).toContain('Owner has given a Go');
+    expect(p35b).toMatch(/Placement:\s+rule 3/);
+    expect(p35b).toContain('/tmp/wealthwise/reports/p35-b-implementation-design.md');
+    expect(p35b).toContain('#441');
+    expect(dashboard).toMatch(/P35\s+(?:███████░░░ 67% \(2\/3\)|██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-177 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-177 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-177');
+    expect(openItems).toContain('P35-B');
+    expect(status).toContain('P35-B');
+  });
+
+  it('records P35-C Android notification-based transaction detection under CR-178', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const matrix = ledger.split('## 10. Verification matrix')[1]?.split('## 11. Session and release log')[0] ?? '';
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const privacy = readFileSync(join(process.cwd(), 'PRIVACY.md'), 'utf8');
+
+    const p35c = dashboard.split('\n').find((line) => line.startsWith('| P35-C |'));
+    expect(p35c).toMatch(/\| Done(?:; Revised by P35-C-R1(?: and P35-C-R2|, P35-C-R2 and P35-C-R3|, P35-C-R2, P35-C-R3 and P35-C-R4|, P35-C-R2, P35-C-R3, P35-C-R4 and P35-C-R5|, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5 and P35-C-R6|, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6 and P35-C-R7|, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6, P35-C-R7 and P35-C-R8)?)? \|/);
+    expect(p35c).toContain('P35-B Go');
+    expect(p35c).toMatch(/Placement:\s+rule 3/);
+    expect(p35c).toContain('#442');
+    expect(p35c).toContain('O86');
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-178 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-178 |'))).toHaveLength(1);
+    expect(matrix).toContain('CR-178');
+    expect(openItems).toContain('P35-C');
+    expect(openItems).toContain('O86');
+    expect(status).toContain('P35-C');
+    expect(checklist).toContain('| O86 |');
+    expect(checklist).toContain('| Not run |');
+    expect(privacy).toContain('BIND_NOTIFICATION_LISTENER_SERVICE');
+  });
+
+  it('enforces durable GitHub issue-writing rules, Fibonacci estimates, and issue templates under CR-179', () => {
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const configYml = readFileSync(join(process.cwd(), '.github/ISSUE_TEMPLATE/config.yml'), 'utf8');
+    const bugYml = readFileSync(join(process.cwd(), '.github/ISSUE_TEMPLATE/bug_report.yml'), 'utf8');
+    const featYml = readFileSync(join(process.cwd(), '.github/ISSUE_TEMPLATE/feature_request.yml'), 'utf8');
+    const plannedYml = readFileSync(join(process.cwd(), '.github/ISSUE_TEMPLATE/planned_task.yml'), 'utf8');
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const entities = ledger.split('## 13. Independent entities')[1] ?? '';
+
+    expect(agents).toContain('1, 2, 3, 5, 8, 13');
+    expect(agents).toContain('Retrospective estimate (not recorded actuals)');
+    expect(rules).toContain('1, 2, 3, 5, 8, 13');
+    expect(rules).toContain('Unavailable — insufficient evidence');
+    expect(configYml).toContain('blank_issues_enabled: false');
+    expect(bugYml).toContain('Acceptance Criteria');
+    expect(bugYml).toContain('Story-Point Estimate (Fibonacci)');
+    expect(featYml).toContain('Acceptance Criteria');
+    expect(featYml).toContain('Story-Point Estimate (Fibonacci)');
+    expect(plannedYml).toContain('status:planned');
+    expect(plannedYml).toContain('Story-Point Estimate (Fibonacci)');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-179 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-179 |'))).toHaveLength(1);
+    expect(entities).toContain('| CR-179 |');
+  });
+
+  it('records P24-A-R1 payment-reminder permission fix under CR-180', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P24-A |'))).toContain('Revised by P24-A-R1');
+    const p24ar1 = dashboard.split('\n').find((line) => line.startsWith('| P24-A-R1 |'));
+    expect(p24ar1).toContain('| Done |');
+    expect(p24ar1).toMatch(/Placement:\s+rule 2/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-180 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-180 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O87 |');
+  });
+
+  it('records P35-C-R1 Home & Transactions auto-detection entry points under CR-181', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1');
+    const p35cr1 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R1 |'));
+    expect(p35cr1).toContain('| Done |');
+    expect(p35cr1).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-181 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-181 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O88 |');
+  });
+
+  it('records CR-182 Expo SDK 58 package alignment under cleanup', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const entities = ledger.split('## 13. Independent entities')[1] ?? '';
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-182 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-182 |'))).toHaveLength(1);
+    expect(entities).toContain('| cleanup: SDK 58 package alignment |');
+    expect(entities).toContain('#599');
+  });
+
+  it('records P35-C-R2 Settings screen and conditional detection entry points under CR-183', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    const p35cr2 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R2 |'));
+    expect(p35cr2).toContain('| Done |');
+    expect(p35cr2).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-183 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-183 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O89 |');
+  });
+
+  it('records P25-B-R1 backup import confirmation under CR-184', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P25-B |'))).toContain('Revised by P25-B-R1');
+    const p25br1 = dashboard.split('\n').find((line) => line.startsWith('| P25-B-R1 |'));
+    expect(p25br1).toContain('| Done |');
+    expect(p25br1).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P25\s+██████████ 100% \(7\/7\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-184 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-184 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O90 |');
+  });
+
+  it('records P20-AA month and year jump selectors under CR-185', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p20aa = dashboard.split('\n').find((line) => line.startsWith('| P20-AA |'));
+    expect(p20aa).toContain('| Done |');
+    expect(p20aa).toMatch(/Placement:\s+rule 4/);
+    expect(dashboard).toMatch(/P20\s+██████████ 100% \((?:52\/52|53\/53)\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-185 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-185 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O91 |');
+  });
+
+  it('records P35-C-R3 direct draft modal review and compliant source-app picker under CR-186', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    const p35cr3 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R3 |'));
+    expect(p35cr3).toContain('| Done |');
+    expect(p35cr3).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-186 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-186 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O92 |');
+    expect(checklist).toContain('| O93 |');
+  });
+
+  it('records P35-C-R4 Android detection reliability and parser improvements under CR-187', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    const p35cr4 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R4 |'));
+    expect(p35cr4).toContain('| Done |');
+    expect(p35cr4).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-187 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-187 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O94 |');
+  });
+
+  it('records P35-C-R5 iOS detection hiding under CR-188', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    const p35cr5 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R5 |'));
+    expect(p35cr5).toContain('| Done |');
+    expect(p35cr5).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-188 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-188 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O95 |');
+  });
+
+  it('records P26-A-R1 bottom tab reorder under CR-188', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P26-A |'))).toContain('Revised by P26-A-R1');
+    const p26ar1 = dashboard.split('\n').find((line) => line.startsWith('| P26-A-R1 |'));
+    expect(p26ar1).toContain('| Done |');
+    expect(p26ar1).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P26\s+██████████ 100% \(2\/2\)/);
+    expect(checklist).toContain('| O96 |');
+  });
+
+  it('records owner-reported physical-device Pass for O86-O91, O95, O96 under CR-189', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-189 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-189 |'))).toHaveLength(1);
+    for (const id of ['O86', 'O87', 'O88', 'O89', 'O90', 'O91', 'O95', 'O96']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Pass |');
+    }
+    for (const id of ['O92', 'O94']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Not run |');
+    }
+  });
+
+  it('records P35-C-R6 Settings profile and Transactions pending drafts under CR-190', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p35cr6 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R6 |'));
+    expect(p35cr6).toContain('| Done |');
+    expect(p35cr6).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O97 |');
+  });
+
+  it('records P20-AB Transactions header conditional link icon under CR-190', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p20ab = dashboard.split('\n').find((line) => line.startsWith('| P20-AB |'));
+    expect(p20ab).toContain('| Done |');
+    expect(p20ab).toMatch(/Placement:\s+rule 4/);
+    expect(dashboard).toMatch(/P20\s+██████████ 100% \(53\/53\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O98 |');
+  });
+
+  it('records P35-C-R7 Settings Profile top-right edit icon under CR-191', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p35cr7 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R7 |'));
+    expect(p35cr7).toContain('| Done |');
+    expect(p35cr7).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-191 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-191 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O99 |');
+  });
+
+  it('records P35-C-R8 Settings Save/Cancel half-width buttons and UI rules under CR-192', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p35cr8 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R8 |'));
+    expect(p35cr8).toContain('| Done |');
+    expect(p35cr8).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \(11\/11\)|█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-192 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-192 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O100 |');
+  });
+
+  it('records planned P35-C-R9 and P45-A..C first-login setup and profile simplification under CR-193', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+
+    for (const id of ['P45-A', 'P45-B', 'P45-C']) {
+      const row = dashboard.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toMatch(/\| (?:Planned|Done) \|/);
+      expect(row).toMatch(/Placement:\s+rule [25]/);
+    }
+    expect(dashboard).toMatch(/P35\s+(?:█████████░ 92% \(11\/12\)|██████████ 100% \(12\/12\))/);
+    expect(dashboard).toMatch(/P45\s+(?:░░░░░░░░░░ 0% \(0\/3\)|███░░░░░░░ 33% \(1\/3\)|███████░░░ 67% \(2\/3\)|██████████ 100% \(3\/3\))/);
+    expect(roadmap).toContain('**P45 —');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-193 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-193 |'))).toHaveLength(1);
+  });
+
+  it('records owner-reported physical-device Pass for O97-O100 under CR-194', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-194 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-194 |'))).toHaveLength(1);
+    for (const id of ['O97', 'O98', 'O99', 'O100']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Pass |');
+    }
+    for (const id of ['O92', 'O94']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Not run |');
+    }
+  });
+
+  it('records owner-reported physical-device Pass for O93 under CR-195', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-195 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-195 |'))).toHaveLength(1);
+    const o93 = checklist.split('\n').find((line) => line.startsWith('| O93 |'));
+    expect(o93).toContain('| Pass |');
+    for (const id of ['O92', 'O94']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Not run |');
+    }
+  });
+
+  it('records P35-C-R9 Settings Profile inline name checkmark save under CR-196', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p35cr9 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R9 |'));
+    expect(p35cr9).toContain('| Done |');
+    expect(p35cr9).toMatch(/Placement:\s+rule 2/);
+    expect(dashboard).toMatch(/P35\s+██████████ 100% \(12\/12\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-196 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-196 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O101 |');
+  });
+
+  it('records owner-reported physical-device Pass for O101 under CR-197', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-197 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-197 |'))).toHaveLength(1);
+    const o101 = checklist.split('\n').find((line) => line.startsWith('| O101 |'));
+    expect(o101).toContain('| Pass |');
+    for (const id of ['O92', 'O94']) {
+      const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
+      expect(row).toContain('| Not run |');
+    }
+  });
+
+  it('records P38-A genuine async loading inventory under CR-198', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+
+    const p38a = dashboard.split('\n').find((line) => line.startsWith('| P38-A |'));
+    expect(p38a).toContain('| Done |');
+    expect(p38a).toMatch(/Placement:\s+rule 3/);
+    expect(p38a).toContain('#450');
+    expect(branchIndex).toContain('| P38 | `phase/38-skeleton-loaders` |');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-198 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-198 |'))).toHaveLength(1);
+  });
+
+  it('records P38-B reusable skeleton loaders under CR-199', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p38b = dashboard.split('\n').find((line) => line.startsWith('| P38-B |'));
+    expect(p38b).toContain('| Done |');
+    expect(p38b).toMatch(/Placement:\s+rule 3/);
+    expect(p38b).toContain('#451');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-199 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-199 |'))).toHaveLength(1);
+  });
+
+  it('records P38-C skeleton transition tests and O102 under CR-200', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p38c = dashboard.split('\n').find((line) => line.startsWith('| P38-C |'));
+    expect(p38c).toContain('| Done |');
+    expect(p38c).toMatch(/Placement:\s+rule 3/);
+    expect(p38c).toContain('#452');
+    expect(dashboard).toMatch(/P38\s+██████████ 100% \(3\/3\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-200 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-200 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O102 |');
+  });
+
+  it('records P45-A first-login setup & income redesign spec under CR-201', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p45a = dashboard.split('\n').find((line) => line.startsWith('| P45-A |'));
+    expect(p45a).toContain('| Done |');
+    expect(p45a).toMatch(/Placement:\s+rule 5/);
+    expect(p45a).toContain('#639');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-201 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-201 |'))).toHaveLength(1);
+  });
+
+  it('records P45-B monthlySalary dependency removal under CR-202', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p45b = dashboard.split('\n').find((line) => line.startsWith('| P45-B |'));
+    expect(p45b).toContain('| Done |');
+    expect(p45b).toMatch(/Placement:\s+rule 5/);
+    expect(p45b).toContain('#640');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-202 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-202 |'))).toHaveLength(1);
+  });
+
+  it('records P45-C skippable first-login setup and O103 under CR-203', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p45c = dashboard.split('\n').find((line) => line.startsWith('| P45-C |'));
+    expect(p45c).toContain('| Done |');
+    expect(p45c).toMatch(/Placement:\s+rule 5/);
+    expect(p45c).toContain('#641');
+    expect(dashboard).toMatch(/P45\s+██████████ 100% \(3\/3\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-203 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-203 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O103 |');
+  });
+
+  it('records qa-and-release PR CI workflow under CR-204', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const ci = readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-204 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-204 |'))).toHaveLength(1);
+    expect(ci).toContain('contents: read');
+    expect(ci).toContain('npm test -- --coverage');
+    expect(ci).toContain('npx tsc --noEmit');
+    expect(ci).toContain('npx expo lint');
+    expect(ci).toContain('npx expo-doctor');
+  });
+
+  it('records P44-A Spending Heat Map design specification under CR-205', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const decisions = readFileSync(join(process.cwd(), 'docs/memory/decisions.md'), 'utf8');
+
+    const p44a = dashboard.split('\n').find((line) => line.startsWith('| P44-A |'));
+    expect(p44a).toContain('| Done |');
+    expect(p44a).toContain('DEC-P44-01');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-205 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-205 |'))).toHaveLength(1);
+    expect(decisions).toContain('DEC-P44-01');
+  });
+
+  it('records P44-B pure Spending Heat Map domain selector under CR-206', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p44b = dashboard.split('\n').find((line) => line.startsWith('| P44-B |'));
+    expect(p44b).toContain('| Done |');
+    expect(p44b).toContain('CR-206');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-206 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-206 |'))).toHaveLength(1);
+  });
+
+  it('records P44-C Spending Heat Map screen and route under CR-207', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    const p44c = dashboard.split('\n').find((line) => line.startsWith('| P44-C |'));
+    expect(p44c).toMatch(/\| Done(?:; Revised by P44-C-R1)? \|/);
+    expect(p44c).toContain('CR-207');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-207 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-207 |'))).toHaveLength(1);
+  });
+
+  it('records P44-D Spending Heat Map demo data, layout/a11y checks, and O104 under CR-208', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p44d = dashboard.split('\n').find((line) => line.startsWith('| P44-D |'));
+    expect(p44d).toContain('| Done |');
+    expect(p44d).toContain('CR-208');
+    expect(dashboard).toMatch(/P44\s+██████████ 100% \((?:4\/4|5\/5)\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-208 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-208 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O104 |');
+  });
+
+  it('records P44-C-R1 Spending Heat Map All metric, equal-width order, Month/Year jump + Today, and readable subtitle under CR-209', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+
+    const p44c = dashboard.split('\n').find((line) => line.startsWith('| P44-C |'));
+    expect(p44c).toContain('Revised by P44-C-R1');
+    const p44cr1 = dashboard.split('\n').find((line) => line.startsWith('| P44-C-R1 |'));
+    expect(p44cr1).toContain('| Done |');
+    expect(p44cr1).toContain('CR-209');
+    expect(dashboard).toMatch(/P44\s+██████████ 100% \(5\/5\)/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-209 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-209 |'))).toHaveLength(1);
+    expect(checklist).toContain('| O105 |');
   });
 });

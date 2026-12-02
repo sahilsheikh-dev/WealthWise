@@ -33,7 +33,6 @@ import LinkMissingScreen from '../../../app/link-missing';
 import OnboardingScreen from '../../../app/onboarding';
 import PolicyFormScreen from '../../../app/policy-form';
 import PaymentConfirmScreen from '../../../app/payment-confirm';
-import ProfileFormScreen from '../../../app/profile-form';
 import RemindersScreen from '../../../app/reminders';
 import SecurityScreen from '../../../app/security';
 import ThemeScreen from '../../../app/theme';
@@ -827,7 +826,6 @@ describe('route render smoke audit', () => {
     ['Theme', React.createElement(ThemeScreen)],
     ['Link missing', React.createElement(LinkMissingScreen)],
     ['Onboarding', React.createElement(OnboardingScreen)],
-    ['Profile form', React.createElement(ProfileFormScreen)],
     ['Goal form create', React.createElement(GoalFormScreen)],
     ['Goal form edit', React.createElement(GoalFormScreen)],
     ['Transaction form create', React.createElement(TransactionFormScreen)],
@@ -869,20 +867,33 @@ describe('route render smoke audit', () => {
 
   it.each([1, 1.3, 2])('renders the combined Emergency Fund editor at font scale %s', async (fontScale) => {
     mockFontScale = fontScale;
+    const prevTransactions = useAppStore.getState().data.transactions;
+    useAppStore.getState().data.transactions = [{
+      id: 'ef-smoke-exp',
+      type: 'expense',
+      amount: 40_000,
+      category: 'Living',
+      note: 'Rent',
+      date: '2026-09-10',
+    }];
     let renderer: TestRenderer.ReactTestRenderer | undefined;
-    await act(async () => {
-      renderer = renderScreen(React.createElement(EfAllocationFormScreen));
-      await Promise.resolve();
-    });
-    if (!renderer) throw new Error(`Combined Emergency Fund editor did not render at ${fontScale}x.`);
-    expect(visibleText(renderer)).toContain('Edit Emergency Fund');
-    expect(findPressable(renderer, 'Save changes')).toBeDefined();
-    expect(renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' })).toBeDefined();
-    expect(visibleText(renderer)).toContain('3 months of cover');
-    expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
-    act(() => renderer?.unmount());
-    mockFontScale = 1;
-    jest.clearAllMocks();
+    try {
+      await act(async () => {
+        renderer = renderScreen(React.createElement(EfAllocationFormScreen));
+        await Promise.resolve();
+      });
+      if (!renderer) throw new Error(`Combined Emergency Fund editor did not render at ${fontScale}x.`);
+      expect(visibleText(renderer)).toContain('Edit Emergency Fund');
+      expect(findPressable(renderer, 'Save changes')).toBeDefined();
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' })).toBeDefined();
+      expect(visibleText(renderer)).toContain('3 months of cover');
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
+      act(() => renderer?.unmount());
+    } finally {
+      useAppStore.getState().data.transactions = prevTransactions;
+      mockFontScale = 1;
+      jest.clearAllMocks();
+    }
   });
 
   it.each(screens)('%s renders without verb text', async (name, screen) => {
@@ -966,6 +977,7 @@ describe('route render smoke audit', () => {
     });
     mockPickedFileText = encryptedText;
     mockConfirmAsync.mockClear();
+    mockConfirmAsync.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
 
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     try {
@@ -1132,7 +1144,6 @@ describe('route render smoke audit', () => {
       throw new Error('Demo data is missing a route-form edit fixture.');
     }
     const forms: [string, Record<string, string>, React.ReactElement][] = [
-      ['Profile', {}, React.createElement(ProfileFormScreen)],
       ['Goal create', {}, React.createElement(GoalFormScreen)],
       ['Goal edit', { id: goal.id }, React.createElement(GoalFormScreen)],
       ['Transaction create from Budget', {
@@ -4139,10 +4150,10 @@ describe('route render smoke audit', () => {
         )).toHaveLength(1);
       }
       if (name === 'Transactions' || name === 'Assets' || name === 'Liabilities') {
-        expect(renderer.root.findByProps({ accessibilityLabel: 'Filter' }).props.showIndicator).toBe(true);
+        expect(renderer.root.findByProps({ accessibilityLabel: 'Filter' }).props.showIndicator).toBeFalsy();
         expect(renderer.root.findAll((node) =>
           String(node.type) === 'view' && node.props.testID === 'header-action-indicator',
-        )).toHaveLength(1);
+        )).toHaveLength(0);
       }
       const header = renderer.root.findAllByType('header')[0];
       const headerActionLabels = header?.findAll((node) =>
@@ -4160,7 +4171,8 @@ describe('route render smoke audit', () => {
               : 'Add a liability');
       expect(headerActionLabels).toContain('Filter');
       if (name === 'Transactions') {
-        expect(headerActionLabels?.slice(0, 2)).toEqual(['More options', 'Filter']);
+        expect(headerActionLabels).not.toContain('More options');
+        expect(headerActionLabels?.slice(0, 2)).toEqual(['Filter', 'Add transaction']);
       }
     } else {
       expect(renderer.root.findAll((node) =>

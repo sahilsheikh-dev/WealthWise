@@ -1201,7 +1201,7 @@ function profileFields() {
 }
 
 export function makeOnboardingFormSchema() {
-  return z.object(profileFields());
+  return z.object(profileFields()).pick({ name: true });
 }
 
 export function makeProfileFormSchema() {
