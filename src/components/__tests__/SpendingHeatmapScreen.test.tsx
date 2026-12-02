@@ -101,6 +101,15 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
               date: '2026-04-10',
             },
             {
+              id: 'tx-inv-apr',
+              type: 'expense',
+              amount: 3000,
+              category: 'Mutual Fund',
+              note: 'April SIP',
+              date: '2026-04-01',
+              source: { kind: 'holding-entry', parentId: 'h-1', entryId: 'e-2' },
+            },
+            {
               id: 'tx-inv-mar',
               type: 'expense',
               amount: 5000,
@@ -157,7 +166,7 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
       );
     });
 
-    // Metric order is All, Income, Investment, Expenses and all 4 have equal width (flex: 1)
+    // Metric order is All/Income on row one and Investment/Expenses on row two.
     const metricLabels = ['All', 'Income', 'Investment', 'Expenses'];
     const metricButtons = renderer.root.findAll((node) =>
       typeof node.type !== 'string'
@@ -168,15 +177,15 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
       arr.findIndex((other) => other.props.accessibilityLabel === btn.props.accessibilityLabel) === idx,
     );
     expect(metricButtons.map((btn) => btn.props.accessibilityLabel)).toEqual(metricLabels);
-    for (const btn of metricButtons) {
-      expect(flattenStyle(btn.props.style).flex).toBe(1);
-    }
+    expect(metricButtons.slice(0, 2).map((btn) => flattenStyle(btn.props.style).flexBasis))
+      .toEqual(['48%', '48%']);
+    expect(metricButtons.slice(2).map((btn) => flattenStyle(btn.props.style).flexBasis))
+      .toEqual(['48%', '48%']);
+    expect(metricButtons[0]?.props.accessibilityState).toEqual({ selected: true });
 
-    // All aggregates Income + Investment + Expenses without double-counting (50,000 + 10,000 + 1,200 = 61,200)
     const initialText = collectText(renderer.root);
-    expect(initialText).toContain('Month total');
-    expect(initialText).toContain('Active days');
-    expect(initialText).toContain('61,200');
+    expect(initialText).not.toContain('Month total');
+    expect(initialText).not.toContain('Active days');
     expect(initialText).not.toContain('Month peak');
     expect(initialText).not.toContain('12-mo P95');
     expect(initialText).not.toContain('Peak day');
@@ -189,6 +198,10 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
     expect(Number(cellStyle.minWidth)).toBeGreaterThanOrEqual(44);
     expect(String(dayCell.props.accessibilityLabel)).toContain('2026-04-05');
     expect(String(dayCell.props.accessibilityLabel)).toContain('1,200');
+
+    const overlappingDay = renderer.root.findByProps({ testID: 'heatmap-day-2026-04-01' });
+    expect(overlappingDay.findAllByProps({ testID: 'heatmap-color-income' }).length).toBeGreaterThan(0);
+    expect(overlappingDay.findAllByProps({ testID: 'heatmap-color-investment' }).length).toBeGreaterThan(0);
 
     // Tap day cell to inspect readable day detail subtitle
     act(() => {
@@ -209,11 +222,11 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
       incomeBtn.props.onPress();
     });
     const excludeToggle = renderer.root.findByProps({ accessibilityLabel: 'Exclude non-earned inflows' });
-    expect(collectText(renderer.root)).toContain('60,000');
+    expect(incomeBtn.props.accessibilityState).toEqual({ selected: true });
     act(() => {
       excludeToggle.props.onPress();
     });
-    expect(collectText(renderer.root)).toContain('50,000');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Exclude non-earned inflows' }).props.selected).toBe(true);
 
     // Switch to Expenses
     const expensesBtn = renderer.root.findAll((node) =>
@@ -224,7 +237,7 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
     act(() => {
       expensesBtn.props.onPress();
     });
-    expect(collectText(renderer.root)).toContain('1,200');
+    expect(expensesBtn.props.accessibilityState).toEqual({ selected: true });
 
     // Bounded month navigation + MonthYearPicker + Today button
     const nextBtn = renderer.root.findByProps({ accessibilityLabel: 'Next month' });
@@ -263,6 +276,7 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
     expect(renderer.root.findByProps({ accessibilityLabel: 'Previous month' }).props.disabled).toBe(true);
 
     // Today button appears and jumps back to April 2026
+    expect(collectText(renderer.root)).not.toContain('Today');
     const todayBtn = renderer.root.findAll((node) =>
       typeof node.type !== 'string'
       && node.props.accessibilityLabel === 'Go to current month',
@@ -287,8 +301,8 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
       );
     });
     expect(collectText(renderer.root)).toContain('Spending heat map');
-    expect(collectText(renderer.root)).toContain('Month total');
-    expect(collectText(renderer.root)).toContain('Active days');
+    expect(collectText(renderer.root)).not.toContain('Month total');
+    expect(collectText(renderer.root)).not.toContain('Active days');
     act(() => renderer.unmount());
   });
 
