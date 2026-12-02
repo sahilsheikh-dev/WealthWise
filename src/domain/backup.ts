@@ -101,11 +101,15 @@ const liabilityClosureSchema = z.strictObject({
 const recurringLiabilitySchema = z.strictObject({
   ...liabilityCommon, kind: z.literal('recurring'),
   tenureMonths: z.number().int().min(1).max(1200), emi: positiveMoney,
+  emiStartDate: dateSchema.optional(),
   settlement: z.strictObject({ asOf: dateSchema, balance: money.min(0) }).nullable(),
   closure: liabilityClosureSchema.optional(),
 }).superRefine((liability, context) => {
   if (liability.settlement !== null && liability.settlement.asOf < liability.startDate) {
     context.addIssue({ code: 'custom', path: ['settlement', 'asOf'], message: 'Settlement cannot predate the liability start date' });
+  }
+  if (liability.emiStartDate && liability.emiStartDate < liability.startDate) {
+    context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
   }
   if (liability.closure
     && (liability.settlement?.asOf !== liability.closure.date || liability.settlement.balance !== 0)) {

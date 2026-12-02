@@ -163,7 +163,9 @@ export function maturitySchedule(holding: Holding, asOf: ISODate): PlanSchedule 
 }
 
 function liabilityDueDate(liability: RecurringLiability, index: number): ISODate {
-  return addMonths(liability.startDate, index);
+  return liability.emiStartDate
+    ? addMonths(liability.emiStartDate, index - 1)
+    : addMonths(liability.startDate, index);
 }
 
 function recurringLiabilitySchedule(liability: RecurringLiability, asOf: ISODate): LiabilitySchedule {
