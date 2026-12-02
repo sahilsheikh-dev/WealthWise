@@ -338,22 +338,23 @@ describe('appDataSchema', () => {
   });
 
   describe('onboarding and profile schemas', () => {
-    it('trims names, allows a cleared salary and returns normalized salary values', () => {
-      expect(makeOnboardingFormSchema().parse({ name: '  Asha  ', monthlySalary: '50000' }))
-        .toEqual({ name: 'Asha', monthlySalary: 50_000 });
+    it('trims names in onboarding and normalizes profile salary values', () => {
+      expect(makeOnboardingFormSchema().parse({ name: '  Asha  ' }))
+        .toEqual({ name: 'Asha' });
       expect(makeProfileFormSchema().parse({ name: 'Asha', monthlySalary: '' }))
         .toEqual({ name: 'Asha', monthlySalary: null });
     });
 
     it('uses stable name and salary validation messages', () => {
-      const schema = makeOnboardingFormSchema();
-      expect(schema.safeParse({ name: '  ', monthlySalary: '' }).error?.issues[0]?.message)
+      const onboardingSchema = makeOnboardingFormSchema();
+      const profileSchema = makeProfileFormSchema();
+      expect(onboardingSchema.safeParse({ name: '  ' }).error?.issues[0]?.message)
         .toBe('Enter your name');
-      expect(schema.safeParse({ name: 'x'.repeat(41), monthlySalary: '' }).error?.issues[0]?.message)
+      expect(onboardingSchema.safeParse({ name: 'x'.repeat(41) }).error?.issues[0]?.message)
         .toBe('Keep your name under 40 characters');
-      expect(schema.safeParse({ name: 'Asha', monthlySalary: '1000000001' }).error?.issues[0]?.message)
+      expect(profileSchema.safeParse({ name: 'Asha', monthlySalary: '1000000001' }).error?.issues[0]?.message)
         .toBe('Monthly income must be 1,000,000,000 or less');
-      expect(schema.safeParse({ name: 'Asha', monthlySalary: 'not money' }).success).toBe(false);
+      expect(profileSchema.safeParse({ name: 'Asha', monthlySalary: 'not money' }).success).toBe(false);
     });
   });
 

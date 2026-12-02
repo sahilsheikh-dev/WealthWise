@@ -1,15 +1,71 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-02 | Updates: owner and AI agents -->
 
 # Open items
 
-## P44-C-R2 Heat Map layout and overlap colors (In progress; CR-209 revision; #680; device check O112 Not run)
-- Subtask P44-C-R2 (2026-12-02): Added two-row equal-width controls, All-mode overlapping category colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693 merged to `phase/44-spending-heatmap`; develop integration and gates remain.
+## P44-C-R2 Heat Map layout and overlap colors (Done in develop; #680; O112 Not run)
+- Subtask P44-C-R2: 2x2 equal-width controls, All category overlap colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693/P44 promotion merged to develop; gates pass.
 
-## P20-AB-R1 Missing-link action below search (In progress; CR-190 revision; #683; device check O111 Not run)
-- Subtask P20-AB-R1 (2026-12-02): Kept Transactions header Filter/Heat Map/Add actions and placed the conditional labeled missing-link action below search. PR #692 merged to `phase/20-budget`; develop integration and gates remain.
+## P20-AB-R1 Missing-link action below search (Done in develop; #683; O111 Not run)
+- Subtask P20-AB-R1: conditional full-text missing-link action below search while header Filter/Heat Map/Add remain. PR #692/P20 promotion merged to develop; gates pass.
 
-## P29-W-R3 Separate Liability loan and EMI dates (In progress; #685; device check O113 Not run)
-- Subtask P29-W-R3 (2026-12-02): Added optional EMI start date with legacy fallback to `startDate`, independent EMI schedules/reminders/closure boundaries, and backup validation. PR #691 merged to `phase/29-income-recurrence`; develop integration and gates remain.
+## P29-W-R3 and P29-O1-R3 Liability/maturity work (Done in develop; #685/#676; O109/O113 Not run)
+- P29 work, Gate 1–4 reruns and P29 promotion PR #697 merged to develop; P29-W-R3-R4 type fixes and P29-W-R3-R3 backup coverage are included.
+
+## P20-AA-R1 Calendar return-to-current-month action (In progress; CR-211; #679; device check O107 Not run)
+
+- Subtask P20-AA-R1 (2026-12-01): Replace visible `Today` text with an accessible calendar icon on Transactions and Budget; preserve Month/Year selection and previous/next navigation. Route regressions pass. Task PR #687 remains open; six gates and phase/develop integration remain pending. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `transactions.tsx`, `budget.tsx`, `MonthYearJump.test.tsx`, and `MonthYearPicker.tsx`; related P20-AA, P20-AB, #679; reason: sequential revision of completed P20-AA month navigation. O107 is `Not run`.
+
+## P20-A-R4 One-time investment clearing and type-specific pending labels (In progress; CR-210; #677; device check O110 Not run)
+
+- Subtask P20-A-R4 (2026-12-01): Attribute one-time manual-holding actuals to the intended Budget item without duplicate rows; use type-specific pending labels across screens. Commits `99bf9a3` (test-first), `1422eba` (fix). Focused tests: 6 suites / 315 passed. Standard Gate 1 exit 1 (local reports absent); `CI=true` coverage rerun exit 0; Gates 2–6 exit 0. Task PR #690 merged into `phase/20-budget` at `5dc43a2ce66f4ab2974d3f87e2c2cf7ba2c1c692`; phase gates and develop integration remain pending. Device check `O110` remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and affected code; related P20-A/#677; reason: revise completed P20-A clearing/status behavior. Schema v24.
+
+## P44-C-R1 Spending Heat Map All metric, equal-width ordering, Month/Year jump + Today, and readable subtitle (Done; CR-209; #673; device check O105 Not run)
+
+- Subtask P44-C-R1 (CR-209, 2026-11-29): Revised `P44` (`DEC-P44-01`, `src/domain/heatmap.ts`, `src/lib/format.ts`, `app/spending-heatmap.tsx`) to use equal-width **All, Income, Investment, Expenses** tabs, aggregate `All` without double-counting `holding-entry`, remove peak/P95 controls, Peak day, and Intensity legend, add `MonthYearPicker` + **Today**, and format Day detail subtitles via `formatFullDate`. Updated `CHANGELOG.md` (`[Unreleased]`), tests, and added physical-device check `O105` (`Not run`). Issue `#673`. Schema remains version 24.
+
+## P44-D Spending Heat Map DEC-DEMO, layout/a11y checks & O104 (Done; CR-208; #480; device check O104 Not run)
+
+- Subtask P44-D (CR-208, 2026-11-29): Verified deterministic `DEC-DEMO` multi-month heatmap data in `demoData.test.ts`, simulated `320px`/`390px`/`768px` layout and accessibility checks in `SpendingHeatmapScreen.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O104` (`Not run`). Issue `#480`. Phase `P44` complete (`4/4`). Schema remains version 24.
+
+## P44-C Spending Heat Map screen & stack route (Done; CR-207; #479)
+
+- Subtask P44-C (CR-207, 2026-11-29): Added `app/spending-heatmap.tsx`, stack route registration, Transactions header `calendar` action, and `SpendingHeatmapScreen.test.tsx` (5/5 passing, font scales 1.0/1.3/2.0). Issue `#479`. Unblocks `P44-D` (`#480`). Schema remains version 24.
+
+## P44-B Pure Spending Heat Map domain selector (Done; CR-206; #478)
+
+- Subtask P44-B (CR-206, 2026-11-29): Added pure `src/domain/heatmap.ts` and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Issue `#478`. Unblocks `P44-C` (`#479`). Schema remains version 24.
+
+## P44-A Spending Heat Map design specification (Done; CR-205; #477; DEC-P44-01)
+
+- Subtask P44-A (CR-205, 2026-11-29): Finalized `DEC-P44-01` for `/spending-heatmap` Transactions stack route, counting rules (`Expense`, `Income` + `excludeNonEarnedInflows`, `Investment` + `holding-entry`), 5 intensity buckets (`month-max` and `trailing-12m-p95`), bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid, single-pass `O(N)` per month, and zero schema v24 impact. Issue `#477`. Unblocks `P44-B` (`#478`). Schema remains version 24.
+
+## CR-204 qa-and-release PR CI workflow (Done; #664; branch protection pending owner authorization)
+
+- Subtask CR-204 (2026-11-29): Added `.github/workflows/ci.yml` running Gates 1–4 on pull requests targeting `develop` and `main` with pinned SHAs, `contents: read`, zero secrets, and documented network-only `expo-doctor` handling. Issue `#664`. Branch protection (`develop`, `main`) remains a separate owner-authorized follow-up. Schema remains version 24.
+
+## P45-C Skippable first-login setup & Budget income entry (Done; CR-203; #641; device check O103 Not run)
+
+- Subtask P45-C (CR-203, 2026-11-28): Implemented Name-only onboarding with Backup restore shortcut to Home and skippable `first-login-setup` hub for Budget & monthly income, Assets, Liabilities, Goals, and Insurance while preserving `P35-C-R9` Settings Name behavior. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O103` (`Not run`). Issue `#641`. Phase `P45` complete (`3/3`). Schema remains version 24.
+
+## P45-B Remove monthlySalary baseline dependencies (Done; CR-202; #640)
+
+- Subtask P45-B (CR-202, 2026-11-28): Removed `settings.monthlySalary` fallback from `emergencyFundBaseline`, `incomeBaselineFor` (now falling back to budgeted monthly income), `createAppStore.ts`, and Emergency Fund/Goals/Liabilities screens while preserving v1–v24 backup-import compatibility. Issue `#640`. Schema remains version 24.
+
+## P45-A First-login setup & income redesign spec (Done; CR-201; #639)
+
+- Subtask P45-A (CR-201, 2026-11-28): Completed design specification in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md` for skippable multi-step first-login setup, Backup restore shortcut to Home, Budget income entry, `settings.monthlySalary` removal across Emergency Fund & Liabilities, and v1–v24 backup compatibility. Issue `#639`. Schema remains version 24.
+
+## P38-C Skeleton loader transition tests (Done; CR-200; #452; device check O102 Not run)
+
+- Subtask P38-C (CR-200, 2026-11-28): Added `src/components/__tests__/Skeleton.test.tsx` verifying accessibility, reduced-motion suppression, async loading/success/failure transitions, and zero sync flashes. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O102` (`Not run`). Issue `#452`. Phase `P38` complete (`3/3`). Schema remains version 24.
+
+## P38-B Reusable skeleton loaders (Done; CR-199; #451)
+
+- Subtask P38-B (CR-199, 2026-11-28): Implemented `src/components/Skeleton.tsx` (`SkeletonBlock`, `SkeletonCard`, `SkeletonGroup`, `AppBootSkeleton`, `useReduceMotion`) and connected it to `app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx` while keeping errors and empty states explicit. Issue `#451`. Schema remains version 24.
+
+## P38-A Genuine async loading inventory and skeleton spec (Done; CR-198; #450)
+
+- Subtask P38-A (CR-198, 2026-11-28): Inventoried genuine async loading states (`app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, Android `app/transaction-detection.tsx`) vs synchronous Zustand reads and documented theme, accessibility, reduced-motion, and explicit error/empty-state rules in `/tmp/wealthwise/reports/p38-a-loading-inventory.md`. Issue `#450`. Schema remains version 24.
 
 ## CR-197 Record physical-device check O101 as Pass (Done; #652; O92, O94 remain Not run)
 

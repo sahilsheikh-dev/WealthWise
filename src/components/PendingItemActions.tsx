@@ -5,7 +5,13 @@ import { useState } from 'react';
 import { useAppStore } from '../data/store';
 import { useAppActions } from '../data/useAppData';
 import { duesThroughPreview, type ClearDueTarget, type DueTarget } from '../domain/dues';
-import { pendingActionLabel, pendingItems, pendingTransactionType, type PendingItem } from '../domain/pending';
+import {
+  pendingActionLabel,
+  pendingItems,
+  pendingNotActionLabel,
+  pendingTransactionType,
+  type PendingItem,
+} from '../domain/pending';
 import { formatAmount } from '../lib/amountDisplay';
 import { useUIStore } from '../data/uiStore';
 import { Button } from './ui';
@@ -32,6 +38,18 @@ export function PendingItemActions({
 
   const pay = () => {
     onClose?.();
+    if (item.source.kind === 'maturity') {
+      router.push({
+        pathname: '/investment-entry-form',
+        params: {
+          holdingId: item.source.parentId,
+          kind: 'Withdrawal',
+          date: today,
+          amount: String(item.amount),
+        },
+      });
+      return;
+    }
     if (item.source.kind === 'plan') {
       router.push({
         pathname: '/investment-entry-form',
@@ -169,8 +187,11 @@ export function PendingItemActions({
       }
     } else {
       const source = item.source;
-      if (source.kind !== 'plan' && source.kind !== 'liability' && source.kind !== 'policy') return;
-      const target: DueTarget = { kind: source.kind, id: source.parentId };
+      if (source.kind !== 'plan' && source.kind !== 'liability'
+        && source.kind !== 'policy' && source.kind !== 'maturity') return;
+      const target: ClearDueTarget = source.kind === 'maturity'
+        ? { kind: 'maturity', id: source.parentId }
+        : { kind: source.kind, id: source.parentId };
       const entryId = paymentDate !== today
         ? actions.clearDue(target, source.slotId, actualAmount, undefined, paymentDate)
         : actions.clearDue(target, source.slotId, actualAmount);
@@ -179,7 +200,7 @@ export function PendingItemActions({
         Alert.alert('Could not clear due', state.lastError ?? 'The due could not be recorded.');
         return;
       }
-      const sourceKind = source.kind === 'plan'
+      const sourceKind = source.kind === 'plan' || source.kind === 'maturity'
         ? 'holding-entry'
         : source.kind === 'liability'
           ? 'liability-payment'
@@ -200,9 +221,7 @@ export function PendingItemActions({
       };
     }
     setActionToast({
-      message: pendingTransactionType(item) === 'income'
-        ? `Received ${formatAmount(clearedAmount, 'exact', 1)}`
-        : `Marked ${formatAmount(clearedAmount, 'exact', 1)} as paid`,
+      message: `${pendingActionLabel(pendingTransactionType(item))} ${formatAmount(clearedAmount, 'exact', 1)}`,
       actionLabel: 'Undo',
       onAction: undo,
     });
@@ -244,7 +263,7 @@ export function PendingItemActions({
     }
     const total = transactions.reduce((sum, transaction) => sum + (transaction?.amount ?? 0), 0);
     setActionToast({
-      message: `Marked ${formatAmount(total, 'exact', 1)} as paid`,
+      message: `${pendingActionLabel(pendingTransactionType(item))} ${formatAmount(total, 'exact', 1)}`,
       actionLabel: 'Undo',
       onAction: () => {
         actions.undoClearDuesThrough(target, entryIds);
@@ -264,6 +283,8 @@ export function PendingItemActions({
           dueAmount={item.amount}
           dueDate={item.dueDate}
           defaultDate={today}
+          actionLabel={pendingActionLabel(pendingTransactionType(item))}
+          notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
           onPaid={(amount, date) => {
             setPaidDialogVisible(false);
             if (item.actionable) clear(amount, date);
@@ -292,6 +313,8 @@ export function PendingItemActions({
       dueAmount={item.amount}
       dueDate={item.dueDate}
       defaultDate={today}
+      actionLabel={pendingActionLabel(pendingTransactionType(item))}
+      notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
       onPaid={(amount, date) => {
         setPaidDialogVisible(false);
         if (item.actionable) clear(amount, date);
@@ -306,12 +329,12 @@ export function PendingItemActions({
       {dialog}
       {item.kind === 'budget' ? (
     <View style={styles.actions}>
-      <Button label="Pay" icon="credit-card" onPress={pay} />
+      <Button label={item.source.kind === 'maturity' ? 'Receive' : 'Pay'} icon="credit-card" onPress={pay} />
       <Button label="Clear due" icon="check" onPress={() => setPaidDialogVisible(true)} style={styles.compactButton} />
     </View>
   ) : item.actionable ? (
     <View style={styles.actions}>
-      <Button label="Pay" icon="credit-card" onPress={pay} />
+      <Button label={item.source.kind === 'maturity' ? 'Receive' : 'Pay'} icon="credit-card" onPress={pay} />
       <Button label="Clear due" icon="check" onPress={() => setPaidDialogVisible(true)} style={styles.compactButton} />
     </View>
   ) : (

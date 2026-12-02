@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Gates 1-4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node.js from .nvmrc
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Gate 1 - Jest test suite with coverage
+        run: npm test -- --coverage
+
+      - name: Gate 2 - TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Gate 3 - Expo ESLint
+        run: npx expo lint
+
+      - name: Gate 4 - Expo Doctor
+        run: |
+          set +e
+          OUTPUT=$(npx expo-doctor 2>&1)
+          EXIT_CODE=$?
+          echo "$OUTPUT"
+          if [ "$EXIT_CODE" -eq 0 ]; then
+            exit 0
+          fi
+          if echo "$OUTPUT" | grep -qiE "ETIMEDOUT|ENOTFOUND|ECONNRESET|EAI_AGAIN|fetch failed|Unable to reach|socket hang up|network"; then
+            echo "::warning::Gate 4 (expo-doctor) failed due to a network-dependent check; Gates 1-3 passed and local 6-gate verification remains authoritative."
+            exit 0
+          fi
+          exit "$EXIT_CODE"

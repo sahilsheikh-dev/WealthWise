@@ -233,4 +233,34 @@ describe('buildInstrumentCardModel', () => {
     expect(loss.description[0]).toEqual({ text: 'Loss ' });
   });
 
+  it('separates signed absolute gain amounts and percentages and hides null percentages', () => {
+    const row = rowFor(mockAppData, 'holding-fd');
+    const positive = buildInstrumentCardModel({ ...row, gain: 250, gainPct: 12.5 }, context);
+    expect(positive.description).toEqual([
+      { text: 'Gain ' },
+      { amount: 250 },
+      { text: ', Absolute return +12.5%' },
+    ]);
+
+    const negative = buildInstrumentCardModel({ ...row, gain: -75, gainPct: -7.5 }, context);
+    expect(negative.description).toEqual([
+      { text: 'Loss ' },
+      { amount: 75 },
+      { text: ', Absolute return -7.5%' },
+    ]);
+
+    const zero = buildInstrumentCardModel({ ...row, gain: 0, gainPct: 0 }, context);
+    expect(zero.description).toEqual([
+      { text: 'Gain ' },
+      { amount: 0 },
+      { text: ', Absolute return 0.0%' },
+    ]);
+
+    const unsupported = buildInstrumentCardModel({ ...row, gain: 20, gainPct: null }, context);
+    expect(unsupported.description).toEqual([
+      { text: 'Gain ' },
+      { amount: 20 },
+    ]);
+  });
+
 });
