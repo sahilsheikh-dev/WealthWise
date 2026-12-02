@@ -11,6 +11,9 @@ export type HeatmapDay = {
   count: number;
   bucket: HeatmapBucket;
   transactions: Transaction[];
+  incomeTotal: number;
+  investmentTotal: number;
+  expenseTotal: number;
 };
 
 export type HeatmapMonthBounds = {
@@ -117,6 +120,9 @@ export function buildMonthlyHeatmap(
       count: 0,
       bucket: 0,
       transactions: [],
+      incomeTotal: 0,
+      investmentTotal: 0,
+      expenseTotal: 0,
     };
   });
 
@@ -134,6 +140,9 @@ export function buildMonthlyHeatmap(
     entry.total += transaction.amount;
     entry.count += 1;
     entry.transactions.push(transaction);
+    if (category === 'income') entry.incomeTotal += transaction.amount;
+    else if (category === 'invest') entry.investmentTotal += transaction.amount;
+    else entry.expenseTotal += transaction.amount;
   }
 
   let monthTotal = 0;
