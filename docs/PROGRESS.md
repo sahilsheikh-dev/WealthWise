@@ -61,6 +61,8 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
+Recent approved fixes (2026-12-02): P20-AB-R1 moves the conditional labeled missing-link action below Transactions search (`#683`, PR #692 merged to P20); P44-C-R2 adds 2x2 heat-map controls, overlapping All colors, icon-only current-month navigation, and removes summary/peak/legend controls (`#680`, PR #693 merged to P44); P29-W-R3 separates recurring Liability loan-taking and EMI start dates with legacy fallback (`#685`, PR #691 merged to P29). O111–O113 remain Not run pending physical-device verification.
+
 Repository-backed `Done` requires a verified commit and test; app completion
 confirmed by the user is explicitly marked with its confirmation date. `Held`
 means explicitly deferred by the user. `Pending` means in scope but not yet

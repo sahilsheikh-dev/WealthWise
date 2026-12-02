@@ -1,6 +1,12 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
 
 # Status
+- **P44-C-R2 / CR-209 (2026-12-02) — Refine Heat Map layout and overlapping category colors (`#680`).**
+  Added 2x2 equal-width controls, All overlap colors, investment-only holding-entry classification, an icon-only current-month action, and removed Month/Active totals. Focused 2-suite/16-test verification passed; PR #693 merged to `phase/44-spending-heatmap` and is awaiting develop integration and gates. O112 is `Not run`.
+- **P20-AB-R1 / CR-190 (2026-12-02) — Move labeled missing-link action below Transactions search (`#683`).**
+  Retained header Filter, Heat Map, and Add actions; conditionally placed full-text `Link missing transactions` below search. Focused 29-test Transactions suite passed; PR #692 merged to `phase/20-budget` and is awaiting develop integration and gates. O111 is `Not run`.
+- **P29-W-R3 (2026-12-02) — Separate Liability loan-taking and EMI start dates (`#685`).**
+  Added optional `emiStartDate` while preserving legacy `startDate` schedule behavior. Focused 3-suite/71-test verification passed; PR #691 merged to `phase/29-income-recurrence`. O113 is `Not run`.
 - **CR-197 (2026-11-28) — Record owner-reported physical-device Pass for `O101`.**
   Marked `O101` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92` and `O94` remain `Not run`. Issue `#652`. Documentation only; schema remains version 24.
 - **P35-C-R9 / CR-196 (2026-11-28) — Remove Monthly take-home income from Settings Profile and save inline name with top-right checkmark.**
