@@ -2,7 +2,7 @@ import { emptyAppData } from '../actions';
 import { deletePolicy } from '../policyActions';
 import { availableBalance, monthPositionAt } from '../cashFlow';
 import { budgetMonthView } from '../budget';
-import { pendingActionLabel, pendingItems, pendingNotActionLabel } from '../pending';
+import { pendingActionLabel, pendingItems, pendingItemsWithMaturities, pendingNotActionLabel } from '../pending';
 import { clearDue, undoClearDue } from '../dues';
 import { validateIntegrity } from '../links';
 import { monthSummary } from '../transactions';
