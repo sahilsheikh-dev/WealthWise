@@ -385,6 +385,8 @@
 | `2d04ea9` | CR-217 | documentation | Yes (documentation) | Merge pull request #732 from sahilsheikh-dev/task/docs-cr-217-final-develop-workspace |
 | `c55a1d7` | CR-217 | documentation | Yes (documentation) | Merge pull request #733 from sahilsheikh-dev/task/docs-cr-217-task-merge-evidence |
 | `9070e72` | CR-217 | develop | Yes (documentation) | Merge pull request #734 from sahilsheikh-dev/documentation
+| `fd225b5` | CR-217 | documentation | No | docs(CR-217): map verified remote history |
+| `17dae09` | CR-217 | documentation | Yes (documentation) | Merge pull request #737 from sahilsheikh-dev/task/docs-cr-217-history-map |
 
 ## PR Mapping
 
@@ -595,6 +597,7 @@
 | #734 | CR-217 |
 | #735 | CR-217 |
 | #736 | CR-217 |
+| #737 | CR-217 |
 
 ### Review notes for previously map-only PRs
 
@@ -609,6 +612,8 @@ merged to `documentation` at `684e80874b23b5eb8f971ef061ad0af0c4d20f7c`; and
 PR #736 merged to `develop` at `5fd79e4d004769f0052e065f2885544f9adbff81`.
 Issue #731 is closed. Required Gates 1–4 runs #47040799933/#47040834011 and
 #47041534499/#47041556964 passed; GitGuardian passed for each applicable PR.
+PR #737 merged to `documentation` at `17dae09a67e0de5ec455e1cd0e2a07933e293035`;
+its GitGuardian check passed. Promotion to `develop` remains pending.
 The refreshed remote snapshot `2026-12-03T09:31:04+05:30` confirms that merge;
 `develop` remains at `24f74e3ed136051c11c4aee8ac24a0328fc30fee`.
 
