@@ -181,24 +181,27 @@ const IGNORE_PATTERNS = [
   /\bdeclined\b/i,
   /\bunsuccessful\b/i,
   /\bcould\s+not\s+be\s+completed\b/i,
+  /\b(?:not|never)\s+(?:yet\s+)?(?:been\s+)?(?:debited|credited|paid|received|deposited|completed|processed|successful)\b/i,
+  /\b(?:pending|in\s+progress|processing|under\s+process|reversed|reversal|cancelled|canceled|voided|on\s+hold|due)\b/i,
+  /\b(?:will|may|might|scheduled\s+to)\s+(?:be\s+)?(?:debited|charged|deducted|paid)\b/i,
   /\brequest\s+for\b/i,
   /\brequested\s+(?:rs\.?|inr|₹|\$)/i,
   /\bpayment\s+request\b/i,
 ];
 
 const CREDIT_VERBS = /\b(?:credited|received(?:\s+from)?|deposited|refund(?:ed)?|cashback\s+credited|added\s+to(?:\s+your)?|money\s+received|payment\s+received)\b/i;
-const DEBIT_VERBS = /\b(?:debited|auto-?debited|spent|paid|sent|charged|withdrawn|purchased?|purchase\s+of|payment\s+of|transferred|deducted|recharged)\b/i;
+const DEBIT_VERBS = /\b(?:debited|auto-?debited|spent|paid|sent|charged|withdrawn|purchased|transferred|deducted|recharged)\b/i;
 const BALANCE_ONLY = /\b(?:available\s+balance|avl\.?\s*bal|current\s+balance)\b/i;
 
 const AMOUNT_BEFORE_PATTERN = /(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i;
 const AMOUNT_AFTER_PATTERN = /\b([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:₹|rs\.?|inr|rupees|\$|usd)\b/i;
-const AMOUNT_VERB_PATTERN = /\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited)\s+(?:by|of)\s+([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/i;
+const AMOUNT_VERB_PATTERN = /\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited)\s+(?:by|of)\s+(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)?\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/i;
 
 function extractAmount(combined: string): number | null {
   const match =
-    combined.match(AMOUNT_BEFORE_PATTERN)
-    ?? combined.match(AMOUNT_AFTER_PATTERN)
-    ?? combined.match(AMOUNT_VERB_PATTERN);
+    combined.match(AMOUNT_VERB_PATTERN)
+    ?? combined.match(AMOUNT_BEFORE_PATTERN)
+    ?? combined.match(AMOUNT_AFTER_PATTERN);
   if (!match?.[1]) return null;
   const parsed = Number(match[1].replace(/,/g, ''));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
@@ -262,6 +265,7 @@ export function parseTransactionNotification(
   if (!combined || !input.packageName.trim()) return null;
   if (HIDDEN_PATTERNS.some((pattern) => pattern.test(title) || pattern.test(text))) return null;
   if (IGNORE_PATTERNS.some((pattern) => pattern.test(combined))) return null;
+  if (/\b(?:payment|transaction|transfer|purchase)\s+(?:is\s+)?(?:due|pending|processing|reversed|cancelled|canceled)\b/i.test(combined)) return null;
 
   const creditMatch = CREDIT_VERBS.test(combined);
   const debitMatch = DEBIT_VERBS.test(combined);

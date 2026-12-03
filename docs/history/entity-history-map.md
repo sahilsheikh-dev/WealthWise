@@ -2,6 +2,25 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `3ad408f` | P20-A-R4-R1 | P20 | No | fix(budget): attribute monthly linked holding deposits |
+| `9955138` | P20-A-R4-R1 | P20 | No | Merge pull request #747 from sahilsheikh-dev/task/P20-A-R4-R1-monthly-linked-manual-investments |
+| `6aa0749` | P20-A-R4-R1 | P20 | No | Merge pull request #748 from sahilsheikh-dev/phase/20-budget |
+| `efcaa70` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20-A-R4-R1): record task integration evidence |
+| `6611926` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20): record investment fix integration evidence |
+| `e4c807b` | P20-A-R4-R1 | P20 | Yes (documentation) | Merge pull request #749 from sahilsheikh-dev/phase/20-budget |
+| `d0e28b2` | P35-C-R10 | P35 | No | fix(P35-C-R10): filter invalid transaction drafts |
+| `d7a5dc2` | P35-C-R10 | P35 | Yes (documentation) | docs(P35-C-R10): record gate and commit evidence |
+| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
+| `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
+| `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
+| `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |
+| `adae582` | P39-B | P39 | No | Merge pull request #261 from sahilsheikh-dev/task/P39-B-security-debug-audit |
+| `dbd4224` | P39-D | P39 | Yes (documentation) | Merge pull request #262 from sahilsheikh-dev/task/P39-D-recovery-audit |
+| `1bd63f4` | P39-E | P39 | Yes (documentation) | Merge pull request #263 from sahilsheikh-dev/task/P39-E-dependency-risk-audit |
+| `8cfebf7` | P39-F | P39 | Yes (documentation) | Merge pull request #264 from sahilsheikh-dev/task/P39-F-test-debt-audit |
+| `9744a6d` | P39-G | P39 | Yes (documentation) | Merge pull request #265 from sahilsheikh-dev/task/P39-G-clean-install-walkthrough |
+| `a730832` | P39-H | P39 | Yes (documentation) | Merge pull request #266 from sahilsheikh-dev/task/P39-H-remediation-plan |
+| `4b2726f` | P39 | P39 | Yes (documentation) | Merge pull request #267 from sahilsheikh-dev/phase/39-release-audit-and-hardening |
 | `ef4f263` | CR-118 | documentation | Yes (documentation) | docs(ledger): record documentation task commits |
 | `8b059db` | CR-118 | documentation | Yes (documentation) | docs(history): map current reconciliation commits |
 | `1c27944` | CR-118 | documentation | Yes (documentation) | docs(memory): record final gate and status updates |
@@ -578,6 +597,9 @@
 | #181 | P20 |
 | #182 | P20-W |
 | #183 | P20 |
+| #747 | P20-A-R4-R1 |
+| #748 | P20-A-R4-R1 |
+| #749 | P20-A-R4-R1 |
 | #686 | P45-C-R1 |
 | #711 | P45-C-R1-R1 |
 | #712 | P45-C-R1-R1 |
@@ -701,5 +723,13 @@ them. The mapping rows above are preserved.
 
 The snapshot lists PRs #1–#183 and issue numbers separately. Every number from
 #1 through #183 is a merged PR except #39, which is a closed, unmerged PR. No
-number in this interval is an issue or an absent PR/issue. The snapshot reports
-no open PRs and no issues.
+number in this interval is an issue or an absent PR/issue. This is the inventory
+from the 2026-11-22 snapshot, not a current full inventory.
+
+The 2026-12-03 reconciliation verified issue #743 (`P20-A-R4-R1`) and its
+integration chain: task PR #747 merged to `phase/20-budget` at
+`99551381499458715717004a00f3bab00ee9287d`, phase PR #748 merged to `develop`
+at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`, and documentation evidence PR
+#749 merged to `develop` at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
+Source commits and check results are recorded in the ledger's
+`REMOTE-RECONCILIATION-2026-12-03` entry.

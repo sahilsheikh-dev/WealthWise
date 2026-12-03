@@ -5,6 +5,7 @@ import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWin
 
 import { AmountText } from '../../src/components/AmountText';
 import { AppHeader } from '../../src/components/AppHeader';
+import { IconButton } from '../../src/components/IconButton';
 import { MonthYearPicker } from '../../src/components/MonthYearPicker';
 import { PendingItemActions } from '../../src/components/PendingItemActions';
 import { PendingItemRow } from '../../src/components/PendingItemRow';
@@ -23,7 +24,7 @@ import {
   StatPill,
   WarningBanner,
 } from '../../src/components/ui';
-import { DEFAULT_TRANSACTION_DETECTION } from '../../src/data/metaStore';
+import type { BackupMeta } from '../../src/data/metaStore';
 import { metaStore } from '../../src/data/store';
 import { useUIStore } from '../../src/data/uiStore';
 import { useAppData } from '../../src/data/useAppData';
@@ -83,20 +84,26 @@ export default function TransactionsScreen() {
   const [pendingDrafts, setPendingDrafts] = useState<PendingTransactionDraft[]>([]);
   useEffect(() => {
     let active = true;
-    const refreshDetection = () => {
-      if (typeof metaStore?.getMeta === 'function') {
+    let receivedSubscriptionUpdate = false;
+    const refreshDetection = (updatedMeta?: BackupMeta) => {
+      if (updatedMeta) {
+        receivedSubscriptionUpdate = true;
+        setPendingDrafts(updatedMeta.transactionDetection?.pendingDrafts ?? []);
+      } else if (typeof metaStore?.getMeta === 'function') {
         void metaStore.getMeta().then((meta) => {
-          if (active) setPendingDrafts(meta?.transactionDetection?.pendingDrafts ?? []);
+          if (active && !receivedSubscriptionUpdate) {
+            setPendingDrafts(meta?.transactionDetection?.pendingDrafts ?? []);
+          }
         });
       }
       void loadTransactionDetectionStatus(metaStore).then((status) => {
         if (active) setDetectionStatus(status);
       });
     };
-    refreshDetection();
     const unsub = typeof metaStore?.subscribe === 'function'
       ? metaStore.subscribe(refreshDetection)
       : () => undefined;
+    refreshDetection();
     return () => {
       active = false;
       unsub();
@@ -252,23 +259,27 @@ export default function TransactionsScreen() {
                       {draft.type === 'income' ? 'Credit' : 'Debit'} · {formatDate(draft.date)} · {draft.sourcePackage}
                     </AppText>
                   </View>
-                  <AmountText
-                    value={draft.amount}
-                    tier="exact"
-                    tone={draft.type === 'income' ? 'ok' : 'err'}
-                    style={typography.amount}
-                  />
+                  <View style={styles.draftHeaderActions}>
+                    <AmountText
+                      value={draft.amount}
+                      tier="exact"
+                      tone={draft.type === 'income' ? 'ok' : 'err'}
+                      style={typography.amount}
+                    />
+                    <IconButton
+                      icon="trash-2"
+                      label="Discard detected draft"
+                      variant="destructive"
+                      onPress={() => discardDraft(draft.id)}
+                    />
+                  </View>
                 </View>
                 <View style={styles.draftActions}>
                   <Button
-                    label="Review & add"
+                    label="Save"
                     variant="primary"
+                    accessibilityLabel="Save detected transaction"
                     onPress={() => router.push(buildDraftFormRoute(draft) as Href)}
-                  />
-                  <Button
-                    label="Discard"
-                    variant="soft"
-                    onPress={() => discardDraft(draft.id)}
                   />
                 </View>
               </Card>
@@ -480,6 +491,7 @@ const styles = StyleSheet.create({
   cashCard: { marginHorizontal: 20, marginTop: 0, minHeight: 56, padding: 12, justifyContent: 'center', gap: 8 },
   draftsSection: { marginHorizontal: 20, marginTop: 8, gap: 8 },
   draftHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  draftHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   draftInfo: { flex: 1, gap: 2 },
   draftActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
   unlinkedNotice: { minHeight: 44, marginHorizontal: 20, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },

@@ -270,11 +270,22 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
 
     jest.clearAllMocks();
     mockCanGoBack = false;
+    const amountInput = tree.root.findByProps({ accessibilityLabel: 'Amount in rupees' });
+    const noteInput = tree.root.findByProps({ accessibilityLabel: 'Transaction note' });
+    await act(async () => {
+      amountInput.props.onChangeText('525');
+      noteInput.props.onChangeText('Edited Coffee');
+    });
     const saveBtn = tree.root.findByProps({ accessibilityLabel: 'Save transaction' });
     await act(async () => {
       saveBtn.props.onPress();
+      saveBtn.props.onPress();
     });
     expect(mockAddTransaction).toHaveBeenCalledTimes(1);
+    expect(mockAddTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      amount: 525,
+      note: 'Edited Coffee',
+    }));
     expect(removeTransactionDraft).toHaveBeenCalledWith('draft-1');
     expect(router.replace).toHaveBeenCalledWith('/(tabs)');
   });
