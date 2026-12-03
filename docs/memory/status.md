@@ -1,6 +1,27 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-03 | Updates: owner and AI agents -->
 
 # Status
+- **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; in progress).**
+  On `develop` `d0350d7`, the comparable Android Expo export decreased from
+  15,741,806 to 10,992,395 bytes (4,749,411 bytes / 30.17%); assets decreased
+  by 4,740,948 bytes, 14 unused TTF assets were removed, and the Hermes bundle
+  decreased by 7,581 bytes. Only four used Montserrat weights now use direct
+  package subpaths. The reported artifact over 110 MB is not identified; the
+  current published APK and installed-app size were not rebuilt/measured.
+  Reviewed backup-import, past-due, payment, and LockGate safeguards; no
+  distinct confirmation or validation was removed. Issue #760 is assigned to
+  `sahilsheikh-dev`; the issue scope was narrowed to the measured font change.
+  Missing untracked P39/P43 `/tmp` reports were not fabricated; Gate 1
+  regression checks now use the corresponding version-controlled memory
+  evidence. All six local gates exit 0: Gate 1 has 123 suites, 1,598 passed,
+  1 skipped (96.10/92.23/98.25/97.67% statement/branch/function/line
+  coverage); Gates 2–6 exit 0; Expo lint has 11 warnings and no errors. The
+  task branch is `task/cleanup-app-size-runtime-audit`; task/cleanup and
+  cleanup/develop PR integration remain pending.
+- **CR-220 (`#755`, 2026-12-03) — Reconciled P20-V-R1 integration evidence.**
+  Snapshot `2026-12-03T22:06:52+05:30` and Git refs confirm PRs #758/#759,
+  merged at `84fc734` and `d0350d7`; the prior ledger/history omission is
+  recorded in CR-220. P20-V-R1 issue #755 is closed; O116 remains Not run.
 - **CR-182 (2026-11-28) — Align Expo SDK 58 package versions (`cleanup`).**
   Aligned the 8 Expo SDK 58 packages flagged by `npx expo-doctor` and `npx expo install --check`: `expo` (`~58.1.0`), `expo-crypto` (`~58.0.9`), `expo-file-system` (`~58.0.15`), `expo-notifications` (`~58.1.10`), `expo-router` (`~58.0.33`), `expo-sharing` (`~58.0.24`), `expo-splash-screen` (`~58.0.15`), and `jest-expo` (`~58.0.16` in `devDependencies`), preserving `.npmrc` (`legacy-peer-deps=true`). Verified `CI=1 npx expo install --check` exits `0` and `npx expo-doctor --verbose` passes `20/20` (`exit=0`). Tracked in issue `#599`. Schema remains version 24.
 - **P35-C-R1 / CR-181 (2026-11-27) — Add Home & Transactions auto-detection entry points.**
