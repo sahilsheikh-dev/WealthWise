@@ -563,8 +563,23 @@
 | #688 | P29-U-R2 |
 | #689 | P29-O1-R3 |
 | #690 | P20-A-R4 |
+| #696 | P20 |
+| #697 | P29 |
+| #698 | P44 |
+| #709 | P43-H |
+| #710 | P43-H |
+| #718 | P20-AB-R2 |
+| #719 | P20-AB-R2 |
+| #720 | P20-AB-R2 |
+| #721 | P45-C-R1-R2 |
+| #722 | P45-C-R1-R2 |
+| #723 | P45-C-R1-R2 |
+| #724 | CR-214 |
 
 ### Review notes for previously map-only PRs
+
+The owner snapshot exported at `2026-12-03T08:58:33+05:30` and live GitHub
+metadata verify the following merges to `develop`: PR #696 (`190d47f12fd9445d4a36ecc708853aa92ee2c53f`), #697 (`f2754bde7ad55212ec93dcba0e8568a92df85814`), #698 (`b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`), #710 (`810863b021ac34ff7a0968893fe5c974740d0e2d`), #720 (`0ccfbabd188982a375d1d2cea873889ec0b423e8`), and #723 (`24f74e3ed136051c11c4aee8ac24a0328fc30fee`). PR #709 merged to `documentation` at `814a43dd44a3ce31376150d30090722c71506f3f`; #718 to `phase/20-budget` at `053860e0da2ec65b4e6474ee63b6e199b53877bb`; #719 to P20 at `a12ea74012dacbf8d66605a1d348af18889c0493`; #721 to P45 at `6eb16035c26b95b13d3f29294e17fa8e7a47a166`; #722 to P45 at `eb774911d808d2934e54f8298234fa6b3f45d220`. Live PR checks show Gates 1–4 and GitGuardian succeeded for PRs #696–#698, #710, #720, and #723. The snapshot time, local refs, and live API were reconciled; these records supersede earlier open/unmerged observations below without rewriting them.
 
 The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
 merged into their phase branches; PRs #687 and #689 remain open. Their verified
