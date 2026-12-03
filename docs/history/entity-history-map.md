@@ -2,6 +2,31 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `3ad408f` | P20-A-R4-R1 | P20 | No | fix(budget): attribute monthly linked holding deposits |
+| `9955138` | P20-A-R4-R1 | P20 | No | Merge pull request #747 from sahilsheikh-dev/task/P20-A-R4-R1-monthly-linked-manual-investments |
+| `6aa0749` | P20-A-R4-R1 | P20 | No | Merge pull request #748 from sahilsheikh-dev/phase/20-budget |
+| `efcaa70` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20-A-R4-R1): record task integration evidence |
+| `6611926` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20): record investment fix integration evidence |
+| `e4c807b` | P20-A-R4-R1 | P20 | Yes (documentation) | Merge pull request #749 from sahilsheikh-dev/phase/20-budget |
+| `d0e28b2` | P35-C-R10 | P35 | No | fix(P35-C-R10): filter invalid transaction drafts |
+| `d7a5dc2` | P35-C-R10 | P35 | Yes (documentation) | docs(P35-C-R10): record gate and commit evidence |
+| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
+| `9fe3b5f` | P35-C-R10 | P35 | No | chore(P35): synchronize phase with develop |
+| `ad3215f` | P35-C-R10 | P35 | No | Merge pull request #752 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `d39d252` | P35-C-R10 | documentation | Yes (documentation) | docs(P35): record transaction draft integration evidence |
+| `c1ea0cc` | P35-C-R10 | documentation | Yes (documentation) | Merge pull request #753 from sahilsheikh-dev/task/docs-p35-c-r10-develop-evidence |
+| `6b6276e` | P35-C-R10 | develop | Yes (documentation) | Merge pull request #754 from sahilsheikh-dev/documentation |
+| `c3513b7` | P20-V-R1 | P20 | No | chore(sync): merge develop into P20 recurrence task |
+| `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
+| `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
+| `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |
+| `adae582` | P39-B | P39 | No | Merge pull request #261 from sahilsheikh-dev/task/P39-B-security-debug-audit |
+| `dbd4224` | P39-D | P39 | Yes (documentation) | Merge pull request #262 from sahilsheikh-dev/task/P39-D-recovery-audit |
+| `1bd63f4` | P39-E | P39 | Yes (documentation) | Merge pull request #263 from sahilsheikh-dev/task/P39-E-dependency-risk-audit |
+| `8cfebf7` | P39-F | P39 | Yes (documentation) | Merge pull request #264 from sahilsheikh-dev/task/P39-F-test-debt-audit |
+| `9744a6d` | P39-G | P39 | Yes (documentation) | Merge pull request #265 from sahilsheikh-dev/task/P39-G-clean-install-walkthrough |
+| `a730832` | P39-H | P39 | Yes (documentation) | Merge pull request #266 from sahilsheikh-dev/task/P39-H-remediation-plan |
+| `4b2726f` | P39 | P39 | Yes (documentation) | Merge pull request #267 from sahilsheikh-dev/phase/39-release-audit-and-hardening |
 | `ef4f263` | CR-118 | documentation | Yes (documentation) | docs(ledger): record documentation task commits |
 | `8b059db` | CR-118 | documentation | Yes (documentation) | docs(history): map current reconciliation commits |
 | `1c27944` | CR-118 | documentation | Yes (documentation) | docs(memory): record final gate and status updates |
@@ -578,6 +603,13 @@
 | #181 | P20 |
 | #182 | P20-W |
 | #183 | P20 |
+| #747 | P20-A-R4-R1 |
+| #748 | P20-A-R4-R1 |
+| #749 | P20-A-R4-R1 |
+| #751 | P35-C-R10 |
+| #752 | P35-C-R10 |
+| #753 | P35-C-R10 |
+| #754 | P35-C-R10 |
 | #686 | P45-C-R1 |
 | #711 | P45-C-R1-R1 |
 | #712 | P45-C-R1-R1 |
@@ -623,6 +655,7 @@
 
 The owner snapshot exported at `2026-12-03T08:58:33+05:30` and live GitHub
 metadata verify the following merges to `develop`: PR #696 (`190d47f12fd9445d4a36ecc708853aa92ee2c53f`), #697 (`f2754bde7ad55212ec93dcba0e8568a92df85814`), #698 (`b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`), #710 (`810863b021ac34ff7a0968893fe5c974740d0e2d`), #720 (`0ccfbabd188982a375d1d2cea873889ec0b423e8`), and #723 (`24f74e3ed136051c11c4aee8ac24a0328fc30fee`). PR #709 merged to `documentation` at `814a43dd44a3ce31376150d30090722c71506f3f`; #718 to `phase/20-budget` at `053860e0da2ec65b4e6474ee63b6e199b53877bb`; #719 to P20 at `a12ea74012dacbf8d66605a1d348af18889c0493`; #721 to P45 at `6eb16035c26b95b13d3f29294e17fa8e7a47a166`; #722 to P45 at `eb774911d808d2934e54f8298234fa6b3f45d220`. Live PR checks show Gates 1–4 and GitGuardian succeeded for PRs #696–#698, #710, #720, and #723. The snapshot time, local refs, and live API were reconciled; these records supersede earlier open/unmerged observations below without rewriting them.
+The post-merge snapshot exported at `2026-12-03T19:22:27+05:30` verifies PR #752 merged `phase/35-transaction-auto-detect` to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4` (2026-12-03T13:50:27Z). The phase head was `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d`; CI run 47119460822 passed Gates 1–4 and GitGuardian passed. Issue #750 is closed; O115 remains `Not run`.
 PR #724 merged to `documentation` at `19f17040199cca24a9760dad01ae82eb17db3ba9`; push-triggered CI run #714 passed Gates 1–4 on that head.
 Fetched first-parent refs and live PR metadata verify the CR-217 chain: PR #732
 merged to `documentation` at `2d04ea9f2a5a0846d0740342b1e0e2bc575523a2`; PR #733
@@ -701,5 +734,26 @@ them. The mapping rows above are preserved.
 
 The snapshot lists PRs #1–#183 and issue numbers separately. Every number from
 #1 through #183 is a merged PR except #39, which is a closed, unmerged PR. No
-number in this interval is an issue or an absent PR/issue. The snapshot reports
-no open PRs and no issues.
+number in this interval is an issue or an absent PR/issue. This is the inventory
+from the 2026-11-22 snapshot, not a current full inventory.
+
+The 2026-12-03 reconciliation verified issue #743 (`P20-A-R4-R1`) and its
+integration chain: task PR #747 merged to `phase/20-budget` at
+`99551381499458715717004a00f3bab00ee9287d`, phase PR #748 merged to `develop`
+at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`, and documentation evidence PR
+#749 merged to `develop` at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
+Source commits and check results are recorded in the ledger's
+`REMOTE-RECONCILIATION-2026-12-03` entry.
+
+The latest owner snapshot exported at `2026-12-03T19:35:18+05:30` verifies
+`develop=6b6276eca5a25a5a837a23976c084f79460b7f2a`, including PR #754's
+promotion of PR #753's transaction-draft integration evidence. PR #753 merged
+to `documentation` at `c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`; PR #754
+merged to `develop` at the current tip. PR #751 merged to P35 at
+`33e60e3fde3c5694646c853cfe7db6eabbe66d54`, and PR #752 merged P35 to
+`develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. The snapshot also
+verifies PR #749's merge at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
+PR #753's GitGuardian check passed; PR #754's Gates 1–4 runs
+`47121656043` and `47121776360` and GitGuardian passed.
+These reconciled records supersede earlier snapshot observations; no remote
+action was performed for this reconciliation.

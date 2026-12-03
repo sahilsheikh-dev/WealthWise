@@ -1577,6 +1577,7 @@ describe('route render smoke audit', () => {
           { value: 'half-yearly', title: 'Half-yearly' },
           { value: 'yearly', title: 'Yearly' },
           { value: 'once', title: 'Once only' },
+          { value: 'custom', title: 'Custom interval' },
         ]);
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Pet sitting');
@@ -1689,6 +1690,7 @@ describe('route render smoke audit', () => {
       expect(actions.editBudgetStructureItem).toHaveBeenCalledWith(month, 'pet-care', {
         name: 'Pet boarding', mode: 'amount', value: 300, dueDay: 12,
         frequency: 'monthly', firstDueMonth: month, holdingId: null,
+        customInterval: null,
       }, 'month', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;

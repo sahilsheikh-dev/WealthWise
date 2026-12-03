@@ -4,7 +4,7 @@
 
 ## Invariants
 
-- Persisted schema is v24 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
+- Persisted schema is v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
   preserve migrations and backup imports from schemas v1–v23.
 
 - **COMMON RULES apply to every prompt**, even if not repeated in a prompt.
