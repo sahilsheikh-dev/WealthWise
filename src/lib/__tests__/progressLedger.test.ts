@@ -3419,6 +3419,7 @@ describe('permanent progress ledger', () => {
     const reconciliation = ledger.split('### DOCS-REMOTE-SYNC-2026-12-03')[1]?.split('### Owner-run actions log')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const cr214 = register.split('\n').find((line) => line.startsWith('| CR-214 |'));
+    const cr217 = register.split('\n').find((line) => line.startsWith('| CR-217 |'));
 
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-AB-R1 |'))).toContain('Done; Revised by P20-AB-R2');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-AB-R2 |'))).toContain('| Done |');
@@ -3434,10 +3435,18 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| #726 | CR-214 |');
     expect(historyMap).toContain('| #728 | CR-214 |');
     expect(historyMap).toContain('| #718 | P20-AB-R2 |');
+    for (const pr of [732, 733, 734, 735, 736]) {
+      expect(historyMap).toContain(`| #${pr} | CR-217 |`);
+    }
+    expect(historyMap).toContain('| `b5c82b1` | CR-217 | documentation | No |');
+    expect(historyMap).toContain('| `2d04ea9` | CR-217 | documentation | Yes (documentation) |');
+    expect(historyMap).toContain('| `9070e72` | CR-217 | develop | Yes (documentation) |');
     expect(reconciliation).toContain('merged to `documentation` through PR #727 at `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60`');
     expect(reconciliation).toContain('PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e`');
     expect(cr214).toContain('Done in develop');
     expect(cr214).toContain('edf95afb96997833e8acd1baa431b90ce32b8b5e');
+    expect(cr217).toContain('Done in develop');
+    expect(cr217).toContain('9070e72d37b612fb53f203606dd0e4d6809b03c4');
 
     for (const id of ['O104', 'O105', 'O107', 'O110', 'O112', 'O113']) {
       expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported physical-device verification, 2026-12-03`));
