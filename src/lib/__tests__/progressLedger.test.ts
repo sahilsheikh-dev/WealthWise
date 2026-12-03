@@ -3422,7 +3422,9 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| #715 | P20-AB-R2 |');
     expect(historyMap).toContain('| #716 | P45-C-R1-R2 |');
     expect(historyMap).toContain('| #717 | CR-214 |');
+    expect(historyMap).toContain('| #727 | CR-214 |');
     expect(historyMap).toContain('| #718 | P20-AB-R2 |');
+    expect(reconciliation).toContain('merged to `documentation` through PR #727 at `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60`');
 
     for (const id of ['O104', 'O105', 'O107', 'O110', 'O112', 'O113']) {
       expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported physical-device verification, 2026-12-03`));
@@ -3431,7 +3433,7 @@ describe('permanent progress ledger', () => {
       expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Not run \\|`));
     }
     expect(status).toContain('O103/O111 remain Not run pending post-fix owner retests');
-    expect(openItems).toContain('synchronized conflict-resolution tree passed all six ordered gates');
+    expect(openItems).toContain('Final synchronized-tree gates passed in order:');
   });
 
   it('records qa-and-release PR CI workflow under CR-204', () => {
