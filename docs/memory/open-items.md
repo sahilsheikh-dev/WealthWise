@@ -2,6 +2,9 @@
 
 # Open items
 
+## CR-217 final workspace on develop (In progress; #731)
+- Add an explicit rule that after all approved work is promoted to `develop` and CM-2 completes, the primary workspace finishes on clean, up-to-date `develop`. Preserve safeguards: do not switch dirty or owner-controlled worktrees; report if a safe final switch is not possible. The rule and ledger assertion are implemented; focused ledger test passed (123/123) and all six ordered local gates exited 0. Commit, PR, remote checks, and final workspace switch remain pending.
+
 ## CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)
 - Remote snapshot `2026-12-03T10:07:06+05:30` confirms PR #727 and #728 merged to `documentation` at `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60` and `ad9b3ad34e0ccc6d5c7da9bce0b1838d4cf5d619`; promotion PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e`. Required Gates 1–4 runs #47035938304 and #47035931140 and GitGuardian passed; issue #717 is closed. Owner-reported O104/O105/O107/O110/O112/O113 are Pass; O103/O111 remain pending owner post-fix retests and are tracked in their feature entries below. Ledger regression coverage uses tracked P39 summaries instead of unavailable `/tmp` reports; focused ledger suite passed (123/123). Final synchronized-tree Gates 1–6 passed in order: Gate 1 130 suites/1,690 passed/1 skipped; Gate 2 exit 0; Gate 3 exit 0 with 34 warnings; Gate 4 exit 0 (20/20); Android and iOS exports exit 0. No physical-device checks were performed by the agent.
 
