@@ -349,6 +349,9 @@ describe('permanent progress ledger', () => {
     expect(monthlyRevision).toContain('Reproduced duplicate actual-only row');
     expect(monthlyRevision).toContain('98 focused tests pass');
     expect(monthlyRevision).toContain('All six ordered gates pass');
+    expect(monthlyRevision).toContain('3ad408fa21498151b556caea64ad6990c3ce4a13');
+    expect(monthlyRevision).toContain('PR #747 merged to `phase/20-budget`');
+    expect(monthlyRevision).toContain('99551381499458715717004a00f3bab00ee9287d');
     expect(monthlyRevision).toContain('O110/O114 Not run');
     expect(monthlyRevision).toContain('Placement: rule 2;');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-A-R4 |'))).toHaveLength(1);
@@ -381,6 +384,9 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| #744 | CR-218 |');
     expect(historyMap).toContain('| #745 | CR-218 |');
     expect(historyMap).toContain('| #746 | P20-A-R4-R1 |');
+    expect(historyMap).toContain('| #747 | P20-A-R4-R1 |');
+    expect(latestReconciliation).toContain('task PR #747 merged to `phase/20-budget`');
+    expect(latestReconciliation).toContain('99551381499458715717004a00f3bab00ee9287d');
     expect(latestReconciliation).toContain('P20/P29/P44 promotions #696–#698 merged to `develop` at');
     expect(latestReconciliation).toContain('190d47f12fd9445d4a36ecc708853aa92ee2c53f');
   });
@@ -3493,7 +3499,7 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('O103 is owner-reported Pass after the post-fix retest (2026-12-03)');
     expect(status).toContain('O111 is owner-reported Pass after the post-fix retest (2026-12-03)');
     expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
-    expect(status).toContain('O110/O114 remain Not run pending the owner retest');
+    expect(status).toContain('O110/O114 remain Not run pending the owner post-fix retest');
     expect(openItems).toContain('Final synchronized-tree Gates 1–6 passed in order:');
     expect(openItems).toContain('CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)');
     expect(openItems).toContain('CR-218 device-result and remote-history reconciliation (Complete in develop; #742 closed)');
