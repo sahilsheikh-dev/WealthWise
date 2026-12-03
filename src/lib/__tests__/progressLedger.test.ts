@@ -500,10 +500,16 @@ describe('permanent progress ledger', () => {
     const rules = ledger.split('## 3. Standing rules')[1]?.split('## 4. Architecture and decisions')[0] ?? '';
     const placementMoves = ledger.split('### Placement moves')[1]?.split('\n### ')[0] ?? '';
     const exactCm2 = 'After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.';
+    const finalDevelopWorkspaceRule = 'After all approved changes have reached `develop` and CM-2 synchronization is complete, finish with the primary repository workspace on clean, up-to-date `develop`. If `develop` is checked out in another worktree, detach or move that worktree only if it is clean and agent-managed; never disturb a dirty or owner-controlled worktree. If a safe switch is not possible, stop and report the blocker.';
     const scopedDocs = ['AGENTS.md', 'CONTRIBUTING.md', 'docs/PROGRESS.md', 'docs/memory/rules.md', 'docs/memory/status.md', 'docs/memory/open-items.md', 'docs/memory/project.md', 'docs/releases/README.md'];
 
     expect(rules).toContain('R6 — Work placement');
     expect(register).toContain(exactCm2);
+    for (const name of ['AGENTS.md', 'docs/memory/rules.md', 'docs/PROGRESS.md']) {
+      const content = readFileSync(join(process.cwd(), name), 'utf8').replace(/\s+/g, ' ');
+      expect(content).toContain(finalDevelopWorkspaceRule);
+    }
+    expect(register).toContain('| CR-217 |');
     expect(register.split('\n').filter((line) => line.startsWith('| CR-112 |'))).toHaveLength(1);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-112 |'))).toHaveLength(1);
     expect(ledger).toContain('Placement moves');
