@@ -1,6 +1,70 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Session and Release Log (Pre-2026-11-22)
+# Archived Session and Release Log (Through 2026-12-02)
+
+### DOCS-REMOTE-SYNC-2026-12-01
+
+- Snapshot `2026-12-01T23:56:53+05:30`: PR #686 (P45-C-R1, `f51a084`, O106),
+  PR #687 (P20-AA-R1, `dd76429`, O107), PR #688 (P29-U-R2, `a283cd9`, O108),
+  and PR #689 (P29-O1-R3, `aa12d22`, O109) were Open/Unmerged; IDs were
+  reserved. Live `gh issue view 677` confirmed assignee, labels and Planned
+  milestone; snapshot listed null assignee, recorded as conflict. P20-A-R4
+  uses O110; no merge at reconciliation.
+
+### DOCS-REMOTE-SYNC-2026-12-02
+
+- Snapshot `2026-12-02T00:36:04+05:30` records #686 merged at
+  `6ea7dfb2313fd5c857c098ae577bd0bd77ce2fa1`, #688 at
+  `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`, and PR #690 merged into
+  `phase/20-budget` at `5dc43a2ce66f4ab2974d3f87e2c2cf7ba2c1c692` (head
+  `30ee3820bb7506b2bbde77df4b4fff5ad9369fce`). #687 remained open at
+  `dd764292fc5b0aac71f326e8494fa6fa007e42a0`; #689 at
+  `808ef96ac921c7c389e4a0d504a47475f4504891`. O106–O110 were reserved/Not
+  run; snapshot predates the local calendar merge.
+
+### DOCS-REMOTE-SYNC-2026-11-22
+
+- Local-only reconciliation used the owner snapshot exported at
+  `2026-11-22T11:12:56+05:30` plus a terminal transcript reconstructed from
+  chat pastes (not an original capture). The snapshot had all 183 PRs, zero
+  open PRs, zero issues, 42 remote branches and 51 tags. PR #39 was closed
+  unmerged; all other numbers #1–#183 were merged. Remote phase branches were
+  retained and merged task branch refs absent. `develop` was
+  `b3fa175b999f3ae62e2b099a412f5a9e9da5f0db`; schema v24 and `.premigration.v23`
+  handling were present. D3 tip `5424171b5eee69dc70606c8664da2e2f5c3f2e71`,
+  origin phase and origin develop shared tree
+  `e56c0b89c671ff3c23bdd96886bfd2d8090f45cc`.
+- Snapshot confirmed PR #181's corrected body and comment #7067953238; PR #179's
+  Gate 4 comment #7067676816; PR creators, mergers, merge times and SHAs for
+  #179–#183. Reconstructed terminal evidence recorded both no-commits PR
+  attempts at 01:19/01:20 IST (before pushes), Gate 4 on phase at 00:29 (exit
+  not captured), develop at 00:51 (exit 1) and D3 task at 01:17 (exit 1; task
+  tip 5424171). All captured runs showed 20/21 and six known SDK 57 patch
+  mismatches.
+- The full inventory and all 1–183 PR-number dispositions were retained under
+  `/tmp/sync/`. GitHub release v1.2.0 was latest and matched release-history;
+  release documentation was unchanged. This reconciliation updated R8 evidence
+  instructions; test assertion replacements and reasons were recorded in the
+  then-current ledger.
+
+### DOCS-REMOTE-SYNC-2026-11-22 branch reconciliation
+
+- The supplied remote snapshot confirms phase branches are retained and merged
+  task branches are absent. `documentation` is the active local task base and
+  `task/docs-remote-sync-2026-11-22` is the current task branch. The 42 remote
+  refs and full tips are listed in `/tmp/sync/inventory-cont.md`.
+
+### DOCS-REMOTE-SYNC-2026-11-22 ordered gates
+
+| Gate | Command | Result |
+|---:|---|---|
+| Focused | `npx jest src/lib/__tests__/branchingDocs.test.ts src/lib/__tests__/progressLedger.test.ts src/lib/__tests__/memoryDocs.test.ts --watchman=false` | Exit 0; 3 suites / 37 tests. |
+| 1 | `npm test -- --coverage` | Exit 0; 105 suites, 1,437 passed, 1 skipped (1,438 total). |
+| 2 | `npx tsc --noEmit` | Exit 0. |
+| 3 | `npx expo lint` | Exit 0. |
+| 4 | `npx expo-doctor` | Invoked once; exceeded the 30-second tool wait and exit was not captured; not rerun. |
+| 5 | `npx expo export --platform android` | Exit 0. |
+| 6 | `npx expo export --platform ios` | Exit 0. |
 
 ### P20-U-R1 — Budget edit/delete defect (2026-11-21)
 
