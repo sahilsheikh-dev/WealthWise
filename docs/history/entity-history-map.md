@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | `59ce9dc` | CR-221 | cleanup | No | perf(assets): bundle only used Montserrat weights |
 | `fca95e7` | CR-221 | cleanup | No | Merge pull request #761 from sahilsheikh-dev/task/cleanup-app-size-runtime-audit |
+| `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |
 | `b5098a6` | P20-V-R1 / CR-220 | P20-V-R1 | Yes (documentation) | docs(P20-V-R1): record verified develop integration |
 | `84fc734` | P20-V-R1 / CR-220 | P20 | Yes (documentation) | Merge pull request #758 from sahilsheikh-dev/task/P20-V-R1-develop-closeout |
 | `d0350d7` | P20-V-R1 / CR-220 | develop | Yes (documentation) | Merge pull request #759 from sahilsheikh-dev/phase/20-budget |
