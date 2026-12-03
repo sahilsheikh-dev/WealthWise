@@ -112,7 +112,7 @@ export function AppHeader({
         </View>
         <View style={styles.actions}>
           {menuPlacement === 'leading' ? menuControl : null}
-          {rightActions.slice(0, 2).map((action) => (
+          {rightActions.map((action) => (
             <Pressable
               key={action.label}
               accessibilityRole="button"

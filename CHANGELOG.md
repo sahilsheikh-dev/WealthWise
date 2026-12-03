@@ -20,6 +20,8 @@ Update this file for every release: add the new version heading and confirmed re
 ### Fixes
 - Fixed first-login setup Budget income for months without a budget: creates the missing monthly budget snapshot without replacing existing month data, and keeps valid first-login Goals persistently saved after the form has been submitted (`P45-C-R1`, `#684`).
 - Revised Transactions missing-link placement: kept header Filter, Heat Map, and Add actions, and moved the conditional labeled `Link missing transactions` action below search (`P20-AB-R1`, `#683`).
+- Restored the Transactions header Add (+) action alongside Filter and Spending Heat Map by rendering all configured header actions (`P20-AB-R2`, `#715`).
+- Fixed first-login Goal validation when linking an asset: a blank hidden Saved amount now defaults to zero, and linked asset references survive persisted-store reload (`P45-C-R1-R2`, `#716`).
 - Revised Spending Heat Map: two equal-width rows, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls (`P44-C-R2`, `#680`).
 - Separated recurring Liability loan-taking and EMI start dates while preserving legacy schedule behavior and backup compatibility (`P29-W-R3`, `#685`).
 - Fixed one-time investment clearing to attribute the linked holding entry to its intended Budget line without adding a duplicate overview row, and made pending actions type-specific across Expenses, Income, and Investments (`P20-A-R4`).
