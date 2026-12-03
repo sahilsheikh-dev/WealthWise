@@ -6,7 +6,7 @@ WealthWise is an offline-first personal-finance Expo/React Native app. Its
 runtime data is stored locally; the repository describes no cloud account or
 runtime synchronization.
 
-- Stack: Expo SDK 57, React Native 0.86.3, TypeScript, Expo Router, Zustand,
+- Stack: Expo SDK 58, React Native 0.88.1, TypeScript, Expo Router, Zustand,
   Expo SQLite (native AppData), AsyncStorage (web, metadata and legacy native
   migration), Zod, React Hook Form and Jest.
 - Toolchain: Node.js 26; `.nvmrc` selects 26.13.0 and `engines` allows

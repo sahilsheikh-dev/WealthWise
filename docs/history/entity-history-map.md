@@ -2,6 +2,9 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `b5098a6` | P20-V-R1 / CR-220 | P20-V-R1 | Yes (documentation) | docs(P20-V-R1): record verified develop integration |
+| `84fc734` | P20-V-R1 / CR-220 | P20 | Yes (documentation) | Merge pull request #758 from sahilsheikh-dev/task/P20-V-R1-develop-closeout |
+| `d0350d7` | P20-V-R1 / CR-220 | develop | Yes (documentation) | Merge pull request #759 from sahilsheikh-dev/phase/20-budget |
 | `ef4f263` | CR-118 | documentation | Yes (documentation) | docs(ledger): record documentation task commits |
 | `8b059db` | CR-118 | documentation | Yes (documentation) | docs(history): map current reconciliation commits |
 | `1c27944` | CR-118 | documentation | Yes (documentation) | docs(memory): record final gate and status updates |
@@ -553,6 +556,8 @@
 | #181 | P20 |
 | #182 | P20-W |
 | #183 | P20 |
+| #758 | P20-V-R1 |
+| #759 | P20 |
 
 ### Review notes for previously map-only PRs
 

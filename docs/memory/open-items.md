@@ -1,6 +1,26 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-03 | Updates: owner and AI agents -->
 
 # Open items
+
+## CR-221 Measure app size and reduce redundant asset bundling (In progress; #760)
+
+- The Android Expo export at `develop` `d0350d7` decreased from 15,741,806 to
+  10,992,395 bytes (68 to 54 files; 66 to 52 assets; 37 to 23 TTF assets).
+  Only four used Montserrat weights are loaded. The reported artifact has not been identified:
+  v1.4.0's published APK is 106,032,738 bytes, while the
+  older v1.2.0 APK is 112,163,081 bytes. Neither is an installed-app-size
+  measurement, and no new APK/AAB or installed size was measured. Do not infer
+  native-artifact savings from the Expo export.
+- Keep backup-import, destructive-action, payment, validation, privacy, and
+  app-lock safeguards; the audit found no behavior-equivalent duplicate that
+  justified removing a confirmation or runtime check. All six local gates exit
+  0: Gate 1 has 123 suites, 1,598 passed, 1 skipped
+  (96.10/92.23/98.25/97.67% statement/branch/function/line coverage); Gates
+  2–6 exit 0; Expo lint has 11 warnings and no errors. Historical P39/P43
+  report files were absent from `/tmp`; tests now verify their
+  version-controlled source records instead of depending on untracked files.
+  Task branch `task/cleanup-app-size-runtime-audit` is ready for PR review;
+  task/cleanup and cleanup/develop PR integration remain pending.
 
 ## CR-182 Align Expo SDK 58 package versions (Done; cleanup; #599)
 
