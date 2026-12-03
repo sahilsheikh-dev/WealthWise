@@ -1279,6 +1279,84 @@ describe('route render smoke audit', () => {
     }
   });
 
+  it('saves a first-login goal with a linked asset and keeps the link on the saved goal', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const storeState = useAppStore((state) => state);
+    const actions = jest.requireMock('../../data/useAppData').useAppActions() as {
+      addGoal: jest.Mock;
+    };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousRouteData = { ...routeData };
+    const previousStoreData = storeState.data;
+    const previousParams = routeParams();
+    const today = todayISO();
+    const asset: ManualHolding = {
+      id: 'first-login-linked-asset',
+      kind: 'manual',
+      name: 'First-login asset',
+      type: 'Savings account',
+      invested: 500,
+      value: 1_000,
+      valueAsOf: today,
+      logs: [],
+    };
+    const data = { ...emptyAppData(today), holdings: [asset] };
+    Object.assign(routeData, data);
+    storeState.data = data;
+    storeState.lastError = null;
+    routeParams.mockReturnValue({});
+    actions.addGoal.mockClear();
+    actions.addGoal.mockImplementationOnce((input) => {
+      const saved = addGoalDomain(storeState.data, input, () => 'first-login-linked-goal');
+      storeState.data = saved;
+      Object.assign(routeData, saved);
+    });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(GoalFormScreen));
+      await act(async () => {
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal name' }).props.onChangeText('Asset goal');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target' }).props.onChangeText('25000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target year' }).props.onChangeText('2030');
+      });
+      act(() => renderer?.root.findByProps({ accessibilityLabel: 'Link an asset' }).props.onPress());
+      const assetOption = renderer.root.findAll((node) =>
+        String(node.type) === 'pressable'
+        && typeof node.props.accessibilityLabel === 'string'
+        && node.props.accessibilityLabel.startsWith('Link First-login asset, current value '),
+      )[0];
+      if (!assetOption) throw new Error('The first-login asset was not available to link.');
+      act(() => assetOption.props.onPress());
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Goal saved amount' })).toHaveLength(0);
+
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+
+      expect(actions.addGoal).toHaveBeenCalledWith({
+        name: 'Asset goal',
+        target: 25_000,
+        saved: 0,
+        year: 2030,
+        links: [{ instrumentId: asset.id }],
+      });
+      expect(storeState.data.goals).toContainEqual(expect.objectContaining({
+        id: 'first-login-linked-goal',
+        name: 'Asset goal',
+        target: 25_000,
+        saved: 0,
+        year: 2030,
+        links: [{ instrumentId: asset.id }],
+      }));
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+      Object.assign(routeData, previousRouteData);
+      storeState.data = previousStoreData;
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
   it('creates a monthly budget when saving first-login income into empty data', async () => {
     const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
     const storeState = useAppStore((state) => state);

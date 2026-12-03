@@ -52,7 +52,7 @@ export default function GoalFormScreen() {
   });
   const submitting = useRef(false);
   const [pickerVisible, setPickerVisible] = useState(false);
-  const { control, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting } } =
+  const { control, getValues, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting } } =
     useForm<GoalFormInput, undefined, GoalFormOutput>({
       resolver: zodResolver(schema),
       mode: 'onTouched',
@@ -223,6 +223,9 @@ export default function GoalFormScreen() {
                   setValue('links', [...links, {
                     instrumentId: instrument.id,
                   }], { shouldDirty: true, shouldValidate: true });
+                  if (getValues('saved').trim() === '') {
+                    setValue('saved', '0', { shouldDirty: true, shouldValidate: true });
+                  }
                   setPickerVisible(false);
                 }}
                 style={[styles.pickerRow, { borderBottomColor: colors.border }]}
