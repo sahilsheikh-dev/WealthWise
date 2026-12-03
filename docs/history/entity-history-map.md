@@ -563,14 +563,26 @@
 | #688 | P29-U-R2 |
 | #689 | P29-O1-R3 |
 | #690 | P20-A-R4 |
+| #696 | P20 |
+| #697 | P29 |
+| #698 | P44 |
+| #709 | P43-H |
+| #710 | P43-H |
+| #715 | P20-AB-R2 |
+| #716 | P45-C-R1-R2 |
+| #717 | CR-214 |
+| #718 | P20-AB-R2 |
 
 ### Review notes for previously map-only PRs
 
-The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
-merged into their phase branches; PRs #687 and #689 remain open. Their verified
-merge SHAs, open heads, and reserved device checks O106–O110 are reconciled in
-the current `DOCS-REMOTE-SYNC-2026-12-02` ledger entry. These mappings identify
-their owning tasks; merge evidence is recorded only where the snapshot verifies it.
+The 2026-12-03T08:26+05:30 remote snapshot records PRs #687, #688, #689,
+and #690 merged into their phase branches, followed by phase promotions #696,
+#697, and #698 into `develop`. P43-H close-out PRs #709 and #710 are also
+merged. PR #718 synchronized `develop` into `phase/20-budget` at
+`053860e0da2ec65b4e6474ee63b6e199b53877bb`; GitGuardian Security Checks passed.
+Their merge SHAs and verification evidence are recorded in the
+`DOCS-REMOTE-SYNC-2026-12-03` ledger entry. Issues #715–#717 remain open;
+#718 is a phase-sync PR only, and the feature task PRs remain pending.
 
 The remote snapshot resolves the eight entries previously lacking a matching
 PR-numbered local merge subject. Each is `MERGED` with a GitHub merge commit

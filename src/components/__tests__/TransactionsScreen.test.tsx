@@ -268,6 +268,14 @@ describe('Transactions available-balance card', () => {
 
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
     expect(renderer.root.findAllByProps({ accessibilityLabel: 'Record money movement' })).toHaveLength(0);
+    expect(renderer.root.findAll((node) => String(node.type) === 'button')
+      .map((node) => node.props.accessibilityLabel))
+      .toEqual(expect.arrayContaining(['Filter', 'Spending heat map', 'Add transaction']));
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Filter' }).props.onPress());
+    expect(renderer.root.findByProps({ testID: 'transaction-filter-panel' })).toBeDefined();
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Spending heat map' }).props.onPress());
+    expect(router.push).toHaveBeenCalledWith('/spending-heatmap');
+    router.push.mockClear();
     act(() => renderer?.root.findByProps({ accessibilityLabel: 'Add transaction' }).props.onPress());
     expect(router.push).toHaveBeenCalledWith('/transaction-form');
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
