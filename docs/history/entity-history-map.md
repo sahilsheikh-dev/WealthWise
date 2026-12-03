@@ -574,6 +574,7 @@
 | #721 | P45-C-R1-R2 |
 | #722 | P45-C-R1-R2 |
 | #723 | P45-C-R1-R2 |
+| #724 | CR-214 |
 
 ### Review notes for previously map-only PRs
 
