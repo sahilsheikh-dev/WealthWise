@@ -383,6 +383,58 @@ describe('createAppStore persistence', () => {
     }));
   });
 
+  it('persists and rehydrates a first-login goal with its linked asset', async () => {
+    const storage = new MemoryStorage();
+    let sequence = 0;
+    const store = makeStore(storage, {
+      newId: () => `linked-first-login-${++sequence}`,
+      today: () => '2026-12-03',
+      isDev: false,
+    });
+    await waitForHydration(store);
+    store.getState().actions.addHolding({
+      name: 'First-login asset',
+      type: 'Savings account',
+      invested: 500,
+      value: 1_000,
+    });
+    const asset = store.getState().data.holdings.find((holding) => holding.name === 'First-login asset');
+    if (!asset) throw new Error('The Goal link asset fixture was not created.');
+    const writesBefore = storage.setItemCalls;
+
+    store.getState().actions.addGoal({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    });
+
+    expect(storage.setItemCalls - writesBefore).toBe(1);
+    expect(store.getState().lastError).toBeNull();
+    expect(store.getState().data.goals).toContainEqual(expect.objectContaining({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    }));
+
+    const restarted = makeStore(storage, {
+      newId: () => 'unexpected-linked-goal-id',
+      today: () => '2026-12-03',
+      isDev: false,
+    });
+    await waitForHydration(restarted);
+    expect(restarted.getState().data.goals).toContainEqual(expect.objectContaining({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    }));
+  });
+
   it('records an early premium against its selected due date in one write and undoes both records', async () => {
     let sequence = 0;
     const storage = new MemoryStorage();

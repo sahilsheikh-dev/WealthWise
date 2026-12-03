@@ -2,45 +2,51 @@
 
 # Open items
 
-## CR-214 Integration and owner-reported device-record reconciliation (In progress; #717)
-- Issue #717 is assigned to `sahilsheikh-dev` with milestone `Planned`. Verified current GitHub identity, milestones, branch protection, P20/P29/P44 promotions, and P43-H close-out. O104, O105, O107, O110, O112, and O113 are Pass by owner report dated 2026-12-03. O103/O111 remain Not run pending post-fix owner retests. Evidence/progress comments were posted to #715–#718 and the six mapped feature issues. All six local gates pass on both task trees. P20 phase synchronization PR #718 merged at `053860e0da2ec65b4e6474ee63b6e199b53877bb`; P45 phase sync and both feature task PRs remain pending.
+## CR-217 final workspace on develop (Complete in develop; #731 closed)
+- Added the rule that after all approved work is promoted to `develop` and CM-2 completes, the primary workspace finishes on clean, up-to-date `develop`, without switching dirty or owner-controlled worktrees. PRs #732–#741 are merged; latest PR #741 promoted the verified final history records to `develop` at `2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`. The snapshot and live API verify the merge. CI/GitGuardian evidence is recorded on the source PR; this record adds verified merge facts only.
 
-## P45-C-R1 First-login Budget income and unlinked Goal persistence (Done in develop; #684)
-- Missing-month income creates a budget snapshot without replacing existing data; real-store Goal rehydration coverage verifies unlinked Goal persistence. PR #686 and revision task PR #711 merged to P45. Promotion PR #712 merged to `develop` at `455811ab94f554c41822169c78fcc9751096fc38`; required Gates 1-4 and local Gates 1-6 passed. Issue #684 closed. Linked-asset save behavior is tracked separately by P45-C-R1-R2 / #716; O103 remains Not run pending post-fix owner retest.
+## CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)
+- The refreshed snapshot `2026-12-03T14:44:35+05:30` includes PR #727/#728 to `documentation` and promotion PR #726 to `develop`; merge SHAs and required CI/GitGuardian results remain recorded above and in the ledger. Issue #717 is closed. Current owner-reported results: O92/O94/O102/O103/O104/O105/O107/O111/O112/O113 Pass; O110 is Not run after the owner reported its one-time linked-investment criterion still fails. Ledger regression coverage uses tracked P39 summaries instead of unavailable `/tmp` reports; focused ledger suite passed (123/123). Final synchronized-tree Gates 1–6 passed in order: Gate 1 130 suites/1,690 passed/1 skipped; Gates 2–6 exit 0. No physical-device checks were performed by the agent.
 
-## P45-C-R1-R2 Linked-asset Goal save (In progress; #716; O103 owner retest pending)
-- The form defaults a blank hidden Saved amount to zero only when an asset is linked; linked and unlinked route submissions are covered, and persisted-store rehydration retains asset links. Focused route/store tests pass (288 tests); exact Gate 1 passes (130 suites, 1,689 passed, 1 skipped), and Gates 2–6 each exit 0. No commit/PR yet: `phase/45-first-login-setup` is 7 commits behind develop and needs the required sync workflow. O103 remains Not run pending a post-fix owner device retest. Issue #716 is assigned to `sahilsheikh-dev`, milestone `Planned`; the rerun total correction is recorded in https://github.com/sahilsheikh-dev/WealthWise/issues/716#issuecomment-7365644763.
+## CR-218 device-result and remote-history reconciliation (In progress; #742)
+- Recorded owner-reported O92/O94/O102/O103/O111 Pass results dated 2026-12-03 using confirmed checklist metadata. O110 remains Not run because the owner reported the linked one-time investment criterion still fails. PRs #740/#741 and their exact merge SHAs are verified through the refreshed owner snapshot and live GitHub API and recorded in the history map. Focused ledger suite passed (123/123); all six ordered local gates exited 0 (Gate 1: 130 suites, 1,690 passed, 1 skipped; Gate 3: 34 warnings; Gate 4: 20/20). Exports emitted only the non-fatal `ios.enableSceneSupport` deprecation notice. No physical-device checks were performed by the agent.
+
+## P45-C-R1-R2 Linked-asset Goal save (Done in develop; #716; O103 Pass)
+- Blank hidden Saved amount now defaults to zero for linked Goals; linked/unlinked route submissions are covered and persisted-store rehydration retains asset links. Task PR #722 merged into P45; promotion PR #723 merged to `develop` at `24f74e3ed136051c11c4aee8ac24a0328fc30fee`. Required Gates 1–4 and GitGuardian passed; local six-gate run passed. Issue #716 is closed. O103 is owner-reported Pass after the post-fix retest (2026-12-03).
+
+## P45-C-R1 First-login Budget income and Goal persistence (Done in develop; #684)
+- Missing-month income creates a budget snapshot without replacing existing data; real-store Goal rehydration coverage verifies unlinked Goal persistence. PR #686 and revision task PR #711 merged to P45. Promotion PR #712 merged to `develop` at `455811ab94f554c41822169c78fcc9751096fc38`; required Gates 1-4 and local Gates 1-6 passed. Issue #684 closed. Linked-asset saving is covered by P45-C-R1-R2; O103 is owner-reported Pass after the post-fix retest (2026-12-03).
 
 ## P43-H GitHub governance and branch protection (Done; #706)
-- Issue #706 closed. 292 issues/393 PRs audited, 0 unassigned. `v1.4.0` milestone #8 exists; `Planned` milestone #7 exists. Current API confirms `develop`/`main` protection requires PRs and `Gates 1-4`, with force pushes and deletion disabled. Close-out PR #709 merged to documentation at `814a43dd44a3ce31376150d30090722c71506f3f`; PR #710 merged to develop at `810863b021ac34ff7a0968893fe5c974740d0e2d`; original PR #707/#708 chain and issue #706 remain closed/verified.
+- Issue #706 closed. 292 issues/393 PRs audited, 0 unassigned. v1.4.0 milestone 8 and P28-F-R8 reconciled. `develop`/`main` protected. PRs #707/#708 and close-out PRs #709/#710 merged; #710 merge SHA `810863b021ac34ff7a0968893fe5c974740d0e2d`. PR #710 Gates 1–4 and GitGuardian passed.
 
 ## P44-C-R2 Heat Map layout and overlap colors (Done in develop; #680; O112 Pass)
-- Subtask P44-C-R2: 2x2 equal-width controls, All category overlap colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. Task PR #693 merged into P44; promotion PR #698 merged to develop at `b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`; Gates 1–4 and Security Checks passed. O112 owner-reported Pass (2026-12-03).
+- Subtask P44-C-R2: two full-width rows, All category overlap colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693 and promotion PR #698 merged; #698 merge SHA `b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`; required checks passed. O112 is owner-reported Pass (2026-12-03).
 
-## P20-AB-R1 Missing-link action below search (Done in develop; #683; O111 post-fix retest pending)
-- Subtask P20-AB-R1: conditional full-text missing-link action below search while header Filter/Heat Map/Add remain. Task PR #692 merged into P20; promotion PR #696 merged to develop at `190d47f12fd9445d4a36ecc708853aa92ee2c53f`; checks passed. O111 remains Not run because the reported missing Add (+) action is being fixed by P20-AB-R2 and needs a post-fix owner retest.
+## P20-AB-R2 Restore Transactions Add action (Done in develop; #715; O111 Pass)
+- `AppHeader` renders all configured right actions; regression tests verify Add (+) works alongside Filter and Spending Heat Map. Phase-sync PR #718, task PR #719, and promotion PR #720 merged; #720 merge SHA `0ccfbabd188982a375d1d2cea873889ec0b423e8`; required checks passed. O111 is owner-reported Pass after the post-fix retest (2026-12-03).
 
-## P20-AB-R2 Restore Transactions Add action (In progress; #715; O111 owner retest pending)
-- `AppHeader` now renders every configured right-side action; focused AppHeader/Transactions coverage verifies Add (+) remains visible and works with Filter and Spending Heat Map (2 suites/40 tests); ledger regressions pass (123 tests). Exact Gate 1 passes (130 suites, 1,688 passed, 1 skipped), and Gates 2–6 each exit 0. Phase synchronization PR #718 merged to `phase/20-budget` at `053860e0da2ec65b4e6474ee63b6e199b53877bb`; the feature commit and separate task PR remain pending. Issue #715 is assigned to `sahilsheikh-dev`, milestone `Planned`; progress comments: https://github.com/sahilsheikh-dev/WealthWise/issues/715#issuecomment-7365565884 and https://github.com/sahilsheikh-dev/WealthWise/issues/715#issuecomment-7366004993. O111 remains Not run pending post-fix owner device retest.
+## P20-AB-R1 Missing-link action below search (Done in develop; #683; O111 Pass)
+- Conditional labeled `Link missing transactions` action appears below search only when missing-link transactions exist, while header Filter/Heat Map/Add remain. PR #692 and promotion PR #696 merged; #696 merge SHA `190d47f12fd9445d4a36ecc708853aa92ee2c53f`. O111 is owner-reported Pass after the combined placement/Add-action retest (2026-12-03).
 
-## P29-U-R2, P29-W-R3 and P29-O1-R3 asset and Liability work (Done in develop; #681/#685/#676)
-- Task PRs #688/#689/#691 and P29 promotion PR #697 merged to develop at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and Security Checks passed. O113 is owner-reported Pass (2026-12-03); O108 remains Not run. The old ledger assigned O109 to maturity work, but the current checklist has no O109 row; no result or row was invented.
+## P29-W-R3, P29-O1-R3 and P29-U-R2 asset/liability work (Done in develop; #685/#676/#681)
+- Task PRs #688/#689/#691 and promotion PR #697 merged to develop at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. O113 is owner-reported Pass (2026-12-03); O108 remains Not run. O109 is not present in the current checklist.
 
 ## P20-AA-R1 Calendar return-to-current-month action (Done in develop; CR-211; #679; O107 Pass)
 
- - Subtask P20-AA-R1 (2026-12-01): Replaced visible `Today` text with an accessible calendar icon on Transactions and Budget; preserved Month/Year and previous/next controls. Task PR #687 merged into P20 at `d1a705e28b7196f37ef6fadf8519a0b15abacbf0`; PR #696 merged P20 to develop at `190d47f12fd9445d4a36ecc708853aa92ee2c53f`. O107 owner-reported Pass (2026-12-03). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `transactions.tsx`, `budget.tsx`, `MonthYearJump.test.tsx`, and `MonthYearPicker.tsx`; related P20-AA, P20-AB, #679; reason: sequential revision of completed P20-AA month navigation.
+- Subtask P20-AA-R1 (2026-12-01): Replaced visible `Today` text with an accessible calendar icon on Transactions and Budget; preserved Month/Year selection and previous/next navigation. Task PR #687 merged to P20 at `d1a705e28b7196f37ef6fadf8519a0b15abacbf0`; promotion PR #696 merged to develop. O107 is owner-reported Pass (2026-12-03). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `transactions.tsx`, `budget.tsx`, `MonthYearJump.test.tsx`, and `MonthYearPicker.tsx`; related P20-AA, P20-AB, #679; reason: sequential revision of completed P20-AA month navigation.
 
-## P20-A-R4 One-time investment clearing and type-specific pending labels (Done in develop; #677; O110 Pass)
+## P20-A-R4 One-time investment clearing and type-specific pending labels (Done in develop; #677; O110 Not run; revision #743 in progress)
 
-- Subtask P20-A-R4 (2026-12-01): Attributes one-time manual-holding actuals to the intended Budget item without duplicate rows and uses type-specific status labels. Commits `99bf9a3` (test-first), `1422eba` (fix); focused tests: 6 suites/315 passed. Task PR #690 merged into `phase/20-budget` at `5dc43a2ce66f4ab2974d3f87e2c2cf7ba2c1c692`; promotion PR #696 merged to develop at `190d47f12fd9445d4a36ecc708853aa92ee2c53f`. O110 owner-reported Pass (2026-12-03). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and affected code; related P20-A/#677; reason: revise completed P20-A clearing/status behavior. Schema v24.
+- Subtask P20-A-R4: The earlier fix and type-specific labels are merged; the owner later reported a linked monthly investment payment still produces a duplicate actual-only row. O110 is kept Not run pending revision P20-A-R4-R1 (`#743`) and a successful post-fix owner retest. Schema v24.
 
 ## P44-C-R1 Spending Heat Map All metric, equal-width ordering, Month/Year jump + Today, and readable subtitle (Done; CR-209; #673; O105 Pass)
 
-- Subtask P44-C-R1 (CR-209, 2026-11-29): Revised `P44` to use equal-width **All, Income, Investment, Expenses** tabs, aggregate `All` without double-counting `holding-entry`, remove peak/P95 controls, Peak day, and Intensity legend, add `MonthYearPicker` + current-month navigation, and format Day detail subtitles. O105 owner-reported Pass (2026-12-03). Issue `#673`. Schema remains version 24.
+- Subtask P44-C-R1 (CR-209, 2026-11-29): Revised `P44` to use equal-width **All, Income, Investment, Expenses** tabs, aggregate `All` without double-counting `holding-entry`, remove peak/P95 controls, Peak day, and Intensity legend, add `MonthYearPicker` + **Today**, and format Day detail subtitles via `formatFullDate`. O105 is owner-reported Pass (2026-12-03).
 
 ## P44-D Spending Heat Map DEC-DEMO, layout/a11y checks & O104 (Done; CR-208; #480; O104 Pass)
 
-- Subtask P44-D (CR-208, 2026-11-29): Verified deterministic `DEC-DEMO` multi-month heatmap data and simulated layout/accessibility checks. O104 owner-reported Pass (2026-12-03). Issue `#480`. Schema remains version 24.
+- Subtask P44-D (CR-208, 2026-11-29): Verified deterministic `DEC-DEMO` multi-month heatmap data in `demoData.test.ts` and simulated `320px`/`390px`/`768px` layout/accessibility in `SpendingHeatmapScreen.test.tsx`. O104 is owner-reported Pass (2026-12-03).
 
 ## P44-C Spending Heat Map screen & stack route (Done; CR-207; #479)
 

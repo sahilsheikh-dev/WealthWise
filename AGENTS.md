@@ -160,6 +160,12 @@ Work-placement quick start:
   merged task branches and keep phase branches. Do not push unless asked;
   report merge commands in chat.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
+  After all approved changes have reached `develop` and CM-2 synchronization is
+  complete, finish with the primary repository workspace on clean, up-to-date
+  `develop`. If `develop` is checked out in another worktree, detach or move
+  that worktree only if it is clean and agent-managed; never disturb a dirty or
+  owner-controlled worktree. If a safe switch is not possible, stop and report
+  the blocker.
 
 Device checklist policy: see [the release gate](docs/releases/device-test-checklist.md#release-gate) and maintenance rules in `docs/memory/rules.md`.
 
