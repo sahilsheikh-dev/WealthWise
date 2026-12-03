@@ -1052,7 +1052,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 > Earlier change-request register entries (CR-1 through CR-139) are archived in [memory/archive/change-request-register.md](memory/archive/change-request-register.md).
 
 | CR-220 | Budget intervals (P20-V-R1) | Done; #755 closed; v25; #756–#759 merged; O116 Not run. | Merge evidence in entity-history-map.md. Placement: rule 2; searched ledger/history; related P20-V; reason: reconcile. | 2026-12-03 |
-| CR-221 | App-size audit | In progress; #760 assigned; export -30.17%; G1–G6 exit 0; #761 merged; #762 open. Placement: rule 1; searched ledger/memory; related cleanup; reason: lifecycle. | 2026-12-03 |
+| CR-221 | App-size audit | Done; #760 closed; export -30.17%; local G1–G6=0; #761 cleanup `fca95e7`; #762 develop `1b38a2a`; CI 47159362063 Gates 1–4/GitGuardian pass; no device check. Placement: rule 1; searched ledger/memory; related cleanup; reason: lifecycle. | 2026-12-03 |
 
 ## 8. Known issues and risks
 
@@ -1560,8 +1560,8 @@ After all approved changes have reached `develop` and CM-2 synchronization is co
 ### Standalone lifecycle activities (Active; outside numbered development phases)
 
 - **`cleanup`** — ongoing cleanup, dependency/bundle hygiene and maintenance;
-  current branch is `cleanup`; PR #761 merged at `fca95e7`, and PR #762 is open
-  to `develop`. Historical branch name: `phase/27-cleanup`.
+  current branch is `cleanup`; PR #761 merged at `fca95e7`, and PR #762 merged
+  into `develop` at `1b38a2a`. Historical branch name: `phase/27-cleanup`.
 - **`qa-and-release`** — ongoing QA and release lifecycle tracking alongside
   `develop` and `release/vX.Y.Z`; current branch is `qa-and-release`, and
   `origin/qa-and-release` is verified at the original tip. Historical branch
@@ -1792,10 +1792,10 @@ These are ongoing independent entities, not numbered development phases.
 
 | Entity | Current branch | Historical branch name | Retained tag | Status | Notes |
 |---|---|---|---|---|---|
-| `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`; #761 merged at `fca95e7`; #762 open to `develop`. |
+| `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`; #761 merged at `fca95e7`; #762 merged to `develop` at `1b38a2a`. |
 | `qa-and-release` | `qa-and-release` | `phase/28-qa-and-release` | `phase-28-complete` | Active | Preserve P28, `phase-28-complete` and historical branch name: `phase/28-qa-and-release`; `origin/qa-and-release` verified at tip `9d914638e50462cbadef84df3294ed07cbf42732`. |
 | `schema-migration` | `schema-migration` | `phase/07-schema-migration` | `phase-07-complete` | Active | Preserve P7, `phase-07-complete` and historical branch name: `phase/07-schema-migration`; `origin/schema-migration` verified at tip `487759ebe7bc0d423631ed16572afddc19f65ad0`. |
-| `documentation` | `documentation` | — | — | Active | Standalone lifecycle branch for documentation, ledger, memory, rules, and release notes; `origin/documentation` verified at tip of `develop`. |
+| `documentation` | `documentation` | — | — | Active | Standalone documentation lifecycle; `origin/documentation` tip `c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`; 13 behind `develop`, no unique commits (snapshot `2026-12-03T22:48:11+05:30`). |
 
 ### P29-O1-R2 / P29-W-R2 month-count layout (2026-11-08)
 
@@ -1858,7 +1858,7 @@ Ongoing dead-code removal, dependency maintenance, bundle size audits and reposi
 | cleanup: SDK 58 package alignment | — | Done | Aligned `expo` (`~58.1.0`), `expo-crypto` (`~58.0.9`), `expo-file-system` (`~58.0.15`), `expo-notifications` (`~58.1.10`), `expo-router` (`~58.0.33`), `expo-sharing` (`~58.0.24`), `expo-splash-screen` (`~58.0.15`), and `jest-expo` (`~58.0.16` in `devDependencies`) under `CR-182` (`#599`), preserving `.npmrc` (`legacy-peer-deps=true`). `npx expo install --check` exits `0` and `npx expo-doctor` exits `0` (`20/20` checks passed). All six ordered gates pass. Placement: rule 1; searched dashboard, register, `entity-history-map.md`, remote issues, memory, `package.json`, and `.npmrc`; related `cleanup` lifecycle, `P39-E-R1`, `#599`; reason: dependency alignment is ongoing standalone cleanup lifecycle work. | 2026-11-28 |
 | cleanup: SDK 57 patch alignment | — | Done | Upgraded expo (~57.0.32 -> ~57.0.33), expo-constants (~57.0.21 -> ~57.0.24), expo-linking (~57.0.13 -> ~57.0.14), expo-router (~57.0.30 -> ~57.0.31), expo-sharing (~57.0.25 -> ~57.0.26), expo-sqlite (~57.0.4 -> ~57.0.5). All six ordered gates pass; Gate 4 exits 0 (21/21). Six protected-file hashes match. Dependency commit `fac699e`. Placement: rule 1; searched dashboard, register, memory; related cleanup lifecycle; reason: dependency maintenance is ongoing cleanup lifecycle work. | 2026-11-22 |
 | P27-A | — | Done | Dead-code/dependency cleanup, bundle audit and bounded schedule benchmark; 91 suites and all six ordered gates passed. Previously: P27-A. Placement: rule 1; searched dashboard, register, memory; related cleanup lifecycle; reason: dead-code and bundle cleanup are ongoing repository lifecycle work. | 2026-11-07 |
-| CR-221 | — | In progress | See CR register. | Placement: rule 1; searched ledger/history/memory; related cleanup; reason: lifecycle. | 2026-12-03 |
+| CR-221 | — | Done | See CR register. | Placement: rule 1; searched ledger/history/memory; related cleanup; reason: lifecycle. | 2026-12-03 |
 
 ### qa-and-release
 

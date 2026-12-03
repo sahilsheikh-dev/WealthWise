@@ -3730,33 +3730,43 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| `d0350d7` | P20-V-R1 / CR-220 |');
   });
 
-  it('records measured app-size optimization and repeatable profiling guidance', () => {
+  it('records completed app-size optimization and repeatable profiling guidance', () => {
     const entities = ledger.split('## 13. Independent entities')[1] ?? '';
     const cleanupRow = entities.split('\n').find((line) => line.startsWith('| CR-221 |'));
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const cleanupRequest = register.split('\n').find((line) => line.startsWith('| CR-221 |'));
     const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
     const cleanupBranch = branchIndex.split('\n').find((line) => line.startsWith('| `cleanup` |'));
+    const documentationBranch = branchIndex.split('\n').find((line) => line.startsWith('| `documentation` |'));
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
     const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
 
     expect(cleanupRow).toBeDefined();
+    expect(cleanupRow).toContain('| Done |');
     expect(cleanupRow).toContain('See CR register');
-    expect(cleanupRequest).toContain('#760 assigned');
+    expect(cleanupRequest).toContain('#760 closed');
     expect(cleanupRequest).toContain('export -30.17%');
-    expect(cleanupRequest).toContain('G1–G6 exit 0');
-    expect(cleanupRequest).toContain('#762 open');
+    expect(cleanupRequest).toContain('local G1–G6=0');
+    expect(cleanupRequest).toContain('#762 develop `1b38a2a`');
+    expect(cleanupRequest).toContain('CI 47159362063 Gates 1–4/GitGuardian pass');
     expect(cleanupBranch).toContain('task/cleanup-app-size-runtime-audit');
     expect(cleanupBranch).toContain('#761');
-    expect(cleanupBranch).toContain('#762 open');
+    expect(cleanupBranch).toContain('#762 merged to `develop` at `1b38a2a`');
+    expect(documentationBranch).toContain('`c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`');
+    expect(documentationBranch).toContain('13 behind `develop`, no unique commits');
+    expect(historyMap).toContain(
+      '| `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |',
+    );
     expect(rules.toLowerCase()).toContain('app-size optimization');
     expect(rules).toContain('APK or installed app size');
     expect(openItems).toContain('reported artifact has not');
     expect(openItems).toContain('15,741,806');
     expect(openItems).toContain('10,992,395');
     expect(openItems).toContain('106,032,738');
+    expect(status).toContain('PR #762 merged to `develop` at\n  `1b38a2a');
     expect(status).toContain('Montserrat');
     expect(changelog).toContain('Montserrat');
   });

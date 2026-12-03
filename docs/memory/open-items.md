@@ -2,7 +2,7 @@
 
 # Open items
 
-## CR-221 Measure app size and reduce redundant asset bundling (In progress; #760)
+## CR-221 Measure app size and reduce redundant asset bundling (Completed; #760 closed)
 
 - The Android Expo export at `develop` `d0350d7` decreased from 15,741,806 to
   10,992,395 bytes (68 to 54 files; 66 to 52 assets; 37 to 23 TTF assets).
@@ -12,17 +12,24 @@
   measurement. Do not infer native-artifact savings from the Expo export.
 - Keep backup-import, destructive-action, payment, validation, privacy, and
   app-lock safeguards; no behavior-equivalent duplicate justified removing a
-  confirmation or runtime check. After syncing with current `develop`, all six
-  ordered gates exited 0: G1 `npm test -- --coverage` (131 suites, 1,712
-  passed, 1 skipped; 95.94/92.04/98.12/97.53% statement/branch/function/line
-  coverage); G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings);
-  G4 `npx expo-doctor` 0 (20/20); G5 Android export 0; G6 iOS export 0.
+  confirmation or runtime check. All six ordered local gates exited 0 on the
+  reconciled tree: G1 `npm test -- --coverage` (131 suites, 1,712 passed, 1
+  skipped; 95.94/92.04/98.12/97.53% statement/branch/function/line coverage);
+  G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings); G4
+  `npx expo-doctor` 0 (20/20); G5 `npx expo export --platform android` 0; G6
+  `npx expo export --platform ios` 0. GitHub Actions run 47159362063 passed
+  Gates 1–4 and GitGuardian passed.
   Historical P39/P43 reports were absent from `/tmp`;
   regression checks use their version-controlled source evidence instead.
 - Task PR #761 merged into `cleanup` at `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`;
-  cleanup-to-develop PR #762 remains open for its required `Gates 1-4` check.
-  No new physical-device check is required for this packaging-only change; no
-  device result is claimed.
+  cleanup-to-develop PR #762 merged at
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`. CM-2 synchronized `develop` to
+  that commit; the owner snapshot was refreshed at `2026-12-03T22:48:11+05:30`.
+- Owner follow-up, if exact attribution is still needed: identify whether the
+  reported >110 MB refers to an APK, app bundle, installed app, or another
+  artifact, since the historical APK and Expo-export measurements do not
+  establish that source. This packaging-only change requires no new physical-
+  device check; no device result is claimed.
 
 ## P20-V-R1 configurable Budget-item recurrence (Implemented; O116 Not run)
 
