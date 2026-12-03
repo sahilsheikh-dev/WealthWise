@@ -350,7 +350,9 @@ describe('permanent progress ledger', () => {
     expect(decisions).toContain('DEC-P20-A-R4');
     expect(changelog).toContain('P20-A-R4');
     expect(status).toContain('P20-A-R4 / #677');
-    expect(status).toContain('O110 is owner-reported Pass (2026-12-03)');
+    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
+    expect(checklist.split('\n').find((line) => line.startsWith('| O110 |')))
+      .toMatch(/\| Not run \|.*owner reported the linked one-time investment criterion failed/);
     expect(openItems).toContain('P20-A-R4');
 
     for (const [pr, deviceCheck] of [[686, 'O106'], [687, 'O107'], [688, 'O108'], [689, 'O109']] as const) {
@@ -3159,7 +3161,7 @@ describe('permanent progress ledger', () => {
     }
     for (const id of ['O92', 'O94']) {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
-      expect(row).toContain('| Not run |');
+      expect(row).toContain('| Pass |');
     }
   });
 
@@ -3258,7 +3260,7 @@ describe('permanent progress ledger', () => {
     }
     for (const id of ['O92', 'O94']) {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
-      expect(row).toContain('| Not run |');
+      expect(row).toContain('| Pass |');
     }
   });
 
@@ -3273,7 +3275,7 @@ describe('permanent progress ledger', () => {
     expect(o93).toContain('| Pass |');
     for (const id of ['O92', 'O94']) {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
-      expect(row).toContain('| Not run |');
+      expect(row).toContain('| Pass |');
     }
   });
 
@@ -3303,7 +3305,7 @@ describe('permanent progress ledger', () => {
     expect(o101).toContain('| Pass |');
     for (const id of ['O92', 'O94']) {
       const row = checklist.split('\n').find((line) => line.startsWith(`| ${id} |`));
-      expect(row).toContain('| Not run |');
+      expect(row).toContain('| Pass |');
     }
   });
 
@@ -3417,9 +3419,12 @@ describe('permanent progress ledger', () => {
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
     const reconciliation = ledger.split('### DOCS-REMOTE-SYNC-2026-12-03')[1]?.split('### Owner-run actions log')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const cr214 = register.split('\n').find((line) => line.startsWith('| CR-214 |'));
     const cr217 = register.split('\n').find((line) => line.startsWith('| CR-217 |'));
+    const promptCr217 = promptLog.split('\n').find((line) => line.startsWith('| CR-217 |'));
+    const cr218 = register.split('\n').find((line) => line.startsWith('| CR-218 |'));
 
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-AB-R1 |'))).toContain('Done; Revised by P20-AB-R2');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-AB-R2 |'))).toContain('| Done |');
@@ -3435,7 +3440,7 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| #726 | CR-214 |');
     expect(historyMap).toContain('| #728 | CR-214 |');
     expect(historyMap).toContain('| #718 | P20-AB-R2 |');
-    for (const pr of [732, 733, 734, 735, 736, 737, 738, 739]) {
+    for (const pr of [732, 733, 734, 735, 736, 737, 738, 739, 740, 741]) {
       expect(historyMap).toContain(`| #${pr} | CR-217 |`);
     }
     expect(historyMap).toContain('| `b5c82b1` | CR-217 | documentation | No |');
@@ -3446,22 +3451,28 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| `4de4aff` | CR-217 | documentation | No |');
     expect(historyMap).toContain('| `ae76847` | CR-217 | documentation | Yes (documentation) |');
     expect(historyMap).toContain('| `a85e770` | CR-217 | develop | Yes (documentation) |');
+    expect(historyMap).toContain('| `f07acb3` | CR-217 | documentation | Yes (documentation) |');
+    expect(historyMap).toContain('| `2ad8627` | CR-217 | develop | Yes (documentation) |');
     expect(reconciliation).toContain('merged to `documentation` through PR #727 at `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60`');
     expect(reconciliation).toContain('PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e`');
     expect(cr214).toContain('Done in develop');
     expect(cr214).toContain('edf95afb96997833e8acd1baa431b90ce32b8b5e');
     expect(cr217).toContain('Done in develop');
-    expect(cr217).toContain('9070e72d37b612fb53f203606dd0e4d6809b03c4');
+    expect(promptCr217).toContain('2ad8627b82a6556a228fa0cadc7c3ebc18b943d1');
+    expect(cr218).toContain('Issue #742');
+    expect(cr218).toContain('O110 remains Not run');
+    expect(cr218).toContain('O92/O94/O102/O103/O111');
 
-    for (const id of ['O104', 'O105', 'O107', 'O110', 'O112', 'O113']) {
-      expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported physical-device verification, 2026-12-03`));
+    for (const id of ['O92', 'O94', 'O102', 'O103', 'O104', 'O105', 'O107', 'O111', 'O112', 'O113']) {
+      expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported (?:post-fix )?physical-device verification, 2026-12-03`));
     }
-    for (const id of ['O103', 'O111']) {
-      expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Not run \\|`));
-    }
-    expect(status).toContain('O103/O111 remain Not run pending post-fix owner retests');
+    expect(checklist).toMatch(/\| O110 \|[^\n]*\| Not run \|[^\n]*owner reported the linked one-time investment criterion failed on 2026-12-03/);
+    expect(status).toContain('O103 is owner-reported Pass after the post-fix retest (2026-12-03)');
+    expect(status).toContain('O111 is owner-reported Pass after the post-fix retest (2026-12-03)');
+    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
     expect(openItems).toContain('Final synchronized-tree Gates 1–6 passed in order:');
     expect(openItems).toContain('CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)');
+    expect(openItems).toContain('CR-218 device-result and remote-history reconciliation (In progress; #742)');
   });
 
   it('records qa-and-release PR CI workflow under CR-204', () => {
