@@ -1,6 +1,13 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-02 | Updates: owner and AI agents -->
 
 # Status
+- **P45-C-R1 / CR-210 (2026-12-02) — First-login Budget income and Goal persistence (`#684`).**
+  Reproduced and added coverage for missing-month Budget snapshot creation and real-store Goal rehydration. Valid Goals persist across restart; existing month data is preserved. Issue #684 is closed and assigned to `sahilsheikh-dev`; PR #686 and task PR #711 are merged. Task merge commit `18dbc80403864487a7652630a7e81bb4625aeb80`; phase promotion PR #712 merged to `develop` at `455811ab94f554c41822169c78fcc9751096fc38`. Gates pass; issue close-out verified.
+- **P43-H / CR-213 (2026-12-02) — GitHub assignments, milestones, branch protection, and CI gates (`#706`). Done.**
+  Verified Git identity and GitHub account as `sahilsheikh-dev`; audited 292 closed issues and 393 merged PRs for assignees, with 0 unassigned records remaining; created milestone `v1.4.0` (milestone 8) and reconciled P28-F-R8. Branch protection is verified on `develop` and `main`. Issue #706 closed after PR #707→documentation and PR #708→develop merged at `c33a826af918f26d6d673fb14955b29bfd7e3ca7`. Gate evidence: exact Gate 1 exit 1 for absent machine-local `/tmp` ledger evidence; CI=true Gate 1 exit 0 (130 suites, 1682 passed, 1 skipped); Gates 2–6 exit 0.
+- **P44-C-R2 / CR-209 (2026-12-02) — Refine Heat Map layout and overlap colors (`#680`).** Added 2x2 controls, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693 merged to P44 and P44 promotion PR #698 merged to develop. O112 Not run.
+- **P20-AB-R1 / CR-190 (2026-12-02) — Move labeled missing-link action below Transactions search (`#683`).** Header Filter/Heat Map/Add remain; conditional text action appears below search. PR #692 and P20 promotion PR #696 merged to develop. O111 Not run.
+- **P29-W-R3-R4 / P29-O1-R3 (2026-12-02) — Liability EMI dates and maturity scheduling (`#685`, `#676`).** P29 work and gate fixes merged via PR #697 to develop; O109/O113 Not run.
 - **P20-AA-R1 / CR-211 (2026-12-01) — Use an accessible calendar icon to return Transactions and Budget to the current month (`#679`).**
   Replaced visible `Today` text with an accessible calendar icon on Transactions and Budget while preserving Month/Year selection and previous/next controls. Route regressions pass; task PR #687 is open, with phase integration and six gates pending. O107 is `Not run`.
 - **P20-A-R4 / CR-210 (2026-12-01) — Fix one-time investment clearing and type-specific pending status labels (`#677`).**

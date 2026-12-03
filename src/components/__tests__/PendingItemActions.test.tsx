@@ -222,6 +222,33 @@ function pressPay(pending: PendingItem): void {
 }
 
 describe('pending item Pay navigation', () => {
+  it('opens the investment-entry form to receive maturity proceeds', () => {
+    const pending = item({
+      kind: 'maturity',
+      parentId: 'fixed-deposit',
+      slotId: 'maturity:fixed-deposit',
+    }, 'Withdrawal');
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions item={pending} today="2026-10-12" />,
+      );
+    });
+    if (!renderer) throw new Error('Maturity actions did not render.');
+    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
+      .toEqual(['Receive', 'Clear due']);
+    act(() => renderer?.root.findByProps({ children: 'Receive' }).props.onPress());
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/investment-entry-form',
+      params: {
+        holdingId: 'fixed-deposit',
+        kind: 'Withdrawal',
+        date: '2026-10-12',
+        amount: '125',
+      },
+    });
+  });
+
   it('opens the investment-entry form with the selected plan and prefilled deposit', () => {
     pressPay(item({ kind: 'plan', parentId: 'sip-1', slotId: 'slot-1' }, 'Mutual fund / SIP'));
     expect(mockRouterPush).toHaveBeenCalledWith({
