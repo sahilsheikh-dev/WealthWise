@@ -1,6 +1,69 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Verification Matrix (CR-203 and Earlier)
+# Archived Verification Matrix (CR-210 and Earlier)
+
+### P44-C-R1 / CR-209 verification — Spending Heat Map All metric, equal-width order, Month/Year jump + Today & readable subtitle (2026-11-29)
+
+- **Implementation (`#673`):** Updated `src/domain/heatmap.ts` (`HeatmapMetric = 'all' | 'income' | 'invest' | 'expense'`, removing `HeatmapScaleMode` / `trailing-12m-p95`), `src/lib/format.ts` (`formatFullDate`), and `app/spending-heatmap.tsx` (equal-width **All, Income, Investment, Expenses** tabs, **Month total** & **Active days** only, `MonthYearPicker` + **Today** button, readable `formatFullDate` Day detail subtitle with **Income, Investment, Expenses** breakdown under `All`); updated `DEC-P44-01`, `CHANGELOG.md` (`[Unreleased]`), and added `O105` (`Not run`).
+- **Replaced assertions (`heatmap.test.ts`, `SpendingHeatmapScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `heatmap.test.ts` tested `trailing-12m-p95` (`scaleMode`, `scaleCap`); `SpendingHeatmapScreen.test.tsx` tested `Expense`/`Income`/`Investment` `Chip`s, `12-mo P95`, `Intensity legend`, and raw `YYYY-MM-DD` detail header; `progressLedger.test.ts` expected `O104`, `213/229`, `P44` `4/4`, and `branchIndex` count `4`.
+  - Replacement: `heatmap.test.ts` tests `All` aggregation without double-counting `holding-entry`; `SpendingHeatmapScreen.test.tsx` tests equal-width `All, Income, Investment, Expenses` tabs, absence of `Month peak`/`12-mo P95`/`Peak day`/`Intensity legend`, `formatFullDate` Day detail subtitle, and `MonthYearPicker` + `Today`; `progressLedger.test.ts` adds `'O105'`, `214/230`, `P44` `5/5`, `branchIndex` `5`, and `CR-209` test.
+  - Reason: `P44-C-R1` updates Spending Heat Map behavior and layout (`CR-209`, `#673`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P20-A-R4 / CR-210 verification — One-time investment accounting and pending labels (2026-12-01)
+
+- **Implementation (`#677`, task PR `#690`):** One-time linked holding entries count once as actuals for the existing Budget item; pending Expenses, Income, and Investments use `Paid`/`Not paid`, `Received`/`Not received`, and `Invested`/`Not invested` by type. Schema v24/backups are unchanged. Test-first commit `99bf9a3`; implementation commit `1422eba`.
+- **Focused verification:** `npm test -- --runInBand --runTestsByPath src/components/__tests__/PaidAmountDialog.test.tsx src/components/__tests__/PendingItemActions.test.tsx src/components/__tests__/PendingItemActions.realStore.integration.test.tsx src/components/__tests__/RouteRenderSmoke.test.tsx src/domain/__tests__/budget.test.ts src/domain/__tests__/pending.test.ts` — passed (6 suites, 315 tests).
+- **Replaced assertions:** Old: every declined action said `Not paid`, and one-time holding entries appeared as separate overview rows. New: each type has its matching negative label; real-store tests verify linked actuals without duplicates. Reason: correct semantics/accounting; unrelated assertions are unchanged.
+- **Ordered gates at implementation:** Exact Gate 1 failed because eight local `/tmp/wealthwise/reports` artifacts were absent; CI-mode Gate 1 passed (130 suites, 1,671 passed, 1 skipped; coverage 96.14/92.29/98.22/97.74%). Gates 2–6 passed. The report guard was later changed to use tracked audit summaries instead of requiring unavailable local artifacts.
+- **Integration correction (2026-12-03):** Task PR #690 and promotion PR #696 merged to `develop` at `190d47f12fd9445d4a36ecc708853aa92ee2c53f`; required remote checks passed. O110 is owner-reported Pass (2026-12-03).
+
+### P44-D / CR-208 verification — Spending Heat Map DEC-DEMO, layout/a11y checks & O104 (2026-11-29)
+
+- **Verification (`#480`):** Added `DEC-DEMO` deterministic multi-month heatmap checks in `src/mock/__tests__/demoData.test.ts`, simulated `320px`/`390px`/`768px` width layout and accessibility checks (`>= 44pt` targets, `L1`–`L4` badges, `12-mo P95` scale) in `src/components/__tests__/SpendingHeatmapScreen.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added `O104` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `expectedIds` ended at `O103`, `P44` expected `3/4` done, and `P44-D` asserted `| Planned |` / `Evidence: not started`.
+  - Replacement: `expectedIds` includes `'O104'`, `P44` expects `4/4` done (`100%`), `P44-D` is verified as `| Done |` with `CR-208`, and `CR-208` test added.
+  - Reason: `P44-D` completes Phase `P44` (`CR-208`, `#480`).
+- Ordered six gates: all run with actual exit codes recorded.
+- **Owner-reported outcome (2026-12-03):** O104 Pass, with confirmed device metadata.
+
+### P44-C / CR-207 verification — Spending Heat Map screen & stack route (2026-11-29)
+
+- **Implementation (`#479`):** Added `app/spending-heatmap.tsx`, registered `spending-heatmap` in `app/_layout.tsx` and `src/lib/routeKinds.ts`, added Transactions header `calendar` action in `app/(tabs)/transactions.tsx`, and added `src/components/__tests__/SpendingHeatmapScreen.test.tsx` (5/5 passing: route registration, Transactions header navigation, bounded month navigation, Expense/Income/Investment segmented control, `excludeNonEarnedInflows` toggle, `>= 44pt` cells, non-color `L1`–`L4` badges, bucket-range legend, day detail, and font scales `1.0`, `1.3`, `2.0`).
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `92% (211/229)`, `P44` expected `2/4` done, and `P44-C` asserted `| Planned |` / `Evidence: not started`.
+  - Replacement: `Overall progress` allows `93% (212/229)`, `P44` expects `3/4` done, `P44-C` is verified as `| Done |` with `CR-207`, and `CR-207` test added.
+  - Reason: `P44-C` implements the Spending Heat Map screen and route (`CR-207`, `#479`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P44-B / CR-206 verification — pure Spending Heat Map domain selector (2026-11-29)
+
+- **Implementation (`#478`):** Added pure `src/domain/heatmap.ts` (`transactionMetric`, `heatmapMonthBounds`, `clampHeatmapMonth`, `buildMonthlyHeatmap`) and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: `holding-entry` investment classification, `expense`/`income` + `excludeNonEarnedInflows`/`invest` aggregation, leap-year February, `trailing-12m-p95` scale, bounded month navigation, seeded oracle, and 50-year/126-year stress fixtures).
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `92% (210/229)`, `P44` expected `1/4` done, and `P44-B` asserted `| Planned |` / `Evidence: not started`.
+  - Replacement: `Overall progress` allows `92% (211/229)`, `P44` expects `2/4` done, `P44-B` is verified as `| Done |` with `CR-206`, and `CR-206` test added.
+  - Reason: `P44-B` implements the pure Spending Heat Map domain selector (`CR-206`, `#478`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P44-A / CR-205 verification — Spending Heat Map design specification (2026-11-29)
+
+- **Design-only scope (`#477`):** Recorded `DEC-P44-01` in `docs/memory/decisions.md` and `docs/PROGRESS.md`: `/spending-heatmap` stack route from Transactions header `calendar` action, counting rules (`Expense` excluding `holding-entry`, `Income` with `excludeNonEarnedInflows`, `Investment` including `holding-entry`), 5 intensity buckets (`0`–`4`) with `month-max` and `trailing-12m-p95`, bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid, single-pass `O(N)` per month, and zero schema v24 impact.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `91% (209/229)`, `P44` expected `0/4` done, and `P44-A` asserted `| Planned |`, `Evidence: not started`, and `'owner approved a Transactions stack route'`.
+  - Replacement: `Overall progress` allows `92% (210/229)`, `P44` expects `1/4` done, `P44-A` is verified as `| Done |` with `CR-205` / `DEC-P44-01` / `'Transactions stack route'` while `P44-B`–`P44-D` remain `| Planned |`, and `CR-205` test added.
+  - Reason: `P44-A` completes Spending Heat Map design (`CR-205`, `#477`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-204 verification — qa-and-release CI workflow & CI `/tmp` report guard (2026-11-29)
+
+- **Implementation:** Added `.github/workflows/ci.yml` running Gates 1–4 (`npm test -- --coverage`, `npx tsc --noEmit`, `npx expo lint`, `npx expo-doctor`) on PRs targeting `develop` and `main` with pinned v4 action SHAs, `permissions: { contents: read }`, zero secrets, `.nvmrc` Node `26.13.0`, and network-reachability-only warning handling for `npx expo-doctor`; updated `docs/memory/rules.md`.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `CR-150`–`CR-157` ledger tests called `expect(existsSync('/tmp/wealthwise/reports/...')).toBe(true)` unconditionally, which failed on GitHub Actions (`CI=true`) because `/tmp` audit reports are untracked local artifacts per R4.
+  - Replacement: Extracted `expectLocalTmpReport()` so local runs (`CI !== 'true'`) still verify `/tmp/wealthwise/reports/*.md` existence and contents, while `CI === 'true'` skips only the `/tmp` file check and keeps all Git-tracked ledger/memory assertions active.
+  - Reason: Exercising `CI/Gates 1-4` on PR #666 caught the untracked `/tmp` path dependency in CI.
+- Ordered six gates: all run locally with actual exit codes recorded.
 
 ### P45-C / CR-203 verification — skippable first-login setup & Budget income entry (2026-11-28)
 
