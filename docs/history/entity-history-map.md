@@ -376,6 +376,9 @@
 | `5451692` | main | documentation | Yes (documentation) | Merge pull request #10 from sahilsheikh-dev/main |
 | `da11170` | qa-and-release | qa-and-release | Yes (documentation) | Merge pull request #9 from sahilsheikh-dev/release/v1.1.0 |
 | `1fce4dd` | qa-and-release | qa-and-release | Yes (documentation) | Merge pull request #8 from sahilsheikh-dev/release/v1.1.0 |
+| `2350d8e` | CR-214 | documentation | No | docs: reconcile verified integrations and ledger evidence |
+| `9fb24ff` | CR-214 | documentation | No | docs: record CR-214 pull request evidence |
+| `19f1704` | CR-214 | documentation | Yes (documentation) | docs: reconcile verified integrations and ledger evidence |
 
 ## PR Mapping
 
@@ -580,6 +583,9 @@
 
 The owner snapshot exported at `2026-12-03T08:58:33+05:30` and live GitHub
 metadata verify the following merges to `develop`: PR #696 (`190d47f12fd9445d4a36ecc708853aa92ee2c53f`), #697 (`f2754bde7ad55212ec93dcba0e8568a92df85814`), #698 (`b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`), #710 (`810863b021ac34ff7a0968893fe5c974740d0e2d`), #720 (`0ccfbabd188982a375d1d2cea873889ec0b423e8`), and #723 (`24f74e3ed136051c11c4aee8ac24a0328fc30fee`). PR #709 merged to `documentation` at `814a43dd44a3ce31376150d30090722c71506f3f`; #718 to `phase/20-budget` at `053860e0da2ec65b4e6474ee63b6e199b53877bb`; #719 to P20 at `a12ea74012dacbf8d66605a1d348af18889c0493`; #721 to P45 at `6eb16035c26b95b13d3f29294e17fa8e7a47a166`; #722 to P45 at `eb774911d808d2934e54f8298234fa6b3f45d220`. Live PR checks show Gates 1–4 and GitGuardian succeeded for PRs #696–#698, #710, #720, and #723. The snapshot time, local refs, and live API were reconciled; these records supersede earlier open/unmerged observations below without rewriting them.
+PR #724 merged to `documentation` at `19f17040199cca24a9760dad01ae82eb17db3ba9`; push-triggered CI run #714 passed Gates 1–4 on that head.
+The refreshed remote snapshot `2026-12-03T09:31:04+05:30` confirms that merge;
+`develop` remains at `24f74e3ed136051c11c4aee8ac24a0328fc30fee`.
 
 The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
 merged into their phase branches; PRs #687 and #689 remain open. Their verified
