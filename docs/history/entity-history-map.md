@@ -17,6 +17,8 @@
 | `c1ea0cc` | P35-C-R10 | documentation | Yes (documentation) | Merge pull request #753 from sahilsheikh-dev/task/docs-p35-c-r10-develop-evidence |
 | `6b6276e` | P35-C-R10 | develop | Yes (documentation) | Merge pull request #754 from sahilsheikh-dev/documentation |
 | `c3513b7` | P20-V-R1 | P20 | No | chore(sync): merge develop into P20 recurrence task |
+| `5675493` | P20-V-R1 | P20 | No | feat(budget): support configurable item recurrence intervals |
+| `676d156` | P20-V-R1 | P20 | No | Merge pull request #756 from sahilsheikh-dev/task/P20-V-R1-budget-interval-recurrence |
 | `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
 | `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
 | `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |

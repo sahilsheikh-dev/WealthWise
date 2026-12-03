@@ -3,8 +3,10 @@
 # Status
 - Schema version: v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
 - **P20-V-R1 / CR-220 (`#755`, 2026-12-03) — Configurable Budget-item recurrence intervals; in progress.**
-  Continues completed P20-V under Rule 2 on
-  `task/P20-V-R1-budget-interval-recurrence`, based on `phase/20-budget`.
+  Continues completed P20-V under Rule 2. Task PR #756 merged the
+  implementation into `phase/20-budget` at
+  `676d1564105bddf810e55c021a58cc2913f65575`; the merged task branch was
+  deleted. Phase-to-develop promotion remains pending.
   Adds day/week/month/year intervals while preserving existing schedules;
   deterministic anchored month/year dates clamp month ends without drift.
   Monthly plans total all occurrences, pending rows are per occurrence, and
@@ -14,8 +16,10 @@
   migration tests passed. All six ordered local gates exited 0: Gate 1 passed
   131 suites (1,710 passed, 1 skipped); Gate 3 reported 33 warnings and no
   errors; Gate 4 passed 20/20 checks. The ledger regression passes. Develop
-  sync merge `c3513b7` is recorded; recurrence commit and PR integration remain
-  pending. O116 is `Not run` using the confirmed device model/Android/tester;
+  sync merge `c3513b7` and implementation commit `5675493` are recorded;
+  GitGuardian passed on task PR #756. Gates 1–4 did not trigger on the
+  phase-target PR and are pending phase-to-develop promotion. O116 is `Not run`
+  using the confirmed device model/Android/tester;
   verification date remains unassigned until the owner retests. No device
   check was performed by the agent.
 - **P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; done in develop.**

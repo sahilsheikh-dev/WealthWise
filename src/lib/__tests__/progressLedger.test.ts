@@ -435,7 +435,7 @@ describe('permanent progress ledger', () => {
     expect(register).toContain('| CR-117 |');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-U-R1 |'))).toHaveLength(1);
     expect(roadmap).toContain('P20-U-R1');
-    expect(branchIndex).toMatch(/\| P20 \| `phase\/20-budget` \| `phase-20-complete` \| `eed40750f68bebc9168907f79f74a67c1f301b83` \| 59 \|/);
+    expect(branchIndex).toMatch(/\| P20 \| `phase\/20-budget` \| `phase-20-complete` \| `567549354ac145032eafe518e20c874ed08d9e1d` \| 59 \|/);
 
     // Entity checks: CR-115 belongs in documentation entity under Section 13
     expect(independentEntities).toContain('| CR-115 |');
@@ -1406,6 +1406,7 @@ describe('permanent progress ledger', () => {
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const decisions = readFileSync(join(process.cwd(), 'docs/memory/decisions.md'), 'utf8');
+    const history = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
 
     expect(originalRow).toContain('Done; Revised by P20-V-R1');
     expect(revisionRow).toContain('| In progress |');
@@ -1413,11 +1414,16 @@ describe('permanent progress ledger', () => {
     expect(revisionRow).toContain('#755');
     expect(revisionRow).toContain('Placement: rule 2;');
     expect(revisionRow).toContain('Local Gates 1–6 exit 0');
+    expect(revisionRow).toContain('Task PR #756 merged to P20');
+    expect(ledger).toContain('676d1564105bddf810e55c021a58cc2913f65575');
     expect(revisionRow).toContain('O116 Not run');
     expect(changeRequest).toContain('P20-V-R1');
     expect(changeRequest).toContain('task/P20-V-R1-budget-interval-recurrence');
+    expect(changeRequest).toContain('task PR #756');
     expect(changeRequest).toContain('c3513b76c161eee3d5d2cec51d192cde1a8afe8b');
+    expect(changeRequest).toContain('676d1564105bddf810e55c021a58cc2913f65575');
     expect(branchIndex).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
+    expect(branchIndex).toContain('567549354ac145032eafe518e20c874ed08d9e1d');
     expect(branchIndex).toContain('| 59 |');
     expect(checklist).toMatch(/\| O116 \|[^\n]*\| Not run \|[^\n]*P20-V-R1/);
     expect(project).toContain('Schema version: v25');
@@ -1428,6 +1434,8 @@ describe('permanent progress ledger', () => {
     expect(openItems).toContain('P20-V-R1');
     expect(openItems).toContain('ordered local gates now pass with exit 0');
     expect(openItems).toContain('O116 is `Not run`');
+    expect(history).toContain('`5675493` | P20-V-R1');
+    expect(history).toContain('`676d156` | P20-V-R1');
     expect(decisions).toContain('DEC-P20-V-R1-INTERVAL-V25');
     expect(readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8')).toContain('P20-V-R1');
   });

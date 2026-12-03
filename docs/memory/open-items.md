@@ -21,14 +21,16 @@
   P36-A/B Notes are replanned to v26 with their IDs and dependencies unchanged.
 - Issue #755 is open, assigned to `sahilsheikh-dev`, with `phase:p20`,
   `type:feat`, `status:planned`, `enhancement`, and milestone `Planned`.
-  Task branch: `task/P20-V-R1-budget-interval-recurrence`; phase:
-  `phase/20-budget`.
+  Implementation commit `567549354ac145032eafe518e20c874ed08d9e1d`; task
+  branch `task/P20-V-R1-budget-interval-recurrence` was merged through PR #756
+  at `676d1564105bddf810e55c021a58cc2913f65575` and deleted. Phase:
+  `phase/20-budget`; phase-to-develop PR pending.
 - Focused recurrence/form/schema/backup/migration coverage passed. All six
   ordered local gates now pass with exit 0: Gate 1 has 131
   suites (1,710 passed, 1 skipped); Gate 3 has 33 warnings and no errors;
   Gate 4 passes 20/20. The ledger regression passes. Develop-sync merge
-  `c3513b7` is recorded; recurrence commit and task/phase PRs and merges remain
-  pending.
+  `c3513b7` is recorded; GitGuardian passed on PR #756. Gates 1–4 were not
+  triggered for the phase-target PR and remain pending phase promotion.
 - O116 is `Not run`: verify interval creation/editing, first and subsequent
   occurrences across month/year boundaries, month-end/leap-year clamping,
   pending rows, totals, snapshots, edit/delete scopes, restart, and backup
