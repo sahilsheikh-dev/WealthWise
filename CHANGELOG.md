@@ -25,6 +25,7 @@ Update this file for every release: add the new version heading and confirmed re
 - Revised Spending Heat Map: two equal-width rows, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls (`P44-C-R2`, `#680`).
 - Separated recurring Liability loan-taking and EMI start dates while preserving legacy schedule behavior and backup compatibility (`P29-W-R3`, `#685`).
 - Fixed one-time investment clearing to attribute the linked holding entry to its intended Budget line without adding a duplicate overview row, and made pending actions type-specific across Expenses, Income, and Investments (`P20-A-R4`).
+- Fixed monthly Budget attribution for linked manual-holding deposits so payment updates the intended planned line instead of adding a duplicate holding row; persistence and schema v24 backup import remain compatible (`P20-A-R4-R1`, `#743`).
 - Removed `Monthly take-home income` from the Settings Profile card (`app/settings.tsx`), made the user name editable inline with a top-right checkmark icon to save, and removed separate `Save` and `Cancel` buttons while preserving existing saved `settings.monthlySalary` data (`P35-C-R9`).
 - Made the `Save` and `Cancel` buttons in Settings inline Profile editing (`app/settings.tsx`) equal half-width (`flex: 1` each) covering the full row (`P35-C-R8`).
 - Replaced the `Edit profile` button in Settings (`app/settings.tsx`) with a top-right `edit-2` icon inside the Profile card (`P35-C-R7`).
