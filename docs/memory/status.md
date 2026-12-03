@@ -2,23 +2,26 @@
 
 # Status
 - Schema version: v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; in progress).**
-  On `develop` `d0350d7`, the comparable Android Expo export decreased from
-  15,741,806 to 10,992,395 bytes (4,749,411 bytes / 30.17%); assets decreased
-  by 4,740,948 bytes, 14 unused TTF assets were removed, and the Hermes bundle
-  decreased by 7,581 bytes. Only four used Montserrat weights now use direct
-  package subpaths. The reported artifact over 110 MB is not identified; APK
-  and installed-app size remain unmeasured.
+- **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
+  On pre-change `develop` `d0350d7`, the comparable Android Expo export decreased
+  from 15,741,806 to 10,992,395 bytes (4,749,411 bytes / 30.17%); assets
+  decreased by 4,740,948 bytes, 14 unused TTF assets were removed, and the
+  Hermes bundle decreased by 7,581 bytes. Only four used Montserrat weights now
+  use direct package subpaths. The reported artifact over 110 MB is not
+  identified; APK and installed-app size remain unmeasured.
   Reviewed backup-import, past-due, payment, and LockGate safeguards; no
-  distinct confirmation or validation was removed. Issue #760 is assigned to
-  `sahilsheikh-dev`. The task PR #761 merged into `cleanup` at
-  `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`; cleanup-to-develop PR #762 is
-  open and awaiting its required CI check. After syncing with current `develop`,
-  all six ordered gates exited 0: G1 `npm test -- --coverage` (131 suites,
-  1,712 passed, 1 skipped; 95.94/92.04/98.12/97.53% statement/branch/function/
-  line coverage); G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings);
-  G4 `npx expo-doctor` 0 (20/20); G5 Android export 0; G6 iOS export 0.
-  No device check was required or performed.
+  distinct confirmation or validation was removed. Issue #760 is closed and
+  assigned to `sahilsheikh-dev`. Task PR #761 merged into `cleanup` at
+  `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`; PR #762 merged to `develop` at
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`. CI run 47159362063 passed Gates
+  1–4 and GitGuardian. All six ordered local gates exited 0 on the reconciled
+  tree: G1 `npm test -- --coverage` (131 suites, 1,712 passed, 1 skipped;
+  95.94/92.04/98.12/97.53% statement/branch/function/line coverage); G2
+  `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings); G4 `npx expo-doctor`
+  0 (20/20); G5 `npx expo export --platform android` 0; G6
+  `npx expo export --platform ios` 0. CM-2 synchronized `develop` to
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`; the owner snapshot was refreshed
+  at `2026-12-03T22:48:11+05:30`. No device check was required or performed.
 - **P20-V-R1 / CR-220 (`#755`, 2026-12-03) — Configurable Budget-item recurrence intervals; done in develop.**
   Continues completed P20-V under Rule 2. Task PR #756 merged the
   implementation into `phase/20-budget` at
