@@ -2,7 +2,7 @@
 
 # Open items
 
-## P20-V-R1 configurable Budget-item recurrence (In progress; #755; O116 Not run)
+## P20-V-R1 configurable Budget-item recurrence (Implemented; O116 Not run)
 
 - Placement: rule 2; searched the dashboard, register, phase history, roadmap,
   memory, branch index, Budget forms/domain/store, and recurrence tests;
@@ -19,18 +19,20 @@
 - Schema v25 is owner-approved for persisted custom interval data; v24 records
   migrate identity-preservingly, and backup import compatibility is covered.
   P36-A/B Notes are replanned to v26 with their IDs and dependencies unchanged.
-- Issue #755 is open, assigned to `sahilsheikh-dev`, with `phase:p20`,
-  `type:feat`, `status:planned`, `enhancement`, and milestone `Planned`.
+- Issue #755 is closed after integration to develop. It was assigned to
+  `sahilsheikh-dev` with `phase:p20`, `type:feat`, `status:done`,
+  `enhancement`, and milestone `Planned`.
   Implementation commit `567549354ac145032eafe518e20c874ed08d9e1d`; task
   branch `task/P20-V-R1-budget-interval-recurrence` was merged through PR #756
-  at `676d1564105bddf810e55c021a58cc2913f65575` and deleted. Phase:
-  `phase/20-budget`; phase-to-develop PR pending.
+  at `676d1564105bddf810e55c021a58cc2913f65575` and deleted. Phase PR #757
+  merged `phase/20-budget` to `develop` at
+  `a565b31c27ccccdab21c534dd15d9c02184e7bba`.
 - Focused recurrence/form/schema/backup/migration coverage passed. All six
-  ordered local gates now pass with exit 0: Gate 1 has 131
+  ordered local gates pass with exit 0: Gate 1 has 131
   suites (1,710 passed, 1 skipped); Gate 3 has 33 warnings and no errors;
   Gate 4 passes 20/20. The ledger regression passes. Develop-sync merge
-  `c3513b7` is recorded; GitGuardian passed on PR #756. Gates 1–4 were not
-  triggered for the phase-target PR and remain pending phase promotion.
+  `c3513b7` is recorded; PR #757 CI run 47140613058 passed Gates 1–4 and
+  GitGuardian passed.
 - O116 is `Not run`: verify interval creation/editing, first and subsequent
   occurrences across month/year boundaries, month-end/leap-year clamping,
   pending rows, totals, snapshots, edit/delete scopes, restart, and backup
