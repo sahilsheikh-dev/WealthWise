@@ -325,7 +325,14 @@ describe('emergency-fund allocation form', () => {
 
   it('rejects a combined target below the three-month floor before saving the allocation', async () => {
     const data = emptyAppData('2026-10-10');
-    data.settings.monthlySalary = 40_000;
+    data.transactions = [{
+      id: 'exp-1',
+      type: 'expense',
+      amount: 40_000,
+      category: 'Living',
+      note: 'Rent',
+      date: '2026-09-10',
+    }];
     data.goals[0] = { ...data.goals[0]!, target: 120_000 };
     data.efAllocation = { ...SUGGESTED_EF_ALLOCATION };
     mockState.data = data;

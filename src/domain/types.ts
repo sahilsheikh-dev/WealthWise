@@ -168,6 +168,7 @@ export type RecurringLiability = LiabilityBase & {
   kind: 'recurring';
   tenureMonths: number;
   emi: number;
+  emiStartDate?: ISODate;
   settlement: LiabilitySettlement | null;
   closure?: LiabilityClosure;
 };
@@ -233,7 +234,7 @@ export type BudgetIncomeItem = {
   category: string;
   amount: number;
   day?: number;
-  frequency?: BudgetItemFrequency;
+  frequency?: Exclude<BudgetItemFrequency, 'custom'>;
   firstDueMonth?: string;
 };
 
@@ -257,7 +258,12 @@ export type BudgetSection = {
   system?: 'income' | 'debt' | 'insurance';
 };
 
-export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once';
+export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
+
+export type BudgetRecurrenceInterval = {
+  unit: 'days' | 'weeks' | 'months' | 'years';
+  count: number;
+};
 
 export type BudgetItem = {
   id: string;
@@ -268,6 +274,8 @@ export type BudgetItem = {
   dueDay?: number;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
+  snapshotPlanned?: number;
   holdingId?: string;
 };
 

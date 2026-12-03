@@ -163,20 +163,26 @@ describe('AppHeader', () => {
     }
   });
 
-  it('keeps three-action header support removed', () => {
-    const actions = ['First', 'Second', 'Third'].map((label) => ({
+  it('renders and activates all three header actions', () => {
+    const callbacks = [jest.fn(), jest.fn(), jest.fn()];
+    const actions = callbacks.map((onPress, index) => ({
       icon: 'plus' as const,
-      label,
-      onPress: jest.fn(),
+      label: ['First', 'Second', 'Third'][index] ?? 'Action',
+      onPress,
     }));
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(<AppHeader title="Actions" rightActions={actions} />);
     });
     if (!renderer) throw new Error('Header renderer was not created.');
-    expect([...new Set(renderer.root.findAllByProps({ accessibilityRole: 'button' })
-      .map((button) => button.props.accessibilityLabel))])
-      .toEqual(['First', 'Second']);
+    const buttons = renderer.root.findAll((node) =>
+      String(node.type) === 'pressable' && node.props.accessibilityRole === 'button',
+    );
+    expect(buttons.map((button) => button.props.accessibilityLabel)).toEqual(['First', 'Second', 'Third']);
+    const third = buttons.find((button) => button.props.accessibilityLabel === 'Third');
+    expect(third).toBeDefined();
+    act(() => third?.props.onPress());
+    expect(callbacks[2]).toHaveBeenCalledTimes(1);
     const title = renderer.root.findAllByType('text').find((node) => node.children.includes('Actions'));
     expect(title?.props.numberOfLines).toBe(1);
   });

@@ -160,6 +160,12 @@ Work-placement quick start:
   merged task branches and keep phase branches. Do not push unless asked;
   report merge commands in chat.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
+  After all approved changes have reached `develop` and CM-2 synchronization is
+  complete, finish with the primary repository workspace on clean, up-to-date
+  `develop`. If `develop` is checked out in another worktree, detach or move
+  that worktree only if it is clean and agent-managed; never disturb a dirty or
+  owner-controlled worktree. If a safe switch is not possible, stop and report
+  the blocker.
 
 Device checklist policy: see [the release gate](docs/releases/device-test-checklist.md#release-gate) and maintenance rules in `docs/memory/rules.md`.
 
@@ -208,6 +214,16 @@ local Gradle builds still require explicit authorization.
   labels, `SortChip.tsx`, `src/lib/sorting.ts`, frozen inputs in
   `src/components/form/`, and the `formComponentsFrozen` test unless the task
   explicitly requires a change.
+- **UI action controls & button-row sizing:** For edit, add, or delete
+  operations, default to a top-right icon (`IconButton` / header icon); ask the
+  owner if a top-right icon is needed and render a labeled `Button` for those
+  operations only when the owner explicitly requests a button. When multiple
+  buttons share a horizontal row/pattern, text buttons must each use `flex: 1`
+  so they split and cover the full available row width equally (e.g. `Save` /
+  `Cancel` half each), icon buttons (`IconButton`) keep their intrinsic icon
+  size without stretching, and multi-button text rows must size/rearrange the
+  number of buttons per row based on text length to prevent awkward wrapping or
+  clipping.
 - Do not weaken assertions. If a design is superseded, document the old
   assertion, its replacement and the reason in `docs/PROGRESS.md`.
 - Check the installed Expo major version before using Expo APIs and consult
@@ -282,13 +298,23 @@ local Gradle builds still require explicit authorization.
   currently offered.
 - **GitHub issue tracking:** Every approved ledger subtask and standalone Change
   Request maps 1:1 to a GitHub issue under Model A. Every pull request must carry
+  the verified contributor as assignee. Determine the active contributor from
+  Git `user.name`/`user.email`, verify it against `gh api user`, and never
+  infer or ask silently when Git identity is reliable. Assign the issue before
+  implementation begins and assign the PR as soon as it exists. Preserve
+  existing assignees when auditing completed closed issues and merged PRs.
+  At batch boundaries, post concise progress; record no guessed ownership.
   matching phase/lifecycle, type, and semantic standard labels. When work is approved
   into the ledger—or if any approved work starts or completes without a
   corresponding GitHub issue—create or link its issue immediately with
   phase/lifecycle (`phase:pNN` or `lifecycle:*`), type (`type:*`), status
   (`status:planned`), semantic standard
   label (`enhancement`, `bug`, `documentation`), and milestone (`v1.0.0`–`v1.3.1`,
-  `Planned`). Update issue and PR bodies with verified task commits, PR links, and
+  `v1.4.0`, `Planned`). Create or reuse the matching version milestone for each
+  published release; for undecided next-release work use the exact milestone/status
+  represented by the device checklist. After publication reconcile verifiable
+  issue/PR associations to the finalized version and release evidence without
+  inventing mappings. Update issue and PR bodies with verified task commits, PR links, and
   merge evidence as work proceeds. Once merged to `develop` via PR and verified by all six ordered gates,
   update the issue status label to `status:done`, post a retrospective completion
   comment with verified commits, PRs, merge SHAs, and gate evidence, and close
@@ -305,6 +331,14 @@ local Gradle builds still require explicit authorization.
   milestones without duplicating existing summaries. PR #39 (`DO_NOT_MERGE-...`) is verified Closed Unmerged
   (`status:superseded`, `wontfix`); its commit `b779c21` was connected as ancestry-only
   in P28-E-R3 and released in `v1.1.1`.
+
+- **Branch protection and quality gates:** Configure `develop` and `main` protection
+  only after verifying admin permission. Require pull requests and successful
+  applicable `Gates 1-4` GitHub Actions checks; prevent direct pushes, force pushes,
+  and branch deletion. Before commit/PR creation, satisfy all task acceptance criteria
+  and run all six local gates in order. No commit, push, merge-ready PR, or merge
+  may proceed while required local gates or GitHub checks are failing or blocked.
+  Report exact exit codes and network-only blockers rather than marking them passed.
 
 ## App-size optimization
 
@@ -325,7 +359,7 @@ the authorized release workflow.
 ## Schema and verification
 
 Current persisted schema version: **25**. Preserve migration and backup-import
-compatibility through schema v24.
+compatibility.
 
 Run the gates in this order, recording each exit code:
 

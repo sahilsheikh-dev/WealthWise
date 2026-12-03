@@ -6,6 +6,7 @@ import { Alert, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindow
 import { AmountText } from '../../src/components/AmountText';
 import { AppHeader, type AppHeaderAction } from '../../src/components/AppHeader';
 import { PaceLine } from '../../src/components/BudgetCharts';
+import { MonthYearPicker } from '../../src/components/MonthYearPicker';
 import { SortChip } from '../../src/components/SortChip';
 import { AppText, Button, Card, Chip, ChipRow, EmptyState, Screen } from '../../src/components/ui';
 import { useAppStore } from '../../src/data/store';
@@ -36,6 +37,7 @@ const budgetFrequencyLabels = {
   quarterly: 'Quarterly',
   'half-yearly': 'Half-yearly',
   yearly: 'Yearly',
+  custom: 'Custom interval',
 } as const;
 
 function isMonthKey(value: string): boolean {
@@ -99,6 +101,7 @@ export default function BudgetScreen() {
   const { month } = routeState;
   const setMonth = (value: string) => setRouteState((current) => ({ ...current, month: value }));
   const [touchingHeader, setTouchingHeader] = useState(false);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [recurringIncomeExpanded, setRecurringIncomeExpanded] = useState(false);
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const sorting = useSort('budgetSpending');
@@ -282,6 +285,7 @@ export default function BudgetScreen() {
         });
         return;
       case 'other-income':
+      case 'maturity':
         return;
       case 'plan':
         router.push({ pathname: '/investment-form', params: { id: item.source.parentId } });
@@ -411,7 +415,15 @@ export default function BudgetScreen() {
               onPress={() => setMonth(shiftMonth(month, -1))}>
               <Feather name="chevron-left" size={22} color={colors.text2} />
             </Pressable>
-            <AppText weight="semibold" style={typography.name}>{formatMonth(month)}</AppText>
+            <Pressable
+              testID="budget-month-selector"
+              accessibilityRole="button"
+              accessibilityLabel={`Selected month: ${formatMonth(month)}. Jump to month and year`}
+              onPress={() => setMonthPickerOpen(true)}
+              style={styles.monthSelectorButton}>
+              <AppText weight="semibold" style={typography.name}>{formatMonth(month)}</AppText>
+              <Feather name="chevron-down" size={16} color={colors.text3} />
+            </Pressable>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Next month"
@@ -430,7 +442,7 @@ export default function BudgetScreen() {
                   router.replace({ pathname: '/(tabs)/budget', params: { month: currentMonth } });
                 }}
                 style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <AppText weight="semibold">Today</AppText>
+                <Feather name="calendar" size={18} color={colors.text2} />
               </Pressable>
             ) : null}
           </View>
@@ -685,8 +697,8 @@ export default function BudgetScreen() {
                                   <View style={styles.rowTitleContainer}>
                                     <AppText style={[typography.meta, styles.rowTitle]}>
                                       {item.title}
-                                      {item.frequency && !item.nextDueMonth
-                                        ? ` · ${budgetFrequencyLabels[item.frequency]}`
+                                      {item.frequency && (item.frequency === 'custom' || !item.nextDueMonth)
+                                        ? ` · ${item.recurrenceLabel ?? budgetFrequencyLabels[item.frequency]}`
                                         : ''}
                                     </AppText>
                                     {item.nextDueMonth ? (
@@ -798,6 +810,15 @@ export default function BudgetScreen() {
           )}
         </ScrollView>
       </View>
+      <MonthYearPicker
+        visible={monthPickerOpen}
+        month={month}
+        maxMonth={lastAllowedMonth}
+        onSelect={(nextMonth) => {
+          if (nextMonth <= lastAllowedMonth) setMonth(nextMonth);
+        }}
+        onClose={() => setMonthPickerOpen(false)}
+      />
     </Screen>
   );
 }
@@ -863,7 +884,8 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 28, gap: 16 },
   filterPanel: { marginBottom: 8 },
   monthHeader: { marginHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 42 },
-  todayButton: { minWidth: 44, minHeight: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  monthSelectorButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   disabled: { opacity: 0.45 },
   cardTitle: { marginBottom: 8 },
   screenCard: { marginTop: 0 },

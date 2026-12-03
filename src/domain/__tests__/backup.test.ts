@@ -49,7 +49,7 @@ describe('backup validation and serialization', () => {
     expect(canonicalJson([undefined, 1])).toBe('[1]');
     const text = await createBackup(mockAppData, { exportedAt: '2026-10-10T10:00:00.000Z', digest });
     expect(text).toContain('\n  "app": "wealthwise"');
-    expect(JSON.parse(text)).toMatchObject({ schemaVersion: 24 });
+    expect(JSON.parse(text)).toMatchObject({ schemaVersion: 25 });
     await expect(parseBackup(text, { digest })).resolves.toMatchObject({
       ok: true, data: mockAppData, exportedAt: '2026-10-10T10:00:00.000Z',
       summary: { transactions: mockAppData.transactions.length },
@@ -410,7 +410,7 @@ describe('backup validation and serialization', () => {
     const encryptedImport = await parseBackup(decrypted, { digest });
     if (!encryptedImport.ok) throw new Error(`${encryptedImport.reason}: ${encryptedImport.message}`);
     expect(encryptedImport.data.goals.find((goal) => goal.auto === 'ef')?.target).toBe(target);
-    expect(SCHEMA_VERSION).toBe(24);
+    expect(SCHEMA_VERSION).toBe(25);
   });
 
   it('round-trips a manual holding snapshot adjustment through backup export and import', async () => {
@@ -503,7 +503,7 @@ describe('backup validation and serialization', () => {
         incomes: [{ id: 'income', name: 'Income', category: 'Salary' as const, amount: 10_000 }],
       })],
     };
-    expect(SCHEMA_VERSION).toBe(24);
+    expect(SCHEMA_VERSION).toBe(25);
     const raw = await createBackup(data, { exportedAt: '2026-10-13T10:00:00.000Z', digest });
     const result = await parseBackup(raw, { digest });
     if (!result.ok) throw new Error(`${result.reason}: ${result.issues?.join('; ') ?? result.message}`);
@@ -565,7 +565,7 @@ describe('backup validation and serialization', () => {
       },
     });
     const future = JSON.parse(raw) as { schemaVersion: number };
-    future.schemaVersion = 25;
+    future.schemaVersion = 26;
     await expect(parseBackup(JSON.stringify(future), { digest }))
       .resolves.toMatchObject({ ok: false, reason: 'newer-version' });
   });
@@ -751,7 +751,7 @@ describe('backup validation and serialization', () => {
       budgetPlan: { ...plan, incomes: [oneTimeIncome], items: [onceItem] },
     };
     const raw = await createBackup(data, { exportedAt: '2026-10-13T10:00:00.000Z', digest });
-    expect(JSON.parse(raw)).toMatchObject({ schemaVersion: 24 });
+    expect(JSON.parse(raw)).toMatchObject({ schemaVersion: 25 });
     const passphrase = 'a sufficiently long backup passphrase';
     const encrypted = await encryptBackup(raw, passphrase, {
       salt: Uint8Array.from({ length: 16 }, (_, index) => index),
@@ -777,6 +777,29 @@ describe('backup validation and serialization', () => {
         closure: { date: '2026-10-10', note: 'Encrypted backup closure' },
         settlement: { asOf: '2026-10-10', balance: 0 },
       });
+  });
+
+  it('validates recurring liability EMI start dates through backup import', () => {
+    const recurring = mockAppData.liabilities.find((liability) => liability.kind === 'recurring');
+    if (!recurring || recurring.kind !== 'recurring') throw new Error('Recurring liability fixture is missing.');
+
+    const valid = validateImportData({
+      ...mockAppData,
+      liabilities: mockAppData.liabilities.map((liability) =>
+        liability.id === recurring.id
+          ? { ...liability, emiStartDate: '2026-05-01' }
+          : liability),
+    });
+    expect(valid).toMatchObject({ ok: true });
+
+    const invalid = validateImportData({
+      ...mockAppData,
+      liabilities: mockAppData.liabilities.map((liability) =>
+        liability.id === recurring.id
+          ? { ...liability, emiStartDate: '2026-03-31' }
+          : liability),
+    });
+    expect(invalid).toMatchObject({ ok: false, reason: 'invalid-data' });
   });
 
   it('rejects imported closure metadata without a matching zero settlement', () => {
@@ -972,7 +995,7 @@ describe('backup validation and serialization', () => {
     const tampered = raw.replace('"amount": 47000', '"amount": 47001');
     await expect(parseBackup(tampered, { digest })).resolves.toMatchObject({ ok: false, reason: 'checksum-mismatch' });
     const newer = JSON.parse(raw) as Record<string, unknown>;
-    newer.schemaVersion = 25;
+    newer.schemaVersion = 26;
     await expect(parseBackup(JSON.stringify(newer), { digest })).resolves.toMatchObject({ ok: false, reason: 'newer-version' });
     const futureFormat = await reChecksum(raw, (envelope) => { envelope.formatVersion = BACKUP_FORMAT_VERSION + 1; });
     await expect(parseBackup(futureFormat, { digest })).resolves.toMatchObject({ ok: false, reason: 'newer-version' });
