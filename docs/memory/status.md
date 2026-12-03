@@ -1,6 +1,27 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-03 | Updates: owner and AI agents -->
 
 # Status
+- Schema version: v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-V-R1 / CR-220 (`#755`, 2026-12-03) — Configurable Budget-item recurrence intervals; in progress.**
+  Continues completed P20-V under Rule 2. Task PR #756 merged the
+  implementation into `phase/20-budget` at
+  `676d1564105bddf810e55c021a58cc2913f65575`; the merged task branch was
+  deleted. Phase-to-develop promotion remains pending.
+  Adds day/week/month/year intervals while preserving existing schedules;
+  deterministic anchored month/year dates clamp month ends without drift.
+  Monthly plans total all occurrences, pending rows are per occurrence, and
+  snapshots/edit/delete scopes retain their established behavior. Schema v25
+  is owner-approved; v24 migration and backup compatibility are covered, and
+  P36-A/B Notes are replanned to v26. Focused recurrence/form/schema/backup/
+  migration tests passed. All six ordered local gates exited 0: Gate 1 passed
+  131 suites (1,710 passed, 1 skipped); Gate 3 reported 33 warnings and no
+  errors; Gate 4 passed 20/20 checks. The ledger regression passes. Develop
+  sync merge `c3513b7` and implementation commit `5675493` are recorded;
+  GitGuardian passed on task PR #756. Gates 1–4 did not trigger on the
+  phase-target PR and are pending phase-to-develop promotion. O116 is `Not run`
+  using the confirmed device model/Android/tester;
+  verification date remains unassigned until the owner retests. No device
+  check was performed by the agent.
 - **P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; done in develop.**
   Issue `#750` is closed and assigned to `sahilsheikh-dev`. Commits `d0e28b2` and `d7a5dc2` harden completed debit/credit classification, keep persisted drafts live in Transactions, open the editable prefilled transaction form from Save, and require confirmation to discard. After develop reconciliation, the first Gate 1 attempt exited 1 on two stale assertions; the corrected ordered run passed G1 0 (130 suites, 1,694 passed, 1 skipped), G2 0, G3 0 (33 warnings), G4 0 (20/20), and G5–6 0. Phase sync commit `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. CI run 47119460822 passed Gates 1–4 and GitGuardian. O115 remains `Not run`; no physical-device check was performed.
 - **CR-217 (2026-12-03) — Leave the primary workspace on `develop` after final promotion (`#731`). Done in develop.**
@@ -484,7 +505,9 @@
   Gates 1–3 and 5–6 exited 0; Gate 4 exited 1 because npm could not resolve
   `expo-doctor` (`ENOTFOUND registry.npmjs.org`), with no retry. O71 is Not run
   and covers custom earned-income entry, persistence and reopening. O73/O74
-  remain Not run. P36-A/B are replanned to v25. No push or PR was performed.
+  remain Not run. P36-A/B were then replanned to v25; this was superseded by
+  owner-approved P20-V-R1, which moves Notes to v26. No push or PR was
+  performed.
   P20-S-R2 merge `6b50a1d` is on `develop`; phase `phase/20-budget` was
   synced from current `origin/develop`, and the task tree now includes that
   phase history. D1/D2 remain schema-free and implemented; focused
@@ -496,7 +519,8 @@
   the six known SDK 57 patch mismatches (owner-approved cleanup exception);
   Gates 5–6 exited 0. Dependencies and app config did not change since the
   owner run. DEC-P20W-D3-SCHEMA24 resolves schema ownership: P20-W takes v24
-  and P36-A/B are replanned to v25. D3 commit `f2541fd` adds custom income schemas/forms, identity
+  and P36-A/B were then replanned to v25; owner-approved P20-V-R1 later moves
+  Notes to v26. D3 commit `f2541fd` adds custom income schemas/forms, identity
   v23→v24 migration, archive cleanup and backup compatibility. Focused checks
   pass (8 suites / 524 tests). D3 gates: Gate 1 exit 0 (102 suites, 1,381
   passed, one skipped; coverage 95.97/92.15/98.03/97.64%); Gates 2–3 and 5–6

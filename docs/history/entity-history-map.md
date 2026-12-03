@@ -13,6 +13,12 @@
 | `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
 | `9fe3b5f` | P35-C-R10 | P35 | No | chore(P35): synchronize phase with develop |
 | `ad3215f` | P35-C-R10 | P35 | No | Merge pull request #752 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `d39d252` | P35-C-R10 | documentation | Yes (documentation) | docs(P35): record transaction draft integration evidence |
+| `c1ea0cc` | P35-C-R10 | documentation | Yes (documentation) | Merge pull request #753 from sahilsheikh-dev/task/docs-p35-c-r10-develop-evidence |
+| `6b6276e` | P35-C-R10 | develop | Yes (documentation) | Merge pull request #754 from sahilsheikh-dev/documentation |
+| `c3513b7` | P20-V-R1 | P20 | No | chore(sync): merge develop into P20 recurrence task |
+| `5675493` | P20-V-R1 | P20 | No | feat(budget): support configurable item recurrence intervals |
+| `676d156` | P20-V-R1 | P20 | No | Merge pull request #756 from sahilsheikh-dev/task/P20-V-R1-budget-interval-recurrence |
 | `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
 | `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
 | `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |
@@ -604,6 +610,8 @@
 | #749 | P20-A-R4-R1 |
 | #751 | P35-C-R10 |
 | #752 | P35-C-R10 |
+| #753 | P35-C-R10 |
+| #754 | P35-C-R10 |
 | #686 | P45-C-R1 |
 | #711 | P45-C-R1-R1 |
 | #712 | P45-C-R1-R1 |
@@ -738,3 +746,16 @@ at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`, and documentation evidence PR
 #749 merged to `develop` at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
 Source commits and check results are recorded in the ledger's
 `REMOTE-RECONCILIATION-2026-12-03` entry.
+
+The latest owner snapshot exported at `2026-12-03T19:35:18+05:30` verifies
+`develop=6b6276eca5a25a5a837a23976c084f79460b7f2a`, including PR #754's
+promotion of PR #753's transaction-draft integration evidence. PR #753 merged
+to `documentation` at `c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`; PR #754
+merged to `develop` at the current tip. PR #751 merged to P35 at
+`33e60e3fde3c5694646c853cfe7db6eabbe66d54`, and PR #752 merged P35 to
+`develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. The snapshot also
+verifies PR #749's merge at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
+PR #753's GitGuardian check passed; PR #754's Gates 1–4 runs
+`47121656043` and `47121776360` and GitGuardian passed.
+These reconciled records supersede earlier snapshot observations; no remote
+action was performed for this reconciliation.

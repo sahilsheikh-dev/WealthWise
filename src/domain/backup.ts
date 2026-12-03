@@ -225,8 +225,12 @@ const budgetSectionSchema = z.strictObject({
   type: z.enum(['spend', 'invest']),
   system: z.enum(['income', 'debt', 'insurance']).optional(),
 });
-const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']).optional();
+const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
 const budgetFirstDueMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional();
+const budgetRecurrenceIntervalSchema = z.strictObject({
+  unit: z.enum(['days', 'weeks', 'months', 'years']),
+  count: z.number().int().min(1).max(9999),
+});
 const budgetItemSchema = z.strictObject({
   id: idSchema,
   sectionId: idSchema,
@@ -236,6 +240,8 @@ const budgetItemSchema = z.strictObject({
   dueDay: z.number().int().min(1).max(31).optional(),
   frequency: budgetItemFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
+  snapshotPlanned: z.number().finite().min(0).max(1_000_000_000).optional(),
   holdingId: z.string().min(1).optional(),
 }).superRefine((item, context) => {
   if (item.mode === 'percent' && item.value > 100) {
@@ -246,6 +252,16 @@ const budgetItemSchema = z.strictObject({
   }
   if (item.mode === 'percent' && (item.frequency ?? 'monthly') !== 'monthly') {
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
+  }
+  if (item.frequency === 'custom') {
+    if (item.dueDay === undefined) {
+      context.addIssue({ code: 'custom', path: ['dueDay'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined || item.snapshotPlanned !== undefined) {
+    context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Custom interval details require custom recurrence.' });
   }
 });
 const budgetPlanSchema = z.strictObject({
@@ -265,6 +281,9 @@ const budgetPlanSchema = z.strictObject({
     if (names.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (itemIds.has(item.id)) context.addIssue({ code: 'custom', path: ['items', index, 'id'], message: 'Budget item IDs must be unique' });
     if (section?.system && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.snapshotPlanned !== undefined) {
+      context.addIssue({ code: 'custom', path: ['items', index, 'snapshotPlanned'], message: 'Plan items cannot contain a frozen month total.' });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });

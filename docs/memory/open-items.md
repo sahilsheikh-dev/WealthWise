@@ -2,6 +2,42 @@
 
 # Open items
 
+## P20-V-R1 configurable Budget-item recurrence (In progress; #755; O116 Not run)
+
+- Placement: rule 2; searched the dashboard, register, phase history, roadmap,
+  memory, branch index, Budget forms/domain/store, and recurrence tests;
+  related P20-V; reason: add interval-based recurrence as the next revision of
+  completed Budget recurrence work.
+- Add user-defined positive integer intervals in days, weeks, months, or years
+  for Budget items only. Day/week schedules use exact calendar-day steps;
+  month/year schedules derive from the original due-date anchor and clamp to
+  each target month's end without drift. First due month/day is required.
+- Monthly planned totals sum due occurrences; pending rows and actual
+  allocation remain occurrence-specific. Existing month snapshots and
+  month-only/following edit/delete scopes are preserved. No income or insurance
+  recurrence changes are in scope.
+- Schema v25 is owner-approved for persisted custom interval data; v24 records
+  migrate identity-preservingly, and backup import compatibility is covered.
+  P36-A/B Notes are replanned to v26 with their IDs and dependencies unchanged.
+- Issue #755 is open, assigned to `sahilsheikh-dev`, with `phase:p20`,
+  `type:feat`, `status:planned`, `enhancement`, and milestone `Planned`.
+  Implementation commit `567549354ac145032eafe518e20c874ed08d9e1d`; task
+  branch `task/P20-V-R1-budget-interval-recurrence` was merged through PR #756
+  at `676d1564105bddf810e55c021a58cc2913f65575` and deleted. Phase:
+  `phase/20-budget`; phase-to-develop PR pending.
+- Focused recurrence/form/schema/backup/migration coverage passed. All six
+  ordered local gates now pass with exit 0: Gate 1 has 131
+  suites (1,710 passed, 1 skipped); Gate 3 has 33 warnings and no errors;
+  Gate 4 passes 20/20. The ledger regression passes. Develop-sync merge
+  `c3513b7` is recorded; GitGuardian passed on PR #756. Gates 1–4 were not
+  triggered for the phase-target PR and remain pending phase promotion.
+- O116 is `Not run`: verify interval creation/editing, first and subsequent
+  occurrences across month/year boundaries, month-end/leap-year clamping,
+  pending rows, totals, snapshots, edit/delete scopes, restart, and backup
+  import. Device metadata is realme Narzo 60 Pro 5g / Android 15 Vanilla Ice
+  Cream / `sahilsheikh-dev`; verification date is unassigned pending owner
+  retest. No device check was performed by the agent.
+
 ## P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Not run)
 
 - Reject empty, amount-less, ambiguous, balance-only, OTP, promotional, pending, failed, declined, reversed, and other non-transaction alerts; create drafts only for clear completed debits or credits with positive amounts.
@@ -760,7 +796,9 @@ the phase branch is retained. Phase PR #147 merged into `develop` at
   and phase PR #183 are merged (see the verified SHAs in the current status
   reconciliation). O69–O72 remain Not run; O71 now checks
   custom income persistence and reopening on device. **STOP GATE RESOLVED (DEC-P20W-D3-SCHEMA24,
-  2026-11-21):** P20-W owns v24 and P36-A/B remain on v25.
+  2026-11-21):** P20-W owns v24. P36-A/B were initially planned for v25;
+  that plan is superseded by owner-approved P20-V-R1, which moves Notes to
+  v26.
   Placement: rule 3; searched dashboard, register, phase history, roadmap,
   memory, P20-W/P20-O/P20-P records and income/transaction form modules;
   related P20-W D1/D2 and P36-A/B; reason this widens the existing open
