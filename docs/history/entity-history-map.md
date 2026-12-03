@@ -397,6 +397,7 @@
 | `71a65da` | P20-A-R4-R1 | phase/20-budget | No | Merge pull request #746 from sahilsheikh-dev/develop
 | `3ad408f` | P20-A-R4-R1 | P20 | No | fix(budget): attribute monthly linked holding deposits |
 | `9955138` | P20-A-R4-R1 | phase/20-budget | No | Merge pull request #747 from sahilsheikh-dev/task/P20-A-R4-R1-monthly-linked-manual-investments |
+| `6aa0749` | P20-A-R4-R1 | develop | No | Merge pull request #748 from sahilsheikh-dev/phase/20-budget |
 
 ## PR Mapping
 
@@ -616,6 +617,7 @@
 | #745 | CR-218 |
 | #746 | P20-A-R4-R1 |
 | #747 | P20-A-R4-R1 |
+| #748 | P20-A-R4-R1 |
 
 ### Review notes for previously map-only PRs
 
@@ -664,7 +666,16 @@ verify task commit `3ad408fa21498151b556caea64ad6990c3ce4a13` merged to
 GitGuardian check passed. Issue #743 remains open and assigned; the protected
 phase-to-develop promotion is pending. The snapshot reports `develop` at
 `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891` and the phase branch at the PR #747
-merge commit. These mappings record verified remote facts only.
+merge commit.
+
+The refreshed owner snapshot `2026-12-03T15:53:43+05:30` verifies PR #748
+merged `phase/20-budget` into `develop` at
+`6aa07496493c2c3a672e826d4ea520a048bb1c7c` from head
+`efcaa701b304c5d23fb7418ce5a629a5e70a0d4c`. Gates 1–4 workflow run
+#47084471312 and GitGuardian passed; the six ordered local gates exited 0.
+Issue #743 is closed with `status:done`. O110/O114 remain Not run pending the
+owner post-fix device retest; no device check was performed by the agent.
+These mappings record verified remote facts only.
 
 The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
 merged into their phase branches; PRs #687 and #689 remain open. Their verified
