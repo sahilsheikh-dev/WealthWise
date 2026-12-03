@@ -494,6 +494,87 @@ describe('budget plans and monthly views', () => {
   });
 
   describe('budget linked and unlinked investment mix', () => {
+    it('attributes a monthly manual-holding deposit to its linked Budget item', () => {
+      const month = '2026-09';
+      const today = '2026-09-10';
+      const amount = 5_000;
+      const item: BudgetItem = {
+        id: 'monthly-savings',
+        sectionId: 'savings-investments',
+        name: 'Monthly savings',
+        mode: 'amount',
+        value: amount,
+        frequency: 'monthly',
+        firstDueMonth: month,
+        dueDay: 10,
+        holdingId: 'manual-savings',
+      };
+      const sections: BudgetSection[] = [{
+        id: 'savings-investments',
+        name: 'Savings and Investments',
+        type: 'invest',
+      }];
+      const snapshot = monthBudgetFromLines(month, [{
+        category: item.name,
+        planned: item.value,
+        dueDay: item.dueDay,
+        frequency: item.frequency,
+        firstDueMonth: item.firstDueMonth,
+      }], { incomes: [], sections });
+      snapshot.items = [item];
+      const data: AppData = {
+        ...emptyAppData(today),
+        holdings: [{
+          id: 'manual-savings',
+          kind: 'manual',
+          name: 'Savings reserve',
+          type: 'Savings account',
+          invested: amount,
+          value: amount,
+          valueAsOf: today,
+          logs: [{
+            id: 'monthly-deposit',
+            date: today,
+            amount,
+            note: item.name,
+            kind: 'Deposit',
+          }],
+        }],
+        budgetPlan: {
+          sections,
+          items: [item],
+          incomes: [],
+          repeatMonthly: true,
+          repeatFrom: month,
+        },
+        monthBudgets: [snapshot],
+        transactions: [{
+          id: 'monthly-investment',
+          type: 'invest',
+          amount,
+          category: 'Other investments',
+          note: item.name,
+          date: today,
+          source: { kind: 'holding-entry', parentId: 'manual-savings', entryId: 'monthly-deposit' },
+        }],
+      };
+
+      const items = budgetOverview(data, month, today).sections
+        .find((section) => section.id === 'savings-investments')?.items ?? [];
+
+      expect(items).toContainEqual(expect.objectContaining({
+        title: item.name,
+        planned: amount,
+        actual: amount,
+      }));
+      expect(items).not.toContainEqual(expect.objectContaining({
+        title: 'Other investments',
+        planned: 0,
+        actual: amount,
+      }));
+      expect(items.reduce((sum, row) => sum + row.actual, 0)).toBe(amount);
+    });
+
     it('never counts linked plans twice across linked and unlinked item mixes', () => {
       for (let seed = 0; seed < 200; seed += 1) {
         const linkedCount = seed % 4;
