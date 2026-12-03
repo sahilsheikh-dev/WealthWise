@@ -18,6 +18,9 @@ Update this file for every release: add the new version heading and confirmed re
 - Added month and year jump selectors (`MonthYearPicker`) to Transactions (`app/(tabs)/transactions.tsx`) and Budget (`app/(tabs)/budget.tsx`), allowing direct period selection while preserving previous/next-month controls, sorting, filters, empty states, and Budget's 24-month forward bound; replaced visible `Today` text with accessible calendar icons that return both screens to the current month (`P20-AA-R1`).
 - Revised transaction-detection review flow to open `/transaction-form` directly as a modal over the current screen on foreground detection or background notification tap, preserving Save/Dismiss/confirmed Discard semantics, and replaced the source-app list with a Play-policy-compliant searchable picker using scoped `<queries>` for verified payment apps and observed listener apps (without `QUERY_ALL_PACKAGES`).
 
+### Improvements
+- Reduced the Android Expo export from 15,741,806 to 10,992,395 bytes (30.17%) by loading only the four used Montserrat weights through individual package subpaths. Asset bytes fell from 10,180,747 to 5,439,799, while the Hermes bundle changed from 5,556,752 to 5,549,171 bytes. This is an Expo-export measurement, not an APK or installed-size claim.
+
 ### Fixes
 - Hardened Android transaction-notification drafts to require clear evidence of a completed debit or credit with a positive amount, and improved live draft review in Transactions with editable Save and confirmed discard actions (`P35-C-R10`).
 - Fixed first-login setup Budget income for months without a budget: creates the missing monthly budget snapshot without replacing existing month data, and keeps valid first-login Goals persistently saved after the form has been submitted (`P45-C-R1`, `#684`).

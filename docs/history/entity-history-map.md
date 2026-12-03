@@ -2,6 +2,11 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `59ce9dc` | CR-221 | cleanup | No | perf(assets): bundle only used Montserrat weights |
+| `fca95e7` | CR-221 | cleanup | No | Merge pull request #761 from sahilsheikh-dev/task/cleanup-app-size-runtime-audit |
+| `b5098a6` | P20-V-R1 / CR-220 | P20-V-R1 | Yes (documentation) | docs(P20-V-R1): record verified develop integration |
+| `84fc734` | P20-V-R1 / CR-220 | P20 | Yes (documentation) | Merge pull request #758 from sahilsheikh-dev/task/P20-V-R1-develop-closeout |
+| `d0350d7` | P20-V-R1 / CR-220 | develop | Yes (documentation) | Merge pull request #759 from sahilsheikh-dev/phase/20-budget |
 | `3ad408f` | P20-A-R4-R1 | P20 | No | fix(budget): attribute monthly linked holding deposits |
 | `9955138` | P20-A-R4-R1 | P20 | No | Merge pull request #747 from sahilsheikh-dev/task/P20-A-R4-R1-monthly-linked-manual-investments |
 | `6aa0749` | P20-A-R4-R1 | P20 | No | Merge pull request #748 from sahilsheikh-dev/phase/20-budget |

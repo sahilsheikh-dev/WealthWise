@@ -5,7 +5,27 @@
 ## Invariants
 
 - Persisted schema is v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
-  preserve migrations and backup imports from schemas v1–v23.
+  preserve migrations and backup imports from schemas v1–v24.
+
+## App-size optimization
+
+- Identify whether a reported size means APK or installed app size, AAB,
+  JavaScript bundle, or Expo export before setting a target.
+  Record source commit, platform, toolchain, build profile, exact bytes and
+  measurement method; do not equate one artifact type with another.
+- Preserve a production baseline and compare it with an equivalent output from
+  the same source tree and toolchain. Profile bundle bytes separately from
+  asset bytes, file/asset counts, and font counts using Expo export metadata or
+  the corresponding native artifact tools.
+- Change only measured, reachable contributors. Do not add dependencies,
+  modify generated native files, or set speculative size targets without
+  evidence. Keep offline behavior, privacy, accessibility, financial
+  validation, data integrity, and distinct confirmations for consequential
+  actions intact.
+- Record before/after bytes and counts, absolute and percentage deltas,
+  commands, environment, and artifacts. State explicitly when APK or installed
+  size was not measured. Run focused regression checks and all required gates;
+  EAS and Gradle builds remain subject to release/owner authorization.
 
 - **COMMON RULES apply to every prompt**, even if not repeated in a prompt.
   R1 requires a dirty-file preflight with `git diff --stat` and the complete

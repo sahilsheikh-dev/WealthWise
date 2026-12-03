@@ -2,6 +2,28 @@
 
 # Open items
 
+## CR-221 Measure app size and reduce redundant asset bundling (In progress; #760)
+
+- The Android Expo export at `develop` `d0350d7` decreased from 15,741,806 to
+  10,992,395 bytes (68 to 54 files; 66 to 52 assets; 37 to 23 TTF assets).
+  Only four used Montserrat weights are loaded. The reported artifact has not
+  been identified: v1.4.0's published APK is 106,032,738 bytes, while the
+  older v1.2.0 APK is 112,163,081 bytes. Neither is an installed-app-size
+  measurement. Do not infer native-artifact savings from the Expo export.
+- Keep backup-import, destructive-action, payment, validation, privacy, and
+  app-lock safeguards; no behavior-equivalent duplicate justified removing a
+  confirmation or runtime check. After syncing with current `develop`, all six
+  ordered gates exited 0: G1 `npm test -- --coverage` (131 suites, 1,712
+  passed, 1 skipped; 95.94/92.04/98.12/97.53% statement/branch/function/line
+  coverage); G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings);
+  G4 `npx expo-doctor` 0 (20/20); G5 Android export 0; G6 iOS export 0.
+  Historical P39/P43 reports were absent from `/tmp`;
+  regression checks use their version-controlled source evidence instead.
+- Task PR #761 merged into `cleanup` at `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`;
+  cleanup-to-develop PR #762 remains open for its required `Gates 1-4` check.
+  No new physical-device check is required for this packaging-only change; no
+  device result is claimed.
+
 ## P20-V-R1 configurable Budget-item recurrence (Implemented; O116 Not run)
 
 - Placement: rule 2; searched the dashboard, register, phase history, roadmap,
@@ -26,7 +48,8 @@
   branch `task/P20-V-R1-budget-interval-recurrence` was merged through PR #756
   at `676d1564105bddf810e55c021a58cc2913f65575` and deleted. Phase PR #757
   merged `phase/20-budget` to `develop` at
-  `a565b31c27ccccdab21c534dd15d9c02184e7bba`.
+  `a565b31c27ccccdab21c534dd15d9c02184e7bba`; close-out PR #758 merged to P20
+  and #759 to `develop` at `d0350d7`.
 - Focused recurrence/form/schema/backup/migration coverage passed. All six
   ordered local gates pass with exit 0: Gate 1 has 131
   suites (1,710 passed, 1 skipped); Gate 3 has 33 warnings and no errors;
