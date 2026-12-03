@@ -390,6 +390,8 @@
 | `4de4aff` | CR-217 | documentation | No | docs(CR-217): record verified history integration |
 | `ae76847` | CR-217 | documentation | Yes (documentation) | Merge pull request #738 from sahilsheikh-dev/task/docs-cr-217-history-closeout |
 | `a85e770` | CR-217 | develop | Yes (documentation) | Merge pull request #739 from sahilsheikh-dev/documentation
+| `f07acb3` | CR-217 | documentation | Yes (documentation) | Merge pull request #740 from sahilsheikh-dev/task/docs-cr-217-final-history-status |
+| `2ad8627` | CR-217 | develop | Yes (documentation) | Merge pull request #741 from sahilsheikh-dev/documentation
 
 ## PR Mapping
 
@@ -603,6 +605,8 @@
 | #737 | CR-217 |
 | #738 | CR-217 |
 | #739 | CR-217 |
+| #740 | CR-217 |
+| #741 | CR-217 |
 
 ### Review notes for previously map-only PRs
 
@@ -625,6 +629,14 @@ PR #739 promoted that history reconciliation to `develop` at
 #47043739284/#47043764287 passed; GitGuardian passed on applicable PRs.
 The refreshed remote snapshot `2026-12-03T09:31:04+05:30` confirms that merge;
 `develop` remains at `24f74e3ed136051c11c4aee8ac24a0328fc30fee`.
+
+The refreshed owner snapshot `2026-12-03T14:44:35+05:30` and live GitHub API
+verify PR #740 merged to `documentation` at
+`f07acb3db3932950b2a89df6d550cf7ed006dcb7` from head
+`77d7f464242dc0efa4930fe9b9e6348374444144`; PR #741 promoted that record to
+`develop` at `2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`. These are CR-217
+follow-up history integrations; no gate or check result is inferred by this
+mapping update.
 
 The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
 merged into their phase branches; PRs #687 and #689 remain open. Their verified
