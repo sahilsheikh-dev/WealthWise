@@ -166,7 +166,7 @@ function budgetCategoryForTransaction(transaction: Transaction, customCategories
     : transaction.category;
 }
 
-function oneTimeManualHoldingCategory(
+function manualHoldingBudgetCategory(
   data: AppData,
   transaction: Transaction,
   items: readonly BudgetItem[],
@@ -175,8 +175,7 @@ function oneTimeManualHoldingCategory(
   if (transaction.type !== 'invest' || source?.kind !== 'holding-entry') return undefined;
   const holding = data.holdings.find((item) => item.id === source.parentId);
   if (holding?.kind !== 'manual') return undefined;
-  const linkedItems = items.filter((item) =>
-    item.holdingId === holding.id && item.frequency === 'once');
+  const linkedItems = items.filter((item) => item.holdingId === holding.id);
   const categories = new Set(linkedItems.map((item) => item.name));
   if (categories.size === 0) return undefined;
   const entry = holding.logs.find((item) => item.id === source.entryId);
@@ -2031,7 +2030,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const actualByCategory = new Map<string, number>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'expense' && transaction.type !== 'invest') continue;
-    const linkedCategory = oneTimeManualHoldingCategory(data, transaction, budgetItems);
+    const linkedCategory = manualHoldingBudgetCategory(data, transaction, budgetItems);
     if (linkedCategory && transaction.source?.kind === 'holding-entry') {
       matchedEntryIds.add(transaction.source.entryId);
     }

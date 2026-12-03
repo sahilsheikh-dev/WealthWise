@@ -392,6 +392,9 @@
 | `a85e770` | CR-217 | develop | Yes (documentation) | Merge pull request #739 from sahilsheikh-dev/documentation
 | `f07acb3` | CR-217 | documentation | Yes (documentation) | Merge pull request #740 from sahilsheikh-dev/task/docs-cr-217-final-history-status |
 | `2ad8627` | CR-217 | develop | Yes (documentation) | Merge pull request #741 from sahilsheikh-dev/documentation
+| `6596ce1` | CR-218 | documentation | Yes (documentation) | Merge pull request #744 from sahilsheikh-dev/task/docs-cr-218-device-results-history
+| `0bdc668` | CR-218 | develop | Yes (documentation) | Merge pull request #745 from sahilsheikh-dev/documentation
+| `71a65da` | P20-A-R4-R1 | phase/20-budget | No | Merge pull request #746 from sahilsheikh-dev/develop
 
 ## PR Mapping
 
@@ -607,6 +610,9 @@
 | #739 | CR-217 |
 | #740 | CR-217 |
 | #741 | CR-217 |
+| #744 | CR-218 |
+| #745 | CR-218 |
+| #746 | P20-A-R4-R1 |
 
 ### Review notes for previously map-only PRs
 
@@ -637,6 +643,16 @@ verify PR #740 merged to `documentation` at
 `develop` at `2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`. These are CR-217
 follow-up history integrations; no gate or check result is inferred by this
 mapping update.
+
+The refreshed owner snapshot `2026-12-03T15:18:46+05:30` verifies PR #744
+merged to `documentation` at `6596ce19ee7b76af4fc180c23f74c78ff5a81b3e`;
+PR #745 promoted the records to `develop` at
+`0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`, and issue #742 is closed.
+Required Gates 1–4 and GitGuardian passed for #745. PR #746 synchronized
+`develop` into `phase/20-budget` at
+`71a65dac5d08cb963d471bf74f73792e6504753d`; the phase target was unprotected
+and no checks were reported for #746. These mappings record verified remote
+facts only; P20-A-R4-R1 implementation promotion is still pending.
 
 The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
 merged into their phase branches; PRs #687 and #689 remain open. Their verified
