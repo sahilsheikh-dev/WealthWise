@@ -4,7 +4,7 @@
 
 ## P35-C-R10 Android transaction drafts (In progress; CR-219; #750; O115 Not run)
 
-- Implementation now filters pending/failed/reversed and ambiguous notifications, prioritizes action-linked transaction amounts, applies persisted draft updates live, and opens an editable form from Save with confirmed accessible discard. Focused tests pass (125); all six gates pass (Gate 2 rerun after fixing a test-mock arity error). PR integration and merge remain pending.
+- Implementation now filters pending/failed/reversed and ambiguous notifications, prioritizes action-linked transaction amounts, applies persisted draft updates live, and opens an editable form from Save with confirmed accessible discard. Focused tests pass (125); all six gates pass (Gate 2 rerun after fixing a test-mock arity error). Commit `d0e28b2`; PR integration and merge remain pending.
 - Reject empty, amount-less, ambiguous, balance-only, OTP, promotional, pending, failed, declined, reversed, and other non-transaction alerts; create drafts only for clear completed debits or credits with positive amounts.
 - Keep persisted drafts live in Transactions above due-payment items. `Save` must open the editable prefilled transaction form; only explicit form save creates a transaction, and the draft is removed only after success. Discard requires an accessible top-right delete icon and confirmation.
 - Preserve opt-in, local-only privacy, LockGate, allowlist, deduplication, expiry, schema v24 and backup compatibility. Issue #750 is assigned; task branch is `task/P35-C-R10-transaction-draft-review`.
