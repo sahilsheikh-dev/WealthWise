@@ -996,7 +996,7 @@ describe('budget plans and monthly views', () => {
       expect(edited.budgetPlan).toEqual(before.budgetPlan);
       const editedSnapshot = edited.monthBudgets?.find((row) => row.month === '2026-03');
       expect(editedSnapshot?.source).toBe('custom');
-      expect(monthBudgetLines(editedSnapshot)).toContainEqual({ category: 'Food', planned: 1_500 });
+      expect(monthBudgetLines(editedSnapshot)).toContainEqual({ category: 'Food', planned: 1_500, dueDay: 5 });
     });
 
     it('updates the current snapshot and plan together for following months', () => {
@@ -1047,7 +1047,7 @@ describe('budget plans and monthly views', () => {
       expect(edited.monthBudgets?.find((row) => row.month === '2026-04')).toBeUndefined();
       expect(edited.monthBudgets?.find((row) => row.month === '2026-05')).toEqual(customLater);
       expect(monthBudgetLines(effectiveMonthBudget(edited, '2026-04', today).budget))
-        .toContainEqual({ category: 'Food', planned: 2_000 });
+        .toContainEqual({ category: 'Food', planned: 2_000, dueDay: 5 });
     });
 
     it('adds absent lines to both scopes and leaves other stored months unchanged', () => {
