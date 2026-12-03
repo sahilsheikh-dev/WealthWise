@@ -95,6 +95,60 @@ describe('transactionDetection domain', () => {
     expect(mediumDebit?.suggestedNote).toBe('Detected payment');
   });
 
+  it('rejects unsettled or reversed payments and extracts the transaction amount, not the balance', () => {
+    const unsettled = [
+      {
+        packageName: 'com.phonepe.app',
+        title: 'Payment pending',
+        text: 'Paid ₹500 is still pending',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Payment reminder',
+        text: 'Payment of ₹750 is due tomorrow',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Reversal alert',
+        text: 'Your account was debited ₹250, but this transaction was reversed',
+      },
+      {
+        packageName: 'com.phonepe.app',
+        title: 'Payment cancelled',
+        text: 'Paid ₹125 but the payment was cancelled',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Debit not completed',
+        text: 'Your account was not debited by Rs 500',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Credit not processed',
+        text: 'You have not yet received INR 250',
+      },
+    ];
+
+    for (const item of unsettled) {
+      expect(
+        parseTransactionNotification({ ...item, postedAtMs: NOW }, NOW, 'draft-unsettled'),
+      ).toBeNull();
+    }
+
+    const debitWithBalance = parseTransactionNotification(
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Debit alert',
+        text: 'Available balance is ₹10,000.00. Your account was debited by Rs 500.00 for Coffee House.',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-balance',
+    );
+
+    expect(debitWithBalance).toMatchObject({ type: 'expense', amount: 500 });
+  });
+
   it('deduplicates dual notifications and expires stale drafts and fingerprints', () => {
     const incoming = [
       {

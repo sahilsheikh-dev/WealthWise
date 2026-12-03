@@ -5,6 +5,7 @@ import TestRenderer, { act } from 'react-test-renderer';
 import HomeScreen from '../../../app/(tabs)';
 import TransactionsScreen from '../../../app/(tabs)/transactions';
 import { emptyAppData } from '../../domain/actions';
+import type { PendingItem } from '../../domain/pending';
 import {
   getTransactionDetectionStatus,
   loadTransactionDetectionStatus,
@@ -24,6 +25,7 @@ const mockActions = {
   restoreBudgetPlanAndMonth: jest.fn(),
   markPaid: jest.fn(),
 };
+const mockPendingItems = jest.fn((_data: unknown, _month: string, _today: string): PendingItem[] => []);
 
 let mockCurrentStatus: TransactionDetectionStatusInfo = getTransactionDetectionStatus({
   supported: true,
@@ -32,6 +34,9 @@ let mockCurrentStatus: TransactionDetectionStatusInfo = getTransactionDetectionS
   notificationPermission: 'denied',
   pendingDraftCount: 0,
 });
+let mockMetaListener: ((meta: unknown) => void) | null = null;
+const mockConfirmAsync = jest.fn(async (_options?: unknown) => true);
+const mockRemoveTransactionDraft = jest.fn(async (_draftId: string) => undefined);
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
@@ -70,6 +75,12 @@ jest.mock('../../data/store', () => ({
   ),
   metaStore: {
     getMeta: jest.fn(async () => ({})),
+    subscribe: jest.fn((listener: (meta: unknown) => void) => {
+      mockMetaListener = listener;
+      return () => {
+        mockMetaListener = null;
+      };
+    }),
     updateSortSpec: async () => ({}),
   },
 }));
@@ -83,7 +94,20 @@ jest.mock('../../data/useSort', () => ({
     setSort: jest.fn(),
   }),
 }));
-jest.mock('../../lib/confirm', () => ({ choiceAsync: async () => null, confirmAsync: async () => true }));
+jest.mock('../../domain/pending', () => {
+  const actual = jest.requireActual('../../domain/pending');
+  return {
+    ...actual,
+    pendingItems: (...args: [unknown, string, string]) => mockPendingItems(...args),
+  };
+});
+jest.mock('../../lib/confirm', () => ({
+  choiceAsync: async () => null,
+  confirmAsync: (options: unknown) => mockConfirmAsync(options),
+}));
+jest.mock('../../lib/transactionDetectionDrafts', () => ({
+  removeTransactionDraft: (draftId: string) => mockRemoveTransactionDraft(draftId),
+}));
 jest.mock('../../lib/clock', () => ({ currentHour: () => 9, todayISO: () => '2026-10-10' }));
 jest.mock('../../lib/transactionDetectionStatus', () => {
   const actual = jest.requireActual('../../lib/transactionDetectionStatus');
@@ -107,6 +131,8 @@ jest.mock('../../theme/useTheme', () => ({
 describe('Home & Transactions auto-detection entry points', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMetaListener = null;
+    mockPendingItems.mockReturnValue([]);
   });
 
   it('renders Home entry point with Not set up status and navigates to /transaction-detection', async () => {
@@ -180,44 +206,62 @@ describe('Home & Transactions auto-detection entry points', () => {
     expect(txTree.root.findAllByProps({ testID: 'transaction-detection-entry' })).toHaveLength(0);
   });
 
-  it('renders Pending review drafts on Transactions on Android with Review & add and Discard', async () => {
+  it('keeps persisted drafts live on Transactions with editable Save and confirmed discard actions', async () => {
     const { Platform } = jest.requireActual('react-native') as typeof import('react-native');
     const originalOS = Platform.OS;
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
-    const { metaStore } = jest.requireMock('../../data/store') as {
-      metaStore: { getMeta: jest.Mock };
-    };
-    metaStore.getMeta.mockResolvedValueOnce({
-      transactionDetection: {
-        enabled: true,
-        allowedPackages: ['com.google.android.apps.nbu.paisa.user'],
-        pendingDrafts: [
-          {
-            id: 'draft-tx-1',
-            type: 'expense',
-            amount: 240,
-            date: '2026-11-28',
-            suggestedNote: 'Tea House',
-            sourcePackage: 'com.google.android.apps.nbu.paisa.user',
-            confidence: 'high',
-            fingerprint: 'fp-tx-1',
-            createdAtMs: 1700000000000,
-            expiresAtMs: 1700604800000,
-          },
-        ],
-        seenFingerprints: [],
-      },
-    });
     try {
+      mockPendingItems.mockReturnValue([{
+        id: 'due-budget-1',
+        kind: 'budget',
+        title: 'Rent',
+        category: 'Housing',
+        amount: 1000,
+        dueDate: '2026-10-20',
+        status: 'upcoming',
+        source: { kind: 'budget', category: 'Housing', type: 'expense', month: '2026-10' },
+        actionable: true,
+      }]);
       let txTree!: TestRenderer.ReactTestRenderer;
       await act(async () => {
         txTree = TestRenderer.create(<TransactionsScreen />);
       });
+      expect(txTree.root.findAllByProps({ testID: 'transactions-pending-drafts' })).toHaveLength(0);
+
+      const draft = {
+        id: 'draft-tx-1',
+        type: 'expense',
+        amount: 240,
+        date: '2026-11-28',
+        suggestedNote: 'Tea House',
+        sourcePackage: 'com.google.android.apps.nbu.paisa.user',
+        confidence: 'high',
+        fingerprint: 'fp-tx-1',
+        createdAtMs: 1700000000000,
+        expiresAtMs: 1700604800000,
+      };
+      await act(async () => {
+        mockMetaListener?.({
+          transactionDetection: {
+            enabled: true,
+            allowedPackages: ['com.google.android.apps.nbu.paisa.user'],
+            pendingDrafts: [draft],
+            seenFingerprints: [],
+          },
+        });
+      });
+
       const section = txTree.root.findByProps({ testID: 'transactions-pending-drafts' });
       expect(JSON.stringify(txTree.toJSON())).toContain('Tea House');
-      const reviewBtn = section.findByProps({ accessibilityLabel: 'Review & add' });
+      const rendered = JSON.stringify(txTree.toJSON());
+      const draftsIndex = rendered.indexOf('"testID":"transactions-pending-drafts"');
+      const duePaymentsIndex = rendered.indexOf('"testID":"pending-items-section"');
+      expect(draftsIndex).toBeGreaterThanOrEqual(0);
+      expect(duePaymentsIndex).toBeGreaterThan(draftsIndex);
+
+      const saveBtn = section.findByProps({ accessibilityLabel: 'Save detected transaction' });
       await act(async () => {
-        reviewBtn.props.onPress();
+        saveBtn.props.onPress();
       });
       expect(router.push).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -225,6 +269,23 @@ describe('Home & Transactions auto-detection entry points', () => {
           params: expect.objectContaining({ draftId: 'draft-tx-1', amount: '240' }),
         }),
       );
+
+      const discardButton = section.findByProps({ accessibilityLabel: 'Discard detected draft' });
+      await act(async () => {
+        discardButton.props.onPress();
+        await Promise.resolve();
+      });
+      expect(mockConfirmAsync).toHaveBeenCalledWith(expect.objectContaining({
+        title: 'Discard detected draft?',
+        confirmLabel: 'Discard',
+        destructive: true,
+      }));
+      expect(mockRemoveTransactionDraft).toHaveBeenCalledWith('draft-tx-1');
+
+      await act(async () => {
+        mockMetaListener?.({ transactionDetection: { pendingDrafts: [] } });
+      });
+      expect(txTree.root.findAllByProps({ testID: 'transactions-pending-drafts' })).toHaveLength(0);
     } finally {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }
