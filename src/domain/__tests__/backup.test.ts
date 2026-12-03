@@ -779,6 +779,29 @@ describe('backup validation and serialization', () => {
       });
   });
 
+  it('validates recurring liability EMI start dates through backup import', () => {
+    const recurring = mockAppData.liabilities.find((liability) => liability.kind === 'recurring');
+    if (!recurring || recurring.kind !== 'recurring') throw new Error('Recurring liability fixture is missing.');
+
+    const valid = validateImportData({
+      ...mockAppData,
+      liabilities: mockAppData.liabilities.map((liability) =>
+        liability.id === recurring.id
+          ? { ...liability, emiStartDate: '2026-05-01' }
+          : liability),
+    });
+    expect(valid).toMatchObject({ ok: true });
+
+    const invalid = validateImportData({
+      ...mockAppData,
+      liabilities: mockAppData.liabilities.map((liability) =>
+        liability.id === recurring.id
+          ? { ...liability, emiStartDate: '2026-03-31' }
+          : liability),
+    });
+    expect(invalid).toMatchObject({ ok: false, reason: 'invalid-data' });
+  });
+
   it('rejects imported closure metadata without a matching zero settlement', () => {
     const loanData = addLiability(mockAppData, {
       kind: 'recurring',

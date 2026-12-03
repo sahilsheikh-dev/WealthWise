@@ -1,6 +1,107 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Verification Matrix (CR-149 and Earlier)
+# Archived Verification Matrix (CR-210 and Earlier)
+
+### P44-C-R1 / CR-209 verification — Spending Heat Map All metric, equal-width order, Month/Year jump + Today & readable subtitle (2026-11-29)
+
+- **Implementation (`#673`):** Updated `src/domain/heatmap.ts` (`HeatmapMetric = 'all' | 'income' | 'invest' | 'expense'`, removing `HeatmapScaleMode` / `trailing-12m-p95`), `src/lib/format.ts` (`formatFullDate`), and `app/spending-heatmap.tsx` (equal-width **All, Income, Investment, Expenses** tabs, **Month total** & **Active days** only, `MonthYearPicker` + **Today** button, readable `formatFullDate` Day detail subtitle with **Income, Investment, Expenses** breakdown under `All`); updated `DEC-P44-01`, `CHANGELOG.md` (`[Unreleased]`), and added `O105` (`Not run`).
+- **Replaced assertions (`heatmap.test.ts`, `SpendingHeatmapScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `heatmap.test.ts` tested `trailing-12m-p95` (`scaleMode`, `scaleCap`); `SpendingHeatmapScreen.test.tsx` tested `Expense`/`Income`/`Investment` `Chip`s, `12-mo P95`, `Intensity legend`, and raw `YYYY-MM-DD` detail header; `progressLedger.test.ts` expected `O104`, `213/229`, `P44` `4/4`, and `branchIndex` count `4`.
+  - Replacement: `heatmap.test.ts` tests `All` aggregation without double-counting `holding-entry`; `SpendingHeatmapScreen.test.tsx` tests equal-width `All, Income, Investment, Expenses` tabs, absence of `Month peak`/`12-mo P95`/`Peak day`/`Intensity legend`, `formatFullDate` Day detail subtitle, and `MonthYearPicker` + `Today`; `progressLedger.test.ts` adds `'O105'`, `214/230`, `P44` `5/5`, `branchIndex` `5`, and `CR-209` test.
+  - Reason: `P44-C-R1` updates Spending Heat Map behavior and layout (`CR-209`, `#673`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P20-A-R4 / CR-210 verification — One-time investment accounting and pending labels (2026-12-01)
+
+- **Implementation (`#677`, task PR `#690`):** One-time linked holding entries count once as actuals for the existing Budget item; pending Expenses, Income, and Investments use `Paid`/`Not paid`, `Received`/`Not received`, and `Invested`/`Not invested` by type. Schema v24/backups are unchanged. Test-first commit `99bf9a3`; implementation commit `1422eba`.
+- **Focused verification:** `npm test -- --runInBand --runTestsByPath src/components/__tests__/PaidAmountDialog.test.tsx src/components/__tests__/PendingItemActions.test.tsx src/components/__tests__/PendingItemActions.realStore.integration.test.tsx src/components/__tests__/RouteRenderSmoke.test.tsx src/domain/__tests__/budget.test.ts src/domain/__tests__/pending.test.ts` — passed (6 suites, 315 tests).
+- **Replaced assertions:** Old: every declined action said `Not paid`, and one-time holding entries appeared as separate overview rows. New: each type has its matching negative label; real-store tests verify linked actuals without duplicates. Reason: correct semantics/accounting; unrelated assertions are unchanged.
+- **Ordered gates at implementation:** Exact Gate 1 failed because eight local `/tmp/wealthwise/reports` artifacts were absent; CI-mode Gate 1 passed (130 suites, 1,671 passed, 1 skipped; coverage 96.14/92.29/98.22/97.74%). Gates 2–6 passed. The report guard was later changed to use tracked audit summaries instead of requiring unavailable local artifacts.
+- **Integration correction (2026-12-03):** Task PR #690 and promotion PR #696 merged to `develop` at `190d47f12fd9445d4a36ecc708853aa92ee2c53f`; required remote checks passed. O110 is owner-reported Pass (2026-12-03).
+
+### P44-D / CR-208 verification — Spending Heat Map DEC-DEMO, layout/a11y checks & O104 (2026-11-29)
+
+- **Verification (`#480`):** Added `DEC-DEMO` deterministic multi-month heatmap checks in `src/mock/__tests__/demoData.test.ts`, simulated `320px`/`390px`/`768px` width layout and accessibility checks (`>= 44pt` targets, `L1`–`L4` badges, `12-mo P95` scale) in `src/components/__tests__/SpendingHeatmapScreen.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added `O104` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `expectedIds` ended at `O103`, `P44` expected `3/4` done, and `P44-D` asserted `| Planned |` / `Evidence: not started`.
+  - Replacement: `expectedIds` includes `'O104'`, `P44` expects `4/4` done (`100%`), `P44-D` is verified as `| Done |` with `CR-208`, and `CR-208` test added.
+  - Reason: `P44-D` completes Phase `P44` (`CR-208`, `#480`).
+- Ordered six gates: all run with actual exit codes recorded.
+- **Owner-reported outcome (2026-12-03):** O104 Pass, with confirmed device metadata.
+
+### P44-C / CR-207 verification — Spending Heat Map screen & stack route (2026-11-29)
+
+- **Implementation (`#479`):** Added `app/spending-heatmap.tsx`, registered `spending-heatmap` in `app/_layout.tsx` and `src/lib/routeKinds.ts`, added Transactions header `calendar` action in `app/(tabs)/transactions.tsx`, and added `src/components/__tests__/SpendingHeatmapScreen.test.tsx` (5/5 passing: route registration, Transactions header navigation, bounded month navigation, Expense/Income/Investment segmented control, `excludeNonEarnedInflows` toggle, `>= 44pt` cells, non-color `L1`–`L4` badges, bucket-range legend, day detail, and font scales `1.0`, `1.3`, `2.0`).
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `92% (211/229)`, `P44` expected `2/4` done, and `P44-C` asserted `| Planned |` / `Evidence: not started`.
+  - Replacement: `Overall progress` allows `93% (212/229)`, `P44` expects `3/4` done, `P44-C` is verified as `| Done |` with `CR-207`, and `CR-207` test added.
+  - Reason: `P44-C` implements the Spending Heat Map screen and route (`CR-207`, `#479`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P44-B / CR-206 verification — pure Spending Heat Map domain selector (2026-11-29)
+
+- **Implementation (`#478`):** Added pure `src/domain/heatmap.ts` (`transactionMetric`, `heatmapMonthBounds`, `clampHeatmapMonth`, `buildMonthlyHeatmap`) and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: `holding-entry` investment classification, `expense`/`income` + `excludeNonEarnedInflows`/`invest` aggregation, leap-year February, `trailing-12m-p95` scale, bounded month navigation, seeded oracle, and 50-year/126-year stress fixtures).
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `92% (210/229)`, `P44` expected `1/4` done, and `P44-B` asserted `| Planned |` / `Evidence: not started`.
+  - Replacement: `Overall progress` allows `92% (211/229)`, `P44` expects `2/4` done, `P44-B` is verified as `| Done |` with `CR-206`, and `CR-206` test added.
+  - Reason: `P44-B` implements the pure Spending Heat Map domain selector (`CR-206`, `#478`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P44-A / CR-205 verification — Spending Heat Map design specification (2026-11-29)
+
+- **Design-only scope (`#477`):** Recorded `DEC-P44-01` in `docs/memory/decisions.md` and `docs/PROGRESS.md`: `/spending-heatmap` stack route from Transactions header `calendar` action, counting rules (`Expense` excluding `holding-entry`, `Income` with `excludeNonEarnedInflows`, `Investment` including `holding-entry`), 5 intensity buckets (`0`–`4`) with `month-max` and `trailing-12m-p95`, bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid, single-pass `O(N)` per month, and zero schema v24 impact.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `91% (209/229)`, `P44` expected `0/4` done, and `P44-A` asserted `| Planned |`, `Evidence: not started`, and `'owner approved a Transactions stack route'`.
+  - Replacement: `Overall progress` allows `92% (210/229)`, `P44` expects `1/4` done, `P44-A` is verified as `| Done |` with `CR-205` / `DEC-P44-01` / `'Transactions stack route'` while `P44-B`–`P44-D` remain `| Planned |`, and `CR-205` test added.
+  - Reason: `P44-A` completes Spending Heat Map design (`CR-205`, `#477`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-204 verification — qa-and-release CI workflow & CI `/tmp` report guard (2026-11-29)
+
+- **Implementation:** Added `.github/workflows/ci.yml` running Gates 1–4 (`npm test -- --coverage`, `npx tsc --noEmit`, `npx expo lint`, `npx expo-doctor`) on PRs targeting `develop` and `main` with pinned v4 action SHAs, `permissions: { contents: read }`, zero secrets, `.nvmrc` Node `26.13.0`, and network-reachability-only warning handling for `npx expo-doctor`; updated `docs/memory/rules.md`.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `CR-150`–`CR-157` ledger tests called `expect(existsSync('/tmp/wealthwise/reports/...')).toBe(true)` unconditionally, which failed on GitHub Actions (`CI=true`) because `/tmp` audit reports are untracked local artifacts per R4.
+  - Replacement: Extracted `expectLocalTmpReport()` so local runs (`CI !== 'true'`) still verify `/tmp/wealthwise/reports/*.md` existence and contents, while `CI === 'true'` skips only the `/tmp` file check and keeps all Git-tracked ledger/memory assertions active.
+  - Reason: Exercising `CI/Gates 1-4` on PR #666 caught the untracked `/tmp` path dependency in CI.
+- Ordered six gates: all run locally with actual exit codes recorded.
+
+### P45-C / CR-203 verification — skippable first-login setup & Budget income entry (2026-11-28)
+
+- **Implementation:** Updated `app/onboarding.tsx` (Name-only + Backup restore shortcut to Home + Skip), `src/domain/schemas.ts` (`makeOnboardingFormSchema` picks `name`), `src/data/uiStore.ts` (`firstLoginSetupPending`), `app/_layout.tsx`, `src/lib/routeKinds.ts`, and added `app/first-login-setup.tsx` (skippable setup for Budget & monthly income, Assets, Liabilities, Goals, Insurance). Updated `CHANGELOG.md` (`[Unreleased]`) and added `O103` (`Not run`).
+- **Replaced assertions (`schemas.test.ts`, `OnboardingForms.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `schemas.test.ts` passed `monthlySalary` to `makeOnboardingFormSchema()`; `OnboardingForms.test.tsx` tested `Monthly take-home income` in `OnboardingScreen`; `progressLedger.test.ts` `expectedIds` ended at `O102`, `Overall progress` allowed `208/229`, and `P45-C` was in `plannedPartIds`.
+  - Replacement: `schemas.test.ts` tests `makeOnboardingFormSchema()` with `name` only (preserving `makeProfileFormSchema()` salary validation); `OnboardingForms.test.tsx` verifies no income field in `OnboardingScreen`, Backup restore shortcut to Home, and `FirstLoginSetupScreen` routes; `progressLedger.test.ts` adds `'O103'`, `209/229`, removes `P45-C` from `plannedPartIds`, and adds `CR-203` test.
+  - Reason: `P45-C` implements skippable first-login setup with Budget income entry (`CR-203`, `#641`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R9 / CR-196 verification — Settings Profile inline name checkmark save (2026-11-28)
+
+- **Implementation:** Updated `app/settings.tsx` to remove `Monthly take-home income` display and `MoneyField`, use `makeProfileFormSchema().pick({ name: true })`, make `Name` editable inline with a top-right `check` `IconButton` (`label="Save profile"`), remove separate `Save` and `Cancel` buttons, and preserve `profileSettings.monthlySalary` in `data.settings` so Emergency Fund, Liabilities EMI-to-income, and v1–v24 backup imports remain intact alongside planned `P45-B` (`#640`). Updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O101` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `SettingsScreen.test.tsx` asserted `Monthly take-home income`, `Cancel profile edit`, and `Save profile` `flex: 1` buttons; `progressLedger.test.ts` `expectedIds` ended at `O100`, `Overall progress` allowed `202/229`, `P35` expected `92% (11/12)`, and `P35-C-R9` was in `plannedPartIds`.
+  - Replacement: `SettingsScreen.test.tsx` asserts monthly income and Save/Cancel buttons are absent, `check` `IconButton` saves `Name` while preserving `monthlySalary: 75000`; `progressLedger.test.ts` adds `'O101'`, `203/229`, `12/12`, removes `P35-C-R9` from `plannedPartIds`, and adds `CR-196` test.
+  - Reason: `P35-C-R9` implements Settings Profile inline name checkmark save (`CR-196`, `#638`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-193 verification — plan first-login setup, Budget income entry, and Settings profile simplification (2026-11-28)
+
+- **Planning-only scope:** Added `P35-C-R9` (`#638`), `P45-A` (`#639`), `P45-B` (`#640`), and `P45-C` (`#641`) as `Planned` with zero application code changes.
+- **Dependency audit (`settings.monthlySalary`):** Identified Emergency Fund baseline (`src/domain/summary.ts` `emergencyFundBaseline`, `app/emergency-fund.tsx`, `app/ef-allocation-form.tsx`, `app/(tabs)/goals.tsx`, `app/goal-form.tsx`, `src/data/createAppStore.ts`), Liabilities EMI-to-income (`src/domain/summary.ts` `incomeBaselineFor`, `liabilitiesOverview`), onboarding/Settings forms (`app/onboarding.tsx`, `app/settings.tsx`), schemas/types/migrations (`src/domain/schemas.ts`, `src/domain/types.ts`, `src/data/migrate.ts`), and mock/demo/stress fixtures (`src/mock/data.ts`, `src/mock/demoData.ts`, `src/domain/stressData.ts`).
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old: `Overall progress` allowed `202/225`, `P35` expected `100% (11/11)` / `11`, `branchLabels` ended at `P44`, `Phase branch index` expected `38` rows, and `plannedPartIds` excluded `P35-C-R9`, `P45-A`, `P45-B`, `P45-C`.
+  - Replacement: `Overall progress` allows `88% (202/229)`, `P35` allows `92% (11/12)` / `12`, `branchLabels` includes `'P45'`, `Phase branch index` expects `39` rows with `P45` (`phase/45-first-login-setup`, `3`), `plannedPartIds` includes `'P35-C-R9'`, `'P45-A'`, `'P45-B'`, `'P45-C'`, and `CR-193` test added.
+  - Reason: `CR-193` records planned `P45-A`–`P45-C` and `P35-C-R9` work.
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P45-B / CR-202 verification — remove `settings.monthlySalary` baseline dependencies (2026-11-28)
+
+- **Implementation:** Removed `monthlySalary` fallback from `emergencyFundBaseline` (`src/domain/ef.ts`) and `incomeBaselineFor` (`src/domain/summary.ts`, falling back to `plannedIncomeOf` budgeted monthly income with `source: 'budget'`), updated callers (`createAppStore.ts`, `emergency-fund.tsx`, `ef-allocation-form.tsx`, `goals.tsx`, `goal-form.tsx`, `liabilities.tsx`), made `monthlySalary` optional in `completeOnboarding`, and preserved `settings.monthlySalary` for v1–v24 backup imports.
+- **Replaced assertions (`selectors.test.ts`, `EfAllocationForm.test.tsx`, `createAppStore.test.ts`, `EmergencyGoalScreens.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `selectors.test.ts`, `EfAllocationForm.test.tsx`, `createAppStore.test.ts`, and `EmergencyGoalScreens.test.tsx` tested `settings.monthlySalary` fallback for `emergencyFundBaseline` and `incomeBaselineFor` (`source: 'salary'`, `Add your monthly income to see cover`).
+  - Replacement: `selectors.test.ts` verifies `budget` fallback (`source: 'budget'`) and `monthlySalary` non-use; `EfAllocationForm.test.tsx` and `createAppStore.test.ts` seed expense history (`40_000`) for the 3-month floor; `EmergencyGoalScreens.test.tsx` verifies legacy `salary` is ignored without expenses (`Add expenses to see cover`); `progressLedger.test.ts` updates `208/229`, removes `P45-B` from `plannedPartIds`, and adds `CR-202` test.
+  - Reason: `P45-B` removes `settings.monthlySalary` from Emergency Fund and Liabilities calculations (`CR-202`, `#640`).
+- Ordered six gates: all run with actual exit codes recorded.
 
 ### P26-A-R1 / CR-188 verification — reorder bottom tabs to Home, Goals, Budget, Transactions (2026-11-28)
 
@@ -6987,3 +7088,150 @@ Gradle build, version bump, or release preparation was performed.
   - Reason: `P35-C-R4` detection reliability & parser improvements completed (`CR-187`, `#614`).
 - Ordered six gates: all run with actual exit codes recorded.
 
+### CR-171 verification — complete CHANGELOG.md and add mandatory update rule (2026-11-25)
+
+- **Changelog backfill (`CHANGELOG.md`):** Populated verified entries from `docs/releases/published/` and `docs/releases/release-history.md` for all five published releases: `[1.3.0] - 2026-11-22`, `[1.2.0] - 2026-11-11`, `[1.1.1] - 2026-11-09`, `[1.1.0] - 2026-11-08` (correcting the prior `TBD` date and incomplete summary), and `[1.0.0] - 2026-11-07`, keeping `[Unreleased]` at the top.
+- **Release-process rule wiring:** Added mandatory per-release `CHANGELOG.md` update requirements (with no version/date assignment before owner authorization of release-candidate preparation) to `AGENTS.md`, `docs/releases/README.md`, `docs/releases/TEMPLATE.md`, and `docs/releases/RELEASE_PROMPT.md`.
+- **About screen verification:** Verified `app/about.tsx` and `src/components/__tests__/AboutScreen.test.tsx` already point to `https://github.com/sahilsheikh-dev/WealthWise/blob/main/CHANGELOG.md` and pass unchanged.
+- **Regression assertions:** Added `completes CHANGELOG.md for all published releases and enforces per-release updates under CR-171` in `src/lib/__tests__/progressLedger.test.ts` (issue `#566`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-170 verification — record owner-reported physical-device check O85 as Pass (2026-11-25)
+
+- **Device checklist update:** Marked `O85` as `Pass` in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`App version: TBD`) with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-25`), preserving description and ID. All `## Next release device checks` entries are now Pass.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old assertion: `expect(checklist).toMatch(/\|\s*O85\s*\|[^|]+\|\s*Not run\s*\|/)` (in P39-E-R1/CR-169 test).
+  - Replacement: `expect(checklist).toMatch(/\|\s*O85\s*\|[^|]+\|\s*Pass\s*\|/)`.
+  - Reason: Owner confirmed physical-device check `O85` passed on `2026-11-25` (issue `#565`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### CR-169 verification — Expo SDK 58 major upgrade and `DEC-P39-DEPS-01` resolution (`P39-E-R1`) (2026-11-25)
+
+- **SDK 58 upgrade:** Upgraded `expo` to `^58.0.26`, `react-native` to `0.88.1`, `react`/`react-dom` to `19.3.0`, `expo-router` to `~58.0.32`, and 27 additional Expo/React Native/Jest/ESLint packages to SDK 58 compatible versions (with `--legacy-peer-deps` due to `@react-native-community/datetimepicker@9.2.1`'s optional `react-native-windows` peer dependency), plus `@react-native/jest-preset` and `react-test-renderer@19.3.0`.
+- **Advisory verification (`DEC-P39-DEPS-01`):** `npm ls decode-uri-component` is empty (`(empty)`), and `npm audit` reports 0 critical and 0 high vulnerabilities (27 moderate advisories remain in dev/CLI tooling `glob` and `minimatch`).
+- **Compatibility & config updates:** Updated `app/(tabs)/_layout.tsx` to use `BottomTabBarProps.navigateToTab(route.key)`, wrapped `onPress` handlers in `app/ef-allocation-form.tsx`, `app/onboarding.tsx`, and `app/profile-form.tsx` for RN 0.88 `GestureResponderEvent` compatibility, added `expo-modules-core` path resolution in `jest.config.js`, and retained `expo-font` / `expo-status-bar` plugins added by `expo install --fix` in `app.json`.
+- **Replaced assertions:**
+  - `TabsLayout.test.tsx`: Old: `navigation: { navigate }` and `expect(navigate).toHaveBeenCalledWith('budget')`. Replacement: `navigateToTab` with `routes.map((name) => ({ key: '${name}-key', name }))` and `expect(navigateToTab).toHaveBeenCalledWith('budget-key')`. Reason: `expo-router@58` `BottomTabBarProps` replaced `navigation` with `navigateToTab`.
+  - `progressLedger.test.ts`: Old: `expect(p39e).toContain('| Done |')`. Replacement: `expect(p39e).toContain('| Done; Revised by P39-E-R1 |')`. Reason: `P39-E` is revised by `P39-E-R1`.
+- **Device verification:** Added `O85` (`Not run`) in `docs/releases/device-test-checklist.md`.
+- Ordered six gates: all run with actual exit codes recorded (`20/20` `expo-doctor` checks passed).
+
+### CR-168 verification — record owner-reported physical-device checks O83 and O84 as Pass (2026-11-25)
+
+- **Device checklist update:** Marked `O83` and `O84` as `Pass` in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`App version: TBD`) with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-25`), preserving descriptions and IDs.
+- **Replaced assertions (`progressLedger.test.ts`):**
+  - Old assertions: `expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Not run\s*\|/)` and `expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Not run\s*\|/)`.
+  - Replacement: `expect(checklist).toMatch(/\|\s*O83\s*\|[^|]+\|\s*Pass\s*\|/)` and `expect(checklist).toMatch(/\|\s*O84\s*\|[^|]+\|\s*Pass\s*\|/)`.
+  - Reason: Owner confirmed physical-device checks `O83` and `O84` passed on `2026-11-25` (issue `#559`).
+
+### CR-155 verification — test debt, TODO markers, and skipped test audit (P39-F) (2026-11-24)
+
+- Audited codebase for developer debt markers: verified zero `TODO`, `FIXME`, `HACK`, `XXX` comments across all source files in `app/`, `src/`, config files, and tests.
+- Investigated the single skipped test in the Jest suite (`src/domain/__tests__/stressData.test.ts#L93`, `L269-L331`):
+  - Confirmed test is conditionally skipped by default via `process.env.WEALTHWISE_STRESS_BENCHMARK === '1' ? it : it.skip`.
+  - Confirmed reason: benchmark generates 50y, 100y, and dense 126y datasets (20,000+ transactions) taking ~180 seconds, which would unacceptably slow regular test and CI runs.
+  - Assigned disposition: documented architectural exception, preserved as opt-in via environment flag.
+- Verified test suite integrity: confirmed zero weakened assertions across all 115 test suites.
+- Detailed report written to `/tmp/wealthwise-p39-f-test-debt-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-F Done and CR-155 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+
+
+### CR-154 verification — dependency risk and CVE review (P39-E) (2026-11-24)
+
+- Evaluated all 1,124 dependencies (706 production, 395 development, 51 optional, 12 peer) using `npm audit`.
+- Triaged 11 reported advisories (0 critical, 3 high, 8 moderate):
+  - *Production-reachable:* `decode-uri-component` (<= 0.5.0) via `query-string` in `expo-router` has High/Moderate ReDoS advisories (`GHSA-qr28-fpjm-wq7f`, `GHSA-vcc3-ghjq-m6fr`). Mitigated by WealthWise's 100% offline-first architecture; requires upstream Expo SDK upgrade (tracked under owner decision `DEC-P39-DEPS-01`).
+  - *Developer tooling:* `minimatch`, `tar`, `micromatch`, and `braces` advisories affect build/lint tooling only and are not reachable in compiled production bundles.
+- Preserved strict policy: zero `npm audit fix --force` and zero install-script approvals.
+- Detailed report written to `/tmp/wealthwise-p39-e-dependency-risk-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-E Done and CR-154 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-153 verification — silent failures and recovery-state audit (P39-D) (2026-11-24)
+
+- Delivered deep audit of silent failure modes and recovery states across storage, backup import/export, notifications, and SQLite fallback.
+- Audited two-tier SQLite + AsyncStorage storage architecture (`sqliteStateStorage.ts`): identified P2 finding in `src/data/stateStorage.native.ts` where `onSQLiteFailure` is passed as `undefined`, meaning fallback to legacy storage emits only a `console.warn` without a user-visible degradation banner.
+- Verified backup import and export recovery (`backup.ts`, `backupCrypto.ts`): verified clean handling of corrupted JSON, schema mismatches, tampered/invalid AES-256-GCM ciphertexts, and 25MB/35MB size caps; verified `undoImport` snapshot functionality in `createAppStore.ts`.
+- Verified notification scheduling error handling (`reminders.ts`): non-blocking warning logging without state corruption.
+- Verified state reset and unrecoverable error handling: confirmed clean fallback and error boundaries.
+- Detailed report written to `/tmp/wealthwise-p39-d-recovery-audit.md`.
+- Pure audit/documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-D Done and CR-153 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-152 verification — security, network boundary, and debug residue audit (P39-B) (2026-11-24)
+
+- Delivered security, network boundary, and debug residue verification across tracked files, Git history, EAS config, and exported bundles.
+- Verified zero leaked credentials or `.env` files; verified zero `debugger` statements; verified zero source maps in `dist/`.
+- Inspected exported Hermes bytecode in `dist/`: proved dev menu unreachable at runtime, but confirmed static imports of mock/stress fixtures in `createAppStore.ts` bundle fixtures into production binary (P2 finding).
+- Added regression test coverage for the no-network boundary in `src/lib/__tests__/offlineRuntime.test.ts`, explicitly forbidding `EventSource` and `sendBeacon` alongside `fetch`, `XMLHttpRequest`, and `WebSocket`.
+- Detailed report written to `/tmp/wealthwise-p39-b-security-debug-audit.md`.
+- Pure audit/documentation scope with boundary regression test; schema version remains 24; no application behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-B Done and CR-152 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-151 verification — master read-only codebase audit (P39-A) (2026-11-24)
+
+- Delivered read-only master audit covering 12 focus areas: dead code, secrets/config, app lock, notification response routes, deep links, silent failures, performance, dependencies, debug residue, TODO debt, permissions, and first launch.
+- Recorded 12 findings with file/line evidence and P0–P3 severities; zero P0/P1 blockers identified.
+- Detailed report written to `/tmp/wealthwise-p39-a-master-audit.md`.
+- Pure audit and documentation scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P39-A Done and CR-151 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### CR-150 verification — GitHub issue inventory and execution planning (P43-E) (2026-11-24)
+
+- Delivered complete documentation and repository-process inventory and execution planning for P43-E:
+  1. *Inventory & Breakdown:* Verified 209 active dashboard subtasks (173 done, 36 planned) and 145 change requests in `docs/PROGRESS.md`. Mapped 94 CRs to specific subtask parts/revisions and 51 CRs to standalone repository lifecycle activities (documentation, cleanup, QA/release, schema-migration, rules).
+  2. *Deduplication & Issue Volume:* Evaluated three models; confirmed Model A (atomic ledger mapping of 209 subtask issues + 51 standalone CR issues = 260 total issues; 224 closed retrospective, 36 open planned) as the optimal approved strategy preserving full traceability without artificial consolidation.
+  3. *Metadata & Taxonomy:* Designed phase/lifecycle labels (`phase:p01`–`phase:p44`, `lifecycle:*`), type labels (`type:feat`, `type:fix`, `type:docs`, `type:chore`, `type:test`, `type:audit`), status labels (`status:done`, `status:planned`, `status:superseded`, `status:cancelled`), and release milestones (`v1.0.0`, `v1.1.0`, `v1.1.1`, `v1.2.0`, `v1.3.0`, `v1.3.1 (Next release)`, `v1.4.0 (Planned)`).
+  4. *Truthful Timestamps & Body Contract:* Specified issue body format capturing original ledger dates, owning phase, placement rationale, and verified Git commits, PR numbers, and first-parent merge SHAs; standardized retrospective closure comments for completed work; confirmed GitHub server timestamps cannot and will not be backdated.
+  5. *API Rate Limits & Batching:* Mitigated primary (5,000 req/hr) and secondary abuse limits via a 7-stage batch execution schedule with 2–3 second inter-request pacing; recommended notification muting during bulk creation.
+  6. *Governance Boundary:* Zero GitHub issues were created, edited, commented on, or closed during this task; confirmed that issue creation requires a separate, dedicated execution task. Detailed report persisted to `/tmp/wealthwise-p43-e-issue-inventory-plan.md`.
+- Pure documentation and repository-process scope; schema version remains 24; no runtime behavior changed.
+- Updated `src/lib/__tests__/progressLedger.test.ts` to assert P43-E Done and CR-150 ledger entries.
+- Ordered six gates run: Gates 1–3, 5, 6 exit 0; Gate 4 exit 1 on upstream expo-sqlite ~57.0.6 patch advisory (20/21 checks passed).
+
+### P35-C-R6 / CR-190 verification — Settings Profile, remove developer title, move Pending review drafts (2026-11-28)
+
+- **Implementation:** Updated `app/settings.tsx`, `app/transaction-detection.tsx`, `app/(tabs)/transactions.tsx`, `app/_layout.tsx`, `src/lib/routeKinds.ts`, `src/lib/appMenu.ts`, `src/components/useAppMenu.ts`, `CHANGELOG.md` (`[Unreleased]`), and removed `app/profile-form.tsx`.
+- **Physical-device check:** Added `O97` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`appMenu.test.ts`, `useAppMenu.test.tsx`, `FormShell.test.tsx`, `OnboardingForms.test.tsx`, `RouteRenderSmoke.test.tsx`, `TransactionDetectionScreen.test.tsx`, `SettingsScreen.test.tsx`, `TransactionDetectionEntryPoints.test.tsx`, `EditActionOwnership.test.tsx`, `progressLedger.test.ts`):**
+  - Old: Tests expected `'Profile'` in `appMenu` / `useAppMenu` / `profile-form` route, `"Data & developer actions"` title in `app/settings.tsx`, `Pending review drafts` on `app/transaction-detection.tsx`, `EditActionOwnership.test.tsx` did not include `app/settings.tsx` in `approvedIcons`, and `progressLedger.test.ts` `expectedIds` ended at `O96`, `Overall progress` allowed `198/221`, `P35` expected `8/8` / `8`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4 and P35-C-R5`.
+  - Replacement: Tests assert `Profile` removed from `appMenu` / `useAppMenu` / `profile-form`, inline `Profile` editing in `SettingsScreen.test.tsx` (with `app/settings.tsx` added to `EditActionOwnership.test.tsx` `approvedIcons`), absence of `"Data & developer actions"`, `Pending review drafts` on `TransactionsScreen` (`TransactionDetectionEntryPoints.test.tsx`) instead of `TransactionDetectionScreen`, and `progressLedger.test.ts` adds `'O97'`, `199/222`, `9/9` / `9`, `P35-C-R6` status, and `CR-190` test.
+  - Reason: `P35-C-R6` consolidates Profile into Settings, removes the developer section title, and moves Pending review drafts to Transactions (`CR-190`, `#626`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R8 / CR-192 verification — Settings Save/Cancel half-width buttons & UI rules (2026-11-28)
+
+- **Implementation:** Added `profileActionButton: { flex: 1 }` to `Cancel` and `Save` in `app/settings.tsx`; added standing UI action-icon and button-row sizing rules to `AGENTS.md` and `docs/memory/rules.md`; updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O100` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `progressLedger.test.ts` `expectedIds` ended at `O99`, `Overall progress` allowed `201/224`, `P35` expected `10/10` / `10`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6 and P35-C-R7`.
+  - Replacement: `SettingsScreen.test.tsx` asserts `Cancel` and `Save` each have `flex: 1`; `progressLedger.test.ts` adds `'O100'`, `202/225`, `11/11` / `11`, `P35-C-R8` status, and `CR-192` test.
+  - Reason: `P35-C-R8` makes Settings `Save`/`Cancel` equal half-width and records standing UI rules (`CR-192`, `#635`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P35-C-R7 / CR-191 verification — Settings Profile top-right edit icon (2026-11-28)
+
+- **Implementation:** Updated `app/settings.tsx` to replace the `Edit profile` `Button` with a top-right `edit-2` `IconButton` (`label="Edit profile"`) inside the Profile summary card; updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O99` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`SettingsScreen.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `progressLedger.test.ts` `expectedIds` ended at `O98`, `Overall progress` allowed `200/223`, `P35` expected `9/9` / `9`, and `P35-C` expected `Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5 and P35-C-R6`.
+  - Replacement: `SettingsScreen.test.tsx` asserts `"Edit profile"` button text is absent and `accessibilityLabel: 'Edit profile'` uses `icon: 'edit-2'`; `progressLedger.test.ts` adds `'O99'`, `201/224`, `10/10` / `10`, `P35-C-R7` status, and `CR-191` test.
+  - Reason: `P35-C-R7` replaces the Settings `Edit profile` button with a top-right card edit icon (`CR-191`, `#632`).
+- Ordered six gates: all run with actual exit codes recorded.
+
+### P20-AB / CR-190 verification — Transactions header conditional link icon (2026-11-28)
+
+- **Implementation:** Replaced `menuPlacement="leading"` and `menu={[{ label: 'Link missing transactions', ... }]}` in `app/(tabs)/transactions.tsx` with conditional `{ icon: 'link', label: 'Link missing transactions', onPress: () => router.push('/link-missing') }` in `rightActions` when `unlinkedCount > 0` (hidden otherwise); updated `CHANGELOG.md` (`[Unreleased]`).
+- **Physical-device check:** Added `O98` (`Not run`) to `docs/releases/device-test-checklist.md` under `## Next release device checks`.
+- **Replaced assertions (`TransactionsScreen.test.tsx`, `RouteRenderSmoke.test.tsx`, `progressLedger.test.ts`):**
+  - Old: `TransactionsScreen.test.tsx` asserted `Link missing transactions` was present when `unlinkedCount === 0`; `RouteRenderSmoke.test.tsx` asserted Transactions header started with `['More options', 'Filter']`; `progressLedger.test.ts` `expectedIds` ended at `O97`, `Overall progress` allowed `199/222`, and `P20` expected `52/52` / `52`.
+  - Replacement: `TransactionsScreen.test.tsx` asserts `Link missing transactions` is absent when `unlinkedCount === 0` (and opens `/link-missing` when `unlinkedCount > 0`); `RouteRenderSmoke.test.tsx` asserts Transactions header excludes `'More options'` and starts with `['Filter', 'Add transaction']`; `progressLedger.test.ts` adds `'O98'`, `200/223`, `53/53` / `53`, and `P20-AB` test.
+  - Reason: `P20-AB` replaces the Transactions missing-link three-dot menu with a conditional header link icon (`CR-190`, `#629`).
+- Ordered six gates: all run with actual exit codes recorded.

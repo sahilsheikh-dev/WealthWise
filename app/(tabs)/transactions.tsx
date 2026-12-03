@@ -35,7 +35,7 @@ import { availableBalance } from '../../src/domain/cashFlow';
 import { shiftMonth } from '../../src/domain/dates';
 import { findUnlinkedEntries } from '../../src/domain/instruments';
 import { describeSource } from '../../src/domain/links';
-import { pendingItems, pendingTransactionType } from '../../src/domain/pending';
+import { pendingItemsWithMaturities, pendingTransactionType } from '../../src/domain/pending';
 import { filterTransactions, groupByDate, monthSummary, transactionCategoryLabel } from '../../src/domain/transactions';
 import type { PendingTransactionDraft } from '../../src/domain/transactionDetection';
 import type { Transaction } from '../../src/domain/types';
@@ -134,7 +134,10 @@ export default function TransactionsScreen() {
   }), [month, setTxMonth, touchingChips]);
   const summary = useMemo(() => monthSummary(data.transactions, month), [data.transactions, month]);
   const budgetCategories = useMemo(() => customBudgetCategories(data), [data]);
-  const monthPendingItems = useMemo(() => pendingItems(data, month, today), [data, month, today]);
+  const monthPendingItems = useMemo(
+    () => pendingItemsWithMaturities(data, month, today),
+    [data, month, today],
+  );
   const visiblePendingItems = useMemo(() => monthPendingItems.filter((item) => {
     const type = pendingTransactionType(item);
     return (filter === 'all' || type === filter)
@@ -172,15 +175,13 @@ export default function TransactionsScreen() {
         <AppHeader
           title="Transactions"
           rightActions={[
-            ...(unlinkedCount > 0
-              ? [{ icon: 'link' as const, label: 'Link missing transactions', onPress: () => router.push('/link-missing') }]
-              : []),
             {
               icon: 'filter',
               label: 'Filter',
               onPress: () => setFilterPanelOpen((open) => !open),
               expanded: filterPanelOpen,
             },
+            { icon: 'calendar', label: 'Spending heat map', onPress: () => router.push('/spending-heatmap' as Href) },
             { icon: 'plus', label: 'Add transaction', onPress: () => router.push('/transaction-form') },
           ]}
         />
@@ -285,16 +286,6 @@ export default function TransactionsScreen() {
             ))}
           </View>
         ) : null}
-        {unlinkedCount > 0 ? (
-          <Pressable
-            testID="unlinked-entry-notice"
-            accessibilityRole="button"
-            accessibilityLabel={`${unlinkedCount} entries have no transaction. Link missing transactions`}
-            onPress={() => router.push('/link-missing')}
-            style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <AppText>{unlinkedCount} entries have no transaction. <AppText weight="semibold" style={{ color: colors.primary }}>Link</AppText></AppText>
-          </Pressable>
-        ) : null}
         <View testID="transactions-month-row" style={styles.monthRow}>
           <Pressable
             accessibilityRole="button"
@@ -338,7 +329,7 @@ export default function TransactionsScreen() {
                 router.setParams({ month: currentMonth });
               }}
               style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText weight="semibold">Today</AppText>
+              <Feather name="calendar" size={18} color={colors.text2} />
             </Pressable>
           ) : null}
         </View>
@@ -375,12 +366,24 @@ export default function TransactionsScreen() {
           </WarningBanner>
         ) : null}
 
-        <SearchField
-          accessibilityLabel="Search transactions"
-          placeholder="Search note or category"
-          value={query}
-          onChangeText={setQuery}
-        />
+        <View testID="transactions-search-section">
+          <SearchField
+            accessibilityLabel="Search transactions"
+            placeholder="Search note or category"
+            value={query}
+            onChangeText={setQuery}
+          />
+          {unlinkedCount > 0 ? (
+            <Pressable
+              testID="unlinked-entry-notice"
+              accessibilityRole="button"
+              accessibilityLabel="Link missing transactions"
+              onPress={() => router.push('/link-missing')}
+              style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText weight="semibold" style={{ color: colors.primary }}>Link missing transactions</AppText>
+            </Pressable>
+          ) : null}
+        </View>
 
         {visiblePendingItems.length > 0 ? (
           <View testID="pending-items-section" style={styles.pendingSection}>
@@ -405,7 +408,6 @@ export default function TransactionsScreen() {
                         item={item}
                         today={today}
                         compact
-                        actionLabel={pendingTransactionType(item) === 'income' ? 'Received' : 'Paid'}
                       />
                     )}
                   />
@@ -470,7 +472,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 100 },
   monthRow: { minHeight: 48, marginHorizontal: 20, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
-  todayButton: { minWidth: 44, height: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   monthLabel: { fontSize: 14 },
   monthAdjustable: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   monthPickerTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4 },

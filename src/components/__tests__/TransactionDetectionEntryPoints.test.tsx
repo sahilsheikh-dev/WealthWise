@@ -99,6 +99,7 @@ jest.mock('../../domain/pending', () => {
   return {
     ...actual,
     pendingItems: (...args: [unknown, string, string]) => mockPendingItems(...args),
+    pendingItemsWithMaturities: (...args: [unknown, string, string]) => mockPendingItems(...args),
   };
 });
 jest.mock('../../lib/confirm', () => ({
