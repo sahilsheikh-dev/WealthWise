@@ -24,20 +24,6 @@ function loadLedgerWithArchives(): string {
 
 const ledger = loadLedgerWithArchives();
 
-/**
- * Verifies local `/tmp/wealthwise/reports/` artifacts when running outside CI.
- * Reports are untracked per R4, so GitHub Actions runners (`CI=true`) do not
- * have local `/tmp` files checked out.
- */
-function expectLocalTmpReport(reportPath: string, expectedSubstrings: string[]): void {
-  if (process.env.CI === 'true') return;
-  expect(existsSync(reportPath)).toBe(true);
-  const report = readFileSync(reportPath, 'utf8');
-  for (const text of expectedSubstrings) {
-    expect(report).toContain(text);
-  }
-}
-
 describe('permanent progress ledger', () => {
   it('keeps numbered sections aligned with the contents index', () => {
     const sections = [...ledger.matchAll(/^## (\d+)\. (.+)$/gm)].map(
@@ -2253,14 +2239,10 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P43-E — GitHub issue strategy');
     expect(roadmap).toContain('Done; CR-150');
 
-    // Report existence in /tmp/wealthwise/reports/
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p43-e-issue-inventory-plan.md', [
-      '260 issues',
-      'Batch 0',
-      'Zero GitHub issues were created',
-    ]);
-
     expect(openItems).toContain('P43-E GitHub issue inventory and execution planning');
+    expect(openItems).toContain('yielding 260 discrete issues (209 subtasks + 51 standalone lifecycle CRs');
+    expect(openItems).toContain('no GitHub issues created, edited, commented on, or closed');
+    expect(openItems).toContain('Defined 7 sequential batches of 35–40 issues');
     expect(status).toContain('CR-150');
     expect(status).toContain('P43-E');
   });
@@ -2286,12 +2268,9 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-A — Read-only audit');
     expect(roadmap).toContain('Done; CR-151');
 
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-a-master-audit.md', [
-      'P0 (Critical / Blocker)',
-      'P39-A',
-    ]);
-
     expect(openItems).toContain('P39-A Master read-only codebase audit');
+    expect(openItems).toContain('Recorded 12 findings with file/line evidence across P0–P3 severities');
+    expect(openItems).toContain('Confirmed zero P0 (critical) and zero P1 (high) blockers');
     expect(status).toContain('CR-151');
     expect(status).toContain('P39-A');
   });
@@ -2317,9 +2296,8 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-H — Group findings into the smallest');
     expect(roadmap).toContain('Done; CR-157');
 
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-h-remediation-plan.md', ['P39-H']);
-
     expect(openItems).toContain('P39-H Release audit remediation plan');
+    expect(openItems).toContain('Synthesized all findings from P39-A through P39-G into three prioritized independent remediation batches');
     expect(status).toContain('CR-157');
     expect(status).toContain('P39-H');
   });
@@ -2345,9 +2323,8 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-G — Walk through onboarding');
     expect(roadmap).toContain('Done; CR-156');
 
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-g-clean-install-walkthrough.md', ['P39-G']);
-
     expect(openItems).toContain('P39-G Clean-install and first-launch walkthrough');
+    expect(openItems).toContain('Completed clean-install walkthrough across onboarding, reminders, app lock, and transaction creation');
     expect(status).toContain('CR-156');
     expect(status).toContain('P39-G');
   });
@@ -2373,9 +2350,9 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-F — Inventory TODO/FIXME markers');
     expect(roadmap).toContain('Done; CR-155');
 
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-f-test-debt-audit.md', ['P39-F']);
-
     expect(openItems).toContain('P39-F Debt, TODO/FIXME markers, and skipped test audit');
+    expect(openItems).toContain('Completed audit of debt markers, skipped tests, and benchmark performance');
+    expect(openItems).toContain('Verified zero inline `TODO`, `FIXME`, `HACK`, or `XXX` markers exist in the codebase');
     expect(status).toContain('CR-155');
     expect(status).toContain('P39-F');
   });
@@ -2401,9 +2378,9 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-E — Triage current');
     expect(roadmap).toContain('Done; CR-154');
 
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-e-dependency-risk-audit.md', ['P39-E']);
-
     expect(openItems).toContain('P39-E Dependency risk triage and CVE review');
+    expect(openItems).toContain('Completed dependency risk review across 1,124 dependencies');
+    expect(openItems).toContain('0 critical, 3 high, 8 moderate');
     expect(openItems).toContain('DEC-P39-DEPS-01');
     expect(status).toContain('CR-154');
     expect(status).toContain('P39-E');
@@ -2430,9 +2407,9 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-D — Extend P30');
     expect(roadmap).toContain('Done; CR-153');
 
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-d-recovery-audit.md', ['P39-D']);
-
     expect(openItems).toContain('P39-D Silent failures and recovery-state audit');
+    expect(openItems).toContain('Completed report-first audit extending P30 across storage, backup import/export, notification scheduling, and SQLite fallback visibility');
+    expect(openItems).toContain('Identified P2 finding that SQLite read/write-verification failure falls back to legacy AsyncStorage silently in `src/data/stateStorage.native.ts`');
     expect(status).toContain('CR-153');
     expect(status).toContain('P39-D');
   });
@@ -2458,12 +2435,9 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P39-B — Verify secrets');
     expect(roadmap).toContain('Done; CR-152');
 
-    expectLocalTmpReport('/tmp/wealthwise/reports/wealthwise-p39-b-security-debug-audit.md', [
-      'offlineRuntime.test.ts',
-      'P39-B',
-    ]);
-
     expect(openItems).toContain('P39-B Security, network boundary, and debug residue audit');
+    expect(openItems).toContain('Completed security, network boundary, and debug residue verification');
+    expect(openItems).toContain('offlineRuntime.test.ts');
     expect(status).toContain('CR-152');
     expect(status).toContain('P39-B');
   });
