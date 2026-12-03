@@ -2,6 +2,13 @@
 
 # Open items
 
+## P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Not run)
+
+- Reject empty, amount-less, ambiguous, balance-only, OTP, promotional, pending, failed, declined, reversed, and other non-transaction alerts; create drafts only for clear completed debits or credits with positive amounts.
+- Keep persisted drafts live in Transactions above due payments. `Save` opens the editable prefilled transaction form; only explicit form submission creates a transaction. Discard requires an accessible delete icon and confirmation.
+- Preserve opt-in, local-only privacy, LockGate, allowlist, deduplication, expiry, schema v24, and backup compatibility. Issue #750 is assigned; task branch is `task/P35-C-R10-transaction-draft-review`.
+- Commits `d0e28b2`/`d7a5dc2`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. Local Gates 1–6 pass (Gate 1: 130 suites, 1,694 passed, 1 skipped; Gate 3: 33 warnings; Gate 4: 20/20); CI run 47119460822 passed Gates 1–4 and GitGuardian. O115 remains `Not run` using the confirmed device metadata; owner post-fix device retest is pending. No device check was performed by the agent.
+
 ## CR-217 final workspace on develop (Complete in develop; #731 closed)
 - Added the rule that after all approved work is promoted to `develop` and CM-2 completes, the primary workspace finishes on clean, up-to-date `develop`, without switching dirty or owner-controlled worktrees. PRs #732–#741 are merged; CR-218 PR #745 later promoted the final records to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`. The snapshot and live API verify the merge; CM-2 completed before the P20 revision work resumed.
 
