@@ -8,6 +8,9 @@
 | `efcaa70` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20-A-R4-R1): record task integration evidence |
 | `6611926` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20): record investment fix integration evidence |
 | `e4c807b` | P20-A-R4-R1 | P20 | Yes (documentation) | Merge pull request #749 from sahilsheikh-dev/phase/20-budget |
+| `d0e28b2` | P35-C-R10 | P35 | No | fix(P35-C-R10): filter invalid transaction drafts |
+| `d7a5dc2` | P35-C-R10 | P35 | Yes (documentation) | docs(P35-C-R10): record gate and commit evidence |
+| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
 | `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
 | `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
 | `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |

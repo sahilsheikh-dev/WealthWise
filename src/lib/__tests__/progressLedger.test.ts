@@ -3219,9 +3219,11 @@ describe('permanent progress ledger', () => {
 
     expect(p35cr10).toContain('| In progress |');
     expect(p35cr10).toContain('| #750 |');
+    expect(p35cr10).toContain('task PR #751 merged to phase');
     expect(openItems).toContain('task/P35-C-R10-transaction-draft-review');
     expect(p35cr10).toMatch(/Placement:\s+rule 2/);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-219 |'))).toHaveLength(1);
+    expect(entityHistoryMap).toContain('| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751');
     expect(roadmap).toContain('P35-C-R10 — In progress (`#750`');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` |');
     expect(o115).toContain('| Not run |');
