@@ -37,6 +37,7 @@ const budgetFrequencyLabels = {
   quarterly: 'Quarterly',
   'half-yearly': 'Half-yearly',
   yearly: 'Yearly',
+  custom: 'Custom interval',
 } as const;
 
 function isMonthKey(value: string): boolean {
@@ -696,8 +697,8 @@ export default function BudgetScreen() {
                                   <View style={styles.rowTitleContainer}>
                                     <AppText style={[typography.meta, styles.rowTitle]}>
                                       {item.title}
-                                      {item.frequency && !item.nextDueMonth
-                                        ? ` · ${budgetFrequencyLabels[item.frequency]}`
+                                      {item.frequency && (item.frequency === 'custom' || !item.nextDueMonth)
+                                        ? ` · ${item.recurrenceLabel ?? budgetFrequencyLabels[item.frequency]}`
                                         : ''}
                                     </AppText>
                                     {item.nextDueMonth ? (

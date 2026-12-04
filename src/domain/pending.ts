@@ -1,12 +1,13 @@
 import {
   budgetLineActual,
   customBudgetCategories,
+  budgetItemDueDates,
   effectiveMonthBudget,
   isIncomeDueInMonth,
   plannedIncomeOf,
   plannedForMonth,
 } from './budget';
-import { monthEndDate } from './cashFlow';
+import { monthEndDate, normalizeMoney } from './cashFlow';
 import { monthKey } from './dates';
 import { investCategoryFor } from './links';
 import { isInsuranceBudgetCategory, policyPremiumCategory } from './policyCategories';
@@ -250,34 +251,49 @@ function pendingItemsWithCache(
       if (!linkedManualHolding
         && (instrumentCategories.has(category) || representedCategories.has(category))) continue;
       const plannedValue = plannedForMonth(
-        virtual ? item : { ...item, frequency: 'monthly' },
+        item.frequency === 'custom' || virtual ? item : { ...item, frequency: 'monthly' },
         month,
       );
       const planned = item.mode === 'amount'
         ? plannedValue
         : Math.round(plannedValue * plannedIncomeOf(budget, month) / 100);
-      const remaining = Math.max(0, planned - budgetLineActual(data, month, category, {
+      const actual = budgetLineActual(data, month, category, {
         excludePolicyPayments: true,
         customCategories: cache.customCategories ??= customBudgetCategories(data),
-      }));
-      if (remaining === 0) continue;
-      const dueDate = dueDateForLine(month, item.dueDay);
-      items.push({
-        id: `budget:${month}:${item.id}`,
-        kind: 'budget',
-        title: category,
-        category,
-        amount: remaining,
-        ...(dueDate === undefined ? {} : { dueDate }),
-        status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
-        source: {
+      });
+      const dueDates = item.frequency === 'custom'
+        ? budgetItemDueDates(item, month)
+        : [dueDateForLine(month, item.dueDay)];
+      const occurrenceCount = dueDates.length;
+      const regularAmount = occurrenceCount > 0
+        ? normalizeMoney(planned / occurrenceCount)
+        : 0;
+      let actualRemaining = actual;
+      dueDates.forEach((dueDate, index) => {
+        const occurrencePlanned = index === occurrenceCount - 1
+          ? normalizeMoney(planned - regularAmount * index)
+          : regularAmount;
+        const appliedActual = Math.min(actualRemaining, occurrencePlanned);
+        actualRemaining = normalizeMoney(actualRemaining - appliedActual);
+        const remaining = normalizeMoney(Math.max(0, occurrencePlanned - appliedActual));
+        if (remaining === 0) return;
+        items.push({
+          id: `budget:${month}:${item.id}${dueDate === undefined ? '' : `:${dueDate}`}`,
           kind: 'budget',
+          title: category,
           category,
-          type,
-          month,
-          ...(holdingId === undefined ? {} : { holdingId }),
-        },
-        actionable: true,
+          amount: remaining,
+          ...(dueDate === undefined ? {} : { dueDate }),
+          status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
+          source: {
+            kind: 'budget',
+            category,
+            type,
+            month,
+            ...(holdingId === undefined ? {} : { holdingId }),
+          },
+          actionable: true,
+        });
       });
     }
   }

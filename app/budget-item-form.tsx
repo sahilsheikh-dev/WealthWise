@@ -32,9 +32,11 @@ const budgetItemFormSchema = z.object({
   name: z.string().trim().min(1, 'Enter an item name.').max(30, 'Keep the name under 30 characters.'),
   mode: z.enum(['amount', 'percent']),
   value: z.string().trim(),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']),
+  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
   firstDueMonth: z.string(),
   day: z.string(),
+  intervalUnit: z.enum(['days', 'weeks', 'months', 'years']),
+  intervalCount: z.string(),
   scope: z.enum(['month', 'following']),
   holdingId: z.string(),
 }).superRefine((values, context) => {
@@ -57,6 +59,19 @@ const budgetItemFormSchema = z.object({
   }
   if (values.mode === 'percent' && values.frequency !== 'monthly') {
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
+  }
+  if (values.frequency === 'custom') {
+    if (!/^\d+$/.test(values.intervalCount)
+      || Number(values.intervalCount) < 1 || Number(values.intervalCount) > 9999) {
+      context.addIssue({
+        code: 'custom',
+        path: ['intervalCount'],
+        message: 'Enter an interval count from 1 to 9,999.',
+      });
+    }
+    if (values.day === '') {
+      context.addIssue({ code: 'custom', path: ['day'], message: 'Choose a due day for custom recurrence.' });
+    }
   }
 });
 
@@ -111,6 +126,8 @@ export default function BudgetItemFormScreen() {
       frequency: item?.frequency ?? 'monthly',
       firstDueMonth: item?.firstDueMonth ?? month,
       day: item?.dueDay === undefined ? '' : String(item.dueDay),
+      intervalUnit: item?.customInterval?.unit ?? 'months',
+      intervalCount: item?.customInterval ? String(item.customInterval.count) : '1',
       scope: requestedScope === 'month' ? 'month' : 'following',
       holdingId: item?.holdingId ?? '',
     },
@@ -176,6 +193,9 @@ export default function BudgetItemFormScreen() {
     const resolvedMode = linkedPlan ? 'amount' : values.mode;
     const resolvedValue = linkedPlan ? linkedPlan.amount : Number(values.value);
     const resolvedFrequency = linkedPlan ? 'monthly' : values.frequency;
+    const resolvedCustomInterval = values.frequency === 'custom'
+      ? { unit: values.intervalUnit, count: Number(values.intervalCount) }
+      : null;
     const resolvedFirstDueMonth = linkedPlan ? linkedPlan.trackFrom.slice(0, 7) : values.firstDueMonth;
     const resolvedDueDay = linkedPlan
       ? Number(linkedPlan.trackFrom.slice(8, 10))
@@ -188,6 +208,7 @@ export default function BudgetItemFormScreen() {
         dueDay: resolvedDueDay,
         frequency: resolvedFrequency,
         firstDueMonth: resolvedFirstDueMonth,
+        customInterval: linkedPlan ? null : resolvedCustomInterval,
         holdingId: values.holdingId || null,
       }, selectedScope, today);
     } else {
@@ -198,6 +219,7 @@ export default function BudgetItemFormScreen() {
         value: resolvedValue,
         frequency: resolvedFrequency,
         firstDueMonth: resolvedFirstDueMonth,
+        ...(resolvedCustomInterval === null ? {} : { customInterval: resolvedCustomInterval }),
         ...(values.holdingId ? { holdingId: values.holdingId } : {}),
         ...(resolvedDueDay === null ? {} : { dueDay: resolvedDueDay }),
       }, selectedScope, today);
@@ -340,22 +362,63 @@ export default function BudgetItemFormScreen() {
         control={control}
         name="frequency"
         render={({ field }) => (
-          <Dropdown
-            label="Frequency"
-            accessibilityLabel="Budget item frequency"
-            value={field.value}
-            options={[
-              { value: 'monthly', title: 'Monthly' },
-              ...(mode === 'percent' ? [] : [
-                { value: 'quarterly', title: 'Quarterly' },
-                { value: 'half-yearly', title: 'Half-yearly' },
-                { value: 'yearly', title: 'Yearly' },
-                { value: 'once', title: 'Once only' },
-              ]),
-            ]}
-            onChange={field.onChange}
-            error={errors.frequency?.message}
-          />
+          <>
+            <Dropdown
+              label="Frequency"
+              accessibilityLabel="Budget item frequency"
+              value={field.value}
+              options={[
+                { value: 'monthly', title: 'Monthly' },
+                ...(mode === 'percent' ? [] : [
+                  { value: 'quarterly', title: 'Quarterly' },
+                  { value: 'half-yearly', title: 'Half-yearly' },
+                  { value: 'yearly', title: 'Yearly' },
+                  { value: 'once', title: 'Once only' },
+                  { value: 'custom', title: 'Custom interval' },
+                ]),
+              ]}
+              onChange={field.onChange}
+              error={errors.frequency?.message}
+            />
+            {frequency === 'custom' ? (
+              <>
+                <Controller
+                  control={control}
+                  name="intervalCount"
+                  render={({ field }) => (
+                    <FieldTitle title="Repeat every">
+                      <IntegerField
+                        label="Repeat interval"
+                        accessibilityLabel="Budget recurrence interval"
+                        value={field.value}
+                        onChangeText={field.onChange}
+                        onBlur={field.onBlur}
+                        error={errors.intervalCount?.message}
+                      />
+                    </FieldTitle>
+                  )}
+                />
+                <Controller
+                  control={control}
+                  name="intervalUnit"
+                  render={({ field }) => (
+                    <Dropdown
+                      label="Interval unit"
+                      accessibilityLabel="Budget recurrence unit"
+                      value={field.value}
+                      options={[
+                        { value: 'days', title: 'Days' },
+                        { value: 'weeks', title: 'Weeks' },
+                        { value: 'months', title: 'Months' },
+                        { value: 'years', title: 'Years' },
+                      ]}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </>
+            ) : null}
+          </>
         )}
       />
       <Controller

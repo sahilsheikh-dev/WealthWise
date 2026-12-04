@@ -17,7 +17,7 @@ import {
   type Transaction,
 } from './types';
 
-export const SCHEMA_VERSION = 24;
+export const SCHEMA_VERSION = 25;
 
 export function makeStopRecurringFormSchema(
   today: ISODate,
@@ -277,15 +277,20 @@ export const BUDGET_CATEGORIES = [
   'Other',
   ...investmentBudgetCategories,
 ] as const;
-const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']).optional();
+const budgetIncomeFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']).optional();
+const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
 const budgetFirstDueMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional();
+const budgetRecurrenceIntervalSchema = z.strictObject({
+  unit: z.enum(['days', 'weeks', 'months', 'years']),
+  count: z.number().int().min(1).max(9999),
+});
 const budgetIncomeSchema = z.object({
   id: idSchema,
   name: z.string().min(1).max(40),
   category: z.string().trim().min(1).max(60),
   amount: moneySchema.positive().max(1_000_000_000),
   day: z.number().int().min(1).max(31).optional(),
-  frequency: budgetItemFrequencySchema,
+  frequency: budgetIncomeFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
 }).superRefine((item, context) => {
   if ((item.frequency ?? 'monthly') !== 'monthly' && item.firstDueMonth === undefined) {
@@ -303,16 +308,40 @@ const budgetDueDaySchema = z.number().int().min(1).max(31).optional();
 const budgetItemSchedulingFields = {
   frequency: budgetItemFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
+  snapshotPlanned: moneySchema.min(0).max(1_000_000_000).optional(),
 };
 function validateBudgetItemScheduling(
-  item: { mode: 'amount' | 'percent'; frequency?: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once'; firstDueMonth?: string },
+  item: {
+    mode: 'amount' | 'percent';
+    frequency?: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
+    firstDueMonth?: string;
+    dueDay?: number;
+    customInterval?: { unit: 'days' | 'weeks' | 'months' | 'years'; count: number };
+    snapshotPlanned?: number;
+  },
   context: z.RefinementCtx,
 ): void {
-  if ((item.frequency ?? 'monthly') !== 'monthly' && item.firstDueMonth === undefined) {
+  const frequency = item.frequency ?? 'monthly';
+  if (frequency !== 'monthly' && item.firstDueMonth === undefined) {
     context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Choose the first due month.' });
   }
-  if (item.mode === 'percent' && (item.frequency ?? 'monthly') !== 'monthly') {
+  if (item.mode === 'percent' && frequency !== 'monthly') {
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
+  }
+  if (frequency === 'custom') {
+    if (item.dueDay === undefined) {
+      context.addIssue({ code: 'custom', path: ['dueDay'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined || item.snapshotPlanned !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['customInterval'],
+      message: 'Custom interval details are only valid for custom Budget items.',
+    });
   }
 }
 const budgetSectionSchema = z.strictObject({
@@ -368,6 +397,9 @@ const budgetPlanSchema = z.object({
   const itemNames = new Set<string>();
   const itemCounts = new Map<string, number>();
   plan.items.forEach((item, index) => {
+    if (item.snapshotPlanned !== undefined) {
+      context.addIssue({ code: 'custom', path: ['items', index, 'snapshotPlanned'], message: 'Plan items cannot contain a frozen month total.' });
+    }
     const section = plan.sections.find((row) => row.id === item.sectionId);
     const isInsuranceSection = section?.system === 'insurance';
     if (!sectionIds.has(item.sectionId)) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'Choose an existing section' });
