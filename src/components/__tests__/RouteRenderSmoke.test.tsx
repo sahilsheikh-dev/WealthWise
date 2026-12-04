@@ -1599,7 +1599,7 @@ describe('route render smoke audit', () => {
       });
       expect(actions.addBudgetItem).toHaveBeenCalledWith(month, {
         sectionId: 'pets', name: 'Pet sitting', mode: 'amount', value: 500, frequency: 'monthly',
-        firstDueMonth: month,
+        firstDueMonth: month, carryForward: false,
       }, 'month', todayISO());
       const itemSaveToast = useUIStore.getState().actionToast;
       expect(itemSaveToast?.actionLabel).toBe('Undo');
@@ -1668,6 +1668,7 @@ describe('route render smoke audit', () => {
         value: 700,
         frequency: 'quarterly',
         firstDueMonth: shiftMonth(month, 3),
+        carryForward: false,
       }, 'following', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -1690,7 +1691,7 @@ describe('route render smoke audit', () => {
       expect(actions.editBudgetStructureItem).toHaveBeenCalledWith(month, 'pet-care', {
         name: 'Pet boarding', mode: 'amount', value: 300, dueDay: 12,
         frequency: 'monthly', firstDueMonth: month, holdingId: null,
-        customInterval: null,
+        customInterval: null, carryForward: false,
       }, 'month', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;

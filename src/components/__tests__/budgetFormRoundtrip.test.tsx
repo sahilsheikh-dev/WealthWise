@@ -368,6 +368,32 @@ describe('Budget form persisted store roundtrip', () => {
     act(() => form.unmount());
   });
 
+  it('exposes an accessible carry-forward opt-in and persists it through store rehydration', async () => {
+    const form = renderScreen(React.createElement(BudgetItemFormScreen));
+    const toggle = form.root.findByProps({ accessibilityLabel: 'Carry unspent amount forward' });
+    expect(toggle.props.value).toBe(false);
+
+    await act(async () => {
+      mockStore?.getState().actions.editBudgetStructureItem(
+        month,
+        itemId,
+        { carryForward: true },
+        'following',
+        today,
+      );
+      await flushPersistence();
+    });
+
+    expect(storage.writes).toBe(1);
+    expect(mockStore?.getState().data.budgetPlan?.items[0]?.carryForward).toBe(true);
+    expect(mockStore?.getState().data.monthBudgets?.[0]?.items[0]?.carryForward).toBe(true);
+    const reloaded = makeStore();
+    await waitForHydration(reloaded);
+    expect(reloaded.getState().data.budgetPlan?.items[0]?.carryForward).toBe(true);
+    expect(reloaded.getState().data.monthBudgets?.[0]?.items[0]?.carryForward).toBe(true);
+    act(() => form.unmount());
+  });
+
   it.each(['name', 'due day', 'frequency', 'start month'])(
     'round-trips a %s edit through the real form in following scope',
     async (field) => {

@@ -1,8 +1,10 @@
 import {
   budgetLineActual,
+  budgetCarryForward,
   customBudgetCategories,
   budgetItemDueDates,
   effectiveMonthBudget,
+  isItemDueInMonth,
   isIncomeDueInMonth,
   plannedIncomeOf,
   plannedForMonth,
@@ -33,6 +35,7 @@ export type PendingItem = {
   category: string;
   amount: number;
   dueDate?: ISODate;
+  carryForwardAmount?: number;
   status: PendingStatus;
   source: PendingSource;
   actionable: boolean;
@@ -257,14 +260,35 @@ function pendingItemsWithCache(
       const planned = item.mode === 'amount'
         ? plannedValue
         : Math.round(plannedValue * plannedIncomeOf(budget, month) / 100);
-      const actual = budgetLineActual(data, month, category, {
+      const carry = item.carryForward === true
+        ? budgetCarryForward(data, item.id, month)
+        : undefined;
+      const carriedForward = carry?.carriedForward ?? 0;
+      const actual = carry?.actual ?? budgetLineActual(data, month, category, {
         excludePolicyPayments: true,
         customCategories: cache.customCategories ??= customBudgetCategories(data),
       });
       const dueDates = item.frequency === 'custom'
         ? budgetItemDueDates(item, month)
-        : [dueDateForLine(month, item.dueDay)];
+        : isItemDueInMonth(item, month) ? [dueDateForLine(month, item.dueDay)] : [];
       const occurrenceCount = dueDates.length;
+      if (occurrenceCount === 0) {
+        const remaining = carry?.remaining ?? 0;
+        if (remaining > 0) {
+          items.push({
+            id: `budget:${month}:${item.id}`,
+            kind: 'budget',
+            title: category,
+            category,
+            amount: remaining,
+            ...(carriedForward > 0 ? { carryForwardAmount: carriedForward } : {}),
+            status: 'planned',
+            source: { kind: 'budget', category, type, month, ...(holdingId === undefined ? {} : { holdingId }) },
+            actionable: true,
+          });
+        }
+        continue;
+      }
       const regularAmount = occurrenceCount > 0
         ? normalizeMoney(planned / occurrenceCount)
         : 0;
@@ -273,9 +297,12 @@ function pendingItemsWithCache(
         const occurrencePlanned = index === occurrenceCount - 1
           ? normalizeMoney(planned - regularAmount * index)
           : regularAmount;
-        const appliedActual = Math.min(actualRemaining, occurrencePlanned);
+        const occurrenceAvailable = normalizeMoney(
+          occurrencePlanned + (index === 0 ? carriedForward : 0),
+        );
+        const appliedActual = Math.min(actualRemaining, occurrenceAvailable);
         actualRemaining = normalizeMoney(actualRemaining - appliedActual);
-        const remaining = normalizeMoney(Math.max(0, occurrencePlanned - appliedActual));
+        const remaining = normalizeMoney(Math.max(0, occurrenceAvailable - appliedActual));
         if (remaining === 0) return;
         items.push({
           id: `budget:${month}:${item.id}${dueDate === undefined ? '' : `:${dueDate}`}`,
@@ -283,6 +310,7 @@ function pendingItemsWithCache(
           title: category,
           category,
           amount: remaining,
+          ...(index === 0 && carriedForward > 0 ? { carryForwardAmount: carriedForward } : {}),
           ...(dueDate === undefined ? {} : { dueDate }),
           status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
           source: {
