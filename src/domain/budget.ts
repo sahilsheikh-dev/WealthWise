@@ -638,6 +638,134 @@ export function effectiveMonthBudget(
   };
 }
 
+export type BudgetCarryForward = {
+  base: number;
+  carriedForward: number;
+  available: number;
+  actual: number;
+  remaining: number;
+};
+
+type CarryForwardMonthItem = {
+  item: BudgetItem;
+  sections: BudgetSection[];
+  incomes: BudgetIncomeItem[];
+  frozen: boolean;
+};
+
+function carryForwardMonthItem(
+  data: AppData,
+  itemId: string,
+  month: string,
+): CarryForwardMonthItem | null {
+  const snapshot = monthRows(data).find((row) => row.month === month);
+  if (snapshot) {
+    const item = snapshot.items.find((candidate) => candidate.id === itemId);
+    return item
+      ? { item, sections: snapshot.sections, incomes: snapshot.incomes, frozen: true }
+      : null;
+  }
+  const plan = data.budgetPlan;
+  if (!plan?.repeatMonthly || !plan.repeatFrom || month < plan.repeatFrom) return null;
+  const item = plan.items.find((candidate) => candidate.id === itemId);
+  if (!item) return null;
+  if (plan.incomes.length === 0 && plan.items.some((candidate) => candidate.mode === 'percent')) {
+    return null;
+  }
+  return { item, sections: plan.sections, incomes: plan.incomes, frozen: false };
+}
+
+function carryForwardEligible(config: CarryForwardMonthItem): boolean {
+  const section = config.sections.find((row) => row.id === config.item.sectionId);
+  return config.item.carryForward === true
+    && config.item.frequency !== 'once'
+    && section?.type === 'spend'
+    && section.system === undefined
+    && !isInsuranceBudgetCategory(config.item.name);
+}
+
+function carryForwardBase(config: CarryForwardMonthItem, month: string): number {
+  const line = resolveBudgetPlan({
+    incomes: config.incomes,
+    sections: config.sections,
+    items: [config.item],
+  }, month, undefined, config.frozen)[0];
+  return normalizeMoney(line?.planned ?? 0);
+}
+
+function zeroCarryForward(): BudgetCarryForward {
+  return { base: 0, carriedForward: 0, available: 0, actual: 0, remaining: 0 };
+}
+
+export function budgetCarryForward(
+  data: AppData,
+  itemId: string,
+  monthInput: string,
+): BudgetCarryForward {
+  const month = monthOf(monthInput);
+  const target = carryForwardMonthItem(data, itemId, month);
+  if (!target) return zeroCarryForward();
+
+  const targetBase = carryForwardBase(target, month);
+  const targetActual = budgetLineActual(data, month, target.item.name);
+  if (!carryForwardEligible(target)) {
+    return {
+      base: targetBase,
+      carriedForward: 0,
+      available: targetBase,
+      actual: targetActual,
+      remaining: normalizeMoney(Math.max(0, targetBase - targetActual)),
+    };
+  }
+
+  const historyMonths = [
+    ...(data.monthBudgets ?? [])
+      .filter((snapshot) => snapshot.items.some((item) => item.id === itemId))
+      .map((snapshot) => snapshot.month),
+    ...(data.budgetPlan?.repeatMonthly
+      && data.budgetPlan.repeatFrom
+      && data.budgetPlan.items.some((item) => item.id === itemId)
+      ? [data.budgetPlan.repeatFrom]
+      : []),
+    ...(target.item.firstDueMonth ? [target.item.firstDueMonth] : []),
+  ].filter((candidate) => candidate <= month);
+  const start = historyMonths.sort()[0] ?? month;
+  const customCategories = customBudgetCategories(data);
+  let carried = 0;
+  let active = false;
+  let previousItem: BudgetItem | undefined;
+
+  for (let ordinal = monthOrdinal(start); ordinal <= monthOrdinal(month); ordinal += 1) {
+    const currentMonth = monthFromOrdinal(ordinal);
+    const config = carryForwardMonthItem(data, itemId, currentMonth);
+    if (config) {
+      previousItem = config.item;
+      if (!carryForwardEligible(config)) {
+        active = false;
+        carried = 0;
+        continue;
+      }
+      active = true;
+    } else if (!active || !previousItem) {
+      continue;
+    }
+
+    const base = config ? carryForwardBase(config, currentMonth) : 0;
+    const category = config?.item.name ?? previousItem?.name;
+    if (!category) continue;
+    const carriedForward = carried;
+    const available = normalizeMoney(carriedForward + base);
+    const actual = budgetLineActual(data, currentMonth, category, { customCategories });
+    const remaining = normalizeMoney(Math.max(0, available - actual));
+    carried = remaining;
+    if (currentMonth === month) {
+      return { base, carriedForward, available, actual, remaining };
+    }
+  }
+
+  return zeroCarryForward();
+}
+
 export type BudgetItemSource =
   | { kind: 'line'; category: string }
   | { kind: 'income'; incomeId: string; category: string };
@@ -678,6 +806,7 @@ function updateBudgetItemInMonth(
       frequency: existing?.frequency ?? 'monthly',
       ...(existing?.firstDueMonth === undefined ? {} : { firstDueMonth: existing.firstDueMonth }),
       ...(existing?.customInterval === undefined ? {} : { customInterval: existing.customInterval }),
+      ...(existing?.carryForward === undefined ? {} : { carryForward: existing.carryForward }),
       ...(existing?.holdingId === undefined ? {} : { holdingId: existing.holdingId }),
       ...(values.dueDay === undefined
         ? existing?.dueDay === undefined ? {} : { dueDay: existing.dueDay }
@@ -745,6 +874,7 @@ function updateBudgetItemInPlan(
       frequency: existing?.frequency ?? 'monthly',
       ...(existing?.firstDueMonth === undefined ? {} : { firstDueMonth: existing.firstDueMonth }),
       ...(existing?.customInterval === undefined ? {} : { customInterval: existing.customInterval }),
+      ...(existing?.carryForward === undefined ? {} : { carryForward: existing.carryForward }),
       ...(existing?.holdingId === undefined ? {} : { holdingId: existing.holdingId }),
       ...(values.dueDay === undefined
         ? existing?.dueDay === undefined ? {} : { dueDay: existing.dueDay }
@@ -849,6 +979,7 @@ export type BudgetMutationErrorCode =
   | 'section-limit'
   | 'invalid-item'
   | 'invalid-frequency'
+  | 'invalid-carry-forward'
   | 'percent-only-monthly'
   | 'invalid-holding-link'
   | 'holding-link-duplicate';
@@ -872,8 +1003,27 @@ export type BudgetItemPatch = {
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string | null;
   customInterval?: BudgetRecurrenceInterval | null;
+  carryForward?: boolean;
   holdingId?: string | null;
 };
+
+function validateCarryForward(
+  enabled: boolean,
+  name: string,
+  frequency: BudgetItemFrequency,
+  section: BudgetSection | undefined,
+): void {
+  if (!enabled) return;
+  if (frequency === 'once'
+    || section?.type !== 'spend'
+    || section.system !== undefined
+    || isInsuranceBudgetCategory(name)) {
+    throw new BudgetMutationError(
+      'invalid-carry-forward',
+      'Carry-forward is only available for recurring expense items.',
+    );
+  }
+}
 
 function validateItemFrequency(
   mode: BudgetItem['mode'],
@@ -1335,10 +1485,21 @@ export function addItem(
     if (items.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
       throw new BudgetMutationError('duplicate-name', 'Budget item names must be unique.');
     }
+    const carryForward = input.carryForward ?? false;
+    validateCarryForward(
+      carryForward,
+      name,
+      schedule.frequency,
+      sections.find((section) => section.id === input.sectionId),
+    );
     const { snapshotPlanned: _snapshotPlanned, ...item } = { ...input, ...schedule, name, value };
     const nextItem: BudgetItem = isSnapshot && schedule.frequency === 'custom'
-      ? { ...item, snapshotPlanned: plannedForMonth(item, month) }
-      : item;
+      ? {
+        ...item,
+        ...(carryForward ? { carryForward: true } : {}),
+        snapshotPlanned: plannedForMonth(item, month),
+      }
+      : { ...item, ...(carryForward ? { carryForward: true } : {}) };
     return { sections, items: [...items, nextItem] };
   });
 }
@@ -1381,6 +1542,9 @@ export function editItem(
       nextCustomInterval,
     );
     const section = sections.find((row) => row.id === target.sectionId);
+    const nextCarryForward = input.patch.carryForward ?? target.carryForward ?? false;
+    const carryForwardIsSet = input.patch.carryForward !== undefined || target.carryForward !== undefined;
+    validateCarryForward(nextCarryForward, nextName, schedule.frequency, section);
     const nextHoldingId = input.patch.holdingId === null
       ? undefined
       : input.patch.holdingId ?? target.holdingId;
@@ -1423,6 +1587,7 @@ export function editItem(
           dueDay: _dueDay,
           holdingId: _holdingId,
           customInterval: _customInterval,
+          carryForward: _carryForward,
           snapshotPlanned: _snapshotPlanned,
           ...withoutOptionalFields
         } = item;
@@ -1435,6 +1600,7 @@ export function editItem(
             ? item.dueDay === undefined ? {} : { dueDay: item.dueDay }
             : input.patch.dueDay === null ? {} : { dueDay: input.patch.dueDay }),
           ...schedule,
+          ...(carryForwardIsSet ? { carryForward: nextCarryForward } : {}),
           ...(input.patch.holdingId === undefined
             ? item.holdingId === undefined ? {} : { holdingId: item.holdingId }
             : input.patch.holdingId === null ? {} : nextHoldingId ? { holdingId: nextHoldingId } : {}),
@@ -1598,6 +1764,7 @@ export function customizeMonthBudget(
         frequency: existing?.frequency ?? 'monthly',
         ...(existing?.firstDueMonth === undefined ? {} : { firstDueMonth: existing.firstDueMonth }),
         ...(existing?.customInterval === undefined ? {} : { customInterval: existing.customInterval }),
+        ...(existing?.carryForward === undefined ? {} : { carryForward: existing.carryForward }),
         ...(line.dueDay === undefined
           ? existing?.dueDay === undefined ? {} : { dueDay: existing.dueDay }
           : { dueDay: line.dueDay }),
@@ -1719,7 +1886,16 @@ export type BudgetMonthView = {
   };
   otherMoneyIn: number;
   plannedOtherMoneyIn: number;
-  lines: { category: string; planned: number; actual: number; remaining: number; usedPct: number | null; status: 'ok' | 'near' | 'over' }[];
+  lines: {
+    category: string;
+    planned: number;
+    carriedForward?: number;
+    available?: number;
+    actual: number;
+    remaining: number;
+    usedPct: number | null;
+    status: 'ok' | 'near' | 'over';
+  }[];
   unbudgetedByGroup: { groupId: string; groupName: string; amount: number }[];
   commitments: BudgetCommitment[];
   linkedByCategory?: { category: string; rows: LinkedRecurringRow[] }[];
@@ -1784,11 +1960,23 @@ export function budgetMonthView(
     }
   }
   const lines = [...planned].map(([category, amount]) => {
+    const budgetItem = budget?.items.find((item) => item.name === category);
+    const carry = budgetItem?.carryForward === true
+      ? budgetCarryForward(data, budgetItem.id, key)
+      : undefined;
+    const carriedForward = carry?.carriedForward ?? 0;
+    const available = normalizeMoney(amount + carriedForward);
     const actual = budgetLineActual(data, key, category);
-    const usedPct = amount === 0 ? (actual === 0 ? 0 : null) : actual / amount * 100;
+    const usedPct = available === 0 ? (actual === 0 ? 0 : null) : actual / available * 100;
     return {
-      category, planned: amount, actual, remaining: amount - actual, usedPct,
-      status: actual > amount ? 'over' as const : usedPct !== null && usedPct >= 80 ? 'near' as const : 'ok' as const,
+      category,
+      planned: amount,
+      ...(carriedForward > 0 ? { carriedForward } : {}),
+      ...(carry ? { available } : {}),
+      actual,
+      remaining: available - actual,
+      usedPct,
+      status: actual > available ? 'over' as const : usedPct !== null && usedPct >= 80 ? 'near' as const : 'ok' as const,
     };
   });
   const actualSpend = data.transactions.filter((row) =>
@@ -1798,9 +1986,9 @@ export function budgetMonthView(
     monthKey(row.date) === key && row.type === 'invest',
   ).reduce((sum, row) => sum + row.amount, 0);
   const plannedSpend = lines.filter((line) => !isInvestmentCategoryForBudget(budget, line.category))
-    .reduce((sum, line) => sum + line.planned, 0);
+    .reduce((sum, line) => sum + (line.available ?? line.planned), 0);
   const plannedSave = lines.filter((line) => isInvestmentCategoryForBudget(budget, line.category))
-    .reduce((sum, line) => sum + line.planned, 0);
+    .reduce((sum, line) => sum + (line.available ?? line.planned), 0);
   const linkedByCategory = includeLinked
     ? [...new Set(linkedRows.map((row) => row.category))].map((category) => ({
       category,
@@ -1814,7 +2002,7 @@ export function budgetMonthView(
       planned: lines.filter((line) => budget.items.some((item) => item.name === line.category && item.sectionId === section.id)
         || (line.category === 'EMI' && section.system === 'debt')
         || (isInsuranceBudgetCategory(line.category) && section.system === 'insurance'))
-        .reduce((sum, line) => sum + line.planned, 0),
+        .reduce((sum, line) => sum + (line.available ?? line.planned), 0),
     }))
     : [];
   const budgetCategories = new Set(lines.map((line) => line.category));
@@ -1953,6 +2141,8 @@ export type BudgetOverviewItem = {
   id: string;
   title: string;
   planned: number;
+  carriedForward?: number;
+  available?: number;
   actual: number;
   frequency?: Exclude<BudgetItemFrequency, 'once'>;
   recurrenceLabel?: string;
@@ -2342,6 +2532,8 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       0,
       (line?.planned ?? 0) - (linkedPlannedByCategory.get(category) ?? 0),
     ));
+    const carriedForward = line?.carriedForward ?? 0;
+    const available = normalizeMoney(planned + carriedForward);
     const actual = normalizeMoney(Math.max(
       0,
       (actualByCategory.get(category) ?? 0) - (linkedActualByCategory.get(category) ?? 0),
@@ -2360,6 +2552,8 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       id: `line:${month}:${category}`,
       title: category,
       planned,
+      ...(carriedForward > 0 ? { carriedForward } : {}),
+      ...(line?.available === undefined ? {} : { available }),
       actual,
       ...(isRecurringBudgetItem ? {
         frequency,
@@ -2382,7 +2576,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     const items = sectionItems.get(definition.id) ?? [];
     return {
       ...definition,
-      planned: moneySum(items.map((item) => item.planned)),
+      planned: moneySum(items.map((item) => item.available ?? item.planned)),
       actual: moneySum(items.map((item) => item.actual)),
       items,
     };

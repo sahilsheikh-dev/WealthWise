@@ -275,6 +275,7 @@ export type BudgetItem = {
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
   customInterval?: BudgetRecurrenceInterval;
+  carryForward?: boolean;
   snapshotPlanned?: number;
   holdingId?: string;
 };

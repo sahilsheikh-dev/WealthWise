@@ -1,7 +1,21 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-04 | Updates: owner and AI agents -->
 
 # Status
-- Schema version: v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-AC / CR-223 (`#768`, 2026-12-04) — Opt-in Budget carry-forward (in progress).**
+  Adds per-item carry-forward for recurring, non-insurance expense schedules
+  only. Availability is derived as the monthly base plus prior positive
+  remainder; actual expenses reduce it, overspending never carries forward,
+  and base amounts remain unchanged. Budget and Transactions display the
+  available/carried amounts. Owner-approved schema v26 preserves v25 migration
+  and backup-import compatibility; O117 is `Not run` pending owner device
+  verification (confirmed device/tester metadata; date unset until retest).
+  Issue #768 is assigned. All six ordered local gates exited 0 (G1: 132
+  suites, 1,721 passed, 1 skipped; G3: 33 warnings, no errors; G4: 20/20).
+  Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a` and PR #769 are
+  merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; phase promotion to `develop`
+  remains pending. O117 remains `Not run`.
 - **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
   Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
 - **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
