@@ -365,16 +365,16 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P20-A-R4-R1 — Fix monthly linked manual-holding Budget attribution');
     expect(checklist).toContain('| O110 |');
     expect(checklist.split('\n').find((line) => line.startsWith('| O110 |')))
-      .toMatch(/\| Not run \|.*criterion failed/);
+      .toMatch(/\| Pass \|.*owner-reported post-fix physical-device verification, 2026-12-04/);
     expect(checklist.split('\n').find((line) => line.startsWith('| O114 |')))
-      .toMatch(/\| Not run \|.*verification date unassigned/i);
+      .toMatch(/\| Pass \|.*owner-reported post-fix physical-device verification, 2026-12-04/);
     expect(decisions).toContain('DEC-P20-A-R4');
     expect(changelog).toContain('P20-A-R4');
     expect(status).toContain('P20-A-R4 / #677');
-    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
+    expect(status).toContain('O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
     expect(status).toContain('P20-A-R4-R1 (`#743`) — Monthly linked manual-holding Budget attribution. Done in develop; issue closed.');
     expect(openItems).toContain('P20-A-R4');
-    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 pending owner retest)');
+    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 Pass)');
 
     for (const [pr, deviceCheck] of [[686, 'O106'], [687, 'O107'], [688, 'O108'], [689, 'O109']] as const) {
       expect(reconciliation).toContain(`PR #${pr}`);
@@ -1413,28 +1413,30 @@ describe('permanent progress ledger', () => {
     expect(revisionRow).toContain('CR-220');
     expect(revisionRow).toContain('#755');
     expect(revisionRow).toContain('Placement: rule 2;');
-    expect(revisionRow).toContain('6 gates, CI 47140613058/GitGuardian pass');
-    expect(revisionRow).toContain('#756/#757 merged; develop');
+    expect(revisionRow).toContain('CI run 47140613058/GitGuardian pass');
+    expect(revisionRow).toContain('#756–#759 merged');
+    expect(revisionRow).toContain('d0350d7');
     expect(ledger).toContain('676d1564105bddf810e55c021a58cc2913f65575');
     expect(ledger).toContain('a565b31c27ccccdab21c534dd15d9c02184e7bba');
-    expect(revisionRow).toContain('O116 Not run');
+    expect(ledger).toContain('#758/#759 merged to P20/develop');
+    expect(changeRequest).toContain('O116 Not run');
     expect(changeRequest).toContain('P20-V-R1');
-    expect(changeRequest).toContain('#756 to P20, #757 to develop');
+    expect(changeRequest).toContain('#756–#759 merged');
     expect(openItems).toContain('task/P20-V-R1-budget-interval-recurrence');
     expect(ledger).toContain('c3513b76c161eee3d5d2cec51d192cde1a8afe8b');
     expect(ledger).toContain('676d1564105bddf810e55c021a58cc2913f65575');
     expect(branchIndex).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
     expect(branchIndex).toContain('567549354ac145032eafe518e20c874ed08d9e1d');
     expect(branchIndex).toContain('| 59 |');
-    expect(checklist).toMatch(/\| O116 \|[^\n]*\| Not run \|[^\n]*P20-V-R1/);
+    expect(checklist).toMatch(/\| O116 \|[^\n]*\| Pass \|[^\n]*P20-V-R1; owner-reported physical-device verification, 2026-12-04/);
     expect(project).toContain('Schema version: v25');
     expect(project).toContain('P36-A/B Notes are replanned to schema v26');
     expect(status).toContain('P20-V-R1');
     expect(status).toContain('All six ordered local gates exited 0');
-    expect(status).toContain('O116 is `Not run`');
+    expect(status).toContain('O116 is now owner-reported `Pass` (2026-12-04');
     expect(openItems).toContain('P20-V-R1');
     expect(openItems).toContain('ordered local gates pass with exit 0');
-    expect(openItems).toContain('O116 is `Not run`');
+    expect(openItems).toContain('O116 is owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
     expect(history).toContain('`5675493` | P20-V-R1');
     expect(history).toContain('`676d156` | P20-V-R1');
     expect(history).toContain('`a565b31` | P20-V-R1');
@@ -2968,7 +2970,7 @@ describe('permanent progress ledger', () => {
 
     expect(mainLedger).toContain('memory/archive/README.md');
     expect(memoryIndex).toContain('archive/README.md');
-    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(465_000);
+    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(480_000);
 
     const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const p40b = dashboard.split('\n').find((line) => line.startsWith('| P40-B |'));
@@ -3070,7 +3072,7 @@ describe('permanent progress ledger', () => {
     expect(openItems).toContain('O86');
     expect(status).toContain('P35-C');
     expect(checklist).toContain('| O86 |');
-    expect(checklist).toContain('| Not run |');
+    expect(checklist).toMatch(/\| O86 \|[^\n]*\| Pass \|/);
     expect(privacy).toContain('BIND_NOTIFICATION_LISTENER_SERVICE');
   });
 
@@ -3426,7 +3428,7 @@ describe('permanent progress ledger', () => {
     expect(p35cr10).toContain('task PR #751 merged to P35');
     expect(p35cr10).toContain('phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`');
     expect(openItems).toContain('task/P35-C-R10-transaction-draft-review');
-    expect(openItems).toContain('P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Not run)');
+    expect(openItems).toContain('P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Pass)');
     expect(p35cr10).toMatch(/Placement:\s+rule 2/);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-219 |'))).toHaveLength(1);
     expect(entityHistoryMap).toContain('| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751');
@@ -3434,7 +3436,7 @@ describe('permanent progress ledger', () => {
     expect(entityHistoryMap).toContain('| #752 | P35-C-R10 |');
     expect(roadmap).toContain('P35-C-R10 — Done (`#750` closed)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` |');
-    expect(o115).toContain('| Not run |');
+    expect(o115).toContain('| Pass |');
     expect(status).toContain('P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; done in develop');
     expect(status).toContain('phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`');
     expect(openItems).toContain('P35-C-R10 Android transaction drafts');
@@ -3618,16 +3620,17 @@ describe('permanent progress ledger', () => {
     for (const id of ['O92', 'O94', 'O102', 'O103', 'O104', 'O105', 'O107', 'O111', 'O112', 'O113']) {
       expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported (?:post-fix )?physical-device verification, 2026-12-03`));
     }
-    expect(checklist).toMatch(/\| O110 \|[^\n]*\| Not run \|[^\n]*owner reported the linked one-time investment criterion failed on 2026-12-03/);
-    expect(checklist).toMatch(/\| O114 \|[^\n]*\| Not run \|[^\n]*owner post-fix retest pending/);
+    for (const id of ['O110', 'O114', 'O115', 'O116']) {
+      expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported (?:post-fix )?physical-device verification, 2026-12-04 \\(realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev\\)`));
+    }
     expect(status).toContain('O103 is owner-reported Pass after the post-fix retest (2026-12-03)');
     expect(status).toContain('O111 is owner-reported Pass after the post-fix retest (2026-12-03)');
-    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
-    expect(status).toContain('O110/O114 remain Not run pending the owner post-fix retest');
+    expect(status).toContain('O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
+    expect(status).toContain('O110/O114 are now owner-reported `Pass` after the post-fix retest (2026-12-04, CR-222, `#765`)');
     expect(openItems).toContain('Final synchronized-tree Gates 1–6 passed in order:');
     expect(openItems).toContain('CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)');
     expect(openItems).toContain('CR-218 device-result and remote-history reconciliation (Complete in develop; #742 closed)');
-    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 pending owner retest)');
+    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 Pass)');
   });
 
   it('records qa-and-release PR CI workflow under CR-204', () => {
@@ -3712,5 +3715,60 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-209 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-209 |'))).toHaveLength(1);
     expect(checklist).toContain('| O105 |');
+  });
+
+  it('records P20-V-R1 integration PRs #758 and #759 across the ledger and history map', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+    const revision = dashboard.split('\n').find((line) => line.startsWith('| P20-V-R1 |'));
+    const integration = register.split('\n').find((line) => line.startsWith('| CR-220 | Budget intervals'));
+
+    expect(revision).toContain('#756–#759 merged');
+    expect(revision).toContain('d0350d7');
+    expect(integration).toContain('#756–#759 merged');
+    expect(historyMap).toContain('| `84fc734` | P20-V-R1 / CR-220 |');
+    expect(historyMap).toContain('| `d0350d7` | P20-V-R1 / CR-220 |');
+  });
+
+  it('records completed app-size optimization and repeatable profiling guidance', () => {
+    const entities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const cleanupRow = entities.split('\n').find((line) => line.startsWith('| CR-221 |'));
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const cleanupRequest = register.split('\n').find((line) => line.startsWith('| CR-221 |'));
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const cleanupBranch = branchIndex.split('\n').find((line) => line.startsWith('| `cleanup` |'));
+    const documentationBranch = branchIndex.split('\n').find((line) => line.startsWith('| `documentation` |'));
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
+
+    expect(cleanupRow).toBeDefined();
+    expect(cleanupRow).toContain('| Done |');
+    expect(cleanupRow).toContain('See CR register');
+    expect(cleanupRequest).toContain('#760 closed');
+    expect(cleanupRequest).toContain('export -30.17%');
+    expect(cleanupRequest).toContain('local G1–G6=0');
+    expect(cleanupRequest).toContain('#762 develop `1b38a2a`');
+    expect(cleanupRequest).toContain('CI 47159362063 Gates 1–4/GitGuardian pass');
+    expect(cleanupBranch).toContain('task/cleanup-app-size-runtime-audit');
+    expect(cleanupBranch).toContain('#761');
+    expect(cleanupBranch).toContain('#762 merged to `develop` at `1b38a2a`');
+    expect(documentationBranch).toContain('`c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`');
+    expect(documentationBranch).toContain('13 behind `develop`, no unique commits');
+    expect(historyMap).toContain(
+      '| `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |',
+    );
+    expect(rules.toLowerCase()).toContain('app-size optimization');
+    expect(rules).toContain('APK or installed app size');
+    expect(openItems).toContain('reported artifact has not');
+    expect(openItems).toContain('15,741,806');
+    expect(openItems).toContain('10,992,395');
+    expect(openItems).toContain('106,032,738');
+    expect(status).toContain('PR #762 merged to `develop` at\n  `1b38a2a');
+    expect(status).toContain('Montserrat');
+    expect(changelog).toContain('Montserrat');
   });
 });
