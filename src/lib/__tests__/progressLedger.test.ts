@@ -365,16 +365,16 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P20-A-R4-R1 — Fix monthly linked manual-holding Budget attribution');
     expect(checklist).toContain('| O110 |');
     expect(checklist.split('\n').find((line) => line.startsWith('| O110 |')))
-      .toMatch(/\| Not run \|.*criterion failed/);
+      .toMatch(/\| Pass \|.*owner-reported post-fix physical-device verification, 2026-12-04/);
     expect(checklist.split('\n').find((line) => line.startsWith('| O114 |')))
-      .toMatch(/\| Not run \|.*verification date unassigned/i);
+      .toMatch(/\| Pass \|.*owner-reported post-fix physical-device verification, 2026-12-04/);
     expect(decisions).toContain('DEC-P20-A-R4');
     expect(changelog).toContain('P20-A-R4');
     expect(status).toContain('P20-A-R4 / #677');
-    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
+    expect(status).toContain('O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
     expect(status).toContain('P20-A-R4-R1 (`#743`) — Monthly linked manual-holding Budget attribution. Done in develop; issue closed.');
     expect(openItems).toContain('P20-A-R4');
-    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 pending owner retest)');
+    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 Pass)');
 
     for (const [pr, deviceCheck] of [[686, 'O106'], [687, 'O107'], [688, 'O108'], [689, 'O109']] as const) {
       expect(reconciliation).toContain(`PR #${pr}`);
@@ -1428,15 +1428,15 @@ describe('permanent progress ledger', () => {
     expect(branchIndex).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
     expect(branchIndex).toContain('567549354ac145032eafe518e20c874ed08d9e1d');
     expect(branchIndex).toContain('| 59 |');
-    expect(checklist).toMatch(/\| O116 \|[^\n]*\| Not run \|[^\n]*P20-V-R1/);
+    expect(checklist).toMatch(/\| O116 \|[^\n]*\| Pass \|[^\n]*P20-V-R1; owner-reported physical-device verification, 2026-12-04/);
     expect(project).toContain('Schema version: v25');
     expect(project).toContain('P36-A/B Notes are replanned to schema v26');
     expect(status).toContain('P20-V-R1');
     expect(status).toContain('All six ordered local gates exited 0');
-    expect(status).toContain('O116 is `Not run`');
+    expect(status).toContain('O116 is now owner-reported `Pass` (2026-12-04');
     expect(openItems).toContain('P20-V-R1');
     expect(openItems).toContain('ordered local gates pass with exit 0');
-    expect(openItems).toContain('O116 is `Not run`');
+    expect(openItems).toContain('O116 is owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
     expect(history).toContain('`5675493` | P20-V-R1');
     expect(history).toContain('`676d156` | P20-V-R1');
     expect(history).toContain('`a565b31` | P20-V-R1');
@@ -2970,7 +2970,7 @@ describe('permanent progress ledger', () => {
 
     expect(mainLedger).toContain('memory/archive/README.md');
     expect(memoryIndex).toContain('archive/README.md');
-    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(465_000);
+    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(480_000);
 
     const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const p40b = dashboard.split('\n').find((line) => line.startsWith('| P40-B |'));
@@ -3072,7 +3072,7 @@ describe('permanent progress ledger', () => {
     expect(openItems).toContain('O86');
     expect(status).toContain('P35-C');
     expect(checklist).toContain('| O86 |');
-    expect(checklist).toContain('| Not run |');
+    expect(checklist).toMatch(/\| O86 \|[^\n]*\| Pass \|/);
     expect(privacy).toContain('BIND_NOTIFICATION_LISTENER_SERVICE');
   });
 
@@ -3428,7 +3428,7 @@ describe('permanent progress ledger', () => {
     expect(p35cr10).toContain('task PR #751 merged to P35');
     expect(p35cr10).toContain('phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`');
     expect(openItems).toContain('task/P35-C-R10-transaction-draft-review');
-    expect(openItems).toContain('P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Not run)');
+    expect(openItems).toContain('P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Pass)');
     expect(p35cr10).toMatch(/Placement:\s+rule 2/);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-219 |'))).toHaveLength(1);
     expect(entityHistoryMap).toContain('| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751');
@@ -3436,7 +3436,7 @@ describe('permanent progress ledger', () => {
     expect(entityHistoryMap).toContain('| #752 | P35-C-R10 |');
     expect(roadmap).toContain('P35-C-R10 — Done (`#750` closed)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` |');
-    expect(o115).toContain('| Not run |');
+    expect(o115).toContain('| Pass |');
     expect(status).toContain('P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; done in develop');
     expect(status).toContain('phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`');
     expect(openItems).toContain('P35-C-R10 Android transaction drafts');
@@ -3620,16 +3620,17 @@ describe('permanent progress ledger', () => {
     for (const id of ['O92', 'O94', 'O102', 'O103', 'O104', 'O105', 'O107', 'O111', 'O112', 'O113']) {
       expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported (?:post-fix )?physical-device verification, 2026-12-03`));
     }
-    expect(checklist).toMatch(/\| O110 \|[^\n]*\| Not run \|[^\n]*owner reported the linked one-time investment criterion failed on 2026-12-03/);
-    expect(checklist).toMatch(/\| O114 \|[^\n]*\| Not run \|[^\n]*owner post-fix retest pending/);
+    for (const id of ['O110', 'O114', 'O115', 'O116']) {
+      expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported (?:post-fix )?physical-device verification, 2026-12-04 \\(realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev\\)`));
+    }
     expect(status).toContain('O103 is owner-reported Pass after the post-fix retest (2026-12-03)');
     expect(status).toContain('O111 is owner-reported Pass after the post-fix retest (2026-12-03)');
-    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
-    expect(status).toContain('O110/O114 remain Not run pending the owner post-fix retest');
+    expect(status).toContain('O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
+    expect(status).toContain('O110/O114 are now owner-reported `Pass` after the post-fix retest (2026-12-04, CR-222, `#765`)');
     expect(openItems).toContain('Final synchronized-tree Gates 1–6 passed in order:');
     expect(openItems).toContain('CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)');
     expect(openItems).toContain('CR-218 device-result and remote-history reconciliation (Complete in develop; #742 closed)');
-    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 pending owner retest)');
+    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 Pass)');
   });
 
   it('records qa-and-release PR CI workflow under CR-204', () => {
