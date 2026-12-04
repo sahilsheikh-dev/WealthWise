@@ -2,7 +2,7 @@
 
 # Open items
 
-## P20-AC / CR-223 Opt-in Budget carry-forward (In progress; #768; O117 Not run)
+## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Not run)
 
 - Placement: rule 4; searched dashboard, register, phase history, roadmap,
   memory, branch index, Budget forms/domain/store, and recurrence tests;
@@ -15,16 +15,17 @@
   snapshots, month-only/following scopes, corrections/refunds, restart, and
   backup import are covered by deterministic calculations and regression tests.
 - Owner-approved schema v26 adds the optional setting and preserves v25
-  migration/import behavior. Issue #768 is assigned; task branch is
-  `task/P20-AC-budget-carry-forward` (merged/deleted). All six ordered local
-  gates exited 0. Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a` and
-  PR #769 are merged into `phase/20-budget` at
-  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; phase promotion to `develop`
-  remains pending.
-- O117 remains `Not run`. Owner confirmed device metadata: realme Narzo 60 Pro
-  5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`; verification
-  date remains unset until owner retest. No physical-device check was performed
-  by the agent.
+  migration/import behavior. Issue #768 is closed. All six ordered local gates
+  exited 0. Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a`; task PR
+  #769 merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged there
+  at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to
+  `develop` at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. Gates 1–4 Actions
+  run 47357880929 and GitGuardian passed.
+- O117 remains the sole open verification item and is `Not run`. Owner
+  confirmed device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice
+  Cream, tester `sahilsheikh-dev`; verification date remains unset until owner
+  retest. No physical-device check was performed by the agent.
 
 ## CR-222 Record owner-reported physical-device Pass for O110, O114, O115, and O116 (Done; #765)
 
