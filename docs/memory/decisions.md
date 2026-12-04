@@ -13,6 +13,7 @@ authoritative rationale and history.
 - [DEC-CR108-UPDATE-CHECK](../PROGRESS.md#dec-cr108-update-check-2026-11-10)
 - [DEC-CR109-OWNER-PLANNING-AND-CLOSEOUT](../PROGRESS.md#dec-cr109-owner-planning-and-closeout-2026-11-11)
 - [DEC-P20W-D3-SCHEMA24](../PROGRESS.md#dec-p20w-d3-schema-ownership-2026-11-21)
+- [DEC-P20-V-R1-INTERVAL-V25](../PROGRESS.md#dec-p20-v-r1-interval-v25-2026-12-03)
 - [DEC-P20-AA-R1](../PROGRESS.md#dec-p20-aa-r1-2026-12-01)
 - [DEC-BACKUP-RECONCILIATION](../PROGRESS.md#dec-backup-reconciliation-2026-11-01)
 - [DEC-P25B](../PROGRESS.md#dec-p25b-2026-11-01)

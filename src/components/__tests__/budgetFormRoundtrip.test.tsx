@@ -252,6 +252,7 @@ describe('Budget form persisted store roundtrip', () => {
       act(() => {
         currentForm().root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('450');
       });
+
       await act(async () => {
         await currentForm().root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
       });
@@ -323,6 +324,48 @@ describe('Budget form persisted store roundtrip', () => {
     budget = renderScreen(React.createElement(BudgetScreen));
     expect(visibleText(budget)).not.toContain('Rent');
     act(() => budget.unmount());
+  });
+
+  it('adds and persists a custom Budget recurrence using accessible interval controls', async () => {
+    mockRouteParams = { month, sectionId: 'survival' };
+    const form = renderScreen(React.createElement(BudgetItemFormScreen));
+    const frequency = form.root.findByProps({ accessibilityLabel: 'Budget item frequency' });
+    expect(frequency.props.options).toContainEqual({
+      value: 'custom',
+      title: 'Custom interval',
+    });
+
+    act(() => {
+      form.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Custom charge');
+      form.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('500');
+      form.root.findByProps({ accessibilityLabel: 'Due day' }).props.onChangeText('31');
+    });
+    pressAccessibleControl(form, 'Budget item frequency');
+    pressAccessibleControl(form, 'Custom interval');
+    expect(form.root.findByProps({ accessibilityLabel: 'Budget recurrence unit' })).toBeDefined();
+    expect(form.root.findByProps({ accessibilityLabel: 'Budget recurrence interval' })).toBeDefined();
+    pressAccessibleControl(form, 'Budget recurrence unit');
+    pressAccessibleControl(form, 'Weeks');
+    act(() => {
+      form.root.findByProps({ accessibilityLabel: 'Budget recurrence interval' }).props.onChangeText('4');
+    });
+
+    await act(async () => {
+      form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+    });
+    await act(async () => {
+      form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
+      await flushPersistence();
+    });
+
+    expect(storage.writes).toBe(1);
+    expect(JSON.stringify(mockStore?.getState().data.budgetPlan?.items))
+      .toContain('"customInterval":{"unit":"weeks","count":4}');
+    const reloaded = makeStore();
+    await waitForHydration(reloaded);
+    expect(JSON.stringify(reloaded.getState().data.budgetPlan?.items))
+      .toContain('"customInterval":{"unit":"weeks","count":4}');
+    act(() => form.unmount());
   });
 
   it.each(['name', 'due day', 'frequency', 'start month'])(

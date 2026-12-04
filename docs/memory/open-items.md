@@ -2,6 +2,74 @@
 
 # Open items
 
+## CR-221 Measure app size and reduce redundant asset bundling (Completed; #760 closed)
+
+- The Android Expo export at `develop` `d0350d7` decreased from 15,741,806 to
+  10,992,395 bytes (68 to 54 files; 66 to 52 assets; 37 to 23 TTF assets).
+  Only four used Montserrat weights are loaded. The reported artifact has not
+  been identified: v1.4.0's published APK is 106,032,738 bytes, while the
+  older v1.2.0 APK is 112,163,081 bytes. Neither is an installed-app-size
+  measurement. Do not infer native-artifact savings from the Expo export.
+- Keep backup-import, destructive-action, payment, validation, privacy, and
+  app-lock safeguards; no behavior-equivalent duplicate justified removing a
+  confirmation or runtime check. All six ordered local gates exited 0 on the
+  reconciled tree: G1 `npm test -- --coverage` (131 suites, 1,712 passed, 1
+  skipped; 95.94/92.04/98.12/97.53% statement/branch/function/line coverage);
+  G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings); G4
+  `npx expo-doctor` 0 (20/20); G5 `npx expo export --platform android` 0; G6
+  `npx expo export --platform ios` 0. GitHub Actions run 47159362063 passed
+  Gates 1–4 and GitGuardian passed.
+  Historical P39/P43 reports were absent from `/tmp`;
+  regression checks use their version-controlled source evidence instead.
+- Task PR #761 merged into `cleanup` at `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`;
+  cleanup-to-develop PR #762 merged at
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`. CM-2 synchronized `develop` to
+  that commit; the owner snapshot was refreshed at `2026-12-03T22:48:11+05:30`.
+- Owner follow-up, if exact attribution is still needed: identify whether the
+  reported >110 MB refers to an APK, app bundle, installed app, or another
+  artifact, since the historical APK and Expo-export measurements do not
+  establish that source. This packaging-only change requires no new physical-
+  device check; no device result is claimed.
+
+## P20-V-R1 configurable Budget-item recurrence (Implemented; O116 Not run)
+
+- Placement: rule 2; searched the dashboard, register, phase history, roadmap,
+  memory, branch index, Budget forms/domain/store, and recurrence tests;
+  related P20-V; reason: add interval-based recurrence as the next revision of
+  completed Budget recurrence work.
+- Add user-defined positive integer intervals in days, weeks, months, or years
+  for Budget items only. Day/week schedules use exact calendar-day steps;
+  month/year schedules derive from the original due-date anchor and clamp to
+  each target month's end without drift. First due month/day is required.
+- Monthly planned totals sum due occurrences; pending rows and actual
+  allocation remain occurrence-specific. Existing month snapshots and
+  month-only/following edit/delete scopes are preserved. No income or insurance
+  recurrence changes are in scope.
+- Schema v25 is owner-approved for persisted custom interval data; v24 records
+  migrate identity-preservingly, and backup import compatibility is covered.
+  P36-A/B Notes are replanned to v26 with their IDs and dependencies unchanged.
+- Issue #755 is closed after integration to develop. It was assigned to
+  `sahilsheikh-dev` with `phase:p20`, `type:feat`, `status:done`,
+  `enhancement`, and milestone `Planned`.
+  Implementation commit `567549354ac145032eafe518e20c874ed08d9e1d`; task
+  branch `task/P20-V-R1-budget-interval-recurrence` was merged through PR #756
+  at `676d1564105bddf810e55c021a58cc2913f65575` and deleted. Phase PR #757
+  merged `phase/20-budget` to `develop` at
+  `a565b31c27ccccdab21c534dd15d9c02184e7bba`; close-out PR #758 merged to P20
+  and #759 to `develop` at `d0350d7`.
+- Focused recurrence/form/schema/backup/migration coverage passed. All six
+  ordered local gates pass with exit 0: Gate 1 has 131
+  suites (1,710 passed, 1 skipped); Gate 3 has 33 warnings and no errors;
+  Gate 4 passes 20/20. The ledger regression passes. Develop-sync merge
+  `c3513b7` is recorded; PR #757 CI run 47140613058 passed Gates 1–4 and
+  GitGuardian passed.
+- O116 is `Not run`: verify interval creation/editing, first and subsequent
+  occurrences across month/year boundaries, month-end/leap-year clamping,
+  pending rows, totals, snapshots, edit/delete scopes, restart, and backup
+  import. Device metadata is realme Narzo 60 Pro 5g / Android 15 Vanilla Ice
+  Cream / `sahilsheikh-dev`; verification date is unassigned pending owner
+  retest. No device check was performed by the agent.
+
 ## P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Not run)
 
 - Reject empty, amount-less, ambiguous, balance-only, OTP, promotional, pending, failed, declined, reversed, and other non-transaction alerts; create drafts only for clear completed debits or credits with positive amounts.
@@ -760,7 +828,9 @@ the phase branch is retained. Phase PR #147 merged into `develop` at
   and phase PR #183 are merged (see the verified SHAs in the current status
   reconciliation). O69–O72 remain Not run; O71 now checks
   custom income persistence and reopening on device. **STOP GATE RESOLVED (DEC-P20W-D3-SCHEMA24,
-  2026-11-21):** P20-W owns v24 and P36-A/B remain on v25.
+  2026-11-21):** P20-W owns v24. P36-A/B were initially planned for v25;
+  that plan is superseded by owner-approved P20-V-R1, which moves Notes to
+  v26.
   Placement: rule 3; searched dashboard, register, phase history, roadmap,
   memory, P20-W/P20-O/P20-P records and income/transaction form modules;
   related P20-W D1/D2 and P36-A/B; reason this widens the existing open
