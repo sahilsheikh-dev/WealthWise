@@ -27,6 +27,8 @@
 | `676d156` | P20-V-R1 | P20 | No | Merge pull request #756 from sahilsheikh-dev/task/P20-V-R1-budget-interval-recurrence |
 | `f24495b` | P20-V-R1 | P20 | Yes (documentation) | docs(P20-V-R1): record verified task integration |
 | `a565b31` | P20-V-R1 | develop | No | Merge pull request #757 from sahilsheikh-dev/phase/20-budget |
+| `979ffbd` | P20-AC / CR-223 | P20-AC | No | feat(budget): add opt-in carry-forward for recurring expenses |
+| `253043d` | P20-AC / CR-223 | P20 | No | Merge pull request #769 from sahilsheikh-dev/task/P20-AC-budget-carry-forward |
 | `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
 | `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
 | `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |
@@ -615,6 +617,7 @@
 | #183 | P20 |
 | #747 | P20-A-R4-R1 |
 | #748 | P20-A-R4-R1 |
+| #769 | P20-AC / CR-223 |
 | #749 | P20-A-R4-R1 |
 | #751 | P35-C-R10 |
 | #752 | P35-C-R10 |
@@ -765,5 +768,16 @@ merged to `develop` at the current tip. PR #751 merged to P35 at
 verifies PR #749's merge at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
 PR #753's GitGuardian check passed; PR #754's Gates 1–4 runs
 `47121656043` and `47121776360` and GitGuardian passed.
+
+The latest owner snapshot exported at `2026-12-04T20:11:38+05:30` verifies
+issue #768 remains open and assigned to `sahilsheikh-dev`, with task PR #769
+merged into `phase/20-budget` at
+`253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`. The task commit is
+`979ffbd95048ec4854022ed32f6fcf45ab3e1d7a`; the task branch was deleted after
+merge. PR #769's GitGuardian check passed; no GitHub Actions checks are
+configured for the phase target. The snapshot verifies the phase tip at the
+merge SHA and `develop` remains at
+`b07d6f1c588041686b71295b5c09963e68156a40`; phase-to-develop promotion and
+issue closure remain pending.
 These reconciled records supersede earlier snapshot observations; no remote
 action was performed for this reconciliation.

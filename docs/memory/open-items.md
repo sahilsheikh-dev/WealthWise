@@ -16,8 +16,11 @@
   backup import are covered by deterministic calculations and regression tests.
 - Owner-approved schema v26 adds the optional setting and preserves v25
   migration/import behavior. Issue #768 is assigned; task branch is
-  `task/P20-AC-budget-carry-forward`. All six ordered local gates exited 0;
-  task commit, PRs, and merges remain pending.
+  `task/P20-AC-budget-carry-forward` (merged/deleted). All six ordered local
+  gates exited 0. Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a` and
+  PR #769 are merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; phase promotion to `develop`
+  remains pending.
 - O117 remains `Not run`. Owner confirmed device metadata: realme Narzo 60 Pro
   5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`; verification
   date remains unset until owner retest. No physical-device check was performed

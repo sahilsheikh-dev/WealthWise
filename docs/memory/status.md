@@ -12,8 +12,10 @@
   verification (confirmed device/tester metadata; date unset until retest).
   Issue #768 is assigned. All six ordered local gates exited 0 (G1: 132
   suites, 1,721 passed, 1 skipped; G3: 33 warnings, no errors; G4: 20/20).
-  Task branch is `task/P20-AC-budget-carry-forward`; no task commit, PR, or
-  merge is recorded yet.
+  Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a` and PR #769 are
+  merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; phase promotion to `develop`
+  remains pending. O117 remains `Not run`.
 - **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
   Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
 - **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
