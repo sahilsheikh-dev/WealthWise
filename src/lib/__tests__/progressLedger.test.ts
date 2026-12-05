@@ -85,7 +85,7 @@ describe('permanent progress ledger', () => {
     const h1 = [...checklist.matchAll(/^# .+$/gm)].map(([heading]) => heading);
     const h2 = [...checklist.matchAll(/^## (.+)$/gm)].map(([, heading]) => heading);
     const expectedSections = [
-      'Next release device checks',
+      'v1.5.0 device checks (next release)',
       'v1.0.0 device checks',
       'v1.1.0 device checks',
       'v1.1.1 device checks',
@@ -1931,7 +1931,7 @@ describe('permanent progress ledger', () => {
     }
   });
 
-  it('records CR-137 rule prohibiting app version assignment until release draft finalization', () => {
+  it('records CR-137 version rules after owner-approved candidate finalization', () => {
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
@@ -1944,7 +1944,8 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-137 |'))).toHaveLength(1);
     expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-137 |'))).toHaveLength(1);
     expect(matrix).toContain('CR-137');
-    expect(checklist).toContain('TBD (unassigned until release draft finalization)');
+    expect(checklist).toContain('## v1.5.0 device checks (next release)');
+    expect(checklist).toContain('| App version | v1.5.0 |');
     expect(openItems).toContain('CR-137');
     expect(status).toContain('CR-137');
 
@@ -3467,11 +3468,11 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-228 |'))).toHaveLength(1);
     expect(roadmap).toContain('P35-C-R11 — Done (`#794` closed)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 14 |');
-    expect(deviceCheck).toContain('| Not run |');
+    expect(deviceCheck).toContain('| Pass |');
     expect(status).toContain('P35-C-R11 / CR-228');
     expect(status.replace(/\s+/g, ' ')).toContain('phase PR #796 merged to `develop` at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`');
-    expect(openItems).toContain('P35-C-R11 / CR-228');
-    expect(openItems.replace(/\s+/g, ' ')).toContain('phase PR #796 merged to develop at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`');
+    expect(openItems).toContain('CR-225 / #780');
+    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
     expect(historyMap).toContain('| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795');
     expect(historyMap).toContain('| `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796');
     expect(ledger).toContain('Overall progress █████████░ 93% (231/248)');
@@ -3846,11 +3847,46 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| `10f47fd` | CR-224 | documentation | Yes (documentation) | Merge pull request #775');
     expect(decisions).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
     expect(openItems).not.toContain('O117 remains');
-    expect(checklist).toContain('| Date | — |');
+    expect(checklist).toContain('| Date | 2026-12-05 |');
     expect(checklist).toContain('O117 | Verify opt-in Budget carry-forward');
     expect(checklist).toMatch(/\| O117 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
     expect(checklist).toContain('sahilsheikh-dev');
     expect(changelog).toContain('P20-AC');
+  });
+
+  it('tracks the approved v1.5.0 candidate and owner-reported device results', () => {
+    const releaseNote = readFileSync(
+      join(process.cwd(), 'docs/releases/published/v1.5.0.md'),
+      'utf8',
+    );
+    const checklist = readFileSync(
+      join(process.cwd(), 'docs/releases/device-test-checklist.md'),
+      'utf8',
+    );
+    const releaseHistory = readFileSync(
+      join(process.cwd(), 'docs/releases/release-history.md'),
+      'utf8',
+    );
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const downloadBlock = releaseNote.split('## Download')[1]?.split("## What's new")[0] ?? '';
+    const screenshotLinks = [...releaseNote.matchAll(
+      /<td><a href="([^"]+)"><img src="([^"]+)"/g,
+    )];
+
+    expect(releaseNote).toContain('# WealthWise v1.5.0');
+    expect(releaseNote).toContain('**Release date:** 2026-12-05');
+    expect(screenshotLinks).toHaveLength(12);
+    expect(releaseNote).not.toContain('Contributors');
+    expect(downloadBlock.toLowerCase()).not.toContain('latest');
+    expect(checklist).toContain('## v1.5.0 device checks (next release)');
+    expect(checklist).toContain('| App version | v1.5.0 |');
+    expect(checklist).toMatch(/\| O118 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(checklist).toMatch(/\| O119 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(checklist).toMatch(/\| O120 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(releaseHistory).toContain('Approved candidate; publication and APK pending');
+    expect(status).toMatch(/O118, O119, and O120 are\s+owner-reported `Pass`/);
+    expect(openItems).toContain('CR-225');
   });
 
   it('records P20-V-R2 Budget recurrence alignment and O119', () => {
@@ -3871,17 +3907,17 @@ describe('permanent progress ledger', () => {
     expect(originalRow).toContain('Revised by P20-V-R1 and P20-V-R2');
     expect(revisionRow).toContain('#788');
     expect(revisionRow).toContain('Schema v27');
-    expect(revisionRow).toContain('O119 Not run');
+    expect(revisionRow).toContain('O119 owner-reported Pass under CR-225');
     expect(revisionRow).toContain('Placement: rule 2;');
     expect(changeRequest).toContain('P20-V-R2');
     expect(changeRequest).toContain('#788');
     expect(promptLog).toContain('| CR-227 | P20 | P20-V-R2 |');
     expect(branchIndex).toContain('task/P20-V-R2-budget-form-options');
-    expect(checklist).toMatch(/\| O119 \|[^\n]*\| Not run \|[^\n]*P20-V-R2/);
+    expect(checklist).toMatch(/\| O119 \|[^\n]*\| Pass \|[^\n]*P20-V-R2/);
     expect(project).toContain('Schema version: v27');
     expect(project).toContain('P20-AC, and v28 by P20-V-R2');
     expect(status).toContain('P20-V-R2');
-    expect(openItems).toContain('O119 remains `Not run`');
+    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
     expect(changelog).toContain('P20-V-R2');
     expect(entities).toContain('PR #781 merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`');
   });
@@ -3909,14 +3945,14 @@ describe('permanent progress ledger', () => {
     expect(ledger).toContain('PR #785');
     expect(ledger).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
     expect(checklist).toContain('| O118 | Verify undated one-time Budget income');
-    expect(checklist).toMatch(/\| O118 \|[^\n]*\| Not run \|/);
-    expect(checklist).toContain('| Date | — |');
+    expect(checklist).toMatch(/\| O118 \|[^\n]*\| Pass \|/);
+    expect(checklist).toContain('| Date | 2026-12-05 |');
     expect(status).toContain('P20-A-R5 / #782');
     expect(status).toContain('complete in develop');
-    expect(status).toContain('O118 remains `Not run`');
-    expect(openItems).toContain('P20-A-R5');
-    expect(openItems).toContain('Complete in develop');
-    expect(openItems).toContain('O118 remains `Not run`');
+    expect(status).toContain('O118 is owner-reported');
+    expect(openItems).toContain('CR-225 / #780');
+    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
+    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
     expect(changelog).toContain('P20-A-R5');
     expect(historyMap).toContain('Merge pull request #784');
     expect(historyMap).toContain('25837c7');

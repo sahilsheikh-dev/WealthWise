@@ -708,8 +708,8 @@ The owner snapshot exported at `2026-12-05T17:58:15+05:30` verifies PR #796
 merged `phase/35-transaction-auto-detect` into `develop` at
 `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604` (2026-12-05T12:25:02Z). The phase
 head was `b052b5f303e21de3c9f9c9e74ab12bdfcb0b9966`; CI run 47519210848 passed
-Gates 1–4, GitGuardian passed, and issue #794 is closed. O120 remains
-`Not run`.
+Gates 1–4, GitGuardian passed, and issue #794 is closed. O120 is owner-reported
+`Pass` under CR-225 (2026-12-05); no physical check was performed by the agent.
 Fetched first-parent refs and live PR metadata verify the CR-217 chain: PR #732
 merged to `documentation` at `2d04ea9f2a5a0846d0740342b1e0e2bc575523a2`; PR #733
 merged to `documentation` at `c55a1d78a7e1f6997664e9804d4a23734f4b2591`; PR #734
