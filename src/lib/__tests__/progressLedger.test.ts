@@ -3482,8 +3482,8 @@ describe('permanent progress ledger', () => {
     expect(deviceCheck).toContain('| Pass |');
     expect(status).toContain('P35-C-R11 / CR-228');
     expect(status.replace(/\s+/g, ' ')).toContain('phase PR #796 merged to `develop` at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`');
-    expect(openItems).toContain('CR-225 / #780');
-    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(status.replace(/\s+/g, ' ')).toContain('O118, O119, and O120 are owner-reported `Pass`');
     expect(historyMap).toContain('| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795');
     expect(historyMap).toContain('| `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796');
     expect(ledger).toContain('Overall progress █████████░ 93% (231/248)');
@@ -3901,8 +3901,8 @@ describe('permanent progress ledger', () => {
     expect(releaseHistory).toContain('632b80f7-347b-4562-bbde-753c7e224f4b');
     expect(status).toContain('v1.5.0 is published');
     expect(status).toContain('849ab7693d150576c4fed5d7804645d179115700');
-    expect(openItems).toContain('published; closeout in progress');
-    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(status).toContain('v1.5.0 is published; closeout complete');
   });
 
   it('records P20-V-R2 Budget recurrence alignment and O119', () => {
@@ -3917,7 +3917,6 @@ describe('permanent progress ledger', () => {
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
     const project = readFileSync(join(process.cwd(), 'docs/memory/project.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
-    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
 
     expect(originalRow).toContain('Revised by P20-V-R1 and P20-V-R2');
@@ -3933,7 +3932,7 @@ describe('permanent progress ledger', () => {
     expect(project).toContain('Schema version: v27');
     expect(project).toContain('P20-AC, and v28 by P20-V-R2');
     expect(status).toContain('P20-V-R2');
-    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
+    expect(status.replace(/\s+/g, ' ')).toContain('O118, O119, and O120 are owner-reported `Pass`');
     expect(changelog).toContain('P20-V-R2');
     expect(entities).toContain('PR #781 merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`');
   });
@@ -3966,13 +3965,33 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('P20-A-R5 / #782');
     expect(status).toContain('complete in develop');
     expect(status).toContain('O118 is owner-reported');
-    expect(openItems).toContain('CR-225 / #780');
-    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
-    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(status.replace(/\s+/g, ' ')).toContain('O118, O119, and O120 are owner-reported `Pass`');
     expect(changelog).toContain('P20-A-R5');
     expect(historyMap).toContain('Merge pull request #784');
     expect(historyMap).toContain('25837c7');
     expect(historyMap).toContain('Merge pull request #785');
     expect(historyMap).toContain('09b6b85');
+  });
+
+  it('records CR-225 closeout and main-to-develop synchronization', () => {
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const releaseRow = register.split('\n').find((line) => line.startsWith('| CR-225 |'));
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+
+    expect(releaseRow).toContain('| Complete;');
+    expect(releaseRow).toContain('#809 unmerged; #780 closed');
+    expect(status).toContain('PR #809 was closed unmerged');
+    expect(status).toContain('v1.5.0 is published; closeout complete');
+    expect(status.replace(/\s+/g, ' ')).toContain(
+      'bridge PR #810 synchronized its history into `develop` at `c87d3fad9b5850da7f596e8a94bb36259320a654`',
+    );
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(historyMap).toContain('| `fd67d12` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #807');
+    expect(historyMap).toContain('| `3ac36d9` | CR-225 | develop | Yes (documentation) | Merge pull request #808');
+    expect(historyMap).toContain('| `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop');
+    expect(historyMap).toContain('| `c87d3fa` | CR-225 | develop | No | Merge pull request #810');
   });
 });

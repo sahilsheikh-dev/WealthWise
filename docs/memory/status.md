@@ -29,7 +29,7 @@
   six local gates and GitHub checks passed. O119 is owner-reported `Pass`
   (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`); no physical check is claimed by the agent.
-- **CR-225 (`#780`, v1.5.0 release) — v1.5.0 is published; closeout in progress.**
+- **CR-225 (`#780`, v1.5.0 release) — v1.5.0 is published; closeout complete.**
   PR #801 merged to `qa-and-release` at
   `683022b4547a849b0f5881b247f5d0226cd6d826`; PR #802 merged to `develop` at
   `a088f380eb02bb9645c755f0832905f316049b62`; PR #803 merged to `main` at
@@ -41,18 +41,24 @@
   against the uploaded artifact. Latest/direct APK URLs and all 12 screenshot
   links returned HTTP 200 with expected sizes; the v1.4.0 versioned APK
   remains available and its superseded latest-named duplicate was removed.
-  Post-publication closeout gates 1–6 also exited 0 (G1: 132 suites, 1,733
-  passed, 1 skipped; G2: 0; G3: 0 with 34 warnings; G4: 0, 20/20; G5: 0;
-  G6: 0); PR #803 Gates 1–4 run 47530337962 passed. An initial G1 attempt
-  exited 1 after a temporary ledger-header mismatch; restoring the required
-  header fixed it before the successful final run.
-  O118–O120 are owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g,
-  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`); the agent performed no
-  physical-device checks. PR #804 merged the publication records to QA at
-  `0dbc2e3677969b0ad7042280c32d18dcab4403dc`; PR #805 recorded that merge at
-  `66719f12a314a2fb1c89d3cafdc7fc089c0670b1`; PR #806 merged QA evidence at
-  `4aa8dee113d5fa79fe33bee9bc61466f34a8d0bc`. QA promotion, main-to-develop
-  synchronization, and issue #780 closeout remain pending.
+  Post-publication closeout gates 1–6 exited 0 (G1: 132 suites, 1,733 passed,
+  1 skipped; G2: 0; G3: 0 with 34 warnings; G4: 0, 20/20; G5: 0; G6: 0).
+  An initial G1 attempt exited 1 after a temporary ledger-header mismatch;
+  correcting the header fixed it before the successful run. O118, O119, and
+  O120 are owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android
+  15 Vanilla Ice Cream, `sahilsheikh-dev`); the agent performed no physical
+  device checks. PR #804 merged publication records to QA at
+  `0dbc2e3677969b0ad7042280c32d18dcab4403dc`; PRs #805–#807 recorded QA merge
+  evidence, with #807 at `fd67d1274d801b6506843d9f4b795f51c4ed5770`. PR #808
+  promoted QA to `develop` at `3ac36d9d73d5fd592293d50e6765f7204e937805`;
+  Gates 1–4 run 47534406451 and GitGuardian passed. PR #803 merged the
+  release into `main` at `849ab7693d150576c4fed5d7804645d179115700`. Direct
+  sync PR #809 was closed unmerged because `main` was behind `develop`; bridge
+  PR #810 synchronized its history into `develop` at
+  `c87d3fad9b5850da7f596e8a94bb36259320a654` (bridge commit
+  `f2c5ae8c67b2d1329121ef81ac87953e3d6e86e5`). PR #810 Gates 1–4 run
+  47536061743 and GitGuardian passed; CM-2 completed and `origin/main` is an
+  ancestor of `develop`. Issue #780 is closed; no release actions remain.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring
