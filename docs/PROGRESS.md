@@ -1750,11 +1750,9 @@ CR-225 (2026-12-05). No device check was performed by the agent.
 
 ### Latest remote reconciliation (2026-12-05T20:58:45+05:30)
 
-- develop `c87d3fa`, QA `fd67d12`, main `849ab76`; #807/#808/#810 merged;
-  #809 closed unmerged; #780 closed; G1–G6 exit 0; CI #47536061743/GG pass;
-  main is an ancestor.
-- Replaced: CR-225 pending in open items → removed; owner Pass in status;
-  reason: verified closeout.
+- Snapshot `21:50`: develop `320a6d7`, QA `a31f537`, main `849ab76`;
+  #780 closed; #811→QA; #812→develop; Gates 1–6 0; PR #812 Gates 1–4/GG pass;
+  CM-2 complete; owner Pass O118–O120 retained.
 
 ### DOCS-REMOTE-SYNC-2026-12-03
 
