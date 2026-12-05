@@ -2,6 +2,20 @@
 
 # Status
 - Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (in progress).**
+  Only one-time income with a valid `firstDueMonth` and no `day` is now
+  projected as Planned without a fabricated due date; dated and recurring
+  income schedules are unchanged. The Received action remains available and
+  uses the existing current-date fallback. Focused verification: 4 suites,
+  202 tests passed. G1 retry exit 0 (132 suites, 1,725 passed, 1 skipped)
+  after one initial timeout and isolated 6/6; G2–G6 exit 0. G3 had 33 warnings;
+  G4 passed 20/20. No schema or backup shape change. O118 remains `Not run`;
+  the owner confirmed device model (realme
+  Narzo 60 Pro 5g), Android version (Android 15 Vanilla Ice Cream), and tester
+  (`sahilsheikh-dev`); no verification date is assigned while the check is
+  pending. Issue #782 is open. Phase synchronization PR #783 merged to
+  `phase/20-budget` at `e4b01eacf0ce2c77835a6f814336b5e8efff8869`; task and
+  promotion PRs remain pending.
 - **P20-AC / CR-223 (`#768`, 2026-12-04) — Opt-in Budget carry-forward (complete in develop).**
   Adds per-item carry-forward for recurring, non-insurance expense schedules
   only. Availability is derived as the monthly base plus prior positive
@@ -35,8 +49,11 @@
   lint (33 warnings, no errors); G4 Expo Doctor 20/20; G5 Android export; G6
   iOS export. Sync PR #776 merged into `documentation` at
   `8e097210e404f59696b53b4b73e2e40890443edf`; promotion PR #777 merged to
-  `develop` at `20a55e107dae64194430601699f22fac72d581f3`. GitHub Gates 1–4
-  runs 47485255790 and 47485077665 and GitGuardian passed. Issue #774 is closed.
+  `  develop` at `20a55e107dae64194430601699f22fac72d581f3`. Evidence PR #778
+  merged to `documentation` at `9719fc5817bf33634d0d6a45485b50e8210ea449`;
+  promotion PR #779 merged to `develop` at
+  `be8d9a8377c5889c9aa22dc43249a6e10196b76a`. GitHub Gates 1–4 runs
+  47486539623 and 47486438025 and GitGuardian passed. Issue #774 is closed.
 - **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
   Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
 - **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
