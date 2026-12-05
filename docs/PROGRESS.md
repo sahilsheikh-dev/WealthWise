@@ -61,7 +61,8 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
-Snapshot `2026-12-05T19:17:52+05:30`: develop `1dccdbef`, QA `2141d6aa`.
+Snapshot `2026-12-05T22:14:48+05:30`: develop `dedb80a`, QA `a31f537`,
+main `849ab76`.
 O118–O120 are owner-reported Pass; no agent device checks.
 
 CR-217 (`#731`) is done in `develop`; PRs #740/#741 and their verified merge
@@ -914,6 +915,7 @@ evidence present in exports/checkpoints.
 | CR-225 | qa-and-release | — | complete | 2026-12-05 | Publish v1.5.0 (#780). | Published; #807/#808/#810 merged; #809 unmerged; #780 closed. | S11. | Placement: rule 1; searched ledger and refs; related qa-and-release; reason: lifecycle. | current request |
 | CR-227 | P20 | P20-V-R2 | complete | 2026-12-05 | Align Budget recurrence choices across income, investments, and expenses (`#788`). | Done in develop; #788 closed; schema v27; six ordered local gates exit 0; CI run 47504493055 and GitGuardian passed; O119 owner-reported Pass under CR-225. PR #789 -> P20 `4d014d4`; PR #790 -> P20 `e03307b`; PR #791 -> develop `ee8c894398fea1aac1bac8afa37cdb137fd80811`. | Issue #788; task branch `task/P20-V-R2-budget-form-options`; PRs #789–#791. | Old Income options lacked custom intervals and start month; Only once asked for a scope. New behavior aligns recurrence/start-month choices and applies Only once solely to its selected month. Placement: rule 2; searched dashboard/register/history/roadmap/memory/work-placement and affected Budget forms, domain, migration, and tests; related P20-V-R1, P29-AB, #788; reason: sequential revision of completed P20-V. | current request |
 | CR-228 | P35 | P35-C-R11 | complete | 2026-12-05 | Improve Android draft review (`#794`). | Done in develop; PR #795 -> P35; #796 -> develop; issue closed; gates/CI passed; O120 owner-reported Pass under CR-225. | #794/#795/#796; `task/P35-C-R11-notification-review-flow`. | Valid drafts retain details; incomplete drafts are ignored; review/discard/settings updated. Placement: rule 2; sequential P35-C revision. | 2026-12-05 |
+| CR-229 | qa-and-release | — | current | 2026-12-05 | Prune merged task branches (#814). | Deleted 17 local/12 remote refs; G1–G6 pass; PR pending. | #814; `task/qa-CR-229-prune-merged-task-branches`; `#issuecomment-7441541691`. | Placement: rule 1; searched dashboard, register, history, roadmap, memory and refs; related qa-and-release; reason: branch hygiene. | current request |
 | P20-U-R1-R1 | P20 | P20-U-R1 | current | 2026-11-22 | Record local task/phase PR merge evidence. | Done; #180/#181 merge commits are in local Git; O73 Not run. Owner-reported PR #181 edit/comment and failed PR-create attempts are not independently verified by supplied terminal files. | `5cf3360a55cbd57f97945f6bed4c7cb7a2a03478`; `22f332fe9310e92c50d94cc6640c19f4e1552dcc` | Terminal captures contain only clipboard redirection commands. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and Git refs; related P20-U-R1; reason: next sequential integration evidence revision. | current request |
 | P20-V-R1 | P20 | P20-V | complete | 2026-12-03 | Budget intervals/v25. | Done; #755 closed; #756–#759 merged to develop (`d0350d7`); O116 owner-reported Pass (2026-12-04, CR-222). | PRs #755–#759; SHAs in history map. | Placement: rule 2; searched ledger/Git refs; related P20-V; reason: integration. | current request |
 | P20-AC | P20 | — | complete | 2026-12-04 | Add opt-in carry-forward to recurring expense Budget items. | Done in develop; issue #768 closed. Schema v26 owner-approved; O117 was `Not run` at implementation and is now owner-reported Pass under CR-224/#774. Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a`; task PR #769 merged to P20 at `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged to P20 at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to develop at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. All six ordered local gates passed; PR #771 Gates 1–4 (run 47357880929) and GitGuardian passed. | Issue #768; PRs #769–#771; implementation task branch `task/P20-AC-budget-carry-forward` (merged/deleted); evidence task branches `task/P20-AC-phase-integration-evidence` and `task/P20-AC-develop-integration-evidence` (closeout). | Old status had no carry-forward model and marked promotion pending. New: records verified development merge and issue closure. O117's later owner-reported Pass is CR-224/#774. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, branch index, Budget forms/domain/store and recurrence tests; related P20 Budget work; reason: related Budget capability belongs in completed P20. | current request |
@@ -1086,6 +1088,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-225 | Publish v1.5.0 (`#780`). | Complete; #809 unmerged; #780 closed; six gates 0; CI #47536061743/GG pass. | PRs #803, #807, #808, #810. | Placement: rule 1; searched ledger and refs; related qa-and-release; reason: lifecycle. | 2026-12-05 |
 | CR-227 | Align Budget recurrence choices across income, investments, and expenses (`P20-V-R2`, #788). | Complete in develop; #788 closed; schema v27; G1–G6 exit 0; Gates 1–4 run 47504493055 and GitGuardian passed; O119 owner-reported Pass under CR-225. PR #789 -> P20 `4d014d4`; #790 -> P20 `e03307b`; #791 -> develop `ee8c894`. | Issue #788; PRs #789–#791; `task/P20-V-R2-budget-form-options`. | Old Income options lacked custom intervals/start month; Once-only asked for a scope. New: consistent choices, deterministic Income intervals and selected-month-only Once-only save/delete. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, work-placement rules, Budget forms/domain/schema/migration/tests; related P20-V-R1/P29-AB; reason: sequential revision of completed P20-V. | 2026-12-05 |
 | CR-228 | Android draft review (`P35-C-R11`, #794). | Done in develop; PRs #795/#796 merged; gates passed; O120 owner-reported Pass under CR-225. | #794/#795/#796; `task/P35-C-R11-notification-review-flow`. | Retain valid details; filter incomplete drafts; whole-card review/discard/settings. Placement: rule 2; sequential P35-C revision. | 2026-12-05 |
+| CR-229 | Prune merged task branches (`#814`). | Deleted 17 local/12 remote refs; G1–G6 pass; PR pending. | #814; `#issuecomment-7441541691`. | Placement: rule 1; searched dashboard, register, history, roadmap, memory and refs; related qa-and-release; reason: branch hygiene. | 2026-12-05 |
 > Earlier change-request register entries (CR-1 through CR-139) are archived in [memory/archive/change-request-register.md](memory/archive/change-request-register.md).
 
 | CR-220 | Budget intervals (P20-V-R1) | Done; #755 closed; v25; #756–#759 merged; O116 owner-reported Pass (CR-222, #765). | Merge evidence in entity-history-map.md. Placement: rule 2; searched ledger/history; related P20-V; reason: reconcile. | 2026-12-03 |
@@ -1730,6 +1733,13 @@ closed; snapshot `2026-12-05T17:58:15+05:30` verifies merge. O120 is
 owner-reported Pass under CR-225; no schema/backup change. Ledger expectations changed from pending to
 completed on verified merge; no behavior assertion was weakened.
 
+### CR-229 branch pruning verification (in progress)
+
+- Deletion/ancestry verified; no open PR/device check.
+- G1 `npm test -- --coverage`=0; G2 `npx tsc --noEmit`=0; G3 `npx expo lint`=0
+  (34 warnings); G4 `npx expo-doctor`=0; G5 `npx expo export --platform android`=0;
+  G6 `npx expo export --platform ios`=0.
+
 ## 11. Session and release log
 
 ### P35-C-R11 develop promotion (2026-12-05)
@@ -1750,11 +1760,17 @@ CR-225 (2026-12-05). No device check was performed by the agent.
 
 ### Latest remote reconciliation (2026-12-05T20:58:45+05:30)
 
-- develop `c87d3fa`, QA `fd67d12`, main `849ab76`; #807/#808/#810 merged;
-  #809 closed unmerged; #780 closed; G1–G6 exit 0; CI #47536061743/GG pass;
-  main is an ancestor.
-- Replaced: CR-225 pending in open items → removed; owner Pass in status;
-  reason: verified closeout.
+- Snapshot `21:50`: develop `320a6d7`, QA `a31f537`, main `849ab76`;
+  #780 closed; #811→QA; #812→develop; Gates 1–6 0; PR #812 Gates 1–4/GG pass;
+  CM-2 complete; owner Pass O118–O120 retained.
+
+### CR-229 branch pruning (2026-12-05)
+
+- Placement: rule 1; searched ledger, memory, snapshot and refs; related
+  qa-and-release/CR-225. Issue #814 was assigned/labeled before work.
+- Removed 17 local/12 remote refs and two clean worktrees; retained phases,
+  releases and dirty owner draft. Ancestry/PR evidence: `#issuecomment-7441541691`;
+  snapshot `2026-12-05T22:14:48+05:30`. G1–G6 passed; PR pending; no device check.
 
 ### DOCS-REMOTE-SYNC-2026-12-03
 
@@ -1858,36 +1874,8 @@ Placement: rule 1; searched dashboard, register, phase history, roadmap, memory 
 
 ## 12. Phase branch index
 
-Snapshot 2026-12-05T17:58:15+05:30: develop `5d3b62a`; #794 and #788 closed;
-refs in Section 11.
-
-P20-A-R4, P20-AA-R1, P20-AB-R1/R2 and the P29/P44/P45 follow-on work are
-integrated as recorded in the dashboard. The owner's earlier O110 Pass was
-superseded by the later report that the linked investment criterion still
-failed; O110 and new check O114 remain Not run pending post-fix owner retests.
-P20-A-R4-R1 is merged to `develop` through PR #748; O110/O114 are now
-owner-reported Pass (CR-222, #765). P20-AC — opt-in Budget carry-forward — is Done in develop (#768, v26; PRs
-#769–#771; all six gates and PR checks passed). O117 later owner-reported
-Pass under CR-224/#774; agent did not perform the device check. Placement:
-rule 4; searched ledger, roadmap, memory and Budget code; related P20; reason:
-related Budget capability.
-P20-V-R2 / CR-227 (#788) is complete in develop; task
-`task/P20-V-R2-budget-form-options`; PRs #789–#791 merged, #788 closed.
-v1.5.0 is published; #807→QA, #808/#810→develop; #780 closed.
-
-The phase branch tips contain task/phase integration commits; completion tags
-point to the phase's last identified original subtask commit. `history/by-phase`
-remains a read-only synthetic archive; P28-E-R4 connects its complete ancestry
-to `develop` with a tree-preserving merge, without checking out the archive
-tree. Task PR #49 and P28 PR #50 are merged; P28-E-R5 adds the historical
-`release/v1.0.0` branch at the existing tag target. The reopened P20 phase is reachable from `develop` through PR #757 at
-`a565b31c27ccccdab21c534dd15d9c02184e7bba`. P35 task PR #751 is merged to `phase/35-transaction-auto-detect`;
-phase PR #752 is merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. Other remote branch tips
-are reachable from `develop`. Subtask counts are derived from the dashboard
-and are guarded by `progressLedger.test.ts`.
-
-P35-C-R11: PR #795 merged to P35; PR #796 to `develop` (`5d3b62a`); #794
-closed. O120 is owner-reported Pass under CR-225.
+P20-V-R2: `task/P20-V-R2-budget-form-options`, PRs #789–#791.
+`history/by-phase` is read-only.
 
 | ID | Branch | Tag | Last original commit | Subtask count |
 |---:|---|---|---|---:|
@@ -2013,6 +2001,7 @@ Ongoing release engineering, build automation, tag management, APK verification,
 | ID | Legacy ID | Status | Evidence | Last updated |
 |---|---|---|---|---|
 | CR-225 | — | Complete | Published; PR #781 merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`; #807/#808/#810 merged; #809 unmerged. | #780; snapshot 20:58. Placement: rule 1; searched ledger and refs; related qa-and-release; reason: lifecycle. | 2026-12-05 |
+| CR-229 | — | In progress | Prune 17 local/12 remote merged task refs; owner draft preserved; G1–G6 pass, PR pending. #814; `#issuecomment-7441541691`; snapshot `2026-12-05T22:14:48+05:30`. Placement: rule 1; searched dashboard, register, history, roadmap, memory and refs; related qa-and-release; reason: branch hygiene. | 2026-12-05 |
 | qa-and-release CI workflow (Previously: P31-E) | — | Planned | Gates 1–4 for PRs to develop/main, pinned actions, no secrets, minimal permissions, then branch protection after a real PR run. Placement: rule 1; searched dashboard, register, roadmap, memory, P31 files and GitHub workflow area; related qa-and-release lifecycle; reason: CI and branch protection are ongoing repository-process work. | not started |
 | P28-A | `fbdcbac`, `41c4617`, `d0ddff8` | Done | Report-first release readiness, initial `0.2.0` metadata alignment, audit/data-safety/migration inventory, README and changelog corrections. Revised by P28-B for stable-version metadata; Revised by P28-A-R1 for the v13 backup equality regression. Protected routes remain unchanged. Previously: P28-A. Placement: rule 1; searched dashboard, register, memory; related qa-and-release lifecycle; reason: release readiness and QA are ongoing lifecycle activities. | 2026-11-07 |
 | P28-A-R1 | — | Done | Added a deterministic, checksummed synthetic v13 backup test through `parseBackup`; independently computed net worth, every goal's saved amount and Emergency Fund available amount match after import. No app behavior changed. Previously: P28-A-R1. Placement: rule 2; searched dashboard, register, memory; related qa-and-release lifecycle; reason: release engineering and build validation. | 2026-11-08 |

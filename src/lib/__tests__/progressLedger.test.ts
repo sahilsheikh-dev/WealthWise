@@ -61,6 +61,32 @@ describe('permanent progress ledger', () => {
     expect(dashboard).toContain('| P41-B-R1 | — | Done |');
   });
 
+  it('records CR-229 branch pruning and preserves the owner release-draft worktree', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const qaAndRelease = ledger.split('### qa-and-release')[1]?.split('### schema-migration')[0] ?? '';
+    const sessionLog = ledger.split('## 11. Session and release log')[1]?.split('## 12. Phase branch index')[0] ?? '';
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const registerRow = register.split('\n').find((line) => line.startsWith('| CR-229 |'));
+    const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-229 |'));
+    const lifecycleRow = qaAndRelease.split('\n').find((line) => line.startsWith('| CR-229 |'));
+
+    expect(registerRow).toContain('Deleted 17 local/12 remote refs');
+    expect(promptRow).toContain('task/qa-CR-229-prune-merged-task-branches');
+    expect(promptRow).toContain('#issuecomment-7441541691');
+    expect(promptRow).toContain('Placement: rule 1;');
+    expect(lifecycleRow).toContain('#814');
+    expect(sessionLog).toContain('Removed 17 local/12 remote refs and two clean worktrees');
+    expect(sessionLog).toContain('dirty owner draft');
+    expect(sessionLog).toContain('`2026-12-05T22:14:48+05:30`');
+    expect(sessionLog).toContain('#issuecomment-7441541691');
+    expect(status).toContain('CR-229 (`#814`)');
+    expect(openItems).toContain('task/CR-225-v1.5.0-release-draft');
+    expect(openItems).toContain('## CR-229');
+    expect(openItems).toContain('check applies to branch hygiene.');
+  });
+
   it('records P28-F-R6-R3 task and phase PR integration', () => {
     const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
     const revisionRow = independentEntities.split('\n').find((line) => line.startsWith('| P28-F-R6-R3 |'));
@@ -3993,5 +4019,7 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| `3ac36d9` | CR-225 | develop | Yes (documentation) | Merge pull request #808');
     expect(historyMap).toContain('| `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop');
     expect(historyMap).toContain('| `c87d3fa` | CR-225 | develop | No | Merge pull request #810');
+    expect(historyMap).toContain('| `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811');
+    expect(historyMap).toContain('| `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812');
   });
 });

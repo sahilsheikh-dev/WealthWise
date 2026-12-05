@@ -2,6 +2,15 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-229 (`#814`) — Prune merged task branches already contained in `main` (in progress).**
+  Removed 17 local and 12 remote task refs after verifying each deleted tip
+  was in `origin/main` and matched a merged PR; removed two clean temporary
+  task worktrees. Kept all phase/lifecycle/release refs and preserved the
+  dirty owner-controlled v1.5.0 release-draft worktree. Snapshot
+  `2026-12-05T22:14:48+05:30`: `main=849ab76`,
+  `develop=dedb80a`, QA `a31f537`; no remote task ref remains in `main`.
+  Gates 1–6 all exit 0 (Gate 1: 132 suites, 1,735 passed, 1 skipped; Gate 3:
+  34 warnings). QA/documentation PR integration remains; no device check applies.
 - **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; complete in develop.**
   Valid notification details are retained, incomplete drafts are rejected,
   the whole draft card opens the editable transaction form without a separate
@@ -59,6 +68,10 @@
   `f2c5ae8c67b2d1329121ef81ac87953e3d6e86e5`). PR #810 Gates 1–4 run
   47536061743 and GitGuardian passed; CM-2 completed and `origin/main` is an
   ancestor of `develop`. Issue #780 is closed; no release actions remain.
+  Final closeout PR #811 merged to `qa-and-release` at
+  `a31f537d4b061288d34cb7aea4c8c17233c71b85`; PR #812 promoted the bridge to
+  `develop` at `320a6d70ce0ff982e0b7f933b57513ab56007f72`. PR #812 passed
+  Gates 1–4 and GitGuardian; CM-2 synchronization completed.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring

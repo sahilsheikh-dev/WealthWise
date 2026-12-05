@@ -2,6 +2,8 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812 from sahilsheikh-dev/task/CR-225-v1.5.0-final-closeout-promotion |
+| `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811 from sahilsheikh-dev/task/release-CR-225-v1.5.0-closeout-records |
 | `c87d3fa` | CR-225 | develop | No | Merge pull request #810 from sahilsheikh-dev/task/CR-225-v1.5.0-main-to-develop-sync |
 | `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop |
 | `3ac36d9` | CR-225 | develop | Yes (documentation) | Merge pull request #808 from sahilsheikh-dev/qa-and-release |
@@ -672,6 +674,8 @@
 | #807 | CR-225 |
 | #808 | CR-225 |
 | #810 | CR-225 |
+| #811 | CR-225 |
+| #812 | CR-225 |
 | #783 | P20-A-R5 / CR-226 |
 | #769 | P20-AC / CR-223 |
 | #770 | P20-AC / CR-223 |
