@@ -79,12 +79,15 @@ describe('permanent progress ledger', () => {
     expect(lifecycleRow).toContain('#814');
     expect(sessionLog).toContain('Removed 17 local/12 remote refs and two clean worktrees');
     expect(sessionLog).toContain('dirty owner draft');
-    expect(sessionLog).toContain('`2026-12-05T22:14:48+05:30`');
+    expect(sessionLog).toContain('`2026-12-05T22:34:20+05:30`');
+    expect(sessionLog).toContain('PR #815 merged to QA at');
+    expect(sessionLog).toContain('54f9641caecdefae6ea8b9a654ca64c39d712287');
+    expect(sessionLog).toContain('task branch deleted');
     expect(sessionLog).toContain('#issuecomment-7441541691');
     expect(status).toContain('CR-229 (`#814`)');
     expect(openItems).toContain('task/CR-225-v1.5.0-release-draft');
     expect(openItems).toContain('## CR-229');
-    expect(openItems).toContain('check applies to branch hygiene.');
+    expect(openItems).toContain('physical-device check applies.');
   });
 
   it('records P28-F-R6-R3 task and phase PR integration', () => {
