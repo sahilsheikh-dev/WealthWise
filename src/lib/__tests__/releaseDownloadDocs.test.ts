@@ -46,7 +46,7 @@ function readScreenshotCategories(table: string): string[] {
 }
 
 describe('published release download documentation', () => {
-  it('keeps README aligned with the candidate or latest published Download block', () => {
+  it('keeps README aligned with the latest published Download block', () => {
     const readmePath = join(root, 'README.md');
     const readme = readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath);
     const version = readDownloadVersion(readme);
@@ -57,18 +57,10 @@ describe('published release download documentation', () => {
     const publishedPath = join(publishedDirectory, `${version}.md`);
     const published = readDownloadBlock(readFileSync(publishedPath, 'utf8'), publishedPath);
     expect(published).toBe(readme);
-    if (readme.startsWith('Latest version:')) {
-      expect(version).toBe(latestPublishedVersion);
-      expect(readme).toContain(
-        `${releasesBaseUrl}/latest/download/WealthWise-android-latest-${version}.apk`,
-      );
-    } else {
-      expect(version).not.toBe(latestPublishedVersion);
-      expect(readme).toContain(`Android APK: Not available until ${version} is published.`);
-      expect(readme.toLowerCase()).not.toContain('latest');
-      expect(readme).not.toContain('/latest/');
-      expect(history).toContain(`| ${version} |`);
-    }
+    expect(version).toBe(latestPublishedVersion);
+    expect(readme).toContain(
+      `${releasesBaseUrl}/latest/download/WealthWise-android-latest-${version}.apk`,
+    );
   });
 
   it('uses each older release versioned asset link, never the latest route', () => {
@@ -106,16 +98,7 @@ describe('published release download documentation', () => {
       }
     }
     const readme = readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath);
-    const readmeVersion = readDownloadVersion(readme);
-    if (readmeVersion !== latestVersion) {
-      const candidate = readFileSync(join(publishedDirectory, `${readmeVersion}.md`), 'utf8');
-      const candidateBlock = readDownloadBlock(
-        candidate,
-        join(publishedDirectory, `${readmeVersion}.md`),
-      );
-      expect(candidateBlock.toLowerCase()).not.toContain('latest');
-      expect(candidateBlock).not.toContain('/latest/');
-    }
+    expect(readDownloadVersion(readme)).toBe(latestVersion);
   });
 
   it('uses each release asset filename in release history', () => {
@@ -167,6 +150,11 @@ describe('published release download documentation', () => {
         type: 'Minor',
         date: '2026-11-25',
         previous: 'v1.3.0',
+      },
+      'v1.5.0': {
+        type: 'Minor',
+        date: '2026-12-05',
+        previous: 'v1.4.0',
       },
     } as const;
 
@@ -404,6 +392,10 @@ describe('published release download documentation', () => {
       join(publishedDirectory, `${readmeVersion}.md`),
       'utf8',
     );
+    const releaseDownloadBlock = readDownloadBlock(
+      releaseNote,
+      join(publishedDirectory, `${readmeVersion}.md`),
+    );
     for (const heading of [
       '## Download',
       `## What's new in ${readmeVersion}`,
@@ -419,12 +411,12 @@ describe('published release download documentation', () => {
     ]) {
       expect(releaseNote).toContain(heading);
     }
-    if (releaseNote.startsWith('Latest version:')) {
-      expect(releaseNote).toContain(
+    if (releaseDownloadBlock.includes('Latest version:')) {
+      expect(releaseDownloadBlock).toContain(
         `releases/latest/download/WealthWise-android-latest-${readmeVersion}.apk`,
       );
     } else {
-      expect(releaseNote).toContain(`Android APK: Not available until ${readmeVersion} is published.`);
+      expect(releaseDownloadBlock).toContain(`Android APK: Not available until ${readmeVersion} is published.`);
     }
     expect(releaseNote).not.toContain('Not available. The owner will upload the APK');
     expect(releaseNote).not.toContain('**Status:**');

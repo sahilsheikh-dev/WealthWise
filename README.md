@@ -59,9 +59,9 @@ requests at runtime.
   Encrypted backup export is available with a passphrase.
 
 ## Download
-Version: v1.5.0
+Latest version: v1.5.0
 Release date: 2026-12-05
-- Android APK: Not available until v1.5.0 is published.
+- [Download the latest Android app (v1.5.0)](https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-v1.5.0.apk)
 - iOS: Distribution is not offered.
 - [Click here to check older versions](https://github.com/sahilsheikh-dev/WealthWise/releases)
 To install the APK, allow installs from this source in Android settings when prompted. This is a direct APK, not a Google Play Store-signed app.

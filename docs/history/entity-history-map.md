@@ -2,6 +2,9 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `849ab76` | CR-225 | main | No | Merge pull request #803 from sahilsheikh-dev/release/v1.5.0 |
+| `a088f38` | CR-225 | develop | No | Merge pull request #802 from sahilsheikh-dev/qa-and-release |
+| `683022b` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #801 from sahilsheikh-dev/task/CR-225-v1.5.0-final-evidence |
 | `2141d6a` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #800 from sahilsheikh-dev/task/CR-225-v1.5.0-merge-evidence |
 | `ab7fa95` | CR-225 | qa-and-release | Yes (documentation) | docs(release): record v1.5.0 task merge evidence |
 | `de7dcd1` | CR-225 | qa-and-release | No | Merge pull request #799 from sahilsheikh-dev/task/CR-225-v1.5.0-release-finalization |
@@ -653,6 +656,9 @@
 | #781 | CR-225 |
 | #800 | CR-225 |
 | #799 | CR-225 |
+| #801 | CR-225 |
+| #802 | CR-225 |
+| #803 | CR-225 |
 | #783 | P20-A-R5 / CR-226 |
 | #769 | P20-AC / CR-223 |
 | #770 | P20-AC / CR-223 |
