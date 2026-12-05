@@ -2,7 +2,7 @@
 
 # Open items
 
-## P35-C-R11 / CR-228 Android transaction draft parsing and review (In progress; #794; O120 Not run)
+## P35-C-R11 / CR-228 physical-device check (implementation complete; O120 Not run)
 
 - Placement: rule 2; searched dashboard, register, phase history, roadmap,
   memory, branch index, entity-history map, GitHub, affected source and tests;
@@ -12,14 +12,16 @@
   incomplete notifications do not become reviewable drafts. The whole draft
   card opens the editable transaction form without a separate Save button;
   discard remains available and settings are collapsible/full width.
-- The approved preview fixture was removed. Focused feature tests, task Gates
-  1–6, and the develop-synchronized Gates 1–6 passed (integrated G1: 132
-  suites, 1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20). The task-to-P35
-  merge `3c78161` is PR #795; phase PR #796 checks and promotion are pending.
-  Issue #794 remains assigned to `sahilsheikh-dev` with milestone `v1.5.0`.
-- O120 is `Not run`; confirmed metadata is realme Narzo 60 Pro 5g, Android 15
-  Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
-  unassigned until the physical check is performed. No schema or backup change.
+- Implementation is complete in `develop`. The approved preview fixture was
+  removed. Focused feature tests passed (5 suites/26 tests); all six ordered
+  local gates passed (G1: 132 suites, 1,732 passed, 1 skipped; G3: 34 warnings;
+  G4: 20/20). Task PR #795 merged to P35 at `3c78161`; phase PR #796 merged to
+  develop at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`. CI run 47519210848
+  passed Gates 1–4 and GitGuardian passed. Issue #794 is closed.
+- O120 is the remaining open item and is `Not run`; confirmed metadata is
+  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, tester
+  `sahilsheikh-dev`; verification date remains unassigned until the physical
+  check is performed. No schema or backup change.
 
 ## P20-V-R2 / CR-227 Budget recurrence and start-month alignment (Complete in develop; #788 closed; O119 remains Not run)
 
