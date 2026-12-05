@@ -15,7 +15,7 @@ This directory holds completed-phase historical narrative moved out of [docs/PRO
 | [prompt-and-session-log.md](prompt-and-session-log.md) | Prompt and session log rows (`CR-139` and earlier), plus selected closed records including CR-214 | Section 6 |
 | [change-request-register.md](change-request-register.md) | Closed change-request register rows (`CR-1` through `CR-139`) and selected older entries including CR-214 | Section 7 |
 | [verification-matrix.md](verification-matrix.md) | Historical verification records through `CR-210` | Section 10 |
-| [session-and-release-log.md](session-and-release-log.md) | Historical session and release log entries through `2026-12-02` | Section 11 |
+| [session-and-release-log.md](session-and-release-log.md) | Historical session/release entries through `2026-12-05`, including completed CR-229 | Section 11 |
 
 ## Maintenance Rules
 
