@@ -65,34 +65,51 @@ describe('permanent progress ledger', () => {
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const qaAndRelease = ledger.split('### qa-and-release')[1]?.split('### schema-migration')[0] ?? '';
-    const sessionLog = ledger.split('## 11. Session and release log')[1]?.split('## 12. Phase branch index')[0] ?? '';
+    const archivedLog = readFileSync(
+      join(process.cwd(), 'docs/memory/archive/session-and-release-log.md'),
+      'utf8',
+    );
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
-    const registerRow = register.split('\n').find((line) => line.startsWith('| CR-229 |'));
-    const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-229 |'));
-    const lifecycleRow = qaAndRelease.split('\n').find((line) => line.startsWith('| CR-229 |'));
-
-    expect(registerRow).toContain('Complete in develop');
-    expect(registerRow).toContain('#817');
-    expect(promptRow).toContain('task/qa-CR-229-prune-merged-task-branches');
-    expect(promptRow).toContain('#issuecomment-7441541691');
-    expect(promptRow).toContain('Placement: rule 1;');
-    expect(lifecycleRow).toContain('#814');
-    expect(lifecycleRow).toContain('#817→develop');
-    expect(sessionLog).toContain('Removed 17 local/12 remote refs and two clean worktrees');
-    expect(sessionLog).toContain('dirty owner draft');
-    expect(sessionLog).toContain('`2026-12-05T22:34:20+05:30`');
-    expect(sessionLog).toContain('PR #815 merged to QA at');
-    expect(sessionLog).toContain('54f9641caecdefae6ea8b9a654ca64c39d712287');
-    expect(sessionLog).toContain('task branch deleted');
-    expect(sessionLog).toContain('#issuecomment-7441541691');
-    expect(registerRow).toContain('Complete in develop');
-    expect(registerRow).toContain('#817');
+    expect(register).toContain('CR-229');
+    expect(qaAndRelease).toContain('CR-229');
+    expect(archivedLog).toContain('### Section 7 change-request register row');
+    expect(archivedLog).toContain('Complete in develop; #817 `c13f626`; gates/CI pass; CM-2; issue closed.');
+    expect(archivedLog).toContain('### Section 13 lifecycle row');
+    expect(archivedLog).toContain('Pruned 17 local/12 remote refs; owner draft preserved; #817→develop `c13f626`; #814 closed; gates/CI/CM-2 pass.');
+    expect(promptLog).not.toContain('| CR-229 |');
+    expect(archivedLog).toContain('task/qa-CR-229-prune-merged-task-branches');
+    expect(archivedLog).toContain('#issuecomment-7441541691');
+    expect(archivedLog).toContain('Placement: rule 1;');
+    expect(archivedLog).toContain('Removed 17 local/12 remote refs and two clean worktrees');
+    expect(archivedLog).toContain('dirty owner draft');
+    expect(archivedLog).toContain('`2026-12-05T22:34:20+05:30`');
+    expect(archivedLog).toContain('PR #815 merged to QA at');
+    expect(archivedLog).toContain('54f9641caecdefae6ea8b9a654ca64c39d712287');
+    expect(archivedLog).toContain('task branch deleted');
+    expect(archivedLog).toContain('#issuecomment-7441541691');
     expect(status).toContain('CR-229 (`#814`)');
     expect(status).toContain('task/CR-225-v1.5.0-release-draft');
     expect(status).toContain('c13f6262986a7c53c055161bb4964dfe8c45d935');
     expect(openItems).not.toContain('## CR-229');
     expect(openItems).toContain('physical-device check applies.');
+  });
+
+  it('records CR-230 branch pruning and reconciles PR 813 history', () => {
+    const entityHistory = readFileSync(
+      join(process.cwd(), 'docs/history/entity-history-map.md'),
+      'utf8',
+    );
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+
+    expect(ledger).toContain('| CR-230 |');
+    expect(ledger).toContain('seven refs deleted');
+    expect(entityHistory).toContain(
+      '| `dedb80a` | CR-225 | develop | Yes (documentation) | docs(release): record final v1.5.0 closeout PR evidence |',
+    );
+    expect(status).toContain('CR-230 (`#820`)');
+    expect(openItems).toContain('## CR-230');
   });
 
   it('records P28-F-R6-R3 task and phase PR integration', () => {

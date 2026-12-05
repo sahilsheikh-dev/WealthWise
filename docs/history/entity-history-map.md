@@ -3,6 +3,7 @@
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
 | `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812 from sahilsheikh-dev/task/CR-225-v1.5.0-final-closeout-promotion |
+| `dedb80a` | CR-225 | develop | Yes (documentation) | docs(release): record final v1.5.0 closeout PR evidence |
 | `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811 from sahilsheikh-dev/task/release-CR-225-v1.5.0-closeout-records |
 | `c87d3fa` | CR-225 | develop | No | Merge pull request #810 from sahilsheikh-dev/task/CR-225-v1.5.0-main-to-develop-sync |
 | `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop |
