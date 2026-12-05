@@ -18,7 +18,7 @@ import {
   type Transaction,
 } from './types';
 
-export const SCHEMA_VERSION = 26;
+export const SCHEMA_VERSION = 27;
 
 export function makeStopRecurringFormSchema(
   today: ISODate,
@@ -278,7 +278,7 @@ export const BUDGET_CATEGORIES = [
   'Other',
   ...investmentBudgetCategories,
 ] as const;
-const budgetIncomeFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']).optional();
+const budgetIncomeFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
 const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
 const budgetFirstDueMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional();
 const budgetRecurrenceIntervalSchema = z.strictObject({
@@ -293,9 +293,25 @@ const budgetIncomeSchema = z.object({
   day: z.number().int().min(1).max(31).optional(),
   frequency: budgetIncomeFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
 }).superRefine((item, context) => {
-  if ((item.frequency ?? 'monthly') !== 'monthly' && item.firstDueMonth === undefined) {
+  const frequency = item.frequency ?? 'monthly';
+  if (frequency !== 'monthly' && item.firstDueMonth === undefined) {
     context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Choose the first due month.' });
+  }
+  if (frequency === 'custom') {
+    if (item.day === undefined) {
+      context.addIssue({ code: 'custom', path: ['day'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['customInterval'],
+      message: 'Custom interval details are only valid for custom Budget income.',
+    });
   }
 });
 const budgetOtherIncomeSchema = z.strictObject({

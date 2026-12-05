@@ -4,6 +4,7 @@ import {
   applyBudgetPlanToMonth,
   budgetOverview,
   effectiveMonthBudget,
+  isIncomeDueInMonth,
   plannedIncomeOf,
   projectedCashFlow,
 } from '../budget';
@@ -39,6 +40,84 @@ function incomePlannedIncomes(month: string): number {
 }
 
 describe('P29-AB-R1 income recurrence consumers', () => {
+  it('schedules custom income intervals in totals, dues, overview, and backups', async () => {
+    const customIncome = {
+      id: 'fortnightly-income',
+      name: 'Fortnightly income',
+      category: 'Freelance',
+      amount: 1_000,
+      day: 1,
+      frequency: 'custom',
+      firstDueMonth: '2026-03',
+      customInterval: { unit: 'weeks', count: 2 },
+    } as const;
+    const plan = budgetPlanFromLines([], {
+      incomes: [customIncome],
+      repeatMonthly: true,
+      repeatFrom: '2026-03',
+    });
+    const scheduled = applyBudgetPlanToMonth(
+      { ...emptyAppData(today), budgetPlan: plan },
+      '2026-03',
+      { newId: () => 'unused', today },
+    );
+    const marchDue = pendingItems(scheduled, '2026-03', today)
+      .filter((item) => item.source.kind === 'income');
+
+    expect(isIncomeDueInMonth(customIncome, '2026-03')).toBe(true);
+    expect(isIncomeDueInMonth(customIncome, '2026-04')).toBe(true);
+    expect(plannedIncomeOf({ incomes: [customIncome] }, '2026-03')).toBe(3_000);
+    expect(plannedIncomeOf({ incomes: [customIncome] }, '2026-04')).toBe(2_000);
+    expect(marchDue.map(({ dueDate, amount }) => ({ dueDate, amount }))).toEqual([
+      { dueDate: '2026-03-01', amount: 1_000 },
+      { dueDate: '2026-03-15', amount: 1_000 },
+      { dueDate: '2026-03-29', amount: 1_000 },
+    ]);
+    expect(budgetOverview(scheduled, '2026-03', today).stacked.income.planned).toBe(3_000);
+
+    const backup = await createBackup(scheduled, {
+      exportedAt: '2026-02-15T12:00:00.000Z',
+      digest: async (text) => `test-${text.length}`,
+    });
+    const imported = await parseBackup(backup, {
+      today,
+      newId: () => 'unused',
+      digest: async (text) => `test-${text.length}`,
+    });
+    if (!imported.ok) throw new Error(`Custom income backup round-trip failed: ${imported.message}`);
+    expect(imported.data.budgetPlan?.incomes).toEqual([customIncome]);
+  });
+
+  it('keeps custom income gaps and exposes the next due month', () => {
+    const everyOtherMonth = {
+      id: 'alternate-month-income',
+      name: 'Contract income',
+      category: 'Freelance',
+      amount: 2_500,
+      day: 12,
+      frequency: 'custom',
+      firstDueMonth: '2026-03',
+      customInterval: { unit: 'months', count: 2 },
+    } as const;
+    const plan = budgetPlanFromLines([], {
+      incomes: [everyOtherMonth],
+      repeatMonthly: true,
+      repeatFrom: '2026-03',
+    });
+    const data = { ...emptyAppData(today), budgetPlan: plan };
+    const april = budgetOverview(data, '2026-04', today);
+    const incomeRow = april.sections
+      .find((section) => section.id === 'income')
+      ?.items.find((item) => item.id === `income:${everyOtherMonth.id}`);
+
+    expect(isIncomeDueInMonth(everyOtherMonth, '2026-03')).toBe(true);
+    expect(isIncomeDueInMonth(everyOtherMonth, '2026-04')).toBe(false);
+    expect(plannedIncomeOf({ incomes: [everyOtherMonth] }, '2026-04')).toBe(0);
+    expect(incomeRow).toMatchObject({ planned: 0, nextDueMonth: '2026-05' });
+    expect(() => isIncomeDueInMonth({ frequency: 'quarterly' }, '2026-04'))
+      .toThrow('Choose the first due month for a recurring income.');
+  });
+
   it('prints the 12-month consumer table and keeps every consumer recurrence-aware', async () => {
     const plan = budgetPlanFromLines([], {
       incomes,
