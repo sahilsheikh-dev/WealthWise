@@ -3758,9 +3758,8 @@ describe('permanent progress ledger', () => {
     expect(cleanupBranch).toContain('task/cleanup-app-size-runtime-audit');
     expect(cleanupBranch).toContain('#761');
     expect(cleanupBranch).toContain('#762 merged to `develop` at `1b38a2a`');
-    expect(documentationBranch).toContain('`10f47fda9a4baefb761f87700e2d55f2534e5d39`');
-    expect(documentationBranch).toContain('PR #775 records O117 Pass');
-    expect(documentationBranch).toContain('sync task `task/docs-o117-develop-sync` is local, PR pending');
+    expect(documentationBranch).toContain('origin/documentation` restored at `20a55e1`');
+    expect(documentationBranch).toContain('PR #777 merged O117 records to develop');
     expect(historyMap).toContain(
       '| `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |',
     );
@@ -3784,6 +3783,7 @@ describe('permanent progress ledger', () => {
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
 
     expect(taskRow).toContain('| Done |');
     expect(taskRow).toContain('P20-AC');
@@ -3792,14 +3792,20 @@ describe('permanent progress ledger', () => {
     expect(ledger).toContain('Issue #768');
     expect(ledger).toContain('Issue #774');
     expect(ledger).toContain('PR #775 merged into `documentation` at `10f47fda9a4baefb761f87700e2d55f2534e5d39`');
+    expect(ledger).toContain('PR #777 to `develop` at `20a55e107dae64194430601699f22fac72d581f3`');
     expect(ledger).toContain('PR #771 merged to develop at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`');
     expect(ledger).toContain('Placement: rule 4; searched dashboard, register, phase history, roadmap, memory');
     expect(ledger).toContain('O117');
     expect(ledger).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
     expect(status).toContain('Schema version: v26');
     expect(status).toContain('Issue #768 is closed');
+    expect(status).toContain('Issue #774 is closed');
     expect(status).toContain('O117 is owner-reported `Pass`');
     expect(openItems).toContain('O117 is owner-reported `Pass`');
+    expect(openItems).toContain('issue #774 is closed');
+    expect(historyMap).toContain('| `20a55e1` | CR-224 | develop | Yes (documentation) | Merge pull request #777');
+    expect(historyMap).toContain('| `8e09721` | CR-224 | documentation | Yes (documentation) | Merge pull request #776');
+    expect(historyMap).toContain('| `10f47fd` | CR-224 | documentation | Yes (documentation) | Merge pull request #775');
     expect(decisions).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
     expect(openItems).not.toContain('O117 remains');
     expect(checklist).toContain('| Date | 2026-12-05 |');
