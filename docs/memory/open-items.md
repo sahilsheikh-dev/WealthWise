@@ -11,18 +11,21 @@
 - The owner approved the Markdown release draft and authorized publication.
   The 12 owner-supplied screenshots are retained. The candidate note is now
   finalized under `docs/releases/published/v1.5.0.md`; README, changelog,
-  manifests, release history, and device checklist are being aligned before
-  validation.
+  manifests, release history, and device checklist are aligned and validated.
+  Task commits `057c249` and `f420c58` are integrated via PR #799 into
+  `qa-and-release` at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`; CM-2
+  synchronization succeeded. The original dirty release worktree remains
+  preserved.
 - O118, O119, and O120 are owner-reported Pass (2026-12-05; realme Narzo 60 Pro
   5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`); the agent
   performed no physical-device checks. All six ordered candidate gates passed:
   G1 `npm test -- --coverage` exit 0 (132 suites, 1,733 passed, 1 skipped);
   G2 `npx tsc --noEmit` exit 0; G3 `npx expo lint` exit 0 (34 warnings);
   G4 `npx expo-doctor` exit 0 (20/20); G5 Android Expo export exit 0; G6 iOS
-  Expo export exit 0. PR integration remains pending. No GitHub Release draft,
-  tag, EAS build, or publication has occurred. After merge and release-draft
-  creation, build and privately verify the APK and links, then publish under
-  the owner’s approval.
+  Expo export exit 0. Promotion from `qa-and-release` to `develop` remains
+  pending. No GitHub Release draft, tag, EAS build, or publication has
+  occurred. After promotion, create the release draft, build and privately
+  verify the APK and links, then publish under the owner’s approval.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 
