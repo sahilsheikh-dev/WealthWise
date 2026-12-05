@@ -29,21 +29,30 @@
   six local gates and GitHub checks passed. O119 is owner-reported `Pass`
   (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`); no physical check is claimed by the agent.
-- **CR-225 (`#780`, v1.5.0 release preparation) — lifecycle work remains open.**
-  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone. PR #781
-  merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`;
-  candidate PR #799 merged at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`;
-  evidence PR #800 merged at `2141d6aa9487775583da839494190e72bf79b3ca`.
-  Task commits are `057c249`, `f420c58`, and `ab7fa95`; CM-2 synchronized
-  `qa-and-release` after both merges.
-  The owner approved the Markdown draft and authorized publication. O118, O119, and O120 are
-  owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla
-  Ice Cream, `sahilsheikh-dev`); the agent performed no device checks.
-  The original dirty worktree remains preserved. Candidate gates passed (G1:
-  132 suites, 1,733 passed, 1 skipped; G3: 34 warnings; G4: 20/20; all six
-  ordered exits 0; docs: 2 suites/142 tests). Lifecycle-to-develop PR, GitHub Release draft, EAS build,
-  private artifact/link verification, and publication remain pending; no tag
-  has been created.
+- **CR-225 (`#780`, v1.5.0 release) — v1.5.0 is published; closeout in progress.**
+  PR #801 merged to `qa-and-release` at
+  `683022b4547a849b0f5881b247f5d0226cd6d826`; PR #802 merged to `develop` at
+  `a088f380eb02bb9645c755f0832905f316049b62`; PR #803 merged to `main` at
+  `849ab7693d150576c4fed5d7804645d179115700`. The v1.5.0 tag points to the
+  approved candidate commit `a088f380eb02bb9645c755f0832905f316049b62`, and
+  the GitHub Release was published 2026-12-05.
+  EAS build `632b80f7-347b-4562-bbde-753c7e224f4b` used `android-apk`,
+  Android versionCode 7; its 104,127,025-byte APK was privately verified
+  against the uploaded artifact. Latest/direct APK URLs and all 12 screenshot
+  links returned HTTP 200 with expected sizes; the v1.4.0 versioned APK
+  remains available and its superseded latest-named duplicate was removed.
+  Post-publication closeout gates 1–6 also exited 0 (G1: 132 suites, 1,733
+  passed, 1 skipped; G2: 0; G3: 0 with 34 warnings; G4: 0, 20/20; G5: 0;
+  G6: 0); PR #803 Gates 1–4 run 47530337962 passed. An initial G1 attempt
+  exited 1 after a temporary ledger-header mismatch; restoring the required
+  header fixed it before the successful final run.
+  O118–O120 are owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`); the agent performed no
+  physical-device checks. PR #804 merged the publication records to QA at
+  `0dbc2e3677969b0ad7042280c32d18dcab4403dc`; PR #805 recorded that merge at
+  `66719f12a314a2fb1c89d3cafdc7fc089c0670b1`; PR #806 merged QA evidence at
+  `4aa8dee113d5fa79fe33bee9bc61466f34a8d0bc`. QA promotion, main-to-develop
+  synchronization, and issue #780 closeout remain pending.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring

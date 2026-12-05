@@ -4,17 +4,12 @@ Only verified, published GitHub Releases appear in the Published Releases
 table. Build records describe the artifact without exposing source identifiers
 or checksums.
 
-## Candidate release
-
-| Version | Notes | Screenshots | Status |
-|---|---|---|---|
-| v1.5.0 | [Release note](./published/v1.5.0.md) | [12 supplied screenshots](./screenshots/v1.5.0/) | Approved candidate; publication and APK pending |
-
 ## Published releases
 
 | Version | Date | Type | Android download | Release notes | Status |
 |---|---|---|---|---|---|
-| v1.4.0 | 2026-11-25 | Minor | [APK](https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-v1.4.0.apk) | [v1.4.0 notes](./published/v1.4.0.md) | Published |
+| v1.5.0 | 2026-12-05 | Minor | [APK](https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-v1.5.0.apk) | [v1.5.0 notes](./published/v1.5.0.md) | Published |
+| v1.4.0 | 2026-11-25 | Minor | [APK](https://github.com/sahilsheikh-dev/WealthWise/releases/download/v1.4.0/WealthWise-android-v1.4.0.apk) | [v1.4.0 notes](./published/v1.4.0.md) | Published |
 | v1.3.0 | 2026-11-22 | Minor | [APK](https://github.com/sahilsheikh-dev/WealthWise/releases/download/v1.3.0/WealthWise-android-v1.3.0.apk) | [v1.3.0 notes](./published/v1.3.0.md) | Published |
 | v1.2.0 | 2026-11-11 | Minor | [APK](https://github.com/sahilsheikh-dev/WealthWise/releases/download/v1.2.0/WealthWise-android-v1.2.0.apk) | [v1.2.0 notes](./published/v1.2.0.md) | Published |
 | v1.1.1 | 2026-11-09 | Patch | [APK](https://github.com/sahilsheikh-dev/WealthWise/releases/download/v1.1.1/WealthWise-android-v1.1.1.apk) | [v1.1.1 notes](./published/v1.1.1.md) | Published |
@@ -27,6 +22,7 @@ More versions are listed on the [WealthWise releases page](https://github.com/sa
 
 | App version | Platform | EAS build ID | Profile | Android versionCode | Date | Status |
 |---|---|---|---|---:|---|---|
+| v1.5.0 | Android | `632b80f7-347b-4562-bbde-753c7e224f4b` | android-apk | 7 | 2026-12-05 | Published; artifact verified against EAS (104,127,025 bytes) |
 | v1.4.0 | Android | `21c0f156-39ff-4087-a4e2-df0519121650` | android-apk | 6 | 2026-11-25 | Published; artifact verified against EAS (106,032,738 bytes) |
 | v1.3.0 | Android | `c2ec9414-ae63-44cc-b34a-0f67f6cb51cb` | android-apk | 4 | 2026-11-22 | Published; artifact verified against EAS (107,030,213 bytes) |
 | v1.2.0 | Android | `6fccf7d1-0580-46a6-9e09-ff7467fb0a30` | android-apk | 3 | 2026-11-11 | Published; artifact verified against EAS (112,163,081 bytes) |
@@ -35,8 +31,14 @@ More versions are listed on the [WealthWise releases page](https://github.com/sa
 | v1.0.0 | Android | `7addde9a-34df-4f00-a54a-b695c1578859` | preview | 1 | 2026-11-07 | Complete; artifact verified |
 
 The v1.4.0 Android APK matched the EAS artifact and is published as
-`WealthWise-android-latest-v1.4.0.apk`. Its latest and versioned URLs return
-HTTP 200 with a content length of 106,032,738 bytes.
+`WealthWise-android-v1.4.0.apk`. Its versioned URL returns HTTP 200 with a
+content length of 106,032,738 bytes.
+
+The v1.5.0 Android APK matched the EAS artifact and is published as
+`WealthWise-android-latest-v1.5.0.apk`. Its latest and versioned URLs return
+HTTP 200 with a content length of 104,127,025 bytes. The release tag points to
+the approved candidate revision; the APK digest was verified privately and is
+not included here.
 
 The v1.3.0 Android APK matched the EAS artifact and is published as
 `WealthWise-android-v1.3.0.apk`. Its versioned URL returns HTTP 200 with a

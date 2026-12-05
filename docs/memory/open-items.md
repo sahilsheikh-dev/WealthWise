@@ -2,32 +2,39 @@
 
 # Open items
 
-## CR-225 / #780 — Prepare and publish WealthWise v1.5.0 (in progress)
+## CR-225 / #780 — Publish WealthWise v1.5.0 (published; closeout in progress)
 
 - Placement: rule 1; searched dashboard, register, phase history, roadmap,
   memory, branch index, work-placement, release records, Git refs and GitHub;
   related qa-and-release lifecycle, P28-F, and v1.4.0; reason: ongoing release
   engineering belongs in the standalone qa-and-release lifecycle.
 - The owner approved the Markdown release draft and authorized publication.
-  The 12 owner-supplied screenshots are retained. The candidate note is now
-  finalized under `docs/releases/published/v1.5.0.md`; README, changelog,
-  manifests, release history, and device checklist are aligned and validated.
-  Task commits `057c249` and `f420c58` are integrated via PR #799 into
-  `qa-and-release` at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`; CM-2
-  synchronization succeeded. Evidence commit `ab7fa95` and PR #800 are also
-  integrated to QA at `2141d6aa9487775583da839494190e72bf79b3ca`; focused docs
-  tests passed (2 suites, 142 tests). The original dirty release worktree
-  remains preserved.
+  The 12 owner-supplied screenshots are retained. PR #801 merged to
+  `qa-and-release` at `683022b4547a849b0f5881b247f5d0226cd6d826`; PR #802
+  promoted the candidate to `develop` at
+  `a088f380eb02bb9645c755f0832905f316049b62`; PR #803 merged the release
+  branch to `main` at `849ab7693d150576c4fed5d7804645d179115700`. The published
+  tag points to the approved candidate commit. PR #804 merged the published
+  records to `qa-and-release` at
+  `0dbc2e3677969b0ad7042280c32d18dcab4403dc`. The original dirty release
+  worktree remains preserved. PR #805 recorded PR #804's merge and merged into
+  `qa-and-release` at `66719f12a314a2fb1c89d3cafdc7fc089c0670b1`; QA promotion
+  and main-to-develop synchronization remain pending. PR #806 merged the PR
+  #805 evidence update into QA at `4aa8dee113d5fa79fe33bee9bc61466f34a8d0bc`.
 - O118, O119, and O120 are owner-reported Pass (2026-12-05; realme Narzo 60 Pro
   5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`); the agent
-  performed no physical-device checks. All six ordered candidate gates passed:
+  performed no physical-device checks. All six ordered post-publication
+  closeout gates passed:
   G1 `npm test -- --coverage` exit 0 (132 suites, 1,733 passed, 1 skipped);
   G2 `npx tsc --noEmit` exit 0; G3 `npx expo lint` exit 0 (34 warnings);
   G4 `npx expo-doctor` exit 0 (20/20); G5 Android Expo export exit 0; G6 iOS
-  Expo export exit 0. Promotion from `qa-and-release` to `develop` remains
-  pending. No GitHub Release draft, tag, EAS build, or publication has
-  occurred. After promotion, create the release draft, build and privately
-  verify the APK and links, then publish under the owner’s approval.
+  Expo export exit 0. EAS build `632b80f7-347b-4562-bbde-753c7e224f4b`
+  completed with `android-apk` and Android versionCode 7; the 104,127,025-byte
+  APK was privately verified against the uploaded asset. The GitHub Release
+  was published 2026-12-05; latest/direct APK URLs and all 12 screenshot links
+  returned HTTP 200 with expected sizes. The v1.4.0 versioned APK remains
+  available and its superseded latest-named duplicate was removed.
+  Main-to-develop synchronization and issue #780 closure remain pending.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 

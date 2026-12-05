@@ -85,13 +85,13 @@ describe('permanent progress ledger', () => {
     const h1 = [...checklist.matchAll(/^# .+$/gm)].map(([heading]) => heading);
     const h2 = [...checklist.matchAll(/^## (.+)$/gm)].map(([, heading]) => heading);
     const expectedSections = [
-      'v1.5.0 device checks (next release)',
       'v1.0.0 device checks',
       'v1.1.0 device checks',
       'v1.1.1 device checks',
       'v1.2.0 device checks',
       'v1.3.0 device checks',
       'v1.4.0 device checks',
+      'v1.5.0 device checks',
     ];
     const ids = [...checklist.matchAll(/^\| ([A-Z]+[0-9]+) \|/gm)].map(([, id]) => id);
     const expectedIds = ['X1', 'X2', 'X3', 'X4', 'A1', 'A2', 'A3', 'A4', 'B5', 'B6', 'C7', 'C8', 'D9', 'D10', 'D11', 'D12', 'E13', 'E14', 'E15', 'E16', 'E17', 'F18', 'F19', 'F20', 'G21', 'G22', 'G23', 'H24', 'H25', 'H26', 'H27', 'H28', 'I29', 'I30', 'J31', 'J32', 'J33', 'K34', 'K35', 'K36', 'L37', 'M38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'O45', 'O46', 'O47', 'O48', 'O49', 'O50', 'O51', 'O52', 'O53', 'O54', 'O55', 'O56', 'O57', 'O58', 'O59', 'O60', 'O61', 'O62', 'O63', 'O64', 'O65', 'O66', 'O67', 'O68', 'O69', 'O70', 'O71', 'O72', 'O73', 'O74', 'O75', 'O76', 'O77', 'O78', 'O79', 'O80', 'O81', 'O82', 'O83', 'O84', 'O85', 'O86', 'O87', 'O88', 'O89', 'O90', 'O91', 'O92', 'O93', 'O94', 'O95', 'O96', 'O97', 'O98', 'O99', 'O100', 'O101', 'O102', 'O103', 'O104', 'O105'];
@@ -109,14 +109,25 @@ describe('permanent progress ledger', () => {
     expectedIds.push('O120');
 
     expect(h1).toEqual(['# WealthWise Android Device Test Checklist']);
-    expect(h2[0]).toBe(expectedSections[0]);
+    expect(h2[0]).toBe('Next release device checks');
     expect(h2.filter((heading) => expectedSections.includes(heading))).toEqual(expectedSections);
     expect(h2).toContain('Release gate');
     expect(checklist).toContain('any row in ANY section of the device checklist');
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual([...expectedIds].sort());
 
-    for (const [index, heading] of expectedSections.entries()) {
+    const nextReleaseStart = checklist.indexOf('## Next release device checks');
+    const firstReleaseStart = checklist.indexOf(`## ${expectedSections[0]}`);
+    const nextRelease = checklist.slice(nextReleaseStart, firstReleaseStart);
+    expect(nextRelease).toContain('| App version | TBD |');
+    expect(nextRelease).toContain('| Device model | realme Narzo 60 Pro 5g |');
+    expect(nextRelease).toContain('| Android version | 15 Vanilla Ice Cream |');
+    expect(nextRelease).toContain('| Tester | sahilsheikh-dev |');
+    expect(nextRelease).toContain('| Date | TBD |');
+    expect(nextRelease).toContain('| ID | Test | Result | Notes |');
+    expect(nextRelease).not.toMatch(/^\| O\d+ \|/m);
+
+    for (const heading of expectedSections) {
       const start = checklist.indexOf(`## ${heading}`);
       const nextHeading = checklist.indexOf('\n## ', start + 1);
       const section = checklist.slice(start, nextHeading === -1 ? undefined : nextHeading);
@@ -126,10 +137,9 @@ describe('permanent progress ledger', () => {
       }
       expect(section).toContain('| ID | Test | Result | Notes |');
 
-      if (index > 0) {
-        const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
-        expect(results.every(([, , result]) => result === 'Pass')).toBe(true);
-      }
+      const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
+      expect(results.length).toBeGreaterThan(0);
+      expect(results.every(([, , result]) => result === 'Pass')).toBe(true);
     }
   });
 
@@ -1944,7 +1954,8 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-137 |'))).toHaveLength(1);
     expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-137 |'))).toHaveLength(1);
     expect(matrix).toContain('CR-137');
-    expect(checklist).toContain('## v1.5.0 device checks (next release)');
+    expect(checklist).toContain('## Next release device checks');
+    expect(checklist).toContain('## v1.5.0 device checks');
     expect(checklist).toContain('| App version | v1.5.0 |');
     expect(openItems).toContain('CR-137');
     expect(status).toContain('CR-137');
@@ -3854,7 +3865,7 @@ describe('permanent progress ledger', () => {
     expect(changelog).toContain('P20-AC');
   });
 
-  it('tracks the approved v1.5.0 candidate and owner-reported device results', () => {
+  it('tracks the published v1.5.0 release and owner-reported device results', () => {
     const releaseNote = readFileSync(
       join(process.cwd(), 'docs/releases/published/v1.5.0.md'),
       'utf8',
@@ -3878,15 +3889,20 @@ describe('permanent progress ledger', () => {
     expect(releaseNote).toContain('**Release date:** 2026-12-05');
     expect(screenshotLinks).toHaveLength(12);
     expect(releaseNote).not.toContain('Contributors');
-    expect(downloadBlock.toLowerCase()).not.toContain('latest');
-    expect(checklist).toContain('## v1.5.0 device checks (next release)');
+    expect(downloadBlock).toContain('Latest version: v1.5.0');
+    expect(downloadBlock).toContain('/releases/latest/download/WealthWise-android-latest-v1.5.0.apk');
+    expect(checklist).toContain('## Next release device checks');
+    expect(checklist).toContain('## v1.5.0 device checks');
     expect(checklist).toContain('| App version | v1.5.0 |');
     expect(checklist).toMatch(/\| O118 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
     expect(checklist).toMatch(/\| O119 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
     expect(checklist).toMatch(/\| O120 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
-    expect(releaseHistory).toContain('Approved candidate; publication and APK pending');
-    expect(status).toMatch(/O118, O119, and O120 are\s+owner-reported `Pass`/);
-    expect(openItems).toContain('CR-225');
+    expect(releaseHistory).toContain('| v1.5.0 | 2026-12-05 | Minor |');
+    expect(releaseHistory).toContain('632b80f7-347b-4562-bbde-753c7e224f4b');
+    expect(status).toContain('v1.5.0 is published');
+    expect(status).toContain('849ab7693d150576c4fed5d7804645d179115700');
+    expect(openItems).toContain('published; closeout in progress');
+    expect(openItems).toContain('O118, O119, and O120 are owner-reported Pass');
   });
 
   it('records P20-V-R2 Budget recurrence alignment and O119', () => {
