@@ -33,7 +33,10 @@
   `10f47fda9a4baefb761f87700e2d55f2534e5d39`. On the reconciled tree, all six
   gates also exited 0: G1 132 suites/1,721 passed/1 skipped; G2 typecheck; G3
   lint (33 warnings, no errors); G4 Expo Doctor 20/20; G5 Android export; G6
-  iOS export. Promotion to `develop` remains in progress.
+  iOS export. Sync PR #776 merged into `documentation` at
+  `8e097210e404f59696b53b4b73e2e40890443edf`; promotion PR #777 merged to
+  `develop` at `20a55e107dae64194430601699f22fac72d581f3`. GitHub Gates 1–4
+  runs 47485255790 and 47485077665 and GitGuardian passed. Issue #774 is closed.
 - **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
   Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
 - **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
