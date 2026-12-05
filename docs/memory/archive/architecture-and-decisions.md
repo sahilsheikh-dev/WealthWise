@@ -31,9 +31,11 @@
 | v23 | Adds optional custom holding/liability names and Once-only recurrence for Budget items, Budget income and insurance premiums. Existing records remain unchanged; each Once-only schedule matches only its specified first due month/date. | P41-A/P41-B; identity-preserving v22-to-v23 migration |
 | v24 | Allows custom earned-income categories using the existing category field; migration preserves existing strings and backup format remains v1. | P20-W D3 / DEC-P20W-D3-SCHEMA24 |
 | v25 | Adds configurable day/week/month/year interval recurrence for Budget items only, with validated interval count and first due date; v24 records remain unchanged. | P20-V-R1 / DEC-P20V-R1-INTERVAL-RECURRENCE |
+| v26 | Adds an optional carry-forward flag to eligible recurring Budget expense items; existing records default to no carry-forward. | P20-AC / DEC-P20-AC-CARRY-FORWARD-V26 |
+| v27 | Adds optional custom interval recurrence data to Budget income; existing monthly and other fixed-frequency records remain unchanged. | P20-V-R2 / DEC-P20-V-R2-SCHEMA27 |
 
-Current schema is `SCHEMA_VERSION = 25` (`src/domain/schemas.ts`); the
-persisted migration chain and backup importer cover v1 through v24.
+Current schema is `SCHEMA_VERSION = 27` (`src/domain/schemas.ts`); the
+persisted migration chain and backup importer cover v1 through v26.
 
 ### P21-F floor design and verification stop (2026-11-21)
 

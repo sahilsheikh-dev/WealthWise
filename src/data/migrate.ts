@@ -885,6 +885,10 @@ export function migrateV25ToV26(persisted: unknown): unknown {
   };
 }
 
+export function migrateV26ToV27(persisted: unknown): unknown {
+  return persisted;
+}
+
 export function migratePersisted(
   persisted: unknown,
   fromVersion: number,
@@ -937,6 +941,7 @@ export function migratePersisted(
     if (fromVersion <= 23) result = migrateV23ToV24(result);
     if (fromVersion <= 24) result = migrateV24ToV25(result);
     if (fromVersion === 25) result = migrateV25ToV26(result);
+    if (fromVersion === 26) result = migrateV26ToV27(result);
     return result;
   };
   if (isRecord(persisted) && 'data' in persisted) {

@@ -2,6 +2,20 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `ee8c894` | P20-V-R2 / CR-227 | develop | No | Merge pull request #791 from sahilsheikh-dev/phase/20-budget |
+| `e03307b` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | Merge pull request #790 from sahilsheikh-dev/task/P20-V-R2-phase-evidence |
+| `c9deab2` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | docs(P20-V-R2): record task integration evidence |
+| `4d014d4` | P20-V-R2 / CR-227 | P20 | No | Merge pull request #789 from sahilsheikh-dev/task/P20-V-R2-budget-form-options |
+| `28d83ef` | P20-V-R2 / CR-227 | P20 | No | feat(budget): align recurrence and start-month options |
+| `09b6b85` | P20-A-R5 / CR-226 | develop | No | Merge pull request #785 from sahilsheikh-dev/phase/20-budget |
+| `25837c7` | P20-A-R5 / CR-226 | P20 | No | Merge pull request #784 from sahilsheikh-dev/task/P20-A-R5-undated-one-time-income |
+| `e4b01ea` | P20-A-R5 / CR-226 | P20 | Yes (documentation) | Merge pull request #783 from sahilsheikh-dev/develop |
+| `b928696` | CR-225 | qa-and-release | No | Merge pull request #781 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-sync |
+| `6f4c81b` | CR-225 | qa-and-release | No | chore(release): synchronize qa-and-release with develop for v1.5.0 |
+| `be8d9a8` | CR-224 | develop | Yes (documentation) | Merge pull request #779 from sahilsheikh-dev/documentation |
+| `9719fc5` | CR-224 | documentation | Yes (documentation) | Merge pull request #778 from sahilsheikh-dev/task/docs-o117-develop-evidence |
+| `dff072b` | CR-224 | documentation | Yes (documentation) | docs: record O117 develop promotion evidence |
 | `20a55e1` | CR-224 | develop | Yes (documentation) | Merge pull request #777 from sahilsheikh-dev/documentation |
 | `8e09721` | CR-224 | documentation | Yes (documentation) | Merge pull request #776 from sahilsheikh-dev/task/docs-o117-develop-sync |
 | `b0f9250` | CR-224 | documentation | Yes (documentation) | chore(docs): sync documentation task with develop |
@@ -24,6 +38,10 @@
 | `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
 | `9fe3b5f` | P35-C-R10 | P35 | No | chore(P35): synchronize phase with develop |
 | `ad3215f` | P35-C-R10 | P35 | No | Merge pull request #752 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `aa4e41b` | P35-C-R11 / CR-228 | P35 | No | fix(P35-C-R11): improve Android transaction draft review |
+| `7d1d743` | P35-C-R11 / CR-228 | P35 | Yes (documentation) | docs(P35-C-R11): record verified task PR progress |
+| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795 from sahilsheikh-dev/task/P35-C-R11-notification-review-flow |
+| `7eb25ea` | P35-C-R11 / CR-228 | P35 | Yes (documentation) | docs(P35-C-R11): record task merge evidence |
 | `d39d252` | P35-C-R10 | documentation | Yes (documentation) | docs(P35): record transaction draft integration evidence |
 | `c1ea0cc` | P35-C-R10 | documentation | Yes (documentation) | Merge pull request #753 from sahilsheikh-dev/task/docs-p35-c-r10-develop-evidence |
 | `6b6276e` | P35-C-R10 | develop | Yes (documentation) | Merge pull request #754 from sahilsheikh-dev/documentation |
@@ -624,6 +642,11 @@
 | #183 | P20 |
 | #747 | P20-A-R4-R1 |
 | #748 | P20-A-R4-R1 |
+| #777 | CR-224 |
+| #778 | CR-224 |
+| #779 | CR-224 |
+| #781 | CR-225 |
+| #783 | P20-A-R5 / CR-226 |
 | #769 | P20-AC / CR-223 |
 | #770 | P20-AC / CR-223 |
 | #771 | P20-AC / CR-223 |
@@ -632,6 +655,8 @@
 | #752 | P35-C-R10 |
 | #753 | P35-C-R10 |
 | #754 | P35-C-R10 |
+| #795 | P35-C-R11 / CR-228 |
+| #796 | P35-C-R11 / CR-228 |
 | #686 | P45-C-R1 |
 | #711 | P45-C-R1-R1 |
 | #712 | P45-C-R1-R1 |
@@ -679,6 +704,12 @@ The owner snapshot exported at `2026-12-03T08:58:33+05:30` and live GitHub
 metadata verify the following merges to `develop`: PR #696 (`190d47f12fd9445d4a36ecc708853aa92ee2c53f`), #697 (`f2754bde7ad55212ec93dcba0e8568a92df85814`), #698 (`b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`), #710 (`810863b021ac34ff7a0968893fe5c974740d0e2d`), #720 (`0ccfbabd188982a375d1d2cea873889ec0b423e8`), and #723 (`24f74e3ed136051c11c4aee8ac24a0328fc30fee`). PR #709 merged to `documentation` at `814a43dd44a3ce31376150d30090722c71506f3f`; #718 to `phase/20-budget` at `053860e0da2ec65b4e6474ee63b6e199b53877bb`; #719 to P20 at `a12ea74012dacbf8d66605a1d348af18889c0493`; #721 to P45 at `6eb16035c26b95b13d3f29294e17fa8e7a47a166`; #722 to P45 at `eb774911d808d2934e54f8298234fa6b3f45d220`. Live PR checks show Gates 1–4 and GitGuardian succeeded for PRs #696–#698, #710, #720, and #723. The snapshot time, local refs, and live API were reconciled; these records supersede earlier open/unmerged observations below without rewriting them.
 The post-merge snapshot exported at `2026-12-03T19:22:27+05:30` verifies PR #752 merged `phase/35-transaction-auto-detect` to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4` (2026-12-03T13:50:27Z). The phase head was `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d`; CI run 47119460822 passed Gates 1–4 and GitGuardian passed. Issue #750 is closed; O115 remains `Not run`.
 PR #724 merged to `documentation` at `19f17040199cca24a9760dad01ae82eb17db3ba9`; push-triggered CI run #714 passed Gates 1–4 on that head.
+The owner snapshot exported at `2026-12-05T17:58:15+05:30` verifies PR #796
+merged `phase/35-transaction-auto-detect` into `develop` at
+`5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604` (2026-12-05T12:25:02Z). The phase
+head was `b052b5f303e21de3c9f9c9e74ab12bdfcb0b9966`; CI run 47519210848 passed
+Gates 1–4, GitGuardian passed, and issue #794 is closed. O120 remains
+`Not run`.
 Fetched first-parent refs and live PR metadata verify the CR-217 chain: PR #732
 merged to `documentation` at `2d04ea9f2a5a0846d0740342b1e0e2bc575523a2`; PR #733
 merged to `documentation` at `c55a1d78a7e1f6997664e9804d4a23734f4b2591`; PR #734

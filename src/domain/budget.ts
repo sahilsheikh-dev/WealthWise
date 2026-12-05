@@ -225,11 +225,12 @@ function monthFromOrdinal(ordinal: number): string {
 }
 
 export function isIncomeDueInMonth(
-  item: Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth'>,
+  item: Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth' | 'day' | 'customInterval'>,
   month: string,
 ): boolean {
   const monthIndex = monthOrdinal(month);
   const frequency = item.frequency ?? 'monthly';
+  if (frequency === 'custom') return budgetIncomeDueDates(item, month).length > 0;
   if (frequency === 'monthly') {
     return !item.firstDueMonth || monthIndex >= monthOrdinal(item.firstDueMonth);
   }
@@ -286,21 +287,26 @@ function customIntervalMonths(interval: BudgetRecurrenceInterval): number {
   return interval.unit === 'years' ? interval.count * 12 : interval.count;
 }
 
-function customAnchorDate(item: BudgetItem): ISODate {
-  const firstDueMonth = item.firstDueMonth;
-  const dueDay = item.dueDay;
-  if (!firstDueMonth || dueDay === undefined || !item.customInterval) {
+function customAnchorDate(
+  firstDueMonth: string | undefined,
+  dueDay: number | undefined,
+  interval: BudgetRecurrenceInterval | undefined,
+): ISODate {
+  if (!firstDueMonth || dueDay === undefined || !interval) {
     throw new BudgetMutationError('invalid-frequency', 'Choose an interval, first due month, and due day.');
   }
   const finalDay = Number(monthEndDate(firstDueMonth).slice(8, 10));
   return `${firstDueMonth}-${String(Math.min(dueDay, finalDay)).padStart(2, '0')}`;
 }
 
-export function budgetItemDueDates(item: BudgetItem, monthInput: string): ISODate[] {
+function recurrenceDueDates(
+  firstDueMonth: string | undefined,
+  dueDay: number | undefined,
+  interval: BudgetRecurrenceInterval | undefined,
+  monthInput: string,
+): ISODate[] {
   const month = monthOf(monthInput);
-  if (item.frequency !== 'custom') return [];
-  const anchor = customAnchorDate(item);
-  const interval = item.customInterval;
+  const anchor = customAnchorDate(firstDueMonth, dueDay, interval);
   if (!interval || !Number.isInteger(interval.count) || interval.count < 1 || interval.count > 9999) {
     throw new BudgetMutationError('invalid-frequency', 'Choose a valid custom recurrence interval.');
   }
@@ -331,9 +337,26 @@ export function budgetItemDueDates(item: BudgetItem, monthInput: string): ISODat
   return dueDates;
 }
 
-function nextCustomDueDate(item: BudgetItem, month: string): ISODate | undefined {
-  const anchor = customAnchorDate(item);
-  const interval = item.customInterval;
+export function budgetItemDueDates(item: BudgetItem, monthInput: string): ISODate[] {
+  if (item.frequency !== 'custom') return [];
+  return recurrenceDueDates(item.firstDueMonth, item.dueDay, item.customInterval, monthInput);
+}
+
+export function budgetIncomeDueDates(
+  item: Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth' | 'day' | 'customInterval'>,
+  month: string,
+): ISODate[] {
+  if (item.frequency !== 'custom') return [];
+  return recurrenceDueDates(item.firstDueMonth, item.day, item.customInterval, month);
+}
+
+function nextCustomDueDate(
+  firstDueMonth: string | undefined,
+  dueDay: number | undefined,
+  interval: BudgetRecurrenceInterval | undefined,
+  month: string,
+): ISODate | undefined {
+  const anchor = customAnchorDate(firstDueMonth, dueDay, interval);
   if (!interval) return undefined;
   const endOfMonth = monthEndDate(month);
   let step = interval.count * (interval.unit === 'weeks' ? 7 : 1);
@@ -360,10 +383,28 @@ export function plannedForMonth(item: BudgetItem, month: string): number {
 
 export function nextDueMonth(item: BudgetItem, month: string): string | undefined {
   if (item.frequency === 'custom') {
-    const nextDate = nextCustomDueDate(item, month);
+    const nextDate = nextCustomDueDate(
+      item.firstDueMonth,
+      item.dueDay,
+      item.customInterval,
+      month,
+    );
     return nextDate === undefined ? undefined : monthKey(nextDate);
   }
   return nextMonthForFrequency(item.frequency ?? 'monthly', item.firstDueMonth, month);
+}
+
+function nextIncomeDueMonth(income: BudgetIncomeItem, month: string): string | undefined {
+  if (income.frequency === 'custom') {
+    const nextDate = nextCustomDueDate(
+      income.firstDueMonth,
+      income.day,
+      income.customInterval,
+      month,
+    );
+    return nextDate === undefined ? undefined : monthKey(nextDate);
+  }
+  return nextMonthForFrequency(income.frequency ?? 'monthly', income.firstDueMonth, month);
 }
 
 function orderedRows<T extends { dueDate: ISODate }>(rows: T[]): T[] {
@@ -504,9 +545,9 @@ export function plannedIncomeOf(
     (total, income) => total + (
       month === undefined
         ? income.amount
-        : isIncomeDueInMonth(income, month)
-          ? income.amount
-          : 0
+        : income.frequency === 'custom'
+          ? income.amount * budgetIncomeDueDates(income, month).length
+          : isIncomeDueInMonth(income, month) ? income.amount : 0
     ),
     0,
   );
@@ -1046,12 +1087,17 @@ function validateItemFrequency(
   if (resolvedFrequency !== 'custom' && customInterval !== undefined) {
     throw new BudgetMutationError('invalid-frequency', 'Custom intervals are only valid for custom Budget recurrence.');
   }
-  if (resolvedFrequency === 'monthly') return { frequency: resolvedFrequency };
+  if (firstDueMonth !== undefined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(firstDueMonth)) {
+    throw new BudgetMutationError('invalid-frequency', 'Choose a valid first due month.');
+  }
+  if (resolvedFrequency === 'monthly') {
+    return {
+      frequency: resolvedFrequency,
+      ...(firstDueMonth === undefined ? {} : { firstDueMonth }),
+    };
+  }
   if (firstDueMonth === undefined) {
     throw new BudgetMutationError('invalid-frequency', 'Choose the first due month for a recurring item.');
-  }
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(firstDueMonth)) {
-    throw new BudgetMutationError('invalid-frequency', 'Choose a valid first due month.');
   }
   if (resolvedFrequency === 'custom') {
     if (dueDay === undefined || !Number.isInteger(dueDay) || dueDay < 1 || dueDay > 31) {
@@ -1070,14 +1116,14 @@ function validateItemFrequency(
 function validateIncomeFrequency(
   frequency: BudgetIncomeItem['frequency'],
   firstDueMonth: string | undefined,
-): Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth'> {
-  const schedule = validateItemFrequency('amount', frequency, firstDueMonth);
-  if (schedule.frequency === 'custom') {
-    throw new BudgetMutationError('invalid-frequency', 'Budget income cannot use custom Budget item recurrence.');
-  }
+  day: number | undefined,
+  customInterval: BudgetRecurrenceInterval | undefined,
+): Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth' | 'customInterval'> {
+  const schedule = validateItemFrequency('amount', frequency, firstDueMonth, day, customInterval);
   return {
     frequency: schedule.frequency,
     ...(schedule.firstDueMonth === undefined ? {} : { firstDueMonth: schedule.firstDueMonth }),
+    ...(schedule.customInterval === undefined ? {} : { customInterval: schedule.customInterval }),
   };
 }
 
@@ -1203,7 +1249,12 @@ export function addIncomeItem(
     || (input.day !== undefined && (!Number.isInteger(input.day) || input.day < 1 || input.day > 31))) {
     throw new BudgetMutationError('invalid-item', 'Enter a valid income category, amount, and due day.');
   }
-  const schedule = validateIncomeFrequency(input.frequency, input.firstDueMonth);
+  const schedule = validateIncomeFrequency(
+    input.frequency,
+    input.firstDueMonth,
+    input.day,
+    input.customInterval,
+  );
   const effective = effectiveMonthBudget(data, month, today);
   const budget = effective.budget ?? {
     month,
@@ -1263,6 +1314,8 @@ export function editBudgetIncome(
   const schedule = validateIncomeFrequency(
     input.values.frequency ?? 'monthly',
     input.values.firstDueMonth,
+    input.values.day,
+    input.values.customInterval,
   );
 
   const { budget } = effectiveMonthBudget(data, month, today);
@@ -2306,12 +2359,13 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
 
   const remainingEarned = new Map(actualEarnedByCategory);
   for (const income of budget.incomes) {
-    const incomeDue = isIncomeDueInMonth(income, month);
+    const planned = plannedIncomeOf({ incomes: [income] }, month);
+    const incomeDue = planned > 0;
     const nextIncomeDue = incomeDue
       ? undefined
-      : nextMonthForFrequency(income.frequency ?? 'monthly', income.firstDueMonth, month);
+      : nextIncomeDueMonth(income, month);
     const actual = incomeDue
-      ? Math.min(income.amount, remainingEarned.get(income.category) ?? 0)
+      ? Math.min(planned, remainingEarned.get(income.category) ?? 0)
       : 0;
     if (incomeDue) {
       remainingEarned.set(income.category, normalizeMoney(
@@ -2321,7 +2375,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     itemsForSection(incomeSectionId).push({
       id: `income:${income.id}`,
       title: income.name,
-      planned: incomeDue ? normalizeMoney(income.amount) : 0,
+      planned: normalizeMoney(planned),
       actual: normalizeMoney(actual),
       ...(income.frequency && income.frequency !== 'monthly' && income.frequency !== 'once'
         ? { frequency: income.frequency }
