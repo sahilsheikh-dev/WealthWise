@@ -29,19 +29,19 @@
   six local gates and GitHub checks passed. O119 is owner-reported `Pass`
   (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`); no physical check is claimed by the agent.
-- **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
-  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone and
-  PR #781 merged to `qa-and-release` at
-  `b928696c74d9ff90eb32c10d3ba9707277c9055f`. The owner approved the Markdown
-  draft and authorized proceeding with publication. O118, O119, and O120 are
+- **CR-225 (`#780`, v1.5.0 release preparation) — lifecycle work remains open.**
+  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone. PR #781
+  merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`;
+  candidate PR #799 merged at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`.
+  Task commits are `057c249` and `f420c58`; CM-2 synchronized `qa-and-release`.
+  The owner approved the Markdown draft and authorized publication. O118, O119, and O120 are
   owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla
-  Ice Cream, `sahilsheikh-dev`); the agent performed no device checks. To
-  preserve the original dirty worktree, finalization continues on
-  `task/CR-225-v1.5.0-release-finalization`, based on `qa-and-release` with
-  current `develop` merged locally. Candidate gates pass; task PR and release
-  draft are pending (G1: 132 suites,
-  1,733 passed, 1 skipped; G3: 34 warnings; G4: 20/20). No release tag, EAS
-  build, or publication has occurred.
+  Ice Cream, `sahilsheikh-dev`); the agent performed no device checks.
+  The original dirty worktree remains preserved. Candidate gates passed (G1:
+  132 suites, 1,733 passed, 1 skipped; G3: 34 warnings; G4: 20/20; all six
+  ordered exits 0). Lifecycle-to-develop PR, GitHub Release draft, EAS build,
+  private artifact/link verification, and publication remain pending; no tag
+  has been created.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring
