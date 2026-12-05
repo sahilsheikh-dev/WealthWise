@@ -3758,8 +3758,8 @@ describe('permanent progress ledger', () => {
     expect(cleanupBranch).toContain('task/cleanup-app-size-runtime-audit');
     expect(cleanupBranch).toContain('#761');
     expect(cleanupBranch).toContain('#762 merged to `develop` at `1b38a2a`');
-    expect(documentationBranch).toContain('`c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`');
-    expect(documentationBranch).toContain('13 behind `develop`, no unique commits');
+    expect(documentationBranch).toContain('origin/documentation` restored at `20a55e1`');
+    expect(documentationBranch).toContain('PR #777 merged O117 records to develop');
     expect(historyMap).toContain(
       '| `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |',
     );
@@ -3774,28 +3774,44 @@ describe('permanent progress ledger', () => {
     expect(changelog).toContain('Montserrat');
   });
 
-  it('records completed P20-AC integration and the pending device check', () => {
+  it('records the owner-reported physical-device Pass for O117', () => {
     const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const phaseRows = dashboard.split('\n');
     const taskRow = phaseRows.find((line) => line.startsWith('| P20-AC |'));
     const decisions = readFileSync(join(process.cwd(), 'docs/memory/decisions.md'), 'utf8');
+    const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
 
     expect(taskRow).toContain('| Done |');
     expect(taskRow).toContain('P20-AC');
     expect(ledger).toContain('CR-223');
+    expect(ledger).toContain('CR-224');
     expect(ledger).toContain('Issue #768');
+    expect(ledger).toContain('Issue #774');
+    expect(ledger).toContain('PR #775 merged into `documentation` at `10f47fda9a4baefb761f87700e2d55f2534e5d39`');
+    expect(ledger).toContain('PR #777 to `develop` at `20a55e107dae64194430601699f22fac72d581f3`');
     expect(ledger).toContain('PR #771 merged to develop at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`');
     expect(ledger).toContain('Placement: rule 4; searched dashboard, register, phase history, roadmap, memory');
     expect(ledger).toContain('O117');
-    expect(decisions).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
+    expect(ledger).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
     expect(status).toContain('Schema version: v26');
     expect(status).toContain('Issue #768 is closed');
-    expect(status).toContain('O117');
-    expect(openItems).toContain('O117');
-    expect(checklist).toMatch(/\| O117 \|[^\n]*\| Not run \|[^\n]*P20-AC/);
-    expect(readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8')).toContain('P20-AC');
+    expect(status).toContain('Issue #774 is closed');
+    expect(status).toContain('O117 is owner-reported `Pass`');
+    expect(openItems).toContain('O117 is owner-reported `Pass`');
+    expect(openItems).toContain('issue #774 is closed');
+    expect(historyMap).toContain('| `20a55e1` | CR-224 | develop | Yes (documentation) | Merge pull request #777');
+    expect(historyMap).toContain('| `8e09721` | CR-224 | documentation | Yes (documentation) | Merge pull request #776');
+    expect(historyMap).toContain('| `10f47fd` | CR-224 | documentation | Yes (documentation) | Merge pull request #775');
+    expect(decisions).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
+    expect(openItems).not.toContain('O117 remains');
+    expect(checklist).toContain('| Date | 2026-12-05 |');
+    expect(checklist).toContain('O117 | Verify opt-in Budget carry-forward');
+    expect(checklist).toMatch(/\| O117 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(checklist).toContain('sahilsheikh-dev');
+    expect(changelog).toContain('P20-AC');
   });
 });

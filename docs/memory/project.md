@@ -1,4 +1,4 @@
-<!-- Purpose: Stable product and repository facts for AI contributors. | Last updated: 2026-12-04 | Updates: owner and AI agents -->
+<!-- Purpose: Stable product and repository facts for AI contributors. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Project
 
@@ -12,10 +12,12 @@ runtime synchronization.
 - Toolchain: Node.js 26; `.nvmrc` selects 26.13.0 and `engines` allows
   `>=26.0.0 <27`.
 - Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`). Custom
-  interval recurrence is supported for Budget items only; existing recurrence
+  interval recurrence is supported for Budget items only; opt-in carry-forward
+  applies only to recurring, non-insurance Budget expenses. Existing recurrence
   behavior for Budget items, Budget income, and insurance premiums remains
-  compatible. Optional carry-forward applies only to recurring expense Budget
-  items; Investment plans and liabilities remain excluded.
+  compatible. P36-A/B Notes were replanned to schema v26 at the time;
+  later moved to v27 by DEC-P20-AC-CARRY-FORWARD-V26. Investment plans and
+  liabilities remain excluded.
 - Liability and goal lists show in-progress entries before collapsed
   Completed/Achieved groups. A liability is completed below Rs 1 outstanding
   or when closed; goals at or above target are achieved. The pinned Emergency
@@ -57,8 +59,9 @@ runtime synchronization.
   pure utilities and platform helpers in `src/lib/`; demo data in `src/mock/`.
 - Other source groups: `src/hooks/`, `src/theme/`, `src/constants/`, `assets/`
   and `scripts/`.
-- Test counts: 106 suites, 1449 tests (1,448 passed; one skipped) on
-  2026-11-22. The merged D3 task tree Gate 1 coverage was
+- Test counts: 132 suites, 1722 tests (1,721 passed; one skipped) on
+  2026-12-05. Gate 1 coverage was 95.79/91.73/98.14/97.39% statements/
+  branches/functions/lines. The merged D3 task tree Gate 1 coverage was
   96.08/92.35/98.22/97.71% statements/branches/functions/lines. See
   [status.md](status.md) for exact ordered-gate results and local merge SHAs;
   the latest Gate 4 exit was not captured.

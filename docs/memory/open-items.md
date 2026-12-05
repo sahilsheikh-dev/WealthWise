@@ -1,8 +1,8 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-04 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Open items
 
-## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Not run)
+## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 
 - Placement: rule 4; searched dashboard, register, phase history, roadmap,
   memory, branch index, Budget forms/domain/store, and recurrence tests;
@@ -22,10 +22,10 @@
   at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to
   `develop` at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. Gates 1–4 Actions
   run 47357880929 and GitGuardian passed.
-- O117 remains the sole open verification item and is `Not run`. Owner
-  confirmed device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice
-  Cream, tester `sahilsheikh-dev`; verification date remains unset until owner
-  retest. No physical-device check was performed by the agent.
+- O117 is owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15
+  Vanilla Ice Cream, tester `sahilsheikh-dev`). No physical-device check was
+  performed by the agent. Documentation PR #777 is merged to `develop` at
+  `20a55e107dae64194430601699f22fac72d581f3`; issue #774 is closed.
 
 ## CR-222 Record owner-reported physical-device Pass for O110, O114, O115, and O116 (Done; #765)
 

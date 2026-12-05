@@ -2,6 +2,11 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `20a55e1` | CR-224 | develop | Yes (documentation) | Merge pull request #777 from sahilsheikh-dev/documentation |
+| `8e09721` | CR-224 | documentation | Yes (documentation) | Merge pull request #776 from sahilsheikh-dev/task/docs-o117-develop-sync |
+| `b0f9250` | CR-224 | documentation | Yes (documentation) | chore(docs): sync documentation task with develop |
+| `10f47fd` | CR-224 | documentation | Yes (documentation) | Merge pull request #775 from sahilsheikh-dev/task/docs-o117-device-pass |
+| `3211068` | CR-224 | documentation | Yes (documentation) | docs(device-checks): record O117 owner-reported pass |
 | `59ce9dc` | CR-221 | cleanup | No | perf(assets): bundle only used Montserrat weights |
 | `fca95e7` | CR-221 | cleanup | No | Merge pull request #761 from sahilsheikh-dev/task/cleanup-app-size-runtime-audit |
 | `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |
