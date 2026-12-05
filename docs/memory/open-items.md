@@ -2,15 +2,6 @@
 
 # Open items
 
-## CR-230 — Prune merged v1.5.0 closeout task refs (#820)
-
-- Placement: rule 1; searched dashboard, register, phase history, roadmap,
-  memory and refs; related qa-and-release; reason: standalone branch hygiene.
-- All seven merged task refs were removed locally and remotely after verifying
-  their PR merges and ancestry in `origin/develop`. PR #813 history-map evidence
-  is recorded. Documentation promotion and issue closeout remain pending.
-- No physical-device check applies; no release or `main` action was taken.
-
 CR-229 is complete; no physical-device check applies.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
