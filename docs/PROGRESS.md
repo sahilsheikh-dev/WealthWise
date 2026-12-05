@@ -1083,7 +1083,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-218 | Record owner-reported device results and reconcile remote history (`#742`). | Done in develop; #742 closed; PRs #744/#745 merged; owner-reported Pass O92/O94/O102/O103/O104/O105/O107/O111/O112/O113 and O110 Not run. Six local gates and #745 required checks/GitGuardian passed; no agent device checks. | Issue #742; PRs #744/#745; exact merge evidence in Section 11/history map. | Superseded O110 Pass and O103/O111 pending assertions with owner-reported outcomes; no remote facts inferred. Placement: rule 1; searched dashboard/register/history/roadmap/memory/checklist/Git refs/snapshot/API; related CR-217/P20-A-R4/device results; reason: standalone evidence reconciliation. | current request |
 | CR-219 | Reject irrelevant Android transaction alerts (`P35-C-R10`) | Done; #750 closed; O115 was Not run at the time and is now owner-reported Pass (CR-222, #765). | Commits `d0e28b2`, `d7a5dc2`, `9fe3b5f`; PR #751 merged to P35; PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. Local Gates 1–6 exit 0; CI run 47119460822 passed Gates 1–4 and GitGuardian. | Completed debit/credit only; live drafts above due payments; editable Save and confirmed discard; safeguards unchanged. Placement: rule 2; revises P35-C. | 2026-12-03 |
 | CR-226 | Show undated one-time Budget income (`P20-A-R5`, #782). | Complete in develop; G1–G6 exit 0; 4 suites/202 pass; O118 owner-reported Pass under CR-225. | Issue #782 closed; PR #784 -> P20 `25837c7`; PR #785 -> develop `09b6b85`. Old: no-day income skipped; new: once-only uses `firstDueMonth`. Placement: rule 2; searched dashboard/register/history/roadmap/memory/pending code; related P20-A; reason: revise completed P20-A. | current request |
-| CR-225 | Publish v1.5.0 (`#780`). | Published; PR #805 merged to QA; promotions pending. | Section 11. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/release records; related qa-and-release; reason: lifecycle. | 2026-12-05 |
+| CR-225 | Publish v1.5.0 (`#780`). | Published; #805/#806 merged to QA; promotions pending. | Section 11. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/release records; related qa-and-release; reason: lifecycle. | 2026-12-05 |
 | CR-227 | Align Budget recurrence choices across income, investments, and expenses (`P20-V-R2`, #788). | Complete in develop; #788 closed; schema v27; G1–G6 exit 0; Gates 1–4 run 47504493055 and GitGuardian passed; O119 owner-reported Pass under CR-225. PR #789 -> P20 `4d014d4`; #790 -> P20 `e03307b`; #791 -> develop `ee8c894`. | Issue #788; PRs #789–#791; `task/P20-V-R2-budget-form-options`. | Old Income options lacked custom intervals/start month; Once-only asked for a scope. New: consistent choices, deterministic Income intervals and selected-month-only Once-only save/delete. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, work-placement rules, Budget forms/domain/schema/migration/tests; related P20-V-R1/P29-AB; reason: sequential revision of completed P20-V. | 2026-12-05 |
 | CR-228 | Android draft review (`P35-C-R11`, #794). | Done in develop; PRs #795/#796 merged; gates passed; O120 owner-reported Pass under CR-225. | #794/#795/#796; `task/P35-C-R11-notification-review-flow`. | Retain valid details; filter incomplete drafts; whole-card review/discard/settings. Placement: rule 2; sequential P35-C revision. | 2026-12-05 |
 > Earlier change-request register entries (CR-1 through CR-139) are archived in [memory/archive/change-request-register.md](memory/archive/change-request-register.md).
@@ -1748,10 +1748,10 @@ CR-225 (2026-12-05). No device check was performed by the agent.
 - Snapshot 12:32+05:30: develop `be8d9a8`; PRs #779/#781/#783; #774 closed,
   #782 open. Full refs in [entity-history-map.md](history/entity-history-map.md).
 
-### Latest remote reconciliation (2026-12-05T20:27:58+05:30)
+### Latest remote reconciliation (2026-12-05T20:33:18+05:30)
 
-- develop `a088f380`, QA `66719f12`, main `849ab769`; `v1.5.0` published
-  at `a088f380`; PR #805 merged; #780 open; G1–G6 exit 0.
+- develop `a088f380`, QA `4aa8dee1`, main `849ab769`; `v1.5.0`/tag
+  `a088f380`; #805/#806 merged; #780 open; G1–G6 exit 0.
 
 ### DOCS-REMOTE-SYNC-2026-12-03
 
@@ -1778,6 +1778,7 @@ history without treating the original description as fact.
 | 2026-12-05 20:01:54 IST / 14:31:54 UTC | snapshot | Publish v1.5.0 | tag | `a088f380eb02bb9645c755f0832905f316049b62` | Published; assets verified; v1.4 latest duplicate removed. | releases/tags |
 | 2026-12-05 20:19:55 IST / 14:49:55 UTC | snapshot | Merge #804 | task → QA | `0dbc2e3677969b0ad7042280c32d18dcab4403dc` | Merged. | #804 detail |
 | 2026-12-05 20:26:31 IST / 14:56:31 UTC | snapshot | Merge #805 | task → QA | `66719f12a314a2fb1c89d3cafdc7fc089c0670b1` | Merged; GitGuardian passed. | #805 detail |
+| 2026-12-05 20:31:38 IST / 15:01:38 UTC | snapshot | Merge #806 | task → QA | `4aa8dee113d5fa79fe33bee9bc61466f34a8d0bc` | Merged; GitGuardian passed. | #806 detail |
 | 2026-11-21 22:02:13 IST / 2026-11-21 16:32:13 UTC | remote snapshot | Create PR #178 (author sahilsheikh-dev) | task/P20-A-R3-linked-savings-paid-transactions → phase/20-budget | `b16bd5ef21c3cfc750c8ba4d7f330fb125481ccf` | Created; snapshot record. | /tmp/wealthwise-remote-snapshot/prs.json |
 | 2026-11-21 22:02:55 IST / 2026-11-21 16:32:55 UTC | remote snapshot | Merge PR #178 (mergedBy sahilsheikh-dev) | task/P20-A-R3-linked-savings-paid-transactions → phase/20-budget | `e1e2fc9cb6472daf6ec121d65e9075e421ceadde` | Merged 2026-11-21T16:32:55Z; merged. | /tmp/wealthwise-remote-snapshot/prs.json |
 | 2026-11-21 22:04:04 IST / 2026-11-21 16:34:04 UTC | remote snapshot | Create PR #179 (author sahilsheikh-dev) | phase/20-budget → develop | `e1e2fc9cb6472daf6ec121d65e9075e421ceadde` | Created; snapshot record. | /tmp/wealthwise-remote-snapshot/prs.json |
@@ -1869,8 +1870,8 @@ rule 4; searched ledger, roadmap, memory and Budget code; related P20; reason:
 related Budget capability.
 P20-V-R2 / CR-227 (#788) is complete in develop; task
 `task/P20-V-R2-budget-form-options`; PRs #789–#791 merged, gates/CI passed,
-issue #788 closed. v1.5.0 is published; PR #805 merged to QA; QA promotion
-and main sync pending.
+issue #788 closed. v1.5.0 is published; PRs #805–#806 merged to QA; QA
+promotion and main sync pending.
 
 The phase branch tips contain task/phase integration commits; completion tags
 point to the phase's last identified original subtask commit. `history/by-phase`
@@ -1936,7 +1937,7 @@ These are ongoing independent entities, not numbered development phases.
 | Entity | Current branch | Historical branch name | Retained tag | Status | Notes |
 |---|---|---|---|---|---|
 | `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`; #761 merged at `fca95e7`; #762 merged to `develop` at `1b38a2a`. |
-| `qa-and-release` | `qa-and-release` | `phase/28-qa-and-release` | `phase-28-complete` | Active | Preserve P28/tag; historical branch name: `phase/28-qa-and-release`; `origin/qa-and-release` verified at `66719f12` after PR #805. |
+| `qa-and-release` | `qa-and-release` | `phase/28-qa-and-release` | `phase-28-complete` | Active | Preserve P28/tag; historical branch name: `phase/28-qa-and-release`; `origin/qa-and-release` at `4aa8dee1` after PR #806. |
 | `schema-migration` | `schema-migration` | `phase/07-schema-migration` | `phase-07-complete` | Active | Preserve P7, `phase-07-complete` and historical branch name: `phase/07-schema-migration`; `origin/schema-migration` verified at tip `487759ebe7bc0d423631ed16572afddc19f65ad0`. |
 | `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; PR #778 restored the branch at `9719fc5`; PR #779 promoted O117 evidence to develop at `be8d9a8`. |
 
@@ -2009,7 +2010,7 @@ Ongoing release engineering, build automation, tag management, APK verification,
 
 | ID | Legacy ID | Status | Evidence | Last updated |
 |---|---|---|---|---|
-| CR-225 | — | In progress | Published; PR #781 merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`; PR #805 merged to QA at `66719f12`; main sync pending. | #780; snapshot 20:27. Placement: rule 1; searched dashboard/register/history/roadmap/memory/branch index/releases/refs; related qa-and-release; reason: lifecycle. | 2026-12-05 |
+| CR-225 | — | In progress | Published; PR #781 merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`; #806 -> QA `4aa8dee1`; main sync pending. | #780; snapshot 20:33. Placement: rule 1; searched dashboard/register/history/roadmap/memory/branch index/releases/refs; related qa-and-release; reason: lifecycle. | 2026-12-05 |
 | qa-and-release CI workflow (Previously: P31-E) | — | Planned | Gates 1–4 for PRs to develop/main, pinned actions, no secrets, minimal permissions, then branch protection after a real PR run. Placement: rule 1; searched dashboard, register, roadmap, memory, P31 files and GitHub workflow area; related qa-and-release lifecycle; reason: CI and branch protection are ongoing repository-process work. | not started |
 | P28-A | `fbdcbac`, `41c4617`, `d0ddff8` | Done | Report-first release readiness, initial `0.2.0` metadata alignment, audit/data-safety/migration inventory, README and changelog corrections. Revised by P28-B for stable-version metadata; Revised by P28-A-R1 for the v13 backup equality regression. Protected routes remain unchanged. Previously: P28-A. Placement: rule 1; searched dashboard, register, memory; related qa-and-release lifecycle; reason: release readiness and QA are ongoing lifecycle activities. | 2026-11-07 |
 | P28-A-R1 | — | Done | Added a deterministic, checksummed synthetic v13 backup test through `parseBackup`; independently computed net worth, every goal's saved amount and Emergency Fund available amount match after import. No app behavior changed. Previously: P28-A-R1. Placement: rule 2; searched dashboard, register, memory; related qa-and-release lifecycle; reason: release engineering and build validation. | 2026-11-08 |

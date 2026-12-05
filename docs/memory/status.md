@@ -50,7 +50,8 @@
   Android 15 Vanilla Ice Cream, `sahilsheikh-dev`); the agent performed no
   physical-device checks. PR #804 merged the publication records to QA at
   `0dbc2e3677969b0ad7042280c32d18dcab4403dc`; PR #805 recorded that merge at
-  `66719f12a314a2fb1c89d3cafdc7fc089c0670b1`. QA promotion, main-to-develop
+  `66719f12a314a2fb1c89d3cafdc7fc089c0670b1`; PR #806 merged QA evidence at
+  `4aa8dee113d5fa79fe33bee9bc61466f34a8d0bc`. QA promotion, main-to-develop
   synchronization, and issue #780 closeout remain pending.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
