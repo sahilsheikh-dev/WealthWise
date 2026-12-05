@@ -2,27 +2,7 @@
 
 # Open items
 
-## CR-229 Prune merged task branches already contained in `main` (In progress; #814)
-
-- Placement: rule 1; searched dashboard, register, phase history, roadmap,
-  memory, entity-history map, latest remote snapshot and task refs; related
-  qa-and-release/CR-225; reason: deleting already-merged task refs is
-  standalone repository branch-hygiene work.
-- Deleted 17 eligible local and 12 eligible remote task branches after
-  verifying merged-PR evidence and `origin/main` ancestry; removed two clean
-  temporary task worktrees. All phase, lifecycle and release refs remain.
-- Preserve the dirty owner-controlled
-  `task/CR-225-v1.5.0-release-draft` worktree; it is the only remaining local
-  task ref whose tip is already in `main`. The v1.5.0 release is already
-  published; this task does not merge `develop` into `main` or alter tags.
-- PR #815 merged to `qa-and-release` at
-  `54f9641caecdefae6ea8b9a654ca64c39d712287`; CM-2 passed and its task branch
-  was deleted. Snapshot `2026-12-05T22:34:20+05:30` verifies unchanged
-  `main=849ab76` and `develop=dedb80a`; no remote task ref remains in `main`.
-  All six gates passed (exit 0); QA-to-develop PR remains. Comment
-  `#issuecomment-7441541691` lists deleted branch-to-PR evidence. No
-  physical-device check applies. Snapshot `issues.json` omits issue bodies,
-  assignees and milestones; live `gh issue view` verified #814.
+CR-229 is complete; no physical-device check applies.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 

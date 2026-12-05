@@ -2,16 +2,17 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-229 (`#814`) — Prune merged task branches already contained in `main` (in progress).**
+- **CR-229 (`#814`) — Prune merged task branches already contained in `main` (complete).**
   Removed 17 local and 12 remote task refs after verifying each deleted tip
   was in `origin/main` and matched a merged PR; removed two clean temporary
   task worktrees. Kept all phase/lifecycle/release refs and preserved the
-  dirty owner-controlled v1.5.0 release-draft worktree. PR #815 merged to QA
-  at `54f9641caecdefae6ea8b9a654ca64c39d712287`; CM-2 passed and its task ref
-  was deleted. Snapshot `2026-12-05T22:34:20+05:30`: `main=849ab76`,
-  `develop=dedb80a`, QA `54f9641`; no remote task ref remains in `main`.
-  Gates 1–6 all exit 0 (Gate 1: 132 suites, 1,735 passed, 1 skipped; Gate 3:
-  34 warnings). QA-to-develop PR remains; no device check applies.
+  dirty owner-controlled v1.5.0 release-draft worktree. PRs #815/#816 merged
+  to QA at `54f9641caecdefae6ea8b9a654ca64c39d712287` and
+  `b530d8e0277d9532eab8d1468d4fd21993962662`; #817 merged to develop at
+  `c13f6262986a7c53c055161bb4964dfe8c45d935`. CM-2 passed; #814 closed.
+  The owner-controlled `task/CR-225-v1.5.0-release-draft` worktree remains
+  preserved. Gates 1–6 exit 0; CI #47546535261/GitGuardian passed; no device
+  check.
 - **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; complete in develop.**
   Valid notification details are retained, incomplete drafts are rejected,
   the whole draft card opens the editable transaction form without a separate
