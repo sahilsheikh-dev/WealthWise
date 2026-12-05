@@ -103,13 +103,24 @@ describe('permanent progress ledger', () => {
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
 
-    expect(ledger).toContain('| CR-230 |');
+    expect(ledger).toContain('| CR-230 | qa-and-release | — | complete |');
     expect(ledger).toContain('seven refs deleted');
+    expect(ledger).toContain('8fe1ae4f25d034d3324e49d6bfc7659a06372e73');
     expect(entityHistory).toContain(
       '| `dedb80a` | CR-225 | develop | Yes (documentation) | docs(release): record final v1.5.0 closeout PR evidence |',
     );
+    expect(entityHistory).toContain(
+      '| `a169f05` | CR-230 | qa-and-release | Yes (documentation) | docs(qa): reconcile v1.5.0 closeout ref cleanup |',
+    );
+    expect(entityHistory).toContain(
+      '| `08674c5` | CR-230 | qa-and-release | Yes (documentation) | Merge pull request #821 from sahilsheikh-dev/task/qa-CR-230-prune-v1-5-closeout-refs |',
+    );
+    expect(entityHistory).toContain(
+      '| `8fe1ae4` | CR-230 | develop | Yes (documentation) | Merge pull request #822 from sahilsheikh-dev/qa-and-release |',
+    );
     expect(status).toContain('CR-230 (`#820`)');
-    expect(openItems).toContain('## CR-230');
+    expect(status).toContain('Done in develop');
+    expect(openItems).not.toContain('## CR-230');
   });
 
   it('records P28-F-R6-R3 task and phase PR integration', () => {
