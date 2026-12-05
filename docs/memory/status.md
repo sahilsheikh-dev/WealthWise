@@ -2,16 +2,18 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; in progress.**
+- **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; complete in develop.**
   Valid notification details are retained, incomplete drafts are rejected,
   the whole draft card opens the editable transaction form without a separate
   Save button, discard remains available, and settings are collapsible/full
   width. The approved preview fixture was removed. Task PR #795 merged to P35
-  at `3c78161`; PR #796 promotes the phase to develop and remains open.
+  at `3c78161`; phase PR #796 merged to `develop` at
+  `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`; issue #794 is closed.
   Task and develop-synchronized Gates 1–6 exited 0 (integrated G1: 132 suites,
-  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20). PR #796 checks remain
-  pending. O120 is `Not run`; the owner confirmed device metadata, but no
-  physical check is claimed. R11 adds no schema or backup change.
+  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20). CI run 47519210848
+  passed Gates 1–4 and GitGuardian passed. O120 is `Not run`; the owner
+  confirmed device metadata, but no physical check is claimed. R11 adds no
+  schema or backup change.
 - **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (complete in develop).**
   Implemented shared choices and start-month controls across Income,
   Investments, and Expenses; Income supports deterministic custom intervals,
