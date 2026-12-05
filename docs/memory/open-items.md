@@ -14,7 +14,9 @@
   promoted the candidate to `develop` at
   `a088f380eb02bb9645c755f0832905f316049b62`; PR #803 merged the release
   branch to `main` at `849ab7693d150576c4fed5d7804645d179115700`. The published
-  tag points to the approved candidate commit. The original dirty release
+  tag points to the approved candidate commit. PR #804 merged the published
+  records to `qa-and-release` at
+  `0dbc2e3677969b0ad7042280c32d18dcab4403dc`. The original dirty release
   worktree remains preserved.
 - O118, O119, and O120 are owner-reported Pass (2026-12-05; realme Narzo 60 Pro
   5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`); the agent
@@ -29,8 +31,7 @@
   was published 2026-12-05; latest/direct APK URLs and all 12 screenshot links
   returned HTTP 200 with expected sizes. The v1.4.0 versioned APK remains
   available and its superseded latest-named duplicate was removed.
-  Published-download/checklist/ledger closeout and main-to-develop
-  synchronization remain pending; #780 stays open until those are verified.
+  Main-to-develop synchronization and issue #780 closure remain pending.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 

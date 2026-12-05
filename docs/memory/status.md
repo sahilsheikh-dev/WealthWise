@@ -48,8 +48,9 @@
   header fixed it before the successful final run.
   O118–O120 are owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g,
   Android 15 Vanilla Ice Cream, `sahilsheikh-dev`); the agent performed no
-  physical-device checks. Published-download/checklist/ledger closeout and
-  main-to-develop synchronization remain in progress; issue #780 is still open.
+  physical-device checks. PR #804 merged the publication records to QA at
+  `0dbc2e3677969b0ad7042280c32d18dcab4403dc`; main-to-develop synchronization
+  and issue #780 closeout remain pending.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring
