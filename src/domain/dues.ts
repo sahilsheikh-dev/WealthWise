@@ -5,7 +5,7 @@ import { addInvestmentEntry, deleteInvestmentEntry } from './investmentActions';
 import { addPlan, type AddPlanInput } from './planActions';
 import { amortizedBalanceAfter, loanState } from './liability';
 import { holdingCapabilities } from './holdingCapabilities';
-import { liabilitySchedule, planSchedule, type ScheduleRow } from './schedule';
+import { liabilitySchedule, maturitySchedule, planSchedule, type ScheduleRow } from './schedule';
 import { policySchedule } from './policySchedule';
 import { policyPremiumCategory } from './policyCategories';
 import type {
@@ -24,7 +24,9 @@ export type DueTarget =
   | { kind: 'liability'; id: string }
   | { kind: 'policy'; id: string };
 
-export type ClearDueTarget = DueTarget | { kind: 'holding'; id: string };
+export type ClearDueTarget = DueTarget
+  | { kind: 'holding'; id: string }
+  | { kind: 'maturity'; id: string };
 
 export type DueMonth = { month: string; amount: number };
 
@@ -188,6 +190,35 @@ export function clearDue(
   target: ClearDueTarget,
   options: { date: string; newId: () => string; rowId?: string; actualAmount?: number; note?: string },
 ): { data: AppData; entryId: string } {
+  if (target.kind === 'maturity') {
+    const holding = data.holdings.find((item) => item.id === target.id);
+    if (!holding) throw new NotFoundError('Holding', target.id);
+    const row = maturitySchedule(holding, options.date).rows[0];
+    if (!row || row.status === 'paid' || (options.rowId !== undefined && options.rowId !== row.id)) {
+      throw new NothingToClearError();
+    }
+    if (options.date < row.dueDate) {
+      throw new RangeError('Maturity proceeds cannot be received before the maturity date.');
+    }
+    const actualAmount = options.actualAmount ?? row.amount;
+    if (!Number.isFinite(actualAmount) || actualAmount <= 0 || actualAmount > 100_000_000_000) {
+      throw new RangeError('Received amount must be greater than zero and within the supported range.');
+    }
+    let entryId: string | undefined;
+    const result = addInvestmentEntry(data, holding.id, {
+      date: options.date,
+      amount: actualAmount,
+      note: options.note ?? `${holding.name} maturity`,
+      kind: 'Withdrawal',
+    }, () => {
+      const id = options.newId();
+      entryId ??= id;
+      return id;
+    }, options.date);
+    if (!entryId) throw new Error('The maturity withdrawal was not created.');
+    return { data: result, entryId };
+  }
+
   if (target.kind === 'holding') {
     const holding = data.holdings.find((item) => item.id === target.id);
     if (!holding || holding.kind !== 'manual') throw new NotFoundError('Manual holding', target.id);
@@ -296,6 +327,7 @@ export function clearDuesThrough(
 
 export function undoClearDue(data: AppData, target: ClearDueTarget, entryId: string): AppData {
   if (target.kind === 'holding') return deleteInvestmentEntry(data, target.id, entryId);
+  if (target.kind === 'maturity') return deleteInvestmentEntry(data, target.id, entryId);
   if (target.kind === 'plan') return deleteInvestmentEntry(data, target.id, entryId);
   if (target.kind === 'liability') return deleteLiabilityPayment(data, target.id, entryId);
   const policy = data.policies.find((item) => item.id === target.id);

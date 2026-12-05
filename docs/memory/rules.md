@@ -4,8 +4,28 @@
 
 ## Invariants
 
-- Persisted schema is v24 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
-  preserve migrations and backup imports from schemas v1–v23.
+- Persisted schema is v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
+  preserve migrations and backup imports from schemas v1–v24.
+
+## App-size optimization
+
+- Identify whether a reported size means APK or installed app size, AAB,
+  JavaScript bundle, or Expo export before setting a target.
+  Record source commit, platform, toolchain, build profile, exact bytes and
+  measurement method; do not equate one artifact type with another.
+- Preserve a production baseline and compare it with an equivalent output from
+  the same source tree and toolchain. Profile bundle bytes separately from
+  asset bytes, file/asset counts, and font counts using Expo export metadata or
+  the corresponding native artifact tools.
+- Change only measured, reachable contributors. Do not add dependencies,
+  modify generated native files, or set speculative size targets without
+  evidence. Keep offline behavior, privacy, accessibility, financial
+  validation, data integrity, and distinct confirmations for consequential
+  actions intact.
+- Record before/after bytes and counts, absolute and percentage deltas,
+  commands, environment, and artifacts. State explicitly when APK or installed
+  size was not measured. Run focused regression checks and all required gates;
+  EAS and Gradle builds remain subject to release/owner authorization.
 
 - **COMMON RULES apply to every prompt**, even if not repeated in a prompt.
   R1 requires a dirty-file preflight with `git diff --stat` and the complete
@@ -114,6 +134,12 @@
   asked, do not commit directly to `main`/`develop` except an authorized
   bootstrap, delete merged task branches, and keep phase branches.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
+  After all approved changes have reached `develop` and CM-2 synchronization is
+  complete, finish with the primary repository workspace on clean, up-to-date
+  `develop`. If `develop` is checked out in another worktree, detach or move
+  that worktree only if it is clean and agent-managed; never disturb a dirty or
+  owner-controlled worktree. If a safe switch is not possible, stop and report
+  the blocker.
 - The ordered six gates are `npm test -- --coverage`, `npx tsc --noEmit`,
   `npx expo lint`, `npx expo-doctor`, `npx expo export --platform android`,
   and `npx expo export --platform ios`. Expo exports are allowed. `.github/workflows/ci.yml`
@@ -267,9 +293,18 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
   milestones (reusing/updating existing summaries rather than duplicating).
 - **PR labeling & alignment:** Every pull request requires phase/lifecycle, type,
   status, and semantic standard labels matching its underlying task.
+- **Assignment protocol:** Resolve the contributor from Git identity and verify
+  against `gh api user` before implementation. Assign the issue before work starts
+  and the PR when it is created. Preserve existing assignees in completed-record
+  audits. Audit closed issues and merged PRs in rate-limit-safe batches; never
+  infer ownership. Update issue/PR progress, commits, PR links, merge evidence,
+  and completion status with verified remote facts.
 - **Taxonomy:**
-  - Milestones: `v1.0.0`–`v1.3.0` for published historical releases, `v1.3.1`
-    for the next release candidate, and `Planned` for future roadmap items.
+  - Milestones: every published version, including `v1.4.0`, has a matching
+    milestone. Use `Planned` for work with no decided next-release version.
+    Create/reuse the release milestone during release preparation; after
+    publication reconcile only verifiable issue/PR associations to the finalized
+    version and release evidence consistently with the device checklist.
   - Phase/Lifecycle labels: `phase:p01`–`phase:p44` (excluding reserved slots
     P27, P28, P32) or `lifecycle:documentation`, `lifecycle:cleanup`,
     `lifecycle:qa-and-release`, `lifecycle:schema-migration`.
@@ -294,6 +329,17 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
   - No speculative issues: Agents never open GitHub issues for unapproved ideas.
   - Historical PR #39 is verified Closed Unmerged (`status:superseded`, `wontfix`); its
     commit `b779c21` was connected as ancestry in P28-E-R3 and released in `v1.1.1`.
+- **Branch protection and merge protocol:** If repository admin permission is
+  available, require pull requests and successful applicable `Gates 1-4` checks
+  on `develop` and `main`, enforce protection for administrators, and block direct
+  pushes, force pushes, and deletions. If GitHub returns 404 or permission limits
+  block configuration, record the exact verified blocker and do not claim protection
+  is enabled.
+- **Quality gate protocol:** Before commit or PR creation, satisfy task acceptance
+  criteria and run all six local gates in order. Required GitHub Actions checks must
+  pass before merge. Do not commit, push, create a merge-ready PR, or merge while
+  gates or required checks are failing or blocked; record exact exit codes and
+  network-only blockers accurately.
 - **Test enforcement:** Workflow is test-enforced by `progressLedger.test.ts`,
   asserting 1:1 issue coverage and policy invariants.
 

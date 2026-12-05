@@ -6,6 +6,7 @@ import { EF_BUCKETS, EF_BUCKET_META } from './efAllocation';
 import { solveLoan } from './liability';
 import { budgetGroupFor } from './budgetGroups';
 import { holdingCapabilities } from './holdingCapabilities';
+import { isInsuranceBudgetCategory } from './policyCategories';
 import {
   EARNED_INCOME_CATEGORIES,
   NON_EARNED_INCOME_CATEGORIES,
@@ -17,7 +18,7 @@ import {
   type Transaction,
 } from './types';
 
-export const SCHEMA_VERSION = 24;
+export const SCHEMA_VERSION = 26;
 
 export function makeStopRecurringFormSchema(
   today: ISODate,
@@ -181,14 +182,18 @@ const recurringLiabilitySchema = z.object({
   kind: z.literal('recurring'),
   tenureMonths: z.number().int().min(1).max(1200),
   emi: moneySchema.positive(),
+  emiStartDate: isoDateSchema.optional(),
   settlement: liabilitySettlementSchema.nullable(),
   closure: liabilityClosureSchema.optional(),
 }).superRefine((liability, context) => {
   if (liability.settlement !== null && liability.settlement.asOf < liability.startDate) {
     context.addIssue({ code: 'custom', path: ['settlement', 'asOf'], message: 'Settlement cannot predate the liability start date' });
   }
+  if (liability.emiStartDate && liability.emiStartDate < liability.startDate) {
+    context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
+  }
   if (liability.closure) {
-    if (liability.closure.date < addMonths(liability.startDate, 1)) {
+    if (liability.closure.date < (liability.emiStartDate ?? addMonths(liability.startDate, 1))) {
       context.addIssue({ code: 'custom', path: ['closure', 'date'], message: 'Closure cannot predate the first payment' });
     }
     if (liability.settlement?.asOf !== liability.closure.date || liability.settlement.balance !== 0) {
@@ -273,15 +278,20 @@ export const BUDGET_CATEGORIES = [
   'Other',
   ...investmentBudgetCategories,
 ] as const;
-const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']).optional();
+const budgetIncomeFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']).optional();
+const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
 const budgetFirstDueMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional();
+const budgetRecurrenceIntervalSchema = z.strictObject({
+  unit: z.enum(['days', 'weeks', 'months', 'years']),
+  count: z.number().int().min(1).max(9999),
+});
 const budgetIncomeSchema = z.object({
   id: idSchema,
   name: z.string().min(1).max(40),
   category: z.string().trim().min(1).max(60),
   amount: moneySchema.positive().max(1_000_000_000),
   day: z.number().int().min(1).max(31).optional(),
-  frequency: budgetItemFrequencySchema,
+  frequency: budgetIncomeFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
 }).superRefine((item, context) => {
   if ((item.frequency ?? 'monthly') !== 'monthly' && item.firstDueMonth === undefined) {
@@ -299,16 +309,41 @@ const budgetDueDaySchema = z.number().int().min(1).max(31).optional();
 const budgetItemSchedulingFields = {
   frequency: budgetItemFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
+  carryForward: z.boolean().optional(),
+  snapshotPlanned: moneySchema.min(0).max(1_000_000_000).optional(),
 };
 function validateBudgetItemScheduling(
-  item: { mode: 'amount' | 'percent'; frequency?: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once'; firstDueMonth?: string },
+  item: {
+    mode: 'amount' | 'percent';
+    frequency?: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
+    firstDueMonth?: string;
+    dueDay?: number;
+    customInterval?: { unit: 'days' | 'weeks' | 'months' | 'years'; count: number };
+    snapshotPlanned?: number;
+  },
   context: z.RefinementCtx,
 ): void {
-  if ((item.frequency ?? 'monthly') !== 'monthly' && item.firstDueMonth === undefined) {
+  const frequency = item.frequency ?? 'monthly';
+  if (frequency !== 'monthly' && item.firstDueMonth === undefined) {
     context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Choose the first due month.' });
   }
-  if (item.mode === 'percent' && (item.frequency ?? 'monthly') !== 'monthly') {
+  if (item.mode === 'percent' && frequency !== 'monthly') {
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
+  }
+  if (frequency === 'custom') {
+    if (item.dueDay === undefined) {
+      context.addIssue({ code: 'custom', path: ['dueDay'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined || item.snapshotPlanned !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['customInterval'],
+      message: 'Custom interval details are only valid for custom Budget items.',
+    });
   }
 }
 const budgetSectionSchema = z.strictObject({
@@ -364,12 +399,27 @@ const budgetPlanSchema = z.object({
   const itemNames = new Set<string>();
   const itemCounts = new Map<string, number>();
   plan.items.forEach((item, index) => {
+    if (item.snapshotPlanned !== undefined) {
+      context.addIssue({ code: 'custom', path: ['items', index, 'snapshotPlanned'], message: 'Plan items cannot contain a frozen month total.' });
+    }
     const section = plan.sections.find((row) => row.id === item.sectionId);
     const isInsuranceSection = section?.system === 'insurance';
     if (!sectionIds.has(item.sectionId)) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'Choose an existing section' });
     if (itemIds.has(item.id)) context.addIssue({ code: 'custom', path: ['items', index, 'id'], message: 'Item IDs must be unique' });
     if (itemNames.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (systemIds.has(item.sectionId) && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || item.frequency === 'once'
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });
@@ -416,6 +466,18 @@ const monthBudgetSchema = z.object({
     if (ids.has(item.id)) context.addIssue({ code: 'custom', path: ['items', index, 'id'], message: 'Item IDs must be unique' });
     if (names.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (sectionSystemIds.has(item.sectionId) && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || item.frequency === 'once'
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });
@@ -878,6 +940,7 @@ export function makeLiabilityFormSchema(
     ratePct: optionalRate(60, 'Enter a rate between 0 and 60', true),
     startDate: dateInputSchema()
       .refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future'),
+    emiStartDate: z.string().optional(),
     received: z.boolean().default(false),
   };
   const recurring = z.object({
@@ -893,6 +956,10 @@ export function makeLiabilityFormSchema(
         .transform(Number).refine((value) => value >= 1 && value <= 600, 'Enter whole months from 1 to 600'),
     ]),
     emi: moneyInputSchema({ minimum: 0.01, maximum: 1_000_000_000, optional: true }),
+    emiStartDate: z.union([
+      z.literal('').transform(() => undefined),
+      dateInputSchema(),
+    ]).optional(),
     dueDate: z.string().optional(),
   }).superRefine((value, context) => {
     if (value.type === 'Custom' && !value.customTypeName) {
@@ -900,6 +967,11 @@ export function makeLiabilityFormSchema(
     }
     if (ctx.earliestPaymentDate && value.startDate > ctx.earliestPaymentDate) {
       context.addIssue({ code: 'custom', path: ['startDate'], message: 'A payment is dated before this start date' });
+    }
+    if (value.emiStartDate && !isValidISO(value.emiStartDate)) {
+      context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'Enter a valid EMI start date' });
+    } else if (value.emiStartDate && value.emiStartDate < value.startDate) {
+      context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
     }
     const knownCount = [value.ratePct, value.tenureMonths, value.emi]
       .filter((field) => field !== null && field !== undefined).length;
@@ -939,6 +1011,7 @@ export function makeLiabilityFormSchema(
     return {
       ...value,
       customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
+      emiStartDate: value.emiStartDate,
       ratePct: solved.ratePct,
       tenureMonths: solved.tenureMonths,
       emi: solved.emi,
@@ -964,7 +1037,7 @@ export function makeLiabilityFormSchema(
         context.addIssue({ code: 'custom', path: ['dueDate'], message: 'Due date cannot be before the liability started' });
       }
     }
-  }).transform(({ tenureMonths: _tenureMonths, emi: _emi, dueDate, customTypeName, ...value }) => ({
+  }).transform(({ tenureMonths: _tenureMonths, emi: _emi, emiStartDate: _emiStartDate, dueDate, customTypeName, ...value }) => ({
     ...value,
     ...(value.type === 'Custom' && customTypeName ? { customTypeName } : {}),
     dueDate: dueDate || null,

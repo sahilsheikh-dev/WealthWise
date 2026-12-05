@@ -37,6 +37,7 @@ const budgetFrequencyLabels = {
   quarterly: 'Quarterly',
   'half-yearly': 'Half-yearly',
   yearly: 'Yearly',
+  custom: 'Custom interval',
 } as const;
 
 function isMonthKey(value: string): boolean {
@@ -284,6 +285,7 @@ export default function BudgetScreen() {
         });
         return;
       case 'other-income':
+      case 'maturity':
         return;
       case 'plan':
         router.push({ pathname: '/investment-form', params: { id: item.source.parentId } });
@@ -440,7 +442,7 @@ export default function BudgetScreen() {
                   router.replace({ pathname: '/(tabs)/budget', params: { month: currentMonth } });
                 }}
                 style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <AppText weight="semibold">Today</AppText>
+                <Feather name="calendar" size={18} color={colors.text2} />
               </Pressable>
             ) : null}
           </View>
@@ -572,9 +574,9 @@ export default function BudgetScreen() {
                     const visibleItemsWithMeta = visibleItems.map((item) => ({
                       ...item,
                       name: item.title,
-                      percentUsed: item.planned === 0
+                      percentUsed: (item.available ?? item.planned) === 0
                         ? (item.actual === 0 ? 0 : null)
-                        : (item.actual / item.planned) * 100,
+                        : (item.actual / (item.available ?? item.planned)) * 100,
                     }));
                     const sortedVisibleItems = sorting.sort(visibleItemsWithMeta);
                     const recurringIncomeWithMeta = recurringIncomeItems.map((item) => ({
@@ -683,6 +685,10 @@ export default function BudgetScreen() {
                         {sortedVisibleItems.length > 0 || sortedRecurringIncomeItems.length > 0 ? (
                           <View style={styles.sectionItems}>
                             {sortedVisibleItems.map((item, index) => {
+                              const available = item.available ?? item.planned;
+                              const carryLabel = item.carriedForward
+                                ? `, ${formatAmount(item.carriedForward, 'exact', 1)} carried forward`
+                                : '';
                               const rowStyle = [
                                 styles.overviewRow,
                                 stackMetrics && styles.overviewRowStacked,
@@ -695,10 +701,15 @@ export default function BudgetScreen() {
                                   <View style={styles.rowTitleContainer}>
                                     <AppText style={[typography.meta, styles.rowTitle]}>
                                       {item.title}
-                                      {item.frequency && !item.nextDueMonth
-                                        ? ` · ${budgetFrequencyLabels[item.frequency]}`
+                                      {item.frequency && (item.frequency === 'custom' || !item.nextDueMonth)
+                                        ? ` · ${item.recurrenceLabel ?? budgetFrequencyLabels[item.frequency]}`
                                         : ''}
                                     </AppText>
+                                    {item.carriedForward ? (
+                                      <AppText style={[typography.meta, { color: colors.text3 }]}>
+                                        <AmountText value={item.carriedForward} tier="row" /> carried forward
+                                      </AppText>
+                                    ) : null}
                                     {item.nextDueMonth ? (
                                       <AppText style={[typography.meta, { color: colors.text3 }]}>
                                         Next due {formatDate(`${item.nextDueMonth}-01`).slice(2)}
@@ -708,8 +719,8 @@ export default function BudgetScreen() {
                                   <View style={styles.rowValueAndAction}>
                                     <AppText
                                       style={typography.meta}
-                                      accessibilityLabel={`${item.title}, ${formatAmount(item.actual, 'exact', 1)} of ${formatAmount(item.planned, 'exact', 1)}`}>
-                                      <AmountText value={item.actual} tier="row" /> / <AmountText value={item.planned} tier="row" />
+                                      accessibilityLabel={`${item.title}, ${formatAmount(item.actual, 'exact', 1)} of ${formatAmount(available, 'exact', 1)}${carryLabel}`}>
+                                      <AmountText value={item.actual} tier="row" /> / <AmountText value={available} tier="row" />
                                     </AppText>
                                     {!isPast && item.source.kind !== 'policy' && (item.kind === 'linked' || item.editable) ? (
                                       <Pressable
@@ -883,7 +894,7 @@ const styles = StyleSheet.create({
   filterPanel: { marginBottom: 8 },
   monthHeader: { marginHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 42 },
   monthSelectorButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 },
-  todayButton: { minWidth: 44, minHeight: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   disabled: { opacity: 0.45 },
   cardTitle: { marginBottom: 8 },
   screenCard: { marginTop: 0 },

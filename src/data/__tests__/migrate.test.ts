@@ -33,10 +33,18 @@ import { netWorth } from '../../domain/summary';
 import { goalSavedFor } from '../../domain/goalLinks';
 import { holdingValue } from '../../domain/portfolio';
 import { BUDGET_GROUPS } from '../../domain/budget';
+import { appDataSchema, SCHEMA_VERSION } from '../../domain/schemas';
 import { mockAppData } from '../../mock/data';
 import type { AppData } from '../../domain/types';
 
 describe('schema migration', () => {
+  it('preserves v24 records through the additive v25 and v26 migrations', () => {
+    const migrated = migratePersisted(mockAppData, 24);
+    expect(migrated).toEqual(mockAppData);
+    expect(appDataSchema.safeParse(migrated).success).toBe(true);
+    expect(SCHEMA_VERSION).toBe(26);
+  });
+
   it('preserves every v23 Budget income category string byte-for-byte in v24', () => {
     const plan = mockAppData.budgetPlan;
     const snapshot = mockAppData.monthBudgets?.[0];
@@ -140,7 +148,7 @@ describe('schema migration', () => {
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'unknown-version' }),
     );
     expect(() => migratePersisted({ foo: 'bar' }, 3)).toThrow(PersistedVersionError);
-    expect(() => migratePersisted({}, 25)).toThrow(
+    expect(() => migratePersisted({}, 27)).toThrow(
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'future-version' }),
     );
     expect(() => migratePersisted({}, -1)).toThrow(PersistedVersionError);
@@ -199,7 +207,7 @@ describe('schema migration', () => {
 
   it('passes the current persisted schema through unchanged', () => {
     const persisted = { data: { version13: true } };
-    expect(migratePersisted(persisted, 24)).toBe(persisted);
+    expect(migratePersisted(persisted, 26)).toBe(persisted);
   });
 
   it('preserves v22 financial records unchanged through the v23 migration', () => {
@@ -223,7 +231,7 @@ describe('schema migration', () => {
     const data = mockAppData;
     expect(migrateV18ToV19(data)).toBe(data);
     expect(migratePersisted({ data }, 18)).toEqual({ data: migrateV21ToV22(data) });
-    expect(() => migratePersisted({}, 25)).toThrow(
+    expect(() => migratePersisted({}, 27)).toThrow(
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'future-version' }),
     );
   });
@@ -299,7 +307,7 @@ describe('schema migration', () => {
     expect(migratePersisted({ data: legacy }, 12, { today: '2026-11-04', newId: () => 'unused' })).toMatchObject({
       data: { budgetPlan: { items: expect.arrayContaining([expect.objectContaining({ frequency: 'monthly' })]) } },
     });
-    expect(() => migratePersisted({}, 25)).toThrow(
+    expect(() => migratePersisted({}, 27)).toThrow(
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'future-version' }),
     );
   });
@@ -469,8 +477,8 @@ describe('schema migration', () => {
     });
     expect(migratePersisted({ data }, 16, { today: '2026-11-04', newId: () => 'unused' }))
       .toEqual({ data: migrateV21ToV22(migrated) });
-    expect(() => migratePersisted(data, 25)).toThrow(
-      new PersistedVersionError(25, 'future-version'),
+    expect(() => migratePersisted(data, 27)).toThrow(
+      new PersistedVersionError(27, 'future-version'),
     );
   });
 

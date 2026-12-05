@@ -163,7 +163,9 @@ export function closeRecurringLiability(
   if (!isValidISO(input.date) || input.date > options.today) {
     throw new RangeError('Closure date must be valid and cannot be in the future.');
   }
-  const firstPaymentDate = addMonths(liability.startDate, 1);
+  const firstPaymentDate = liability.emiStartDate
+    ? liability.emiStartDate
+    : addMonths(liability.startDate, 1);
   if (input.date < firstPaymentDate) {
     throw new RangeError('Closure date cannot be before the first payment.');
   }

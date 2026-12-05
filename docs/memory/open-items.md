@@ -1,6 +1,172 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Open items
+
+## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
+
+- Placement: rule 4; searched dashboard, register, phase history, roadmap,
+  memory, branch index, Budget forms/domain/store, and recurrence tests;
+  related P20 Budget work; reason: add a related Budget capability as the next
+  part in completed phase P20.
+- For eligible recurring expense items, available amount is the unchanged
+  recurring base plus positive unused balance from earlier months. Actual
+  expense transactions reduce the amount; overspending carries zero.
+  One-time items, income, and Insurance are excluded. Missing months, frozen
+  snapshots, month-only/following scopes, corrections/refunds, restart, and
+  backup import are covered by deterministic calculations and regression tests.
+- Owner-approved schema v26 adds the optional setting and preserves v25
+  migration/import behavior. Issue #768 is closed. All six ordered local gates
+  exited 0. Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a`; task PR
+  #769 merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged there
+  at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to
+  `develop` at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. Gates 1–4 Actions
+  run 47357880929 and GitGuardian passed.
+- O117 is owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15
+  Vanilla Ice Cream, tester `sahilsheikh-dev`). No physical-device check was
+  performed by the agent. Documentation PR #777 is merged to `develop` at
+  `20a55e107dae64194430601699f22fac72d581f3`; issue #774 is closed.
+
+## CR-222 Record owner-reported physical-device Pass for O110, O114, O115, and O116 (Done; #765)
+
+- Recorded owner-reported physical-device verification **Pass** for `O110`, `O114`, `O115`, and `O116` in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`).
+- Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` assertions for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
+
+## CR-221 Measure app size and reduce redundant asset bundling (Completed; #760 closed)
+
+- The Android Expo export at `develop` `d0350d7` decreased from 15,741,806 to
+  10,992,395 bytes (68 to 54 files; 66 to 52 assets; 37 to 23 TTF assets).
+  Only four used Montserrat weights are loaded. The reported artifact has not
+  been identified: v1.4.0's published APK is 106,032,738 bytes, while the
+  older v1.2.0 APK is 112,163,081 bytes. Neither is an installed-app-size
+  measurement. Do not infer native-artifact savings from the Expo export.
+- Keep backup-import, destructive-action, payment, validation, privacy, and
+  app-lock safeguards; no behavior-equivalent duplicate justified removing a
+  confirmation or runtime check. All six ordered local gates exited 0 on the
+  reconciled tree: G1 `npm test -- --coverage` (131 suites, 1,712 passed, 1
+  skipped; 95.94/92.04/98.12/97.53% statement/branch/function/line coverage);
+  G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings); G4
+  `npx expo-doctor` 0 (20/20); G5 `npx expo export --platform android` 0; G6
+  `npx expo export --platform ios` 0. GitHub Actions run 47159362063 passed
+  Gates 1–4 and GitGuardian passed.
+  Historical P39/P43 reports were absent from `/tmp`;
+  regression checks use their version-controlled source evidence instead.
+- Task PR #761 merged into `cleanup` at `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`;
+  cleanup-to-develop PR #762 merged at
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`. CM-2 synchronized `develop` to
+  that commit; the owner snapshot was refreshed at `2026-12-03T22:48:11+05:30`.
+- Owner follow-up, if exact attribution is still needed: identify whether the
+  reported >110 MB refers to an APK, app bundle, installed app, or another
+  artifact, since the historical APK and Expo-export measurements do not
+  establish that source. This packaging-only change requires no new physical-
+  device check; no device result is claimed.
+
+## P20-V-R1 configurable Budget-item recurrence (Implemented; O116 Pass)
+
+- Placement: rule 2; searched the dashboard, register, phase history, roadmap,
+  memory, branch index, Budget forms/domain/store, and recurrence tests;
+  related P20-V; reason: add interval-based recurrence as the next revision of
+  completed Budget recurrence work.
+- Add user-defined positive integer intervals in days, weeks, months, or years
+  for Budget items only. Day/week schedules use exact calendar-day steps;
+  month/year schedules derive from the original due-date anchor and clamp to
+  each target month's end without drift. First due month/day is required.
+- Monthly planned totals sum due occurrences; pending rows and actual
+  allocation remain occurrence-specific. Existing month snapshots and
+  month-only/following edit/delete scopes are preserved. No income or insurance
+  recurrence changes are in scope.
+- Schema v25 is owner-approved for persisted custom interval data; v24 records
+  migrate identity-preservingly, and backup import compatibility is covered.
+  P36-A/B Notes are replanned to v26 with their IDs and dependencies unchanged.
+- Issue #755 is closed after integration to develop. It was assigned to
+  `sahilsheikh-dev` with `phase:p20`, `type:feat`, `status:done`,
+  `enhancement`, and milestone `Planned`.
+  Implementation commit `567549354ac145032eafe518e20c874ed08d9e1d`; task
+  branch `task/P20-V-R1-budget-interval-recurrence` was merged through PR #756
+  at `676d1564105bddf810e55c021a58cc2913f65575` and deleted. Phase PR #757
+  merged `phase/20-budget` to `develop` at
+  `a565b31c27ccccdab21c534dd15d9c02184e7bba`; close-out PR #758 merged to P20
+  and #759 to `develop` at `d0350d7`.
+- Focused recurrence/form/schema/backup/migration coverage passed. All six
+  ordered local gates pass with exit 0: Gate 1 has 131
+  suites (1,710 passed, 1 skipped); Gate 3 has 33 warnings and no errors;
+  Gate 4 passes 20/20. The ledger regression passes. Develop-sync merge
+  `c3513b7` is recorded; PR #757 CI run 47140613058 passed Gates 1–4 and
+  GitGuardian passed.
+- O116 is owner-reported `Pass` (2026-12-04, CR-222, `#765`): verify interval
+  creation/editing, first and subsequent occurrences across month/year
+  boundaries, month-end/leap-year clamping, pending rows, totals, snapshots,
+  edit/delete scopes, restart, and backup import. Device metadata is
+  `realme Narzo 60 Pro 5g` / `15 Vanilla Ice Cream` / `sahilsheikh-dev`. No
+  device check was performed by the agent.
+
+## P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Pass)
+
+- Reject empty, amount-less, ambiguous, balance-only, OTP, promotional, pending, failed, declined, reversed, and other non-transaction alerts; create drafts only for clear completed debits or credits with positive amounts.
+- Keep persisted drafts live in Transactions above due payments. `Save` opens the editable prefilled transaction form; only explicit form submission creates a transaction. Discard requires an accessible delete icon and confirmation.
+- Preserve opt-in, local-only privacy, LockGate, allowlist, deduplication, expiry, schema v24, and backup compatibility. Issue #750 is assigned; task branch is `task/P35-C-R10-transaction-draft-review`.
+- Commits `d0e28b2`/`d7a5dc2`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. Local Gates 1–6 pass (Gate 1: 130 suites, 1,694 passed, 1 skipped; Gate 3: 33 warnings; Gate 4: 20/20); CI run 47119460822 passed Gates 1–4 and GitGuardian. O115 is owner-reported `Pass` (2026-12-04, CR-222, `#765`) using the confirmed device metadata. No device check was performed by the agent.
+
+## CR-217 final workspace on develop (Complete in develop; #731 closed)
+- Added the rule that after all approved work is promoted to `develop` and CM-2 completes, the primary workspace finishes on clean, up-to-date `develop`, without switching dirty or owner-controlled worktrees. PRs #732–#741 are merged; CR-218 PR #745 later promoted the final records to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`. The snapshot and live API verify the merge; CM-2 completed before the P20 revision work resumed.
+
+## CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)
+- The refreshed snapshot `2026-12-03T14:44:35+05:30` includes PR #727/#728 to `documentation` and promotion PR #726 to `develop`; merge SHAs and required CI/GitGuardian results remain recorded above and in the ledger. Issue #717 is closed. Current owner-reported results: O92/O94/O102/O103/O104/O105/O107/O111/O112/O113 Pass; O110 is Not run after the owner reported its one-time linked-investment criterion still fails. Ledger regression coverage uses tracked P39 summaries instead of unavailable `/tmp` reports; focused ledger suite passed (123/123). Final synchronized-tree Gates 1–6 passed in order: Gate 1 130 suites/1,690 passed/1 skipped; Gates 2–6 exit 0. No physical-device checks were performed by the agent.
+
+## CR-218 device-result and remote-history reconciliation (Complete in develop; #742 closed)
+- Task PR #744 merged to `documentation` at `6596ce19ee7b76af4fc180c23f74c78ff5a81b3e`; promotion PR #745 merged to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`. O92/O94/O102/O103/O104/O105/O107/O111/O112/O113 are owner-reported Pass; O110 remains Not run pending the linked one-time-investment fix and post-fix owner retest. Focused ledger suite passed (123/123); all six ordered local gates exited 0 (Gate 1: 130 suites, 1,690 passed, 1 skipped; Gate 3: 34 warnings; Gate 4: 20/20). Required Gates 1–4 and GitGuardian passed on #745. No physical-device checks were performed by the agent.
+
+## P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 Pass)
+- Regression tests reproduced that a monthly linked Budget payment left its planned line unpaid and added a separate holding row. The fix maps manual holding-entry deposits to linked Budget items regardless of frequency. The 98-test domain/real-store set, reload and v24 backup import pass; all six ordered gates pass (Gate 1: 130 suites, 1,692 passed, 1 skipped; Gate 3: 34 warnings; Gate 4: 20/20; others exit 0). Task commit `3ad408fa21498151b556caea64ad6990c3ce4a13` and PR #747 merged into `phase/20-budget` at `99551381499458715717004a00f3bab00ee9287d`; promotion PR #748 merged to `develop` at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`. Gates 1–4 workflow run #47084471312 and GitGuardian passed; issue #743 is closed. O110/O114 are now owner-reported `Pass` after the post-fix retest (2026-12-04, CR-222, `#765`); none were performed by the agent.
+
+## P45-C-R1-R2 Linked-asset Goal save (Done in develop; #716; O103 Pass)
+- Blank hidden Saved amount now defaults to zero for linked Goals; linked/unlinked route submissions are covered and persisted-store rehydration retains asset links. Task PR #722 merged into P45; promotion PR #723 merged to `develop` at `24f74e3ed136051c11c4aee8ac24a0328fc30fee`. Required Gates 1–4 and GitGuardian passed; local six-gate run passed. Issue #716 is closed. O103 is owner-reported Pass after the post-fix retest (2026-12-03).
+
+## P45-C-R1 First-login Budget income and Goal persistence (Done in develop; #684)
+- Missing-month income creates a budget snapshot without replacing existing data; real-store Goal rehydration coverage verifies unlinked Goal persistence. PR #686 and revision task PR #711 merged to P45. Promotion PR #712 merged to `develop` at `455811ab94f554c41822169c78fcc9751096fc38`; required Gates 1-4 and local Gates 1-6 passed. Issue #684 closed. Linked-asset saving is covered by P45-C-R1-R2; O103 is owner-reported Pass after the post-fix retest (2026-12-03).
+
+## P43-H GitHub governance and branch protection (Done; #706)
+- Issue #706 closed. 292 issues/393 PRs audited, 0 unassigned. v1.4.0 milestone 8 and P28-F-R8 reconciled. `develop`/`main` protected. PRs #707/#708 and close-out PRs #709/#710 merged; #710 merge SHA `810863b021ac34ff7a0968893fe5c974740d0e2d`. PR #710 Gates 1–4 and GitGuardian passed.
+
+## P44-C-R2 Heat Map layout and overlap colors (Done in develop; #680; O112 Pass)
+- Subtask P44-C-R2: two full-width rows, All category overlap colors, linked-investment-only classification, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693 and promotion PR #698 merged; #698 merge SHA `b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`; required checks passed. O112 is owner-reported Pass (2026-12-03).
+
+## P20-AB-R2 Restore Transactions Add action (Done in develop; #715; O111 Pass)
+- `AppHeader` renders all configured right actions; regression tests verify Add (+) works alongside Filter and Spending Heat Map. Phase-sync PR #718, task PR #719, and promotion PR #720 merged; #720 merge SHA `0ccfbabd188982a375d1d2cea873889ec0b423e8`; required checks passed. O111 is owner-reported Pass after the post-fix retest (2026-12-03).
+
+## P20-AB-R1 Missing-link action below search (Done in develop; #683; O111 Pass)
+- Conditional labeled `Link missing transactions` action appears below search only when missing-link transactions exist, while header Filter/Heat Map/Add remain. PR #692 and promotion PR #696 merged; #696 merge SHA `190d47f12fd9445d4a36ecc708853aa92ee2c53f`. O111 is owner-reported Pass after the combined placement/Add-action retest (2026-12-03).
+
+## P29-W-R3, P29-O1-R3 and P29-U-R2 asset/liability work (Done in develop; #685/#676/#681)
+- Task PRs #688/#689/#691 and promotion PR #697 merged to develop at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. O113 is owner-reported Pass (2026-12-03); O108 remains Not run. O109 is not present in the current checklist.
+
+## P20-AA-R1 Calendar return-to-current-month action (Done in develop; CR-211; #679; O107 Pass)
+
+- Subtask P20-AA-R1 (2026-12-01): Replaced visible `Today` text with an accessible calendar icon on Transactions and Budget; preserved Month/Year selection and previous/next navigation. Task PR #687 merged to P20 at `d1a705e28b7196f37ef6fadf8519a0b15abacbf0`; promotion PR #696 merged to develop. O107 is owner-reported Pass (2026-12-03). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `transactions.tsx`, `budget.tsx`, `MonthYearJump.test.tsx`, and `MonthYearPicker.tsx`; related P20-AA, P20-AB, #679; reason: sequential revision of completed P20-AA month navigation.
+
+## P20-A-R4 One-time investment clearing and type-specific pending labels (Done in develop; #677; O110 Not run; revision #743 in progress)
+
+- Subtask P20-A-R4: The earlier fix and type-specific labels are merged; the owner later reported a linked monthly investment payment still produces a duplicate actual-only row. O110 is kept Not run pending revision P20-A-R4-R1 (`#743`) and a successful post-fix owner retest. Schema v24.
+
+## P44-C-R1 Spending Heat Map All metric, equal-width ordering, Month/Year jump + Today, and readable subtitle (Done; CR-209; #673; O105 Pass)
+
+- Subtask P44-C-R1 (CR-209, 2026-11-29): Revised `P44` to use equal-width **All, Income, Investment, Expenses** tabs, aggregate `All` without double-counting `holding-entry`, remove peak/P95 controls, Peak day, and Intensity legend, add `MonthYearPicker` + **Today**, and format Day detail subtitles via `formatFullDate`. O105 is owner-reported Pass (2026-12-03).
+
+## P44-D Spending Heat Map DEC-DEMO, layout/a11y checks & O104 (Done; CR-208; #480; O104 Pass)
+
+- Subtask P44-D (CR-208, 2026-11-29): Verified deterministic `DEC-DEMO` multi-month heatmap data in `demoData.test.ts` and simulated `320px`/`390px`/`768px` layout/accessibility in `SpendingHeatmapScreen.test.tsx`. O104 is owner-reported Pass (2026-12-03).
+
+## P44-C Spending Heat Map screen & stack route (Done; CR-207; #479)
+
+- Subtask P44-C (CR-207, 2026-11-29): Added `app/spending-heatmap.tsx`, stack route registration, Transactions header `calendar` action, and `SpendingHeatmapScreen.test.tsx` (5/5 passing, font scales 1.0/1.3/2.0). Issue `#479`. Unblocks `P44-D` (`#480`). Schema remains version 24.
+
+## P44-B Pure Spending Heat Map domain selector (Done; CR-206; #478)
+
+- Subtask P44-B (CR-206, 2026-11-29): Added pure `src/domain/heatmap.ts` and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Issue `#478`. Unblocks `P44-C` (`#479`). Schema remains version 24.
+
+## P44-A Spending Heat Map design specification (Done; CR-205; #477; DEC-P44-01)
+
+- Subtask P44-A (CR-205, 2026-11-29): Finalized `DEC-P44-01` for `/spending-heatmap` Transactions stack route, counting rules (`Expense`, `Income` + `excludeNonEarnedInflows`, `Investment` + `holding-entry`), 5 intensity buckets (`month-max` and `trailing-12m-p95`), bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid, single-pass `O(N)` per month, and zero schema v24 impact. Issue `#477`. Unblocks `P44-B` (`#478`). Schema remains version 24.
 
 ## CR-204 qa-and-release PR CI workflow (Done; #664; branch protection pending owner authorization)
 
@@ -692,7 +858,9 @@ the phase branch is retained. Phase PR #147 merged into `develop` at
   and phase PR #183 are merged (see the verified SHAs in the current status
   reconciliation). O69–O72 remain Not run; O71 now checks
   custom income persistence and reopening on device. **STOP GATE RESOLVED (DEC-P20W-D3-SCHEMA24,
-  2026-11-21):** P20-W owns v24 and P36-A/B remain on v25.
+  2026-11-21):** P20-W owns v24. P36-A/B were initially planned for v25;
+  that plan is superseded by owner-approved P20-V-R1, which moves Notes to
+  v26.
   Placement: rule 3; searched dashboard, register, phase history, roadmap,
   memory, P20-W/P20-O/P20-P records and income/transaction form modules;
   related P20-W D1/D2 and P36-A/B; reason this widens the existing open
