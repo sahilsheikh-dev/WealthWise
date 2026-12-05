@@ -14,8 +14,10 @@
   manifests, release history, and device checklist are aligned and validated.
   Task commits `057c249` and `f420c58` are integrated via PR #799 into
   `qa-and-release` at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`; CM-2
-  synchronization succeeded. The original dirty release worktree remains
-  preserved.
+  synchronization succeeded. Evidence commit `ab7fa95` and PR #800 are also
+  integrated to QA at `2141d6aa9487775583da839494190e72bf79b3ca`; focused docs
+  tests passed (2 suites, 142 tests). The original dirty release worktree
+  remains preserved.
 - O118, O119, and O120 are owner-reported Pass (2026-12-05; realme Narzo 60 Pro
   5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`); the agent
   performed no physical-device checks. All six ordered candidate gates passed:
