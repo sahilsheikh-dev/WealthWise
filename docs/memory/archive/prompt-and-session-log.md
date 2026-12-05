@@ -1,6 +1,12 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Prompt and Session Log (CR-139 and Earlier)
+# Archived Prompt and Session Log (CR-139 and Earlier; selected later records)
+
+## Archived selected later prompt/session record: CR-214 (2026-12-03)
+
+```text
+| CR-214 | documentation | — | current | 2026-12-03 | Reconcile verified P20/P29/P44/P43-H remote integrations, owner-reported device outcomes, current revisions, and progress-ledger regression assertions. | Done in `develop`; issue #717 closed. Replaced unavailable temporary report dependencies with durable tracked summaries. Focused ledger suite passed (123/123); all six ordered gates passed on the synchronized tree (Gate 1: 130 suites, 1,690 passed, 1 skipped; Gate 3: 34 warnings; Gate 4: 20/20). Owner-reported O104/O105/O107/O112/O113 remain Pass; O103/O111 are now Pass, while O110 is `Not run` after the owner reported its linked one-time investment criterion failed. | Issue #717; PRs #724, #726–#728; milestone `Planned`. | Old assertions required machine-local `/tmp/wealthwise/reports/` files and treated O110 as Pass and O103/O111 as pending. New assertions use tracked audit summaries and the owner's later result correction; no report was fabricated. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, checklist, history map, touched files, Git refs and current GitHub evidence; related P20/P29/P43-H/P44/P45 and #715–#717; reason: standalone evidence reconciliation and repository tracking are documentation lifecycle work. | current request |
+```
 
 | Prompt ID | Branch | Phase / entity | Scope | Date | Purpose | Outcome | Commits / evidence | Prompt mistakes / corrections | Next |
 |---|---|---|---|---|---|---|---|---|---|

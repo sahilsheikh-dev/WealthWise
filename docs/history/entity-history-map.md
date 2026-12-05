@@ -37,6 +37,10 @@
 | `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
 | `9fe3b5f` | P35-C-R10 | P35 | No | chore(P35): synchronize phase with develop |
 | `ad3215f` | P35-C-R10 | P35 | No | Merge pull request #752 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `aa4e41b` | P35-C-R11 / CR-228 | P35 | No | fix(P35-C-R11): improve Android transaction draft review |
+| `7d1d743` | P35-C-R11 / CR-228 | P35 | Yes (documentation) | docs(P35-C-R11): record verified task PR progress |
+| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795 from sahilsheikh-dev/task/P35-C-R11-notification-review-flow |
+| `7eb25ea` | P35-C-R11 / CR-228 | P35 | Yes (documentation) | docs(P35-C-R11): record task merge evidence |
 | `d39d252` | P35-C-R10 | documentation | Yes (documentation) | docs(P35): record transaction draft integration evidence |
 | `c1ea0cc` | P35-C-R10 | documentation | Yes (documentation) | Merge pull request #753 from sahilsheikh-dev/task/docs-p35-c-r10-develop-evidence |
 | `6b6276e` | P35-C-R10 | develop | Yes (documentation) | Merge pull request #754 from sahilsheikh-dev/documentation |
@@ -650,6 +654,8 @@
 | #752 | P35-C-R10 |
 | #753 | P35-C-R10 |
 | #754 | P35-C-R10 |
+| #795 | P35-C-R11 / CR-228 |
+| #796 | P35-C-R11 / CR-228 |
 | #686 | P45-C-R1 |
 | #711 | P45-C-R1-R1 |
 | #712 | P45-C-R1-R1 |

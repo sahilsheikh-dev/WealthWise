@@ -12,7 +12,6 @@ import { PendingItemRow } from '../../src/components/PendingItemRow';
 import { SortChip } from '../../src/components/SortChip';
 import {
   AppText,
-  Button,
   Card,
   Chip,
   ChipRow,
@@ -37,7 +36,10 @@ import { findUnlinkedEntries } from '../../src/domain/instruments';
 import { describeSource } from '../../src/domain/links';
 import { pendingItemsWithMaturities, pendingTransactionType } from '../../src/domain/pending';
 import { filterTransactions, groupByDate, monthSummary, transactionCategoryLabel } from '../../src/domain/transactions';
-import type { PendingTransactionDraft } from '../../src/domain/transactionDetection';
+import {
+  isReviewableTransactionDraft,
+  type PendingTransactionDraft,
+} from '../../src/domain/transactionDetection';
 import type { Transaction } from '../../src/domain/types';
 import { formatAmount } from '../../src/lib/amountDisplay';
 import { todayISO } from '../../src/lib/clock';
@@ -82,6 +84,9 @@ export default function TransactionsScreen() {
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [detectionStatus, setDetectionStatus] = useState<TransactionDetectionStatusInfo | null>(null);
   const [pendingDrafts, setPendingDrafts] = useState<PendingTransactionDraft[]>([]);
+  const visibleDrafts = useMemo(() => {
+    return pendingDrafts.filter(isReviewableTransactionDraft);
+  }, [pendingDrafts]);
   useEffect(() => {
     let active = true;
     let receivedSubscriptionUpdate = false;
@@ -245,27 +250,41 @@ export default function TransactionsScreen() {
             </AppText>
           </Pressable>
         ) : null}
-        {Platform?.OS === 'android' && pendingDrafts.length > 0 ? (
+        {Platform?.OS === 'android' && visibleDrafts.length > 0 ? (
           <View testID="transactions-pending-drafts" style={styles.draftsSection}>
-            <SectionTitle>Pending review drafts ({pendingDrafts.length})</SectionTitle>
-            {pendingDrafts.map((draft) => (
-              <Card key={draft.id}>
-                <View style={styles.draftHeader}>
-                  <View style={styles.draftInfo}>
-                    <AppText style={[typography.name, { color: colors.text1 }]}>
-                      {draft.suggestedNote}
-                    </AppText>
-                    <AppText style={[typography.meta, { color: colors.text3 }]}>
-                      {draft.type === 'income' ? 'Credit' : 'Debit'} · {formatDate(draft.date)} · {draft.sourcePackage}
-                    </AppText>
-                  </View>
-                  <View style={styles.draftHeaderActions}>
-                    <AmountText
-                      value={draft.amount}
-                      tier="exact"
-                      tone={draft.type === 'income' ? 'ok' : 'err'}
-                      style={typography.amount}
-                    />
+            <SectionTitle>Pending review drafts ({visibleDrafts.length})</SectionTitle>
+            {visibleDrafts.map((draft) => (
+                <View key={draft.id} style={styles.draftCardShell}>
+                  <Pressable
+                    testID={`transaction-review-draft-${draft.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Review detected transaction: ${draft.suggestedNote}`}
+                    accessibilityHint="Opens the editable transaction form"
+                    onPress={() => router.push(buildDraftFormRoute(draft) as Href)}
+                    style={({ pressed }) => pressed && styles.draftPressed}>
+                    <Card style={styles.draftCard}>
+                      <View style={styles.draftInfo}>
+                        <AppText style={[typography.name, styles.draftTitle, { color: colors.text1 }]}>
+                          {draft.suggestedNote}
+                        </AppText>
+                        <AppText style={[typography.meta, styles.draftDetails, { color: colors.text3 }]}>
+                          {draft.type === 'income' ? 'Credit' : 'Debit'} · {formatDate(draft.date)} · {draft.sourcePackage}
+                        </AppText>
+                      </View>
+                      <View style={styles.draftFooter}>
+                        <AppText style={[typography.meta, { color: colors.primary }]}>
+                          Tap to review and edit
+                        </AppText>
+                        <AmountText
+                          value={draft.amount}
+                          tier="exact"
+                          tone={draft.type === 'income' ? 'ok' : 'err'}
+                          style={typography.amount}
+                        />
+                      </View>
+                    </Card>
+                  </Pressable>
+                  <View style={styles.draftDiscardButton}>
                     <IconButton
                       icon="trash-2"
                       label="Discard detected draft"
@@ -274,15 +293,6 @@ export default function TransactionsScreen() {
                     />
                   </View>
                 </View>
-                <View style={styles.draftActions}>
-                  <Button
-                    label="Save"
-                    variant="primary"
-                    accessibilityLabel="Save detected transaction"
-                    onPress={() => router.push(buildDraftFormRoute(draft) as Href)}
-                  />
-                </View>
-              </Card>
             ))}
           </View>
         ) : null}
@@ -490,10 +500,14 @@ const styles = StyleSheet.create({
   dateGroup: { marginTop: 14, marginBottom: 3, fontSize: 11 },
   cashCard: { marginHorizontal: 20, marginTop: 0, minHeight: 56, padding: 12, justifyContent: 'center', gap: 8 },
   draftsSection: { marginHorizontal: 20, marginTop: 8, gap: 8 },
-  draftHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  draftHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  draftCardShell: { position: 'relative' },
+  draftCard: { marginHorizontal: 0, marginTop: 0, paddingRight: 70, gap: 10 },
   draftInfo: { flex: 1, gap: 2 },
-  draftActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  draftTitle: { paddingRight: 4 },
+  draftDetails: { paddingRight: 4 },
+  draftFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  draftDiscardButton: { position: 'absolute', top: 14, right: 12, zIndex: 1 },
+  draftPressed: { opacity: 0.8 },
   unlinkedNotice: { minHeight: 44, marginHorizontal: 20, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   balanceSummary: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   balanceTitle: { flex: 1, minWidth: 0 },

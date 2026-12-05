@@ -24,6 +24,11 @@ Update this file for every release: add the new version heading and confirmed re
 - Reduced the Android Expo export from 15,741,806 to 10,992,395 bytes (30.17%) by loading only the four used Montserrat weights through individual package subpaths. Asset bytes fell from 10,180,747 to 5,439,799, while the Hermes bundle changed from 5,556,752 to 5,549,171 bytes. This is an Expo-export measurement, not an APK or installed-size claim.
 
 ### Fixes
+- Improved Android transaction-notification parsing to retain valid amounts and
+  available merchant, note, and date details; incomplete alerts are ignored.
+  Transaction drafts open the editable form from the whole card without a
+  separate Save button, and incorrect drafts can be removed with the discard
+  icon (`P35-C-R11`).
 - Hardened Android transaction-notification drafts to require clear evidence of a completed debit or credit with a positive amount, and improved live draft review in Transactions with editable Save and confirmed discard actions (`P35-C-R10`).
 - Fixed first-login setup Budget income for months without a budget: creates the missing monthly budget snapshot without replacing existing month data, and keeps valid first-login Goals persistently saved after the form has been submitted (`P45-C-R1`, `#684`).
 - Revised Transactions missing-link placement: kept header Filter, Heat Map, and Add actions, and moved the conditional labeled `Link missing transactions` action below search (`P20-AB-R1`, `#683`).

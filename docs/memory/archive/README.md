@@ -12,8 +12,8 @@ This directory holds completed-phase historical narrative moved out of [docs/PRO
 |---|---|---|
 | [architecture-and-decisions.md](architecture-and-decisions.md) | Historical schema history (`v1`–`v23`) and completed-phase decisions | Section 4 |
 | [phase-history.md](phase-history.md) | Completed-phase narrative summaries (`P1`–`P30`, `P41`–`P43`) | Section 5 |
-| [prompt-and-session-log.md](prompt-and-session-log.md) | Prompt and session log rows (`CR-139` and earlier), plus selected closed P20 records through `2026-12-01` | Section 6 |
-| [change-request-register.md](change-request-register.md) | Closed change-request register rows (`CR-1` through `CR-139`) | Section 7 |
+| [prompt-and-session-log.md](prompt-and-session-log.md) | Prompt and session log rows (`CR-139` and earlier), plus selected closed records including CR-214 | Section 6 |
+| [change-request-register.md](change-request-register.md) | Closed change-request register rows (`CR-1` through `CR-139`) and selected older entries including CR-214 | Section 7 |
 | [verification-matrix.md](verification-matrix.md) | Historical verification records through `CR-210` | Section 10 |
 | [session-and-release-log.md](session-and-release-log.md) | Historical session and release log entries through `2026-12-02` | Section 11 |
 

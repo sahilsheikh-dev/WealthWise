@@ -151,6 +151,28 @@ export type PendingTransactionDraft = {
   expiresAtMs: number;
 };
 
+export function isReviewableTransactionDraft(
+  draft: Partial<PendingTransactionDraft> | null | undefined,
+): draft is PendingTransactionDraft {
+  if (!draft) return false;
+  const date = draft.date;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsedDate = new Date(`${date}T00:00:00.000Z`);
+  return typeof draft.id === 'string'
+    && draft.id.trim().length > 0
+    && (draft.type === 'expense' || draft.type === 'income')
+    && typeof draft.amount === 'number'
+    && Number.isFinite(draft.amount)
+    && draft.amount > 0
+    && Number.isFinite(parsedDate.getTime())
+    && parsedDate.toISOString().slice(0, 10) === date
+    && typeof draft.suggestedNote === 'string'
+    && draft.suggestedNote.trim().length > 0
+    && draft.suggestedNote.length <= 80
+    && typeof draft.sourcePackage === 'string'
+    && draft.sourcePackage.trim().length > 0;
+}
+
 export type SeenDetectionFingerprint = {
   fingerprint: string;
   seenAtMs: number;
@@ -228,11 +250,15 @@ function toISODateLocal(ms: number): ISODate {
 
 function extractSuggestedNote(title: string, text: string, type: 'expense' | 'income'): string {
   const combined = `${title} ${text}`.replace(/\s+/g, ' ').trim();
-  const merchantMatch = combined.match(/\b(?:to|at|from|via|towards)\s+([A-Za-z0-9][A-Za-z0-9 &._'-]{1,40})/i);
+  const merchantMatch =
+    combined.match(/\b(?:merchant|payee|beneficiary|counterparty)\s*[:=-]\s*([^;|.!]{2,80})/i)
+    ?? combined.match(/\b(?:to|at|from|via|towards)\s+([^;|.!]{2,80})/i);
   let candidate = merchantMatch?.[1]?.trim() ?? title.trim();
   candidate = candidate
-    .replace(/\b(?:debited|credited|your|on|using|with|ref|utr|upi|a\/c|acct|account|xx+\d+)\b.*$/i, '')
-    .replace(/[0-9]{6,}/g, '')
+    .replace(/\s+\b(?:debited|credited|sent|paid|your|on|using|with|ref|utr|upi|a\/c|acct|account|xx+\d+|card|rrn)\b.*$/i, '')
+    .replace(/[;|].*$/g, '')
+    .replace(/(?:₹|rs\.?|inr|\$|usd)\s*[\d,.]+/gi, '')
+    .replace(/\b\d{6,}\b/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (!candidate || candidate.length < 2) {
@@ -300,7 +326,7 @@ export function parseTransactionNotification(
     suggestedNote,
   });
 
-  return {
+  const draft: PendingTransactionDraft = {
     id: draftId,
     type,
     amount: Math.round(parsedAmount * 100) / 100,
@@ -312,6 +338,7 @@ export function parseTransactionNotification(
     createdAtMs: nowMs,
     expiresAtMs: nowMs + DRAFT_EXPIRY_MS,
   };
+  return isReviewableTransactionDraft(draft) ? draft : null;
 }
 
 export function pruneExpiredDetectionState(
@@ -323,7 +350,9 @@ export function pruneExpiredDetectionState(
   seenFingerprints: SeenDetectionFingerprint[];
 } {
   return {
-    drafts: drafts.filter((draft) => draft.expiresAtMs > nowMs),
+    drafts: drafts.filter(
+      (draft) => draft.expiresAtMs > nowMs && isReviewableTransactionDraft(draft),
+    ),
     seenFingerprints: seenFingerprints.filter(
       (entry) => nowMs - entry.seenAtMs <= FINGERPRINT_EXPIRY_MS,
     ),

@@ -1,6 +1,12 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Change-Request Register (CR-1 through CR-139)
+# Archived Change-Request Register (CR-1 through CR-139; selected later records)
+
+## Archived selected later change-request record: CR-214 (2026-12-03)
+
+```text
+| CR-214 | Reconcile verified P20/P29/P44/P43-H integrations and owner-reported device-check evidence; correct current ledger assertions. | Done in develop; issue #717 closed after verified promotion. Reconciled owner-reported O104/O105/O107/O110/O112/O113 Pass records; O103/O111 remain pending owner post-fix retests. Replaced eight unavailable temporary-report checks with tracked audit-summary assertions. Focused ledger suite: 123/123 passed. Synchronized-tree final Gates 1–6 exited 0 (Gate 1: 130 suites, 1,690 passed, 1 skipped; Gate 3: 34 warnings; Gate 4: 20/20). Conflict-resolution task commit `32abf2a2991736e51ae1c937ee1f953692490be5`; PR #727 merged to `documentation` at `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60`; merge-evidence task commit `6d11758a849b51cb486caf5c83b53315bf6e76e5`; PR #728 merged to documentation at `ad9b3ad34e0ccc6d5c7da9bce0b1838d4cf5d619`. Promotion PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e`; Gates 1–4 runs #47035938304 and #47035931140 and GitGuardian passed. | Issue #717; PRs #724, #726–#728; milestone `Planned`. | Old assertions required machine-local `/tmp/wealthwise/reports/` files; replacements verify tracked P39 findings, counts, batch outcomes, and no-issue-creation evidence. No report was fabricated. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, checklist, history map, touched files, Git refs and GitHub snapshot/API; related P20/P29/P43-H/P44/P45 and #715–#717; reason: standalone evidence reconciliation and repository tracking are lifecycle documentation work. | current request |
+```
 
 | ID | Request | Status | Owner / evidence |
 |---|---|---|---|

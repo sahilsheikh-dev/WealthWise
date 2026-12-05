@@ -2,6 +2,25 @@
 
 # Open items
 
+## P35-C-R11 / CR-228 Android transaction draft parsing and review (In progress; #794; O120 Not run)
+
+- Placement: rule 2; searched dashboard, register, phase history, roadmap,
+  memory, branch index, entity-history map, GitHub, affected source and tests;
+  related P35-C, P35-C-R3/R6/R10 and CR-219; reason: next sequential revision
+  of completed P35-C transaction-detection behavior.
+- Valid amounts and available merchant/note/date details are retained;
+  incomplete notifications do not become reviewable drafts. The whole draft
+  card opens the editable transaction form without a separate Save button;
+  discard remains available and settings are collapsible/full width.
+- The approved preview fixture was removed. Focused feature tests, task Gates
+  1–6, and the develop-synchronized Gates 1–6 passed (integrated G1: 132
+  suites, 1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20). The task-to-P35
+  merge `3c78161` is PR #795; phase PR #796 checks and promotion are pending.
+  Issue #794 remains assigned to `sahilsheikh-dev` with milestone `v1.5.0`.
+- O120 is `Not run`; confirmed metadata is realme Narzo 60 Pro 5g, Android 15
+  Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
+  unassigned until the physical check is performed. No schema or backup change.
+
 ## P20-V-R2 / CR-227 Budget recurrence and start-month alignment (Complete in develop; #788 closed; O119 remains Not run)
 
 - Placement: rule 2; searched dashboard, register, phase history, roadmap,
