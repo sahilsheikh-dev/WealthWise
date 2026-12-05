@@ -10,9 +10,10 @@
   at `3c78161`; phase PR #796 merged to `develop` at
   `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`; issue #794 is closed.
   Task and develop-synchronized Gates 1–6 exited 0 (integrated G1: 132 suites,
-  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20). CI run 47519210848
-  passed Gates 1–4 and GitGuardian passed. O120 is `Not run`; the owner
-  confirmed device metadata, but no physical check is claimed. R11 adds no
+  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20).   CI run 47519210848
+  passed Gates 1–4 and GitGuardian passed. O120 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent. R11 adds no
   schema or backup change.
 - **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (complete in develop).**
   Implemented shared choices and start-month controls across Income,
@@ -25,16 +26,24 @@
   Task commit `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`;
   evidence PR #790 merged at `e03307b`; phase PR #791 merged to `develop` at
   `ee8c894398fea1aac1bac8afa37cdb137fd80811`. Issue #788 is closed after all
-  six local gates and GitHub checks passed. O119 is `Not run`; the owner
-  confirmed the device metadata, but no physical verification is claimed.
-- **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
-  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone and
-  PR #781 merged to `qa-and-release` at
-  `b928696c74d9ff90eb32c10d3ba9707277c9055f`. The preserved draft and
-  screenshots were restored in a separate `task/CR-225-v1.5.0-release-draft`
-  worktree; the draft now includes P20-V-R2 recurrence/start-month/Only-once
-  behavior and remains uncommitted for owner approval. The original stash
-  remains intact; no release tag, candidate build, or publication was performed.
+  six local gates and GitHub checks passed. O119 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent.
+- **CR-225 (`#780`, v1.5.0 release preparation) — lifecycle work remains open.**
+  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone. PR #781
+  merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`;
+  candidate PR #799 merged at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`;
+  evidence PR #800 merged at `2141d6aa9487775583da839494190e72bf79b3ca`.
+  Task commits are `057c249`, `f420c58`, and `ab7fa95`; CM-2 synchronized
+  `qa-and-release` after both merges.
+  The owner approved the Markdown draft and authorized publication. O118, O119, and O120 are
+  owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`); the agent performed no device checks.
+  The original dirty worktree remains preserved. Candidate gates passed (G1:
+  132 suites, 1,733 passed, 1 skipped; G3: 34 warnings; G4: 20/20; all six
+  ordered exits 0; docs: 2 suites/142 tests). Lifecycle-to-develop PR, GitHub Release draft, EAS build,
+  private artifact/link verification, and publication remain pending; no tag
+  has been created.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring
@@ -42,11 +51,10 @@
   uses the existing current-date fallback. Focused verification: 4 suites,
   202 tests passed. G1 retry exit 0 (132 suites, 1,725 passed, 1 skipped)
   after one initial timeout and isolated 6/6; G2–G6 exit 0. G3 had 33 warnings;
-  G4 passed 20/20. No schema or backup shape change. O118 remains `Not run`;
-  the owner confirmed device model (realme
-  Narzo 60 Pro 5g), Android version (Android 15 Vanilla Ice Cream), and tester
-  (`sahilsheikh-dev`); no verification date is assigned while the check is
-  pending. Issue #782 is closed. PR #784 merged to P20 at
+  G4 passed 20/20. No schema or backup shape change. O118 is owner-reported
+  `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); the agent performed no device check. Issue #782 is closed.
+  PR #784 merged to P20 at
   `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
   `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
   on PR #785.

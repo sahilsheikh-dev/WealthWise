@@ -4,6 +4,12 @@ Only verified, published GitHub Releases appear in the Published Releases
 table. Build records describe the artifact without exposing source identifiers
 or checksums.
 
+## Candidate release
+
+| Version | Notes | Screenshots | Status |
+|---|---|---|---|
+| v1.5.0 | [Release note](./published/v1.5.0.md) | [12 supplied screenshots](./screenshots/v1.5.0/) | Approved candidate; publication and APK pending |
+
 ## Published releases
 
 | Version | Date | Type | Android download | Release notes | Status |

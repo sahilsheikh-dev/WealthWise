@@ -2,73 +2,32 @@
 
 # Open items
 
-## P35-C-R11 / CR-228 physical-device check (implementation complete; O120 Not run)
+## CR-225 / #780 — Prepare and publish WealthWise v1.5.0 (in progress)
 
-- Placement: rule 2; searched dashboard, register, phase history, roadmap,
-  memory, branch index, entity-history map, GitHub, affected source and tests;
-  related P35-C, P35-C-R3/R6/R10 and CR-219; reason: next sequential revision
-  of completed P35-C transaction-detection behavior.
-- Valid amounts and available merchant/note/date details are retained;
-  incomplete notifications do not become reviewable drafts. The whole draft
-  card opens the editable transaction form without a separate Save button;
-  discard remains available and settings are collapsible/full width.
-- Implementation is complete in `develop`. The approved preview fixture was
-  removed. Focused feature tests passed (5 suites/26 tests); all six ordered
-  local gates passed (G1: 132 suites, 1,732 passed, 1 skipped; G3: 34 warnings;
-  G4: 20/20). Task PR #795 merged to P35 at `3c78161`; phase PR #796 merged to
-  develop at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`. CI run 47519210848
-  passed Gates 1–4 and GitGuardian passed. Issue #794 is closed.
-- O120 is the remaining open item and is `Not run`; confirmed metadata is
-  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, tester
-  `sahilsheikh-dev`; verification date remains unassigned until the physical
-  check is performed. No schema or backup change.
-
-## P20-V-R2 / CR-227 Budget recurrence and start-month alignment (Complete in develop; #788 closed; O119 remains Not run)
-
-- Placement: rule 2; searched dashboard, register, phase history, roadmap,
-  memory, branch index, work-placement rules, Budget forms/domain/schema/
-  migration, and recurrence tests; related P20-V-R1/P29-AB; reason: revise
-  completed Budget recurrence behavior and align setup options across
-  categories.
-- Income, Investment, and Expense Budget forms now share recurrence choices
-  and start-month controls. Income supports custom day/week/month/year
-  recurrence using deterministic existing interval semantics. Only once no
-  longer prompts for a scope and affects only its selected month.
-- Schema v27 adds optional custom interval data to Income; the v26-to-v27
-  migration preserves existing records and backup import compatibility through
-  v26. P36-A/B Notes move to v28. Issue #788 is closed; it was assigned to
-  `sahilsheikh-dev` with milestone `v1.5.0`; task branch
-  `task/P20-V-R2-budget-form-options` produced commit `28d83ef`. PR #789
-  merged into `phase/20-budget` at `4d014d4`; evidence PR #790 at `e03307b`;
-  phase PR #791 merged into `develop` at `ee8c894398fea1aac1bac8afa37cdb137fd80811`.
-- Focused regressions pass; all six ordered gates exit 0 (G1: 132 suites,
-  1,729 passed, 1 skipped; G3: 34 warnings/no errors; G4: 20/20). Task commit
-  `28d83ef`; PRs #789–#790 merged into `phase/20-budget`, and PR #791 into
-  `develop`. Issue #788 is closed. O119 remains `Not run`; the owner confirmed
-  device metadata, but no physical-device verification has been performed.
-
-## P20-A-R5 / CR-226 Undated one-time Budget income in Transactions (Complete in develop; #782; O118 Not run)
-
-- Placement: rule 2; searched dashboard, register, phase history, roadmap,
-  memory, branch index, pending-income generation, Transactions actions, and
-  related tests; related P20-A/P20-A-R4/P20-A-R4-R1; reason: revise completed
-  P20-A because undated one-time Budget income was omitted from planned
-  Transactions rows.
-- Only an undated one-time income item with a valid `firstDueMonth` is included
-  in that month as an actionable Planned row without a fabricated `dueDate`.
-  Dated one-time and undated recurring income behavior remains unchanged. The
-  existing Received flow assigns its current-date fallback when saving.
-- Focused task/ledger tests pass (4 suites, 202 tests); all six ordered gates
-  exit 0. Gate 1's first run had one timeout (exit 1); isolated rerun passed
-  6/6 and the ordered Gate 1 retry passed (132 suites, 1,725 passed, 1 skipped).
-  G3 had 33 warnings; G4 passed 20/20. No schema or backup shape change.
-  Issue #782 is closed. PR #784 merged to P20 at
-  `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
-  `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
-  on PR #785.
-- O118 remains `Not run`; metadata is confirmed as realme Narzo 60 Pro 5g, Android
-  15 Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
-  unassigned until the owner runs the check.
+- Placement: rule 1; searched dashboard, register, phase history, roadmap,
+  memory, branch index, work-placement, release records, Git refs and GitHub;
+  related qa-and-release lifecycle, P28-F, and v1.4.0; reason: ongoing release
+  engineering belongs in the standalone qa-and-release lifecycle.
+- The owner approved the Markdown release draft and authorized publication.
+  The 12 owner-supplied screenshots are retained. The candidate note is now
+  finalized under `docs/releases/published/v1.5.0.md`; README, changelog,
+  manifests, release history, and device checklist are aligned and validated.
+  Task commits `057c249` and `f420c58` are integrated via PR #799 into
+  `qa-and-release` at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`; CM-2
+  synchronization succeeded. Evidence commit `ab7fa95` and PR #800 are also
+  integrated to QA at `2141d6aa9487775583da839494190e72bf79b3ca`; focused docs
+  tests passed (2 suites, 142 tests). The original dirty release worktree
+  remains preserved.
+- O118, O119, and O120 are owner-reported Pass (2026-12-05; realme Narzo 60 Pro
+  5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`); the agent
+  performed no physical-device checks. All six ordered candidate gates passed:
+  G1 `npm test -- --coverage` exit 0 (132 suites, 1,733 passed, 1 skipped);
+  G2 `npx tsc --noEmit` exit 0; G3 `npx expo lint` exit 0 (34 warnings);
+  G4 `npx expo-doctor` exit 0 (20/20); G5 Android Expo export exit 0; G6 iOS
+  Expo export exit 0. Promotion from `qa-and-release` to `develop` remains
+  pending. No GitHub Release draft, tag, EAS build, or publication has
+  occurred. After promotion, create the release draft, build and privately
+  verify the APK and links, then publish under the owner’s approval.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 

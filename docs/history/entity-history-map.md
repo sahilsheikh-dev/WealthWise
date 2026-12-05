@@ -2,6 +2,11 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `2141d6a` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #800 from sahilsheikh-dev/task/CR-225-v1.5.0-merge-evidence |
+| `ab7fa95` | CR-225 | qa-and-release | Yes (documentation) | docs(release): record v1.5.0 task merge evidence |
+| `de7dcd1` | CR-225 | qa-and-release | No | Merge pull request #799 from sahilsheikh-dev/task/CR-225-v1.5.0-release-finalization |
+| `f420c58` | CR-225 | qa-and-release | No | chore(release): prepare WealthWise v1.5.0 candidate |
+| `057c249` | CR-225 | qa-and-release | No | chore(release): sync develop into v1.5.0 finalization |
 | `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796 from sahilsheikh-dev/phase/35-transaction-auto-detect |
 | `ee8c894` | P20-V-R2 / CR-227 | develop | No | Merge pull request #791 from sahilsheikh-dev/phase/20-budget |
 | `e03307b` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | Merge pull request #790 from sahilsheikh-dev/task/P20-V-R2-phase-evidence |
@@ -646,6 +651,8 @@
 | #778 | CR-224 |
 | #779 | CR-224 |
 | #781 | CR-225 |
+| #800 | CR-225 |
+| #799 | CR-225 |
 | #783 | P20-A-R5 / CR-226 |
 | #769 | P20-AC / CR-223 |
 | #770 | P20-AC / CR-223 |
@@ -708,8 +715,19 @@ The owner snapshot exported at `2026-12-05T17:58:15+05:30` verifies PR #796
 merged `phase/35-transaction-auto-detect` into `develop` at
 `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604` (2026-12-05T12:25:02Z). The phase
 head was `b052b5f303e21de3c9f9c9e74ab12bdfcb0b9966`; CI run 47519210848 passed
-Gates 1–4, GitGuardian passed, and issue #794 is closed. O120 remains
-`Not run`.
+Gates 1–4, GitGuardian passed, and issue #794 is closed. O120 is owner-reported
+`Pass` under CR-225 (2026-12-05); no physical check was performed by the agent.
+The owner snapshot exported at `2026-12-05T19:13:34+05:30` and live GitHub
+metadata verify PR #799 merged the v1.5.0 candidate task into `qa-and-release`
+at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c` (2026-12-05T19:10:50+05:30).
+Task commits are `057c249` and `f420c58`; CM-2 synchronization completed.
+GitGuardian passed and no other GitHub checks were reported. Issue #780 remains
+open pending promotion to `develop` and release publication.
+The owner snapshot exported at `2026-12-05T19:17:52+05:30` verifies evidence
+PR #800 merged to `qa-and-release` at `2141d6aa9487775583da839494190e72bf79b3ca`
+(2026-12-05T19:16:33+05:30). Its task commit is `ab7fa95`; the focused
+documentation tests passed 2 suites/142 tests, and CM-2 synchronization
+completed. Issue #780 remains open pending promotion to `develop`.
 Fetched first-parent refs and live PR metadata verify the CR-217 chain: PR #732
 merged to `documentation` at `2d04ea9f2a5a0846d0740342b1e0e2bc575523a2`; PR #733
 merged to `documentation` at `c55a1d78a7e1f6997664e9804d4a23734f4b2591`; PR #734
