@@ -19,9 +19,10 @@
   `sahilsheikh-dev` with milestone `v1.5.0`; task branch
   `task/P20-V-R2-budget-form-options` is based on `phase/20-budget`.
 - Focused regressions pass; all six ordered gates exit 0 (G1: 132 suites,
-  1,729 passed, 1 skipped; G3: 34 warnings/no errors; G4: 20/20). PR and merge
-  work remain pending. O119 remains `Not run`; the owner confirmed device
-  metadata, but no physical-device verification has been performed by the agent.
+  1,729 passed, 1 skipped; G3: 34 warnings/no errors; G4: 20/20). Task commit
+  `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`; promotion
+  to `develop` remains pending. O119 remains `Not run`; the owner confirmed
+  device metadata, but no physical-device verification has been performed.
 
 ## P20-A-R5 / CR-226 Undated one-time Budget income in Transactions (Complete in develop; #782; O118 Not run)
 

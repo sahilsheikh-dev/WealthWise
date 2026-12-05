@@ -10,7 +10,8 @@
   backup compatibility. All six ordered local gates exit 0: G1 132 suites,
   1,729 passed and 1 skipped (coverage 95.81/91.75/98.15/97.42%); G2–G6 exit
   0; Expo lint has 34 warnings and no errors; Expo Doctor passes 20/20.
-  Issue #788 is assigned to `sahilsheikh-dev`; task/phase PRs and merges remain
+  Issue #788 is assigned to `sahilsheikh-dev`. Task commit `28d83ef` and PR #789
+  are merged into `phase/20-budget` at `4d014d4`; promotion to `develop` is
   pending. O119 is `Not run`; the owner confirmed the device metadata, but no
   physical verification is claimed.
 - **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
