@@ -72,11 +72,13 @@ describe('permanent progress ledger', () => {
     const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-229 |'));
     const lifecycleRow = qaAndRelease.split('\n').find((line) => line.startsWith('| CR-229 |'));
 
-    expect(registerRow).toContain('Deleted 17 local/12 remote refs');
+    expect(registerRow).toContain('Complete in develop');
+    expect(registerRow).toContain('#817');
     expect(promptRow).toContain('task/qa-CR-229-prune-merged-task-branches');
     expect(promptRow).toContain('#issuecomment-7441541691');
     expect(promptRow).toContain('Placement: rule 1;');
     expect(lifecycleRow).toContain('#814');
+    expect(lifecycleRow).toContain('#817→develop');
     expect(sessionLog).toContain('Removed 17 local/12 remote refs and two clean worktrees');
     expect(sessionLog).toContain('dirty owner draft');
     expect(sessionLog).toContain('`2026-12-05T22:34:20+05:30`');
@@ -84,9 +86,12 @@ describe('permanent progress ledger', () => {
     expect(sessionLog).toContain('54f9641caecdefae6ea8b9a654ca64c39d712287');
     expect(sessionLog).toContain('task branch deleted');
     expect(sessionLog).toContain('#issuecomment-7441541691');
+    expect(registerRow).toContain('Complete in develop');
+    expect(registerRow).toContain('#817');
     expect(status).toContain('CR-229 (`#814`)');
-    expect(openItems).toContain('task/CR-225-v1.5.0-release-draft');
-    expect(openItems).toContain('## CR-229');
+    expect(status).toContain('task/CR-225-v1.5.0-release-draft');
+    expect(status).toContain('c13f6262986a7c53c055161bb4964dfe8c45d935');
+    expect(openItems).not.toContain('## CR-229');
     expect(openItems).toContain('physical-device check applies.');
   });
 
