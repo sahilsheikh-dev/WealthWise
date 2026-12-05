@@ -2,6 +2,11 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-230 (`#820`) — Prune merged v1.5.0 closeout task refs (in progress).**
+  Verified all seven associated PRs merged and every branch tip contained in
+  `origin/develop`, not `origin/main`; removed the seven local and remote refs.
+  Added missing PR #813 history-map evidence. Documentation integration remains
+  pending; no release/main changes or device check.
 - **CR-229 (`#814`) — Prune merged task branches already contained in `main` (complete).**
   Removed 17 local and 12 remote task refs after verifying each deleted tip
   was in `origin/main` and matched a merged PR; removed two clean temporary
