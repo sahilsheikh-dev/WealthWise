@@ -29,7 +29,11 @@
   exited 1 on schema-record mismatch and ledger-size limit; an initial temporary
   G5 attempt exited 1 when Metro discovered a sibling task worktree. Retried
   exports passed from the primary workspace. No device check was performed by
-  the agent; docs PR workflow remains in progress.
+  the agent. Task PR #775 merged into `documentation` at
+  `10f47fda9a4baefb761f87700e2d55f2534e5d39`. On the reconciled tree, all six
+  gates also exited 0: G1 132 suites/1,721 passed/1 skipped; G2 typecheck; G3
+  lint (33 warnings, no errors); G4 Expo Doctor 20/20; G5 Android export; G6
+  iOS export. Promotion to `develop` remains in progress.
 - **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
   Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
 - **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**

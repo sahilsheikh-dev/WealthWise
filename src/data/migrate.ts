@@ -861,6 +861,30 @@ export function migrateV24ToV25(persisted: unknown): unknown {
   return persisted;
 }
 
+export function migrateV25ToV26(persisted: unknown): unknown {
+  if (!isRecord(persisted)) return persisted;
+  const addCarryForwardDefault = (budget: unknown): unknown => {
+    if (!isRecord(budget) || !Array.isArray(budget.items)) return budget;
+    return {
+      ...budget,
+      items: budget.items.map((item) =>
+        isRecord(item) && item.carryForward === undefined
+          ? { ...item, carryForward: false }
+          : item,
+      ),
+    };
+  };
+  return {
+    ...persisted,
+    ...(isRecord(persisted.budgetPlan)
+      ? { budgetPlan: addCarryForwardDefault(persisted.budgetPlan) }
+      : {}),
+    ...(Array.isArray(persisted.monthBudgets)
+      ? { monthBudgets: persisted.monthBudgets.map(addCarryForwardDefault) }
+      : {}),
+  };
+}
+
 export function migratePersisted(
   persisted: unknown,
   fromVersion: number,
@@ -912,6 +936,7 @@ export function migratePersisted(
     if (fromVersion <= 22) result = migrateV22ToV23(result);
     if (fromVersion <= 23) result = migrateV23ToV24(result);
     if (fromVersion <= 24) result = migrateV24ToV25(result);
+    if (fromVersion === 25) result = migrateV25ToV26(result);
     return result;
   };
   if (isRecord(persisted) && 'data' in persisted) {
