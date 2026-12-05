@@ -2,6 +2,10 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `c87d3fa` | CR-225 | develop | No | Merge pull request #810 from sahilsheikh-dev/task/CR-225-v1.5.0-main-to-develop-sync |
+| `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop |
+| `3ac36d9` | CR-225 | develop | Yes (documentation) | Merge pull request #808 from sahilsheikh-dev/qa-and-release |
+| `fd67d12` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #807 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-to-develop-evidence |
 | `4aa8dee` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #806 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-promotion-evidence |
 | `66719f1` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #805 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-merge-evidence |
 | `0dbc2e3` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #804 from sahilsheikh-dev/task/CR-225-v1.5.0-post-publication-closeout |
@@ -665,6 +669,9 @@
 | #804 | CR-225 |
 | #805 | CR-225 |
 | #806 | CR-225 |
+| #807 | CR-225 |
+| #808 | CR-225 |
+| #810 | CR-225 |
 | #783 | P20-A-R5 / CR-226 |
 | #769 | P20-AC / CR-223 |
 | #770 | P20-AC / CR-223 |
@@ -740,6 +747,17 @@ PR #800 merged to `qa-and-release` at `2141d6aa9487775583da839494190e72bf79b3ca`
 (2026-12-05T19:16:33+05:30). Its task commit is `ab7fa95`; the focused
 documentation tests passed 2 suites/142 tests, and CM-2 synchronization
 completed. Issue #780 remains open pending promotion to `develop`.
+The owner snapshot exported at `2026-12-05T20:58:45+05:30` and live GitHub
+metadata verify PR #807 merged to `qa-and-release` at
+`fd67d1274d801b6506843d9f4b795f51c4ed5770`, PR #808 promoted QA to `develop`
+at `3ac36d9d73d5fd592293d50e6765f7204e937805`, and PR #810 merged the
+ancestry-only bridge into `develop` at
+`c87d3fad9b5850da7f596e8a94bb36259320a654` (bridge commit
+`f2c5ae8c67b2d1329121ef81ac87953e3d6e86e5`). PR #809 was closed unmerged
+because `main` was behind `develop`; `origin/main` is now an ancestor of
+`develop`. Gates 1–4 Actions run #47536061743 and GitGuardian passed; all six
+ordered local gates exited 0 on the promoted closeout tree. Issue #780 was
+closed after verified synchronization; O118–O120 remain owner-reported Pass.
 Fetched first-parent refs and live PR metadata verify the CR-217 chain: PR #732
 merged to `documentation` at `2d04ea9f2a5a0846d0740342b1e0e2bc575523a2`; PR #733
 merged to `documentation` at `c55a1d78a7e1f6997664e9804d4a23734f4b2591`; PR #734
