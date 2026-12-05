@@ -2,6 +2,12 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `e4b01ea` | P20-A-R5 / CR-226 | P20 | Yes (documentation) | Merge pull request #783 from sahilsheikh-dev/develop |
+| `b928696` | CR-225 | qa-and-release | No | Merge pull request #781 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-sync |
+| `6f4c81b` | CR-225 | qa-and-release | No | chore(release): synchronize qa-and-release with develop for v1.5.0 |
+| `be8d9a8` | CR-224 | develop | Yes (documentation) | Merge pull request #779 from sahilsheikh-dev/documentation |
+| `9719fc5` | CR-224 | documentation | Yes (documentation) | Merge pull request #778 from sahilsheikh-dev/task/docs-o117-develop-evidence |
+| `dff072b` | CR-224 | documentation | Yes (documentation) | docs: record O117 develop promotion evidence |
 | `20a55e1` | CR-224 | develop | Yes (documentation) | Merge pull request #777 from sahilsheikh-dev/documentation |
 | `8e09721` | CR-224 | documentation | Yes (documentation) | Merge pull request #776 from sahilsheikh-dev/task/docs-o117-develop-sync |
 | `b0f9250` | CR-224 | documentation | Yes (documentation) | chore(docs): sync documentation task with develop |
@@ -624,6 +630,11 @@
 | #183 | P20 |
 | #747 | P20-A-R4-R1 |
 | #748 | P20-A-R4-R1 |
+| #777 | CR-224 |
+| #778 | CR-224 |
+| #779 | CR-224 |
+| #781 | CR-225 |
+| #783 | P20-A-R5 / CR-226 |
 | #769 | P20-AC / CR-223 |
 | #770 | P20-AC / CR-223 |
 | #771 | P20-AC / CR-223 |

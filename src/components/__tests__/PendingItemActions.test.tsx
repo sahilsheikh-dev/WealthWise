@@ -698,6 +698,31 @@ describe('later due and planned item actions', () => {
     expect(mockActions.deleteTransaction).toHaveBeenCalledWith('budget-transaction');
   });
 
+  it('records undated one-time income using today when Received', () => {
+    const due: PendingItem = {
+      ...item({ kind: 'income', incomeId: 'one-time-income' }, 'Freelance'),
+      dueDate: undefined,
+      status: 'planned',
+    };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions item={due} today="2026-10-12" compact actionLabel="Received" />,
+      );
+    });
+    if (!renderer) throw new Error('Undated income actions did not render.');
+    act(() => renderer?.root.findByType('button').props.onPress());
+
+    expect(mockActions.addTransaction).toHaveBeenCalledTimes(1);
+    expect(mockActions.addTransaction).toHaveBeenCalledWith({
+      type: 'income',
+      amount: 125,
+      category: 'Freelance',
+      note: 'Scheduled item',
+      date: '2026-10-12',
+    });
+  });
+
   it('uses the compact paid action for later dues and confirms the exact clear-through preview', async () => {
     mockConfirmAsync.mockResolvedValue(true);
     const laterDue = {
