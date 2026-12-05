@@ -2,6 +2,9 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `318d09b` | P20-V-R2 / CR-227 | develop | Yes (documentation) | Merge pull request #793 from sahilsheikh-dev/phase/20-budget |
+| `1f83c3f` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | Merge pull request #792 from sahilsheikh-dev/task/P20-V-R2-develop-closeout |
+| `bc473a8` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | docs(P20-V-R2): finalize develop integration evidence |
 | `3ad408f` | P20-A-R4-R1 | P20 | No | fix(budget): attribute monthly linked holding deposits |
 | `9955138` | P20-A-R4-R1 | P20 | No | Merge pull request #747 from sahilsheikh-dev/task/P20-A-R4-R1-monthly-linked-manual-investments |
 | `6aa0749` | P20-A-R4-R1 | P20 | No | Merge pull request #748 from sahilsheikh-dev/phase/20-budget |
