@@ -3993,5 +3993,7 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| `3ac36d9` | CR-225 | develop | Yes (documentation) | Merge pull request #808');
     expect(historyMap).toContain('| `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop');
     expect(historyMap).toContain('| `c87d3fa` | CR-225 | develop | No | Merge pull request #810');
+    expect(historyMap).toContain('| `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811');
+    expect(historyMap).toContain('| `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812');
   });
 });

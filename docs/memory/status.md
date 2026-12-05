@@ -59,6 +59,10 @@
   `f2c5ae8c67b2d1329121ef81ac87953e3d6e86e5`). PR #810 Gates 1–4 run
   47536061743 and GitGuardian passed; CM-2 completed and `origin/main` is an
   ancestor of `develop`. Issue #780 is closed; no release actions remain.
+  Final closeout PR #811 merged to `qa-and-release` at
+  `a31f537d4b061288d34cb7aea4c8c17233c71b85`; PR #812 promoted the bridge to
+  `develop` at `320a6d70ce0ff982e0b7f933b57513ab56007f72`. PR #812 passed
+  Gates 1–4 and GitGuardian; CM-2 synchronization completed.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring
