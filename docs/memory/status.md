@@ -1,7 +1,26 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Status
-- Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (in progress).**
+  Implemented shared choices and start-month controls across Income,
+  Investments, and Expenses; Income supports deterministic custom intervals,
+  and Only once applies only to its selected month without a scope prompt.
+  Schema v27 adds optional income interval data and preserves v26 migration and
+  backup compatibility. All six ordered local gates exit 0: G1 132 suites,
+  1,729 passed and 1 skipped (coverage 95.81/91.75/98.15/97.42%); G2–G6 exit
+  0; Expo lint has 34 warnings and no errors; Expo Doctor passes 20/20.
+  Issue #788 is assigned to `sahilsheikh-dev`; task/phase PRs and merges remain
+  pending. O119 is `Not run`; the owner confirmed the device metadata, but no
+  physical verification is claimed.
+- **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
+  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone and
+  PR #781 merged to `qa-and-release` at
+  `b928696c74d9ff90eb32c10d3ba9707277c9055f`. The preserved draft and
+  screenshots were restored in a separate `task/CR-225-v1.5.0-release-draft`
+  worktree; the draft now includes P20-V-R2 recurrence/start-month/Only-once
+  behavior and remains uncommitted for owner approval. The original stash
+  remains intact; no release tag, candidate build, or publication was performed.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring

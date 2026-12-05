@@ -11,13 +11,13 @@ runtime synchronization.
   migration), Zod, React Hook Form and Jest.
 - Toolchain: Node.js 26; `.nvmrc` selects 26.13.0 and `engines` allows
   `>=26.0.0 <27`.
-- Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`). Custom
-  interval recurrence is supported for Budget items only; opt-in carry-forward
+- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`). Custom
+  interval recurrence is supported for Budget items and Budget income; opt-in carry-forward
   applies only to recurring, non-insurance Budget expenses. Existing recurrence
   behavior for Budget items, Budget income, and insurance premiums remains
-  compatible. P36-A/B Notes were replanned to schema v26 at the time;
-  later moved to v27 by DEC-P20-AC-CARRY-FORWARD-V26. Investment plans and
-  liabilities remain excluded.
+  compatible. P36-A/B Notes were replanned to schema v26 by P20-V-R1, v27 by
+  P20-AC, and v28 by P20-V-R2. Investment plans and liabilities remain
+  excluded.
 - Liability and goal lists show in-progress entries before collapsed
   Completed/Achieved groups. A liability is completed below Rs 1 outstanding
   or when closed; goals at or above target are achieved. The pinned Emergency
@@ -89,8 +89,14 @@ runtime synchronization.
   schedules. Month snapshots preserve totals, occurrence rows retain their
   identity, and schema v24 data remains supported by migration and backups.
   P36-A/B Notes were replanned to schema v26 at the time of this decision and
-  later moved to v27 by DEC-P20-AC-CARRY-FORWARD-V26. See
+  later moved to v27 by DEC-P20-AC-CARRY-FORWARD-V26 and v28 by
+  DEC-P20-V-R2-SCHEMA27. See
   [status.md](status.md) and the [open items](open-items.md) for active work.
+- **P20-V-R2** extends the same deterministic custom interval model to Budget
+  income, aligns recurrence and start-month controls across Budget categories,
+  and makes Only once apply solely to its selected month without a scope
+  prompt. Schema v27 and v26 backup compatibility are tracked in the
+  [decision record](../PROGRESS.md#dec-p20-v-r2-schema27-2026-12-05).
 - **P20-AC** adds an optional carry-forward flag to eligible recurring expense
   items. Monthly availability is derived from the scheduled base plus prior
   positive remainder, less expense actuals; no persisted monthly balance is
