@@ -109,7 +109,7 @@ it('hydrates v22 data through v26, archives the original bytes once and erases t
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(26);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v22';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);
@@ -131,7 +131,7 @@ it('hydrates v23 data through v26, archives its exact original bytes once and er
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(26);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v23';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);

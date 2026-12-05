@@ -223,6 +223,58 @@ describe('pending item projection', () => {
     ]));
   });
 
+  it('shows undated one-time income as planned only in its first due month', () => {
+    const data = {
+      ...base(),
+      budgetPlan: budgetPlanFromLines([], {
+        incomes: [
+          {
+            id: 'undated-once',
+            name: 'Undated one-time income',
+            category: 'Freelance' as const,
+            amount: 750,
+            frequency: 'once' as const,
+            firstDueMonth: '2026-03',
+          },
+          {
+            id: 'undated-monthly',
+            name: 'Undated monthly income',
+            category: 'Rental income' as const,
+            amount: 400,
+          },
+          {
+            id: 'undated-quarterly',
+            name: 'Undated quarterly income',
+            category: 'Interest' as const,
+            amount: 300,
+            frequency: 'quarterly' as const,
+            firstDueMonth: '2026-03',
+          },
+        ],
+        repeatMonthly: true,
+        repeatFrom: '2026-02',
+      }),
+    };
+
+    const marchIncome = pendingItems(data, '2026-03', '2026-02-01')
+      .filter((item) => item.source.kind === 'income');
+    expect(marchIncome).toEqual([
+      expect.objectContaining({
+        id: 'income:2026-03:undated-once',
+        kind: 'due',
+        title: 'Undated one-time income',
+        category: 'Freelance',
+        amount: 750,
+        status: 'planned',
+        source: { kind: 'income', incomeId: 'undated-once' },
+        actionable: true,
+      }),
+    ]);
+    expect(marchIncome[0]).not.toHaveProperty('dueDate');
+    expect(pendingItems(data, '2026-04', '2026-02-01')
+      .some((item) => item.source.kind === 'income')).toBe(false);
+  });
+
   it('creates clamped income dues, allocates recorded earnings across same-category items, and supports future months', () => {
     const data = {
       ...base(),

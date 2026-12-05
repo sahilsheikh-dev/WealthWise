@@ -2,6 +2,28 @@
 
 # Open items
 
+## CR-225 / #780 — Prepare and publish WealthWise v1.5.0 (in progress)
+
+- Placement: rule 1; searched dashboard, register, phase history, roadmap,
+  memory, branch index, work-placement, release records, Git refs and GitHub;
+  related qa-and-release lifecycle, P28-F, and v1.4.0; reason: ongoing release
+  engineering belongs in the standalone qa-and-release lifecycle.
+- The owner approved the Markdown release draft and authorized publication.
+  The 12 owner-supplied screenshots are retained. The candidate note is now
+  finalized under `docs/releases/published/v1.5.0.md`; README, changelog,
+  manifests, release history, and device checklist are being aligned before
+  validation.
+- O118, O119, and O120 are owner-reported Pass (2026-12-05; realme Narzo 60 Pro
+  5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`); the agent
+  performed no physical-device checks. All six ordered candidate gates passed:
+  G1 `npm test -- --coverage` exit 0 (132 suites, 1,733 passed, 1 skipped);
+  G2 `npx tsc --noEmit` exit 0; G3 `npx expo lint` exit 0 (34 warnings);
+  G4 `npx expo-doctor` exit 0 (20/20); G5 Android Expo export exit 0; G6 iOS
+  Expo export exit 0. PR integration remains pending. No GitHub Release draft,
+  tag, EAS build, or publication has occurred. After merge and release-draft
+  creation, build and privately verify the APK and links, then publish under
+  the owner’s approval.
+
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 
 - Placement: rule 4; searched dashboard, register, phase history, roadmap,
@@ -24,8 +46,9 @@
   run 47357880929 and GitGuardian passed.
 - O117 is owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15
   Vanilla Ice Cream, tester `sahilsheikh-dev`). No physical-device check was
-  performed by the agent. Documentation PR #777 is merged to `develop` at
-  `20a55e107dae64194430601699f22fac72d581f3`; issue #774 is closed.
+  performed by the agent. Evidence PR #778 merged to `documentation` at
+  `9719fc5817bf33634d0d6a45485b50e8210ea449`; promotion PR #779 is merged to
+  `develop` at `be8d9a8377c5889c9aa22dc43249a6e10196b76a`; issue #774 is closed.
 
 ## CR-222 Record owner-reported physical-device Pass for O110, O114, O115, and O116 (Done; #765)
 

@@ -1,7 +1,61 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Status
-- Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; complete in develop.**
+  Valid notification details are retained, incomplete drafts are rejected,
+  the whole draft card opens the editable transaction form without a separate
+  Save button, discard remains available, and settings are collapsible/full
+  width. The approved preview fixture was removed. Task PR #795 merged to P35
+  at `3c78161`; phase PR #796 merged to `develop` at
+  `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`; issue #794 is closed.
+  Task and develop-synchronized Gates 1–6 exited 0 (integrated G1: 132 suites,
+  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20).   CI run 47519210848
+  passed Gates 1–4 and GitGuardian passed. O120 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent. R11 adds no
+  schema or backup change.
+- **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (complete in develop).**
+  Implemented shared choices and start-month controls across Income,
+  Investments, and Expenses; Income supports deterministic custom intervals,
+  and Only once applies only to its selected month without a scope prompt.
+  Schema v27 adds optional income interval data and preserves v26 migration and
+  backup compatibility. All six ordered local gates exit 0: G1 132 suites,
+  1,729 passed and 1 skipped (coverage 95.81/91.75/98.15/97.42%); G2–G6 exit
+  0; Expo lint has 34 warnings and no errors; Expo Doctor passes 20/20.
+  Task commit `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`;
+  evidence PR #790 merged at `e03307b`; phase PR #791 merged to `develop` at
+  `ee8c894398fea1aac1bac8afa37cdb137fd80811`. Issue #788 is closed after all
+  six local gates and GitHub checks passed. O119 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent.
+- **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
+  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone and
+  PR #781 merged to `qa-and-release` at
+  `b928696c74d9ff90eb32c10d3ba9707277c9055f`. The owner approved the Markdown
+  draft and authorized proceeding with publication. O118, O119, and O120 are
+  owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`); the agent performed no device checks. To
+  preserve the original dirty worktree, finalization continues on
+  `task/CR-225-v1.5.0-release-finalization`, based on `qa-and-release` with
+  current `develop` merged locally. Candidate gates pass; task PR and release
+  draft are pending (G1: 132 suites,
+  1,733 passed, 1 skipped; G3: 34 warnings; G4: 20/20). No release tag, EAS
+  build, or publication has occurred.
+- **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
+  Only one-time income with a valid `firstDueMonth` and no `day` is now
+  projected as Planned without a fabricated due date; dated and recurring
+  income schedules are unchanged. The Received action remains available and
+  uses the existing current-date fallback. Focused verification: 4 suites,
+  202 tests passed. G1 retry exit 0 (132 suites, 1,725 passed, 1 skipped)
+  after one initial timeout and isolated 6/6; G2–G6 exit 0. G3 had 33 warnings;
+  G4 passed 20/20. No schema or backup shape change. O118 is owner-reported
+  `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); the agent performed no device check. Issue #782 is closed.
+  PR #784 merged to P20 at
+  `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
+  `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
+  on PR #785.
 - **P20-AC / CR-223 (`#768`, 2026-12-04) — Opt-in Budget carry-forward (complete in develop).**
   Adds per-item carry-forward for recurring, non-insurance expense schedules
   only. Availability is derived as the monthly base plus prior positive
@@ -35,8 +89,11 @@
   lint (33 warnings, no errors); G4 Expo Doctor 20/20; G5 Android export; G6
   iOS export. Sync PR #776 merged into `documentation` at
   `8e097210e404f59696b53b4b73e2e40890443edf`; promotion PR #777 merged to
-  `develop` at `20a55e107dae64194430601699f22fac72d581f3`. GitHub Gates 1–4
-  runs 47485255790 and 47485077665 and GitGuardian passed. Issue #774 is closed.
+  `  develop` at `20a55e107dae64194430601699f22fac72d581f3`. Evidence PR #778
+  merged to `documentation` at `9719fc5817bf33634d0d6a45485b50e8210ea449`;
+  promotion PR #779 merged to `develop` at
+  `be8d9a8377c5889c9aa22dc43249a6e10196b76a`. GitHub Gates 1–4 runs
+  47486539623 and 47486438025 and GitGuardian passed. Issue #774 is closed.
 - **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
   Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
 - **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
