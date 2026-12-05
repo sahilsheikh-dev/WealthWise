@@ -17,10 +17,10 @@
   All six task-branch gates passed: `npm test -- --coverage` (130 suites,
   1,697 passed, 1 skipped), `npx tsc --noEmit`, `npx expo lint` (33 warnings,
   no errors), `npx expo-doctor` (20/20), Android export, and iOS export.
-  Schema v24 and backup shape are unchanged. Commit `aa4e41b` is pushed; task
-  PR #795 is open to P35 and GitGuardian passes. Issue #794 remains open and
-  assigned to `sahilsheikh-dev` with milestone `v1.5.0`; phase and develop
-  promotions remain pending.
+  Schema v24 and backup shape are unchanged. Commits `aa4e41b` and `7d1d743`
+  are in the task-to-P35 merge `3c78161` (PR #795). Issue #794 remains open
+  and assigned to `sahilsheikh-dev` with milestone `v1.5.0`; phase-to-develop
+  promotion remains pending.
 - O120 is `Not run`; confirmed metadata is realme Narzo 60 Pro 5g, Android 15
   Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
   unassigned until the physical check is performed.
@@ -30,7 +30,7 @@
 - Reject empty, amount-less, ambiguous, balance-only, OTP, promotional, pending, failed, declined, reversed, and other non-transaction alerts; create drafts only for clear completed debits or credits with positive amounts.
 - Keep persisted drafts live in Transactions above due payments. `Save` opens the editable prefilled transaction form; only explicit form submission creates a transaction. Discard requires an accessible delete icon and confirmation.
 - Preserve opt-in, local-only privacy, LockGate, allowlist, deduplication, expiry, schema v24, and backup compatibility. Issue #750 is assigned; task branch is `task/P35-C-R10-transaction-draft-review`.
-- Commits `d0e28b2`/`d7a5dc2`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`. After syncing P35 with develop, local Gates 1–6 pass (Gate 1: 130 suites, 1,694 passed, 1 skipped; Gate 3: 33 warnings; Gate 4: 20/20). PR #752 remains open and conflicting on its remote head; required CI checks have not run against the resolved tree. O115 is `Not run` using the confirmed device metadata; no device check was performed.
+- Commits `d0e28b2`/`d7a5dc2`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; promotion PR #752 merged to develop at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. The synchronized phase Gates 1–6 passed. O115 is `Not run`; no device check was performed.
 
 ## CR-217 final workspace on develop (Complete in develop; #731 closed)
 - Added the rule that after all approved work is promoted to `develop` and CM-2 completes, the primary workspace finishes on clean, up-to-date `develop`, without switching dirty or owner-controlled worktrees. PRs #732–#741 are merged; CR-218 PR #745 later promoted the final records to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`. The snapshot and live API verify the merge; CM-2 completed before the P20 revision work resumed.

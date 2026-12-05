@@ -3396,6 +3396,7 @@ describe('permanent progress ledger', () => {
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
     const revision = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R11 |'));
     const deviceCheck = checklist.split('\n').find((line) => line.startsWith('| O120 |'));
 
@@ -3408,7 +3409,10 @@ describe('permanent progress ledger', () => {
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 14 |');
     expect(deviceCheck).toContain('| Not run |');
     expect(status).toContain('P35-C-R11 / CR-228');
+    expect(status).toContain('PR #795 merged to P35 at `3c78161`');
     expect(openItems).toContain('P35-C-R11 / CR-228');
+    expect(openItems).toContain('task-to-P35 merge `3c78161`');
+    expect(historyMap).toContain('| `3c78161` | P35-C-R11 | P35 | No | Merge pull request #795');
     expect(ledger).toContain('Overall progress █████████░ 93% (226/244)');
   });
 

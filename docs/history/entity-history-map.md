@@ -14,6 +14,10 @@
 | `d0e28b2` | P35-C-R10 | P35 | No | fix(P35-C-R10): filter invalid transaction drafts |
 | `d7a5dc2` | P35-C-R10 | P35 | Yes (documentation) | docs(P35-C-R10): record gate and commit evidence |
 | `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
+| `ad3215f` | P35-C-R10 | P35 | No | Merge pull request #752 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `aa4e41b` | P35-C-R11 | P35 | No | fix(P35-C-R11): improve Android transaction draft review |
+| `7d1d743` | P35-C-R11 | P35 | Yes (documentation) | docs(P35-C-R11): record verified task PR progress |
+| `3c78161` | P35-C-R11 | P35 | No | Merge pull request #795 from sahilsheikh-dev/task/P35-C-R11-notification-review-flow |
 | `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
 | `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
 | `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |
