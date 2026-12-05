@@ -2,6 +2,9 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `8fe1ae4` | CR-230 | develop | Yes (documentation) | Merge pull request #822 from sahilsheikh-dev/qa-and-release |
+| `08674c5` | CR-230 | qa-and-release | Yes (documentation) | Merge pull request #821 from sahilsheikh-dev/task/qa-CR-230-prune-v1-5-closeout-refs |
+| `a169f05` | CR-230 | qa-and-release | Yes (documentation) | docs(qa): reconcile v1.5.0 closeout ref cleanup |
 | `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812 from sahilsheikh-dev/task/CR-225-v1.5.0-final-closeout-promotion |
 | `dedb80a` | CR-225 | develop | Yes (documentation) | docs(release): record final v1.5.0 closeout PR evidence |
 | `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811 from sahilsheikh-dev/task/release-CR-225-v1.5.0-closeout-records |
