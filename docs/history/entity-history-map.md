@@ -2,6 +2,8 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `2141d6a` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #800 from sahilsheikh-dev/task/CR-225-v1.5.0-merge-evidence |
+| `ab7fa95` | CR-225 | qa-and-release | Yes (documentation) | docs(release): record v1.5.0 task merge evidence |
 | `de7dcd1` | CR-225 | qa-and-release | No | Merge pull request #799 from sahilsheikh-dev/task/CR-225-v1.5.0-release-finalization |
 | `f420c58` | CR-225 | qa-and-release | No | chore(release): prepare WealthWise v1.5.0 candidate |
 | `057c249` | CR-225 | qa-and-release | No | chore(release): sync develop into v1.5.0 finalization |
@@ -649,6 +651,7 @@
 | #778 | CR-224 |
 | #779 | CR-224 |
 | #781 | CR-225 |
+| #800 | CR-225 |
 | #799 | CR-225 |
 | #783 | P20-A-R5 / CR-226 |
 | #769 | P20-AC / CR-223 |
@@ -720,6 +723,11 @@ at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c` (2026-12-05T19:10:50+05:30).
 Task commits are `057c249` and `f420c58`; CM-2 synchronization completed.
 GitGuardian passed and no other GitHub checks were reported. Issue #780 remains
 open pending promotion to `develop` and release publication.
+The owner snapshot exported at `2026-12-05T19:17:52+05:30` verifies evidence
+PR #800 merged to `qa-and-release` at `2141d6aa9487775583da839494190e72bf79b3ca`
+(2026-12-05T19:16:33+05:30). Its task commit is `ab7fa95`; the focused
+documentation tests passed 2 suites/142 tests, and CM-2 synchronization
+completed. Issue #780 remains open pending promotion to `develop`.
 Fetched first-parent refs and live PR metadata verify the CR-217 chain: PR #732
 merged to `documentation` at `2d04ea9f2a5a0846d0740342b1e0e2bc575523a2`; PR #733
 merged to `documentation` at `c55a1d78a7e1f6997664e9804d4a23734f4b2591`; PR #734

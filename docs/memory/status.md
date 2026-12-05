@@ -32,14 +32,16 @@
 - **CR-225 (`#780`, v1.5.0 release preparation) — lifecycle work remains open.**
   GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone. PR #781
   merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`;
-  candidate PR #799 merged at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`.
-  Task commits are `057c249` and `f420c58`; CM-2 synchronized `qa-and-release`.
+  candidate PR #799 merged at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`;
+  evidence PR #800 merged at `2141d6aa9487775583da839494190e72bf79b3ca`.
+  Task commits are `057c249`, `f420c58`, and `ab7fa95`; CM-2 synchronized
+  `qa-and-release` after both merges.
   The owner approved the Markdown draft and authorized publication. O118, O119, and O120 are
   owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`); the agent performed no device checks.
   The original dirty worktree remains preserved. Candidate gates passed (G1:
   132 suites, 1,733 passed, 1 skipped; G3: 34 warnings; G4: 20/20; all six
-  ordered exits 0). Lifecycle-to-develop PR, GitHub Release draft, EAS build,
+  ordered exits 0; docs: 2 suites/142 tests). Lifecycle-to-develop PR, GitHub Release draft, EAS build,
   private artifact/link verification, and publication remain pending; no tag
   has been created.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
