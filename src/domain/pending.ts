@@ -1,6 +1,7 @@
 import {
   budgetLineActual,
   budgetCarryForward,
+  budgetIncomeDueDates,
   customBudgetCategories,
   budgetItemDueDates,
   effectiveMonthBudget,
@@ -219,25 +220,32 @@ function pendingItemsWithCache(
     }
     for (const income of budget.incomes) {
       if (!isIncomeDueInMonth(income, month)) continue;
-      if (income.day === undefined) continue;
-      const earned = earnedByCategory.get(income.category) ?? 0;
-      const applied = Math.min(earned, income.amount);
-      earnedByCategory.set(income.category, earned - applied);
-      const remaining = Math.max(0, income.amount - applied);
-      if (remaining === 0) continue;
-      const dueDate = dueDateForLine(month, income.day);
-      if (!dueDate) continue;
-      items.push({
-        id: `income:${month}:${income.id}`,
-        kind: 'due',
-        title: income.name,
-        category: income.category,
-        amount: remaining,
-        dueDate,
-        status: dueStatus(dueDate, month, today),
-        source: { kind: 'income', incomeId: income.id },
-        actionable: true,
-      });
+      if (income.day === undefined && income.frequency !== 'once') continue;
+      const dueDates = income.frequency === 'custom'
+        ? budgetIncomeDueDates(income, month)
+        : [dueDateForLine(month, income.day)];
+      let earned = earnedByCategory.get(income.category) ?? 0;
+      for (const [index, dueDate] of dueDates.entries()) {
+        if (dueDate === undefined && income.frequency !== 'once') continue;
+        const applied = Math.min(earned, income.amount);
+        earned = normalizeMoney(earned - applied);
+        const remaining = Math.max(0, income.amount - applied);
+        if (remaining === 0) continue;
+        items.push({
+          id: income.frequency === 'custom'
+            ? `income:${month}:${income.id}:${dueDate ?? index}`
+            : `income:${month}:${income.id}`,
+          kind: 'due',
+          title: income.name,
+          category: income.category,
+          amount: remaining,
+          ...(dueDate === undefined ? {} : { dueDate }),
+          status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
+          source: { kind: 'income', incomeId: income.id },
+          actionable: true,
+        });
+      }
+      earnedByCategory.set(income.category, earned);
     }
     for (const item of budget.items) {
       const planItem = data.budgetPlan?.items.find((candidate) =>

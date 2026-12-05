@@ -19,12 +19,16 @@ import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
 import { useAppActions } from '../src/data/useAppData';
 import { effectiveMonthBudget } from '../src/domain/budget';
-import { shiftMonth } from '../src/domain/dates';
 import { holdingCapabilities } from '../src/domain/holdingCapabilities';
 import { isInsuranceBudgetCategory } from '../src/domain/policyCategories';
 import { todayISO } from '../src/lib/clock';
 import { formatAmount } from '../src/lib/amountDisplay';
 import { formatMonth } from '../src/lib/format';
+import {
+  BUDGET_RECURRENCE_INTERVAL_OPTIONS,
+  BUDGET_RECURRENCE_OPTIONS,
+  budgetStartMonths,
+} from '../src/lib/budgetRecurrenceOptions';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -153,7 +157,7 @@ export default function BudgetItemFormScreen() {
     && section.system === undefined
     && frequency !== 'once'
     && !isInsuranceBudgetCategory(name.trim());
-  const firstDueMonths = Array.from({ length: 25 }, (_, index) => shiftMonth(month, index));
+  const firstDueMonths = budgetStartMonths(month, item?.firstDueMonth);
   const [scopeDialogOpen, setScopeDialogOpen] = useState(false);
   const [deleteScopeDialogOpen, setDeleteScopeDialogOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<z.output<typeof budgetItemFormSchema> | null>(null);
@@ -171,6 +175,10 @@ export default function BudgetItemFormScreen() {
 
   const remove = async () => {
     if (!item) return;
+    if (item.frequency === 'once') {
+      applyDelete('following');
+      return;
+    }
     setDeleteScopeDialogOpen(true);
   };
 
@@ -190,13 +198,20 @@ export default function BudgetItemFormScreen() {
   };
 
   const save = handleSubmit((values) => {
+    if (values.frequency === 'once') {
+      applySave('following', values);
+      return;
+    }
     setPendingValues(values);
     setScopeDialogOpen(true);
   });
 
-  const applySave = (selectedScope: 'month' | 'following') => {
+  const applySave = (
+    selectedScope: 'month' | 'following',
+    submittedValues?: z.output<typeof budgetItemFormSchema>,
+  ) => {
     setScopeDialogOpen(false);
-    const values = pendingValues;
+    const values = submittedValues ?? pendingValues;
     if (!values) return;
     if (selectedScope === 'month' && values.firstDueMonth > month) {
       setError('firstDueMonth', { type: 'manual', message: 'This month only conflicts with a start month later than the viewed month.' });
@@ -346,7 +361,10 @@ export default function BudgetItemFormScreen() {
               { label: 'Amount', value: 'amount' },
               { label: 'Percent', value: 'percent' },
             ] : [{ label: 'Amount', value: 'amount' }]}
-            onChange={field.onChange}
+            onChange={(value) => {
+              field.onChange(value);
+              if (value === 'percent' && frequency !== 'monthly') setValue('frequency', 'monthly');
+            }}
             error={errors.mode?.message}
           />
         )}
@@ -387,18 +405,10 @@ export default function BudgetItemFormScreen() {
               label="Frequency"
               accessibilityLabel="Budget item frequency"
               value={field.value}
-              options={[
-                { value: 'monthly', title: 'Monthly' },
-                ...(mode === 'percent' ? [] : [
-                  { value: 'quarterly', title: 'Quarterly' },
-                  { value: 'half-yearly', title: 'Half-yearly' },
-                  { value: 'yearly', title: 'Yearly' },
-                  { value: 'once', title: 'Once only' },
-                  { value: 'custom', title: 'Custom interval' },
-                ]),
-              ]}
+              options={BUDGET_RECURRENCE_OPTIONS}
               onChange={(value) => {
                 field.onChange(value);
+                if (value !== 'monthly' && mode === 'percent') setValue('mode', 'amount');
                 if (value === 'once') setValue('carryForward', false);
               }}
               error={errors.frequency?.message}
@@ -429,12 +439,7 @@ export default function BudgetItemFormScreen() {
                       label="Interval unit"
                       accessibilityLabel="Budget recurrence unit"
                       value={field.value}
-                      options={[
-                        { value: 'days', title: 'Days' },
-                        { value: 'weeks', title: 'Weeks' },
-                        { value: 'months', title: 'Months' },
-                        { value: 'years', title: 'Years' },
-                      ]}
+                      options={BUDGET_RECURRENCE_INTERVAL_OPTIONS}
                       onChange={field.onChange}
                     />
                   )}
