@@ -236,6 +236,7 @@ export type BudgetIncomeItem = {
   day?: number;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
 };
 
 export type BudgetOtherIncomeItem = {
@@ -258,7 +259,12 @@ export type BudgetSection = {
   system?: 'income' | 'debt' | 'insurance';
 };
 
-export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once';
+export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
+
+export type BudgetRecurrenceInterval = {
+  unit: 'days' | 'weeks' | 'months' | 'years';
+  count: number;
+};
 
 export type BudgetItem = {
   id: string;
@@ -269,6 +275,9 @@ export type BudgetItem = {
   dueDay?: number;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
+  carryForward?: boolean;
+  snapshotPlanned?: number;
   holdingId?: string;
 };
 

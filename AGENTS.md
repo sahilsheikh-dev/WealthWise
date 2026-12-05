@@ -11,7 +11,7 @@ changes in Git are limited to `docs/memory/*`, `docs/PROGRESS.md`, and
 `docs/releases/**`, including release drafts. Change other documentation only
 when the owner explicitly requests those files.
 
-WealthWise is an offline-first Expo SDK 57 / React Native application. Use npm
+WealthWise is an offline-first Expo SDK 58 / React Native 0.88 application. Use npm
 (`package-lock.json` is present) and Node.js 26 LTS (`.nvmrc` pins 26.13.0;
 `engines` allows `>=26.0.0 <27`); routes are in `app/`, not `src/app/`.
 
@@ -340,9 +340,25 @@ local Gradle builds still require explicit authorization.
   may proceed while required local gates or GitHub checks are failing or blocked.
   Report exact exit codes and network-only blockers rather than marking them passed.
 
+## App-size optimization
+
+Before optimizing, identify which artifact the reported size describes (APK,
+AAB, installed app, JavaScript bundle, or Expo export) and record its source
+commit, toolchain, build profile, byte count, and measurement method. Capture a
+baseline and compare equivalent production outputs from the same source tree
+and environment. Inspect export metadata, Hermes bundle bytes, and asset/font
+counts; an Expo export is not an APK or installed-size measurement. Prefer
+measured, reachable contributors over speculative targets, and preserve
+behavior, accessibility, offline operation, privacy, financial validation,
+and consequential-action confirmations. Do not remove distinct safeguards to
+reduce steps. Record before/after totals and component sizes, file and asset
+counts, deltas, and any unmeasured artifact explicitly. Verify relevant tests,
+the six gates below, and regressions; do not run EAS or Gradle builds outside
+the authorized release workflow.
+
 ## Schema and verification
 
-Current persisted schema version: **24**. Preserve migration and backup-import
+Current persisted schema version: **27**. Preserve migration and backup-import
 compatibility.
 
 Run the gates in this order, recording each exit code:

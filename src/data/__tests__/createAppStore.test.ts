@@ -102,14 +102,14 @@ it('hydrates v12 item recurrence defaults and archives the original bytes once',
   expect(storage.values.has(archiveKey)).toBe(false);
 });
 
-it('hydrates v22 data through v24, archives the original bytes once and erases the archive', async () => {
+it('hydrates v22 data through v26, archives the original bytes once and erases the archive', async () => {
   const storage = new MemoryStorage();
   const originalBytes = JSON.stringify({ state: { data: mockAppData }, version: 22 });
   storage.values.set('wealthwise.app.v1', originalBytes);
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(24);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v22';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);
@@ -124,14 +124,14 @@ it('hydrates v22 data through v24, archives the original bytes once and erases t
   expect(storage.values.has(archiveKey)).toBe(false);
 });
 
-it('hydrates v23 data through v24, archives its exact original bytes once and erases the archive', async () => {
+it('hydrates v23 data through v26, archives its exact original bytes once and erases the archive', async () => {
   const storage = new MemoryStorage();
   const originalBytes = JSON.stringify({ state: { data: mockAppData }, version: 23 });
   storage.values.set('wealthwise.app.v1', originalBytes);
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(24);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v23';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);

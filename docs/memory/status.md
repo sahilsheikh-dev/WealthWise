@@ -1,20 +1,135 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Status
+- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
 - **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; in progress.**
-  Parsing retains valid amount and available merchant/note/date details;
-  incomplete drafts are rejected; the eligible draft card opens the editable
-  transaction form without a separate Save button, and detection options are
-  collapsible/full width. The owner-approved UI preview fixture was removed.
-  Focused tests pass (5 suites, 26 tests). O120 is `Not run`; schema v24 and
-  backup shape are unchanged. All six ordered task-branch gates passed:
-  coverage tests (130 suites, 1,697 passed, 1 skipped), TypeScript, lint
-  (33 warnings, no errors), Expo Doctor (20/20), Android export, and iOS export.
-  O120 remains `Not run`. Commits `aa4e41b` and `7d1d743` are on the task
-  branch; PR #795 merged to P35 at `3c78161`. Phase-to-develop promotion is
-  pending.
-- **P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; in progress.**
-  Issue `#750` is assigned to `sahilsheikh-dev`. Commits `d0e28b2` and `d7a5dc2` harden completed debit/credit classification, keep persisted drafts live in Transactions, open the editable prefilled transaction form from Save, and require confirmation to discard. Original task-branch gates passed (G1 0: 127 suites, 1,631 passed, 1 skipped; G2 0; G3 0 with 15 warnings; G4 0, 20/20; G5–6 0). After develop reconciliation, Gate 1 initially exited 1 on two stale test expectations; the corrected run passed G1 0 (130 suites, 1,694 passed, 1 skipped), G2 0, G3 0 (33 warnings), G4 0 (20/20), and G5–6 0.   Task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; promotion PR #752 is merged to develop (verified GitHub state). O115 is `Not run`; no physical-device check was performed.
+  Valid notification details are retained, incomplete drafts are rejected,
+  the whole draft card opens the editable transaction form without a separate
+  Save button, discard remains available, and settings are collapsible/full
+  width. The approved preview fixture was removed. Task PR #795 merged to P35
+  at `3c78161`; PR #796 promotes the phase to develop and remains open.
+  Task and develop-synchronized Gates 1–6 exited 0 (integrated G1: 132 suites,
+  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20). PR #796 checks remain
+  pending. O120 is `Not run`; the owner confirmed device metadata, but no
+  physical check is claimed. R11 adds no schema or backup change.
+- **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (complete in develop).**
+  Implemented shared choices and start-month controls across Income,
+  Investments, and Expenses; Income supports deterministic custom intervals,
+  and Only once applies only to its selected month without a scope prompt.
+  Schema v27 adds optional income interval data and preserves v26 migration and
+  backup compatibility. All six ordered local gates exit 0: G1 132 suites,
+  1,729 passed and 1 skipped (coverage 95.81/91.75/98.15/97.42%); G2–G6 exit
+  0; Expo lint has 34 warnings and no errors; Expo Doctor passes 20/20.
+  Task commit `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`;
+  evidence PR #790 merged at `e03307b`; phase PR #791 merged to `develop` at
+  `ee8c894398fea1aac1bac8afa37cdb137fd80811`. Issue #788 is closed after all
+  six local gates and GitHub checks passed. O119 is `Not run`; the owner
+  confirmed the device metadata, but no physical verification is claimed.
+- **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
+  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone and
+  PR #781 merged to `qa-and-release` at
+  `b928696c74d9ff90eb32c10d3ba9707277c9055f`. The preserved draft and
+  screenshots were restored in a separate `task/CR-225-v1.5.0-release-draft`
+  worktree; the draft now includes P20-V-R2 recurrence/start-month/Only-once
+  behavior and remains uncommitted for owner approval. The original stash
+  remains intact; no release tag, candidate build, or publication was performed.
+- **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
+  Only one-time income with a valid `firstDueMonth` and no `day` is now
+  projected as Planned without a fabricated due date; dated and recurring
+  income schedules are unchanged. The Received action remains available and
+  uses the existing current-date fallback. Focused verification: 4 suites,
+  202 tests passed. G1 retry exit 0 (132 suites, 1,725 passed, 1 skipped)
+  after one initial timeout and isolated 6/6; G2–G6 exit 0. G3 had 33 warnings;
+  G4 passed 20/20. No schema or backup shape change. O118 remains `Not run`;
+  the owner confirmed device model (realme
+  Narzo 60 Pro 5g), Android version (Android 15 Vanilla Ice Cream), and tester
+  (`sahilsheikh-dev`); no verification date is assigned while the check is
+  pending. Issue #782 is closed. PR #784 merged to P20 at
+  `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
+  `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
+  on PR #785.
+- **P20-AC / CR-223 (`#768`, 2026-12-04) — Opt-in Budget carry-forward (complete in develop).**
+  Adds per-item carry-forward for recurring, non-insurance expense schedules
+  only. Availability is derived as the monthly base plus prior positive
+  remainder; actual expenses reduce it, overspending never carries forward,
+  and base amounts remain unchanged. Budget and Transactions display the
+  available/carried amounts. Owner-approved schema v26 preserves v25 migration
+  and backup-import compatibility; O117 is owner-reported `Pass` from physical
+  device verification on 2026-12-05 (realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, tester `sahilsheikh-dev`).
+  Issue #768 is closed. All six ordered local gates exited 0 (G1: 132 suites,
+  1,721 passed, 1 skipped; G3: 33 warnings, no errors; G4: 20/20). Task PR
+  #769 merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged there
+  at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to
+  `develop` at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. Required CI Gates
+  1–4 (run 47357880929) and GitGuardian passed. O117's Pass was reported by the
+  owner; no physical-device check was performed by the agent.
+- **CR-224 (`#774`, 2026-12-05) — Record O117 physical-device Pass (`documentation`).**
+  Updated O117 to `Pass` with owner-confirmed metadata (realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-05), and replaced the
+  ledger test's `Not run` assertion. G1–4 passed on the integrated develop-based
+  validation tree: G1 0 (132 suites, 1,721 passed, 1 skipped; coverage
+  95.79/91.73/98.14/97.39%), G2 0, G3 0 (33 warnings), G4 0 (20/20). G5 Android
+  and G6 iOS exports exited 0 from the primary workspace. An initial stale-branch G1 attempt
+  exited 1 on schema-record mismatch and ledger-size limit; an initial temporary
+  G5 attempt exited 1 when Metro discovered a sibling task worktree. Retried
+  exports passed from the primary workspace. No device check was performed by
+  the agent. Task PR #775 merged into `documentation` at
+  `10f47fda9a4baefb761f87700e2d55f2534e5d39`. On the reconciled tree, all six
+  gates also exited 0: G1 132 suites/1,721 passed/1 skipped; G2 typecheck; G3
+  lint (33 warnings, no errors); G4 Expo Doctor 20/20; G5 Android export; G6
+  iOS export. Sync PR #776 merged into `documentation` at
+  `8e097210e404f59696b53b4b73e2e40890443edf`; promotion PR #777 merged to
+  `  develop` at `20a55e107dae64194430601699f22fac72d581f3`. Evidence PR #778
+  merged to `documentation` at `9719fc5817bf33634d0d6a45485b50e8210ea449`;
+  promotion PR #779 merged to `develop` at
+  `be8d9a8377c5889c9aa22dc43249a6e10196b76a`. GitHub Gates 1–4 runs
+  47486539623 and 47486438025 and GitGuardian passed. Issue #774 is closed.
+- **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
+  Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
+- **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
+  On pre-change `develop` `d0350d7`, the comparable Android Expo export decreased
+  from 15,741,806 to 10,992,395 bytes (4,749,411 bytes / 30.17%); assets
+  decreased by 4,740,948 bytes, 14 unused TTF assets were removed, and the
+  Hermes bundle decreased by 7,581 bytes. Only four used Montserrat weights now
+  use direct package subpaths. The reported artifact over 110 MB is not
+  identified; APK and installed-app size remain unmeasured.
+  Reviewed backup-import, past-due, payment, and LockGate safeguards; no
+  distinct confirmation or validation was removed. Issue #760 is closed and
+  assigned to `sahilsheikh-dev`. Task PR #761 merged into `cleanup` at
+  `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`; PR #762 merged to `develop` at
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`. CI run 47159362063 passed Gates
+  1–4 and GitGuardian. All six ordered local gates exited 0 on the reconciled
+  tree: G1 `npm test -- --coverage` (131 suites, 1,712 passed, 1 skipped;
+  95.94/92.04/98.12/97.53% statement/branch/function/line coverage); G2
+  `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings); G4 `npx expo-doctor`
+  0 (20/20); G5 `npx expo export --platform android` 0; G6
+  `npx expo export --platform ios` 0. CM-2 synchronized `develop` to
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`; the owner snapshot was refreshed
+  at `2026-12-03T22:48:11+05:30`. No device check was required or performed.
+- **P20-V-R1 / CR-220 (`#755`, 2026-12-03) — Configurable Budget-item recurrence intervals; done in develop.**
+  Continues completed P20-V under Rule 2. Task PR #756 merged the
+  implementation into `phase/20-budget` at
+  `676d1564105bddf810e55c021a58cc2913f65575`; promotion PR #757 merged to
+  `develop` at `a565b31c27ccccdab21c534dd15d9c02184e7bba`; close-out PR #758
+  merged to P20 and #759 to `develop` (`d0350d7`). Issue #755 is closed.
+  Adds day/week/month/year intervals while preserving existing schedules;
+  deterministic anchored month/year dates clamp month ends without drift.
+  Monthly plans total all occurrences, pending rows are per occurrence, and
+  snapshots/edit/delete scopes retain their established behavior. Schema v25
+  is owner-approved; v24 migration and backup compatibility are covered, and
+  P36-A/B Notes are replanned to v26. Focused recurrence/form/schema/backup/
+  migration tests passed. All six ordered local gates exited 0: Gate 1 passed
+  131 suites (1,710 passed, 1 skipped); Gate 3 reported 33 warnings and no
+  errors; Gate 4 passed 20/20 checks. The ledger regression passes. Develop
+  sync merge `c3513b7` and implementation commit `5675493` are recorded;
+  GitGuardian passed on task PR #756. PR #757 CI run 47140613058 passed Gates
+  1–4 and GitGuardian passed. O116 is now owner-reported `Pass` (2026-12-04,
+  CR-222, `#765`) using the confirmed device model/Android/tester. No device
+  check was performed by the agent.
+- **P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; done in develop.**
+  Issue `#750` is closed and assigned to `sahilsheikh-dev`. Commits `d0e28b2` and `d7a5dc2` harden completed debit/credit classification, keep persisted drafts live in Transactions, open the editable prefilled transaction form from Save, and require confirmation to discard. After develop reconciliation, the first Gate 1 attempt exited 1 on two stale assertions; the corrected ordered run passed G1 0 (130 suites, 1,694 passed, 1 skipped), G2 0, G3 0 (33 warnings), G4 0 (20/20), and G5–6 0. Phase sync commit `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. CI run 47119460822 passed Gates 1–4 and GitGuardian. O115 is now owner-reported `Pass` (2026-12-04, CR-222, `#765`); no physical-device check was performed by the agent.
 - **CR-217 (2026-12-03) — Leave the primary workspace on `develop` after final promotion (`#731`). Done in develop.**
   Existing CM-2 required syncing each merge target but did not state that the primary workspace must finish on `develop` after final promotion. PRs #732–#739 completed the rule and prior evidence. PR #740 merged to `documentation` at `f07acb3db3932950b2a89df6d550cf7ed006dcb7`, and #741 promoted the history records to `develop` at `2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`. The later CR-218 promotion PR #745 merged to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`; CM-2 synchronized that target before work resumed on the separate P20 revision branch.
 - **CR-214 (2026-12-03) — Cross-phase integration and device-result reconciliation (`#717`). Done in develop.**
@@ -33,9 +148,9 @@
 - **P20-AA-R1 / CR-211 (2026-12-01) — Use an accessible calendar icon to return Transactions and Budget to the current month (`#679`).**
   Replaced visible `Today` text with accessible calendar icons on Transactions and Budget while preserving Month/Year selection and previous/next controls. Task PR #687 merged to P20; PR #696 merged P20 to develop. O107 is owner-reported Pass (2026-12-03).
 - **P20-A-R4 / #677 (2026-12-01) — Fix one-time investment clearing and type-specific pending status labels.**
-  Fixed Budget overview attribution for one-time manual-holding investment entries and type-specific pending labels. The owner later reported that the linked one-time payment criterion still fails; O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest. Schema v24.
+  Fixed Budget overview attribution for one-time manual-holding investment entries and type-specific pending labels. The owner later reported that the linked one-time payment criterion still fails; O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`). Schema v24.
 - **P20-A-R4-R1 (`#743`) — Monthly linked manual-holding Budget attribution. Done in develop; issue closed.**
-  Reproduced that paying a monthly Budget item linked to a manual holding left the planned line unchanged and showed a separate linked holding row. Attribution now resolves manual holding-entry deposits through linked Budget items regardless of Budget frequency. The focused real-store/domain tests pass (98 tests), including persistence reload and backup import. All six ordered gates pass: Gate 1 130 suites/1,692 passed/1 skipped; Gate 2 exit 0; Gate 3 exit 0/34 warnings; Gate 4 exit 0/20 checks; Gates 5–6 exports exit 0. No schema or backup-shape change. Task commit `3ad408fa21498151b556caea64ad6990c3ce4a13`; PR #747 merged to `phase/20-budget` at `99551381499458715717004a00f3bab00ee9287d`; PR #748 merged to `develop` at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`. Gates 1–4 workflow run #47084471312 and GitGuardian passed; issue #743 is closed. O110/O114 remain Not run pending the owner post-fix retest. No physical-device check was performed by the agent.
+  Reproduced that paying a monthly Budget item linked to a manual holding left the planned line unchanged and showed a separate linked holding row. Attribution now resolves manual holding-entry deposits through linked Budget items regardless of Budget frequency. The focused real-store/domain tests pass (98 tests), including persistence reload and backup import. All six ordered gates pass: Gate 1 130 suites/1,692 passed/1 skipped; Gate 2 exit 0; Gate 3 exit 0/34 warnings; Gate 4 exit 0/20 checks; Gates 5–6 exports exit 0. No schema or backup-shape change. Task commit `3ad408fa21498151b556caea64ad6990c3ce4a13`; PR #747 merged to `phase/20-budget` at `99551381499458715717004a00f3bab00ee9287d`; PR #748 merged to `develop` at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`. Gates 1–4 workflow run #47084471312 and GitGuardian passed; issue #743 is closed. O110/O114 are now owner-reported `Pass` after the post-fix retest (2026-12-04, CR-222, `#765`). No physical-device check was performed by the agent.
 - **P44-C-R1 / CR-209 (2026-11-29) — Update Spending Heat Map with `All`, equal-width metric order, Month/Year jump + `Today`, and readable day subtitle (`#673`).**
   Updated heat-map metric, navigation and Day detail behavior; owner-reported O105 Pass (2026-12-03). Schema remains version 24.
 - **P44-D / CR-208 (2026-11-29) — Complete Spending Heat Map `DEC-DEMO` data, layout/a11y tests, and `O104` (`#480`).**
@@ -496,7 +611,9 @@
   Gates 1–3 and 5–6 exited 0; Gate 4 exited 1 because npm could not resolve
   `expo-doctor` (`ENOTFOUND registry.npmjs.org`), with no retry. O71 is Not run
   and covers custom earned-income entry, persistence and reopening. O73/O74
-  remain Not run. P36-A/B are replanned to v25. No push or PR was performed.
+  remain Not run. P36-A/B were then replanned to v25; this was superseded by
+  owner-approved P20-V-R1, which moves Notes to v26. No push or PR was
+  performed.
   P20-S-R2 merge `6b50a1d` is on `develop`; phase `phase/20-budget` was
   synced from current `origin/develop`, and the task tree now includes that
   phase history. D1/D2 remain schema-free and implemented; focused
@@ -508,7 +625,8 @@
   the six known SDK 57 patch mismatches (owner-approved cleanup exception);
   Gates 5–6 exited 0. Dependencies and app config did not change since the
   owner run. DEC-P20W-D3-SCHEMA24 resolves schema ownership: P20-W takes v24
-  and P36-A/B are replanned to v25. D3 commit `f2541fd` adds custom income schemas/forms, identity
+  and P36-A/B were then replanned to v25; owner-approved P20-V-R1 later moves
+  Notes to v26. D3 commit `f2541fd` adds custom income schemas/forms, identity
   v23→v24 migration, archive cleanup and backup compatibility. Focused checks
   pass (8 suites / 524 tests). D3 gates: Gate 1 exit 0 (102 suites, 1,381
   passed, one skipped; coverage 95.97/92.15/98.03/97.64%); Gates 2–3 and 5–6
@@ -1145,15 +1263,13 @@
   historical records in [PROGRESS.md](../PROGRESS.md).
 - CR-108 baseline: 101 suites, 1317 tests (1316 passed, 1 skipped) on
   2026-11-11; all six CR-108 gates exited 0.
-- Test counts: 106 suites, 1449 tests (1,448 passed, 1 skipped) on
-  2026-11-22.
-- Latest validated run: 106 suites, 1449 tests
-  (1,437 passed, 1 skipped) on 2026-11-22 on the documentation task tree, which shares the D3 tree. Gate 1
-  coverage was 96.08/92.35/98.22/97.71% statements/branches/functions/lines;
-  Gates 1–3 and 5–6 exited 0. Gate 4 exited 1 because `npx` could not resolve
-  `expo-doctor` from `registry.npmjs.org` (`ENOTFOUND`). D3 uses v24; P36-A/B
-  are replanned to v25. O69–O74 remain Not run.
-  Coverage and exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
+- Test counts: 132 suites, 1722 tests (1,721 passed, 1 skipped) on
+  2026-12-05.
+- Latest validated run: 132 suites, 1722 tests
+  (1,721 passed, 1 skipped) on 2026-12-05. Gate 1 coverage was
+  95.79/91.73/98.14/97.39% statements/branches/functions/lines; all six gates
+  exited 0. Gate 3 reported 33 warnings; Gate 4 passed 20/20. Coverage and
+  exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
 - All six P29-L gates exit 0: Jest coverage, TypeScript, Expo lint with zero
   warnings, Expo Doctor 21/21, Android export and iOS export. Exact commands
   and exit codes are in [PROGRESS.md](../PROGRESS.md).

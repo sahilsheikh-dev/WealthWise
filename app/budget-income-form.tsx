@@ -20,6 +20,12 @@ import { useSort } from '../src/data/useSort';
 import { effectiveMonthBudget } from '../src/domain/budget';
 import { EARNED_INCOME_CATEGORIES } from '../src/domain/types';
 import { todayISO } from '../src/lib/clock';
+import { formatMonth } from '../src/lib/format';
+import {
+  BUDGET_RECURRENCE_INTERVAL_OPTIONS,
+  BUDGET_RECURRENCE_OPTIONS,
+  budgetStartMonths,
+} from '../src/lib/budgetRecurrenceOptions';
 import { SORT_OPTIONS } from '../src/lib/sorting';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
@@ -38,8 +44,10 @@ const budgetIncomeFormSchema = z.object({
   ),
   customCategory: z.string().trim().max(60, 'Keep the category under 60 characters').optional(),
   scope: z.enum(['month', 'following']),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once']),
+  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
   firstDueMonth: z.string(),
+  intervalUnit: z.enum(['days', 'weeks', 'months', 'years']),
+  intervalCount: z.string(),
 }).superRefine((values, context) => {
   if (values.category === '__custom-income-category__' && !values.customCategory) {
     context.addIssue({ code: 'custom', path: ['customCategory'], message: 'Enter an income category.' });
@@ -47,8 +55,21 @@ const budgetIncomeFormSchema = z.object({
   if (values.day !== '' && (!/^\d+$/.test(values.day) || Number(values.day) < 1 || Number(values.day) > 31)) {
     context.addIssue({ code: 'custom', path: ['day'], message: 'Enter a day from 1 to 31.' });
   }
-  if (values.frequency !== 'monthly' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(values.firstDueMonth)) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(values.firstDueMonth)) {
     context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Enter a first due month as YYYY-MM.' });
+  }
+  if (values.frequency === 'custom') {
+    if (!/^\d+$/.test(values.intervalCount)
+      || Number(values.intervalCount) < 1 || Number(values.intervalCount) > 9999) {
+      context.addIssue({
+        code: 'custom',
+        path: ['intervalCount'],
+        message: 'Enter an interval count from 1 to 9,999.',
+      });
+    }
+    if (values.day === '') {
+      context.addIssue({ code: 'custom', path: ['day'], message: 'Choose a due day for custom recurrence.' });
+    }
   }
 });
 
@@ -65,14 +86,6 @@ function isMonthKey(value: string): boolean {
 const incomeCategoryOptions: readonly DropdownOption[] = [
   ...EARNED_INCOME_CATEGORIES.map((category) => ({ value: category, title: category })),
   { value: '__custom-income-category__', title: 'Custom' },
-];
-
-const incomeFrequencyOptions: readonly DropdownOption[] = [
-  { value: 'monthly', title: 'Monthly' },
-  { value: 'quarterly', title: 'Quarterly' },
-  { value: 'half-yearly', title: 'Half-yearly' },
-  { value: 'yearly', title: 'Yearly' },
-  { value: 'once', title: 'Once only' },
 ];
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
@@ -101,6 +114,7 @@ export default function BudgetIncomeFormScreen() {
   const income = editing
     ? effectiveMonthBudget(data, month, today).budget?.incomes.find((item) => item.id === incomeId)
     : undefined;
+  const firstDueMonths = budgetStartMonths(month, income?.firstDueMonth);
   const requestedCategory = firstParam(params.category);
   const initialCategory = EARNED_INCOME_CATEGORIES.find((category) => category === requestedCategory);
   const customIncomeCategory = income && !EARNED_INCOME_CATEGORIES.some((category) => category === income.category)
@@ -110,7 +124,7 @@ export default function BudgetIncomeFormScreen() {
   const {
     control,
     handleSubmit,
-    formState: { errors, isDirty, isSubmitting, submitCount },
+    formState: { dirtyFields, errors, isDirty, isSubmitting, submitCount },
   } = useForm<BudgetIncomeFormInput, undefined, z.output<typeof budgetIncomeFormSchema>>({
     resolver: zodResolver(budgetIncomeFormSchema),
     mode: 'onTouched',
@@ -126,6 +140,8 @@ export default function BudgetIncomeFormScreen() {
       scope: requestedScope === 'month' ? 'month' : 'following',
       frequency: income?.frequency ?? 'monthly',
       firstDueMonth: income?.firstDueMonth ?? month,
+      intervalUnit: income?.customInterval?.unit ?? 'months',
+      intervalCount: income?.customInterval ? String(income.customInterval.count) : '1',
     },
   });
   const frequency = useWatch({ control, name: 'frequency' });
@@ -144,6 +160,10 @@ export default function BudgetIncomeFormScreen() {
 
   const remove = async () => {
     if (!income) return;
+    if (income.frequency === 'once') {
+      applyDelete('following');
+      return;
+    }
     setDeleteScopeDialogOpen(true);
   };
 
@@ -167,13 +187,20 @@ export default function BudgetIncomeFormScreen() {
   };
 
   const save = handleSubmit((values) => {
+    if (values.frequency === 'once') {
+      applySave('following', values);
+      return;
+    }
     setPendingValues(values);
     setScopeDialogOpen(true);
   });
 
-  const applySave = (selectedScope: 'month' | 'following') => {
+  const applySave = (
+    selectedScope: 'month' | 'following',
+    submittedValues?: z.output<typeof budgetIncomeFormSchema>,
+  ) => {
     setScopeDialogOpen(false);
-    const values = pendingValues;
+    const values = submittedValues ?? pendingValues;
     if (!values) return;
     const previousPlan = data.budgetPlan;
     const previousMonth = data.monthBudgets?.find((row) => row.month === month) ?? null;
@@ -185,7 +212,20 @@ export default function BudgetIncomeFormScreen() {
         : values.category,
       ...(values.day === '' ? {} : { day: Number(values.day) }),
       frequency: values.frequency,
-      ...(values.frequency === 'monthly' ? {} : { firstDueMonth: values.firstDueMonth }),
+      ...(values.frequency !== 'monthly'
+        || !income
+        || income.firstDueMonth !== undefined
+        || dirtyFields.firstDueMonth === true
+        ? { firstDueMonth: values.firstDueMonth }
+        : {}),
+      ...(values.frequency === 'custom'
+        ? {
+          customInterval: {
+            unit: values.intervalUnit,
+            count: Number(values.intervalCount),
+          },
+        }
+        : {}),
     };
     if (income) {
       actions.editBudgetIncome(month, income.id, updatedValues, selectedScope, today);
@@ -314,31 +354,62 @@ export default function BudgetIncomeFormScreen() {
             label="Frequency"
             accessibilityLabel="Income frequency"
             value={field.value}
-            options={incomeFrequencyOptions}
+            options={BUDGET_RECURRENCE_OPTIONS}
             onChange={field.onChange}
             error={errors.frequency?.message}
           />
         )}
       />
-      {frequency !== 'monthly' ? (
-        <Controller
-          control={control}
-          name="firstDueMonth"
-          render={({ field }) => (
-            <FieldTitle title="First due month">
-              <TextField
-                label="First due month"
-                accessibilityLabel="Income first due month"
+      {frequency === 'custom' ? (
+        <>
+          <Controller
+            control={control}
+            name="intervalCount"
+            render={({ field }) => (
+              <FieldTitle title="Repeat every">
+                <IntegerField
+                  label="Repeat interval"
+                  accessibilityLabel="Income recurrence interval"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={errors.intervalCount?.message}
+                />
+              </FieldTitle>
+            )}
+          />
+          <Controller
+            control={control}
+            name="intervalUnit"
+            render={({ field }) => (
+              <Dropdown
+                label="Interval unit"
+                accessibilityLabel="Income recurrence unit"
                 value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                placeholder="YYYY-MM"
-                error={errors.firstDueMonth?.message}
+                options={BUDGET_RECURRENCE_INTERVAL_OPTIONS}
+                onChange={field.onChange}
               />
-            </FieldTitle>
-          )}
-        />
+            )}
+          />
+        </>
       ) : null}
+      <Controller
+        control={control}
+        name="firstDueMonth"
+        render={({ field }) => (
+          <Dropdown
+            label="Start month"
+            accessibilityLabel="Income start month"
+            value={field.value}
+            options={firstDueMonths.map((value) => ({ value, title: formatMonth(value) }))}
+            onChange={field.onChange}
+            error={errors.firstDueMonth?.message}
+          />
+        )}
+      />
+      <AppText style={[typography.meta, { color: colors.text3 }]}>
+        Earlier months are not offered because past months are frozen.
+      </AppText>
       {submitCount > 0 && errorCount > 0 ? (
         <AppText style={[typography.meta, { color: colors.err }]}>
           Fix {errorCount} {errorCount === 1 ? 'field' : 'fields'}
