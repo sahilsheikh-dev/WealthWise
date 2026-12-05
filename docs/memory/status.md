@@ -1,4 +1,4 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-04 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
@@ -8,16 +8,32 @@
   remainder; actual expenses reduce it, overspending never carries forward,
   and base amounts remain unchanged. Budget and Transactions display the
   available/carried amounts. Owner-approved schema v26 preserves v25 migration
-  and backup-import compatibility; O117 is `Not run` pending owner device
-  verification (confirmed device/tester metadata; date unset until retest).
+  and backup-import compatibility; O117 is owner-reported `Pass` from physical
+  device verification on 2026-12-05 (realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, tester `sahilsheikh-dev`).
   Issue #768 is closed. All six ordered local gates exited 0 (G1: 132 suites,
   1,721 passed, 1 skipped; G3: 33 warnings, no errors; G4: 20/20). Task PR
   #769 merged into `phase/20-budget` at
   `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged there
   at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to
   `develop` at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. Required CI Gates
-  1–4 (run 47357880929) and GitGuardian passed. O117 remains `Not run` pending
-  owner device verification; no agent device checks.
+  1–4 (run 47357880929) and GitGuardian passed. O117's Pass was reported by the
+  owner; no physical-device check was performed by the agent.
+- **CR-224 (`#774`, 2026-12-05) — Record O117 physical-device Pass (`documentation`).**
+  Updated O117 to `Pass` with owner-confirmed metadata (realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-05), and replaced the
+  ledger test's `Not run` assertion. G1–4 passed on the integrated develop-based
+  validation tree: G1 0 (132 suites, 1,721 passed, 1 skipped; coverage
+  95.79/91.73/98.14/97.39%), G2 0, G3 0 (33 warnings), G4 0 (20/20). G5 Android
+  and G6 iOS exports exited 0 from the primary workspace. An initial stale-branch G1 attempt
+  exited 1 on schema-record mismatch and ledger-size limit; an initial temporary
+  G5 attempt exited 1 when Metro discovered a sibling task worktree. Retried
+  exports passed from the primary workspace. No device check was performed by
+  the agent. Task PR #775 merged into `documentation` at
+  `10f47fda9a4baefb761f87700e2d55f2534e5d39`. On the reconciled tree, all six
+  gates also exited 0: G1 132 suites/1,721 passed/1 skipped; G2 typecheck; G3
+  lint (33 warnings, no errors); G4 Expo Doctor 20/20; G5 Android export; G6
+  iOS export. Promotion to `develop` remains in progress.
 - **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
   Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
 - **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
@@ -1195,15 +1211,13 @@
   historical records in [PROGRESS.md](../PROGRESS.md).
 - CR-108 baseline: 101 suites, 1317 tests (1316 passed, 1 skipped) on
   2026-11-11; all six CR-108 gates exited 0.
-- Test counts: 106 suites, 1449 tests (1,448 passed, 1 skipped) on
-  2026-11-22.
-- Latest validated run: 106 suites, 1449 tests
-  (1,437 passed, 1 skipped) on 2026-11-22 on the documentation task tree, which shares the D3 tree. Gate 1
-  coverage was 96.08/92.35/98.22/97.71% statements/branches/functions/lines;
-  Gates 1–3 and 5–6 exited 0. Gate 4 exited 1 because `npx` could not resolve
-  `expo-doctor` from `registry.npmjs.org` (`ENOTFOUND`). D3 uses v24; P36-A/B
-  are replanned to v25. O69–O74 remain Not run.
-  Coverage and exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
+- Test counts: 132 suites, 1722 tests (1,721 passed, 1 skipped) on
+  2026-12-05.
+- Latest validated run: 132 suites, 1722 tests
+  (1,721 passed, 1 skipped) on 2026-12-05. Gate 1 coverage was
+  95.79/91.73/98.14/97.39% statements/branches/functions/lines; all six gates
+  exited 0. Gate 3 reported 33 warnings; Gate 4 passed 20/20. Coverage and
+  exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
 - All six P29-L gates exit 0: Jest coverage, TypeScript, Expo lint with zero
   warnings, Expo Doctor 21/21, Android export and iOS export. Exact commands
   and exit codes are in [PROGRESS.md](../PROGRESS.md).
