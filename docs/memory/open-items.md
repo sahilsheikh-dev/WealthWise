@@ -2,6 +2,27 @@
 
 # Open items
 
+## P20-A-R5 / CR-226 Undated one-time Budget income in Transactions (In progress; #782; O118 Not run)
+
+- Placement: rule 2; searched dashboard, register, phase history, roadmap,
+  memory, branch index, pending-income generation, Transactions actions, and
+  related tests; related P20-A/P20-A-R4/P20-A-R4-R1; reason: revise completed
+  P20-A because undated one-time Budget income was omitted from planned
+  Transactions rows.
+- Only an undated one-time income item with a valid `firstDueMonth` is included
+  in that month as an actionable Planned row without a fabricated `dueDate`.
+  Dated one-time and undated recurring income behavior remains unchanged. The
+  existing Received flow assigns its current-date fallback when saving.
+- Focused task/ledger tests pass (4 suites, 202 tests); all six ordered gates
+  exit 0. Gate 1's first run had one timeout (exit 1); isolated rerun passed
+  6/6 and the ordered Gate 1 retry passed (132 suites, 1,725 passed, 1 skipped).
+  G3 had 33 warnings; G4 passed 20/20. No schema or backup shape change.
+  Issue #782 is open; phase sync PR #783 is merged; task and develop promotion
+  PRs remain pending.
+- O118 remains `Not run`; metadata is confirmed as realme Narzo 60 Pro 5g, Android
+  15 Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
+  unassigned until the owner runs the check.
+
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 
 - Placement: rule 4; searched dashboard, register, phase history, roadmap,
@@ -24,8 +45,9 @@
   run 47357880929 and GitGuardian passed.
 - O117 is owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15
   Vanilla Ice Cream, tester `sahilsheikh-dev`). No physical-device check was
-  performed by the agent. Documentation PR #777 is merged to `develop` at
-  `20a55e107dae64194430601699f22fac72d581f3`; issue #774 is closed.
+  performed by the agent. Evidence PR #778 merged to `documentation` at
+  `9719fc5817bf33634d0d6a45485b50e8210ea449`; promotion PR #779 is merged to
+  `develop` at `be8d9a8377c5889c9aa22dc43249a6e10196b76a`; issue #774 is closed.
 
 ## CR-222 Record owner-reported physical-device Pass for O110, O114, O115, and O116 (Done; #765)
 

@@ -219,22 +219,22 @@ function pendingItemsWithCache(
     }
     for (const income of budget.incomes) {
       if (!isIncomeDueInMonth(income, month)) continue;
-      if (income.day === undefined) continue;
+      if (income.day === undefined && income.frequency !== 'once') continue;
       const earned = earnedByCategory.get(income.category) ?? 0;
       const applied = Math.min(earned, income.amount);
       earnedByCategory.set(income.category, earned - applied);
       const remaining = Math.max(0, income.amount - applied);
       if (remaining === 0) continue;
       const dueDate = dueDateForLine(month, income.day);
-      if (!dueDate) continue;
+      if (dueDate === undefined && income.frequency !== 'once') continue;
       items.push({
         id: `income:${month}:${income.id}`,
         kind: 'due',
         title: income.name,
         category: income.category,
         amount: remaining,
-        dueDate,
-        status: dueStatus(dueDate, month, today),
+        ...(dueDate === undefined ? {} : { dueDate }),
+        status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
         source: { kind: 'income', incomeId: income.id },
         actionable: true,
       });
