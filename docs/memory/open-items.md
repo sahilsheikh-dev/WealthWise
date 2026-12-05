@@ -17,7 +17,9 @@
   tag points to the approved candidate commit. PR #804 merged the published
   records to `qa-and-release` at
   `0dbc2e3677969b0ad7042280c32d18dcab4403dc`. The original dirty release
-  worktree remains preserved.
+  worktree remains preserved. PR #805 recorded PR #804's merge and merged into
+  `qa-and-release` at `66719f12a314a2fb1c89d3cafdc7fc089c0670b1`; QA promotion
+  and main-to-develop synchronization remain pending.
 - O118, O119, and O120 are owner-reported Pass (2026-12-05; realme Narzo 60 Pro
   5g, Android 15 Vanilla Ice Cream, tester `sahilsheikh-dev`); the agent
   performed no physical-device checks. All six ordered post-publication
