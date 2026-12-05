@@ -1,4 +1,4 @@
-<!-- Purpose: Compact decision index into the canonical progress ledger. | Last updated: 2026-11-22 | Updates: owner and AI agents -->
+<!-- Purpose: Compact decision index into the canonical progress ledger. | Last updated: 2026-12-04 | Updates: owner and AI agents -->
 
 # Decisions
 
@@ -13,6 +13,10 @@ authoritative rationale and history.
 - [DEC-CR108-UPDATE-CHECK](../PROGRESS.md#dec-cr108-update-check-2026-11-10)
 - [DEC-CR109-OWNER-PLANNING-AND-CLOSEOUT](../PROGRESS.md#dec-cr109-owner-planning-and-closeout-2026-11-11)
 - [DEC-P20W-D3-SCHEMA24](../PROGRESS.md#dec-p20w-d3-schema-ownership-2026-11-21)
+- [DEC-P20-V-R1-INTERVAL-V25](../PROGRESS.md#dec-p20-v-r1-interval-v25-2026-12-03)
+- [DEC-P20-AC-CARRY-FORWARD-V26](../PROGRESS.md#dec-p20-ac-carry-forward-v26-2026-12-04)
+- [DEC-P20-V-R2-SCHEMA27](../PROGRESS.md#dec-p20-v-r2-schema27-2026-12-05)
+- [DEC-P20-AA-R1](../PROGRESS.md#dec-p20-aa-r1-2026-12-01)
 - [DEC-BACKUP-RECONCILIATION](../PROGRESS.md#dec-backup-reconciliation-2026-11-01)
 - [DEC-P25B](../PROGRESS.md#dec-p25b-2026-11-01)
 - [DEC-P29F3](../PROGRESS.md#dec-p29f3-assertion-and-coverage-correction)
@@ -24,9 +28,11 @@ authoritative rationale and history.
 - [DEC-P29L-SIMPLE-INSURANCE](../PROGRESS.md#dec-p29l-simple-insurance)
 - [DEC-P29M2-POLICY-DUE-IDENTITY](../PROGRESS.md#dec-p29m2-policy-due-identity)
 - [DEC-P29O-LEDGER-INVENTORY](../PROGRESS.md#dec-p29o-ledger-inventory--step-1-report-only-inventory)
+- [DEC-P29O1-MATURITY-PAYOUT](../PROGRESS.md#dec-p29o1-maturity-payout-2026-12-01)
 - [DEC-P29S-CANCEL-LEDGER-ONLY-STORAGE](../PROGRESS.md#dec-p29s-cancel-ledger-only-storage-redesign-2026-11-05)
 - [DEC-P29T-HISTORICAL-ENTRY-SNAPSHOT](../PROGRESS.md#dec-p29t-historical-entry-snapshot--p29-t-decision-2026-11-05)
 - [DEC-P29U-LEGACY-VALUATION-COMPAT](../PROGRESS.md#dec-p29u-legacy-valuation-compat-2026-11-05)
+- [DEC-P29U-R2-GAIN-PRESENTATION](../PROGRESS.md#dec-p29u-r2-gain-presentation)
 - [DEC-P29V-SQLITE-VERIFIED-FALLBACK](../PROGRESS.md#dec-p29v-sqlite-verified-fallback)
 - [DEC-P29V-DATE-STRESS-BOUNDS](../PROGRESS.md#dec-p29v-date-stress-bounds)
 - [DEC-P29V-BACKUP-ROUNDTRIP](../PROGRESS.md#dec-p29v-backup-roundtrip)
@@ -99,3 +105,5 @@ authoritative rationale and history.
 - [DEC-DOCS-R8-OWNER-ACTIONS](../PROGRESS.md#docs-remote-sync-2026-11-22): owner-run and remote-only facts require verifiable evidence, an action log and explicit pending-action reporting.
 - [DEC-DOCS-DEVICE-CHECKLIST-RELEASE-GATE](../PROGRESS.md#dec-docs-device-checklist-release-gate-2026-11-22): keep device results in immutable release sections and block release work until every check passes or a named-ID written waiver is recorded.
 - [DEC-P39-DEPS-01](../PROGRESS.md#dec-p39-deps-01-2026-11-25): previously accepted `decode-uri-component@0.2.2` ReDoS risk under SDK 57 (`CR-164`); resolved by Expo SDK 58 upgrade (`P39-E-R1` / `CR-169`, `expo-router@~58.0.32`), eliminating `decode-uri-component` from the dependency tree (`0` critical/`0` high advisories).
+- `DEC-P44-01` (`P44-A` / `CR-205`, updated `P44-C-R1` / `CR-209`, 2026-11-29): Spending Heat Map opens as stack route `/spending-heatmap` from Transactions header action (`calendar`); single-pass `O(N)` per-month aggregation across equal-width metrics **All, Income, Investment, Expenses** (`All` aggregates `Income`, `Investment`, and `Expenses` without double-counting `source.kind === 'holding-entry'`, which counts strictly as `Investment`; `Income` includes `excludeNonEarnedInflows` toggle over `NON_EARNED_INCOME_CATEGORIES`); 5 intensity buckets (`0`–`4`) scaled to the selected month's maximum; summary shows **Month total** and **Active days** only (no peak/P95 toggle, Peak day, or legend); bounded month navigation with `MonthYearPicker` jump and **Today** action; plain 7-column React Native `View` grid with `>= 44pt` targets, non-color `L1`–`L4` badges, exact-amount accessibility labels, readable `formatFullDate` Day detail subtitle (with **Income, Investment, Expenses** breakdown under `All`), and zero schema v24 changes.
+- [DEC-P20-A-R4](../PROGRESS.md#dec-p20-a-r4-one-time-investment-accounting-and-pending-labels-2026-12-01): linked manual holding-entry deposits map to their existing Budget item independent of Budget frequency and are not duplicated in the overview; pending action labels derive from transaction type (`Paid`/`Not paid`, `Received`/`Not received`, `Invested`/`Not invested`), with no schema or backup change.

@@ -31,7 +31,7 @@ export default function GoalsScreen() {
   const [achievedExpanded, setAchievedExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const asOf = todayISO();
-  const emergencyBaseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, asOf);
+  const emergencyBaseline = emergencyFundBaseline(data.transactions, asOf);
   const expenseBaseline = emergencyBaseline.amount;
   const goals = ensureEfGoal(data.goals, {
     expenseBaseline,

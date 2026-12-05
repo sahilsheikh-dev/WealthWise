@@ -179,4 +179,26 @@ describe('PaidAmountDialog', () => {
     expect(onNotPaid).toHaveBeenCalled();
     expect(onPaid).not.toHaveBeenCalled();
   });
+
+  it('uses the action type for the investment confirmation prompt and fields', () => {
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PaidAmountDialog
+          visible={true}
+          title="Emergency savings"
+          dueAmount={125}
+          actionLabel="Invested"
+          notActionLabel="Not invested"
+          onPaid={jest.fn()}
+          onNotPaid={jest.fn()}
+        />,
+      );
+    });
+    if (!renderer) throw new Error('Renderer not initialized');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Invested amount' })).toBeDefined();
+    expect(renderer.root.findAll((node) => node.children.join('') === 'Was this invested?')).toHaveLength(1);
+    expect(renderer.root.findAll((node) => node.props.label === 'Invested')).toHaveLength(1);
+    expect(renderer.root.findAll((node) => node.props.label === 'Not invested')).toHaveLength(1);
+  });
 });

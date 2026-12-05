@@ -1,8 +1,242 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Status
-- **P28-F-R8 / CR-174 (2026-11-25) — Prepare WealthWise v1.4.0 minor release candidate.**
-  Bumped `app.json`, `package.json`, and `package-lock.json` to `1.4.0` after owner approval of `docs/releases/drafts/v1.4.0.md`. Moved finalized release note to `docs/releases/published/v1.4.0.md` with 13 owner-supplied screenshots under `docs/releases/screenshots/v1.4.0/`, updated `CHANGELOG.md`, `README.md`, `docs/releases/published/v1.3.0.md` Download block, `docs/releases/device-test-checklist.md` (moved `O77`–`O85` into `## v1.4.0 device checks`), and `releaseDownloadDocs.test.ts` / `progressLedger.test.ts`. Issue `#574`. Schema remains version 24.
+- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; complete in develop.**
+  Valid notification details are retained, incomplete drafts are rejected,
+  the whole draft card opens the editable transaction form without a separate
+  Save button, discard remains available, and settings are collapsible/full
+  width. The approved preview fixture was removed. Task PR #795 merged to P35
+  at `3c78161`; phase PR #796 merged to `develop` at
+  `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`; issue #794 is closed.
+  Task and develop-synchronized Gates 1–6 exited 0 (integrated G1: 132 suites,
+  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20).   CI run 47519210848
+  passed Gates 1–4 and GitGuardian passed. O120 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent. R11 adds no
+  schema or backup change.
+- **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (complete in develop).**
+  Implemented shared choices and start-month controls across Income,
+  Investments, and Expenses; Income supports deterministic custom intervals,
+  and Only once applies only to its selected month without a scope prompt.
+  Schema v27 adds optional income interval data and preserves v26 migration and
+  backup compatibility. All six ordered local gates exit 0: G1 132 suites,
+  1,729 passed and 1 skipped (coverage 95.81/91.75/98.15/97.42%); G2–G6 exit
+  0; Expo lint has 34 warnings and no errors; Expo Doctor passes 20/20.
+  Task commit `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`;
+  evidence PR #790 merged at `e03307b`; phase PR #791 merged to `develop` at
+  `ee8c894398fea1aac1bac8afa37cdb137fd80811`. Issue #788 is closed after all
+  six local gates and GitHub checks passed. O119 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent.
+- **CR-225 (`#780`, v1.5.0 release preparation) — lifecycle work remains open.**
+  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone. PR #781
+  merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`;
+  candidate PR #799 merged at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c`;
+  evidence PR #800 merged at `2141d6aa9487775583da839494190e72bf79b3ca`.
+  Task commits are `057c249`, `f420c58`, and `ab7fa95`; CM-2 synchronized
+  `qa-and-release` after both merges.
+  The owner approved the Markdown draft and authorized publication. O118, O119, and O120 are
+  owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`); the agent performed no device checks.
+  The original dirty worktree remains preserved. Candidate gates passed (G1:
+  132 suites, 1,733 passed, 1 skipped; G3: 34 warnings; G4: 20/20; all six
+  ordered exits 0; docs: 2 suites/142 tests). Lifecycle-to-develop PR, GitHub Release draft, EAS build,
+  private artifact/link verification, and publication remain pending; no tag
+  has been created.
+- **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
+  Only one-time income with a valid `firstDueMonth` and no `day` is now
+  projected as Planned without a fabricated due date; dated and recurring
+  income schedules are unchanged. The Received action remains available and
+  uses the existing current-date fallback. Focused verification: 4 suites,
+  202 tests passed. G1 retry exit 0 (132 suites, 1,725 passed, 1 skipped)
+  after one initial timeout and isolated 6/6; G2–G6 exit 0. G3 had 33 warnings;
+  G4 passed 20/20. No schema or backup shape change. O118 is owner-reported
+  `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); the agent performed no device check. Issue #782 is closed.
+  PR #784 merged to P20 at
+  `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
+  `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
+  on PR #785.
+- **P20-AC / CR-223 (`#768`, 2026-12-04) — Opt-in Budget carry-forward (complete in develop).**
+  Adds per-item carry-forward for recurring, non-insurance expense schedules
+  only. Availability is derived as the monthly base plus prior positive
+  remainder; actual expenses reduce it, overspending never carries forward,
+  and base amounts remain unchanged. Budget and Transactions display the
+  available/carried amounts. Owner-approved schema v26 preserves v25 migration
+  and backup-import compatibility; O117 is owner-reported `Pass` from physical
+  device verification on 2026-12-05 (realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, tester `sahilsheikh-dev`).
+  Issue #768 is closed. All six ordered local gates exited 0 (G1: 132 suites,
+  1,721 passed, 1 skipped; G3: 33 warnings, no errors; G4: 20/20). Task PR
+  #769 merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged there
+  at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to
+  `develop` at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. Required CI Gates
+  1–4 (run 47357880929) and GitGuardian passed. O117's Pass was reported by the
+  owner; no physical-device check was performed by the agent.
+- **CR-224 (`#774`, 2026-12-05) — Record O117 physical-device Pass (`documentation`).**
+  Updated O117 to `Pass` with owner-confirmed metadata (realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-05), and replaced the
+  ledger test's `Not run` assertion. G1–4 passed on the integrated develop-based
+  validation tree: G1 0 (132 suites, 1,721 passed, 1 skipped; coverage
+  95.79/91.73/98.14/97.39%), G2 0, G3 0 (33 warnings), G4 0 (20/20). G5 Android
+  and G6 iOS exports exited 0 from the primary workspace. An initial stale-branch G1 attempt
+  exited 1 on schema-record mismatch and ledger-size limit; an initial temporary
+  G5 attempt exited 1 when Metro discovered a sibling task worktree. Retried
+  exports passed from the primary workspace. No device check was performed by
+  the agent. Task PR #775 merged into `documentation` at
+  `10f47fda9a4baefb761f87700e2d55f2534e5d39`. On the reconciled tree, all six
+  gates also exited 0: G1 132 suites/1,721 passed/1 skipped; G2 typecheck; G3
+  lint (33 warnings, no errors); G4 Expo Doctor 20/20; G5 Android export; G6
+  iOS export. Sync PR #776 merged into `documentation` at
+  `8e097210e404f59696b53b4b73e2e40890443edf`; promotion PR #777 merged to
+  `  develop` at `20a55e107dae64194430601699f22fac72d581f3`. Evidence PR #778
+  merged to `documentation` at `9719fc5817bf33634d0d6a45485b50e8210ea449`;
+  promotion PR #779 merged to `develop` at
+  `be8d9a8377c5889c9aa22dc43249a6e10196b76a`. GitHub Gates 1–4 runs
+  47486539623 and 47486438025 and GitGuardian passed. Issue #774 is closed.
+- **CR-222 (`#765`, 2026-12-04) — Record owner-reported physical-device Pass for `O110`, `O114`, `O115`, and `O116` (`documentation`).**
+  Marked `O110`, `O114`, `O115`, and `O116` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` using confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`). Updated `docs/PROGRESS.md`, `docs/memory/status.md`, `docs/memory/open-items.md`, and `src/lib/__tests__/progressLedger.test.ts` (replacing prior `Not run` expectations for `O110`, `O114`, `O115`, and `O116` with verified `Pass` assertions). No device checks were performed by the agent.
+- **CR-221 (`#760`, 2026-12-03) — Measured production assets and reduced unused font bundling (`cleanup`; complete in `develop`).**
+  On pre-change `develop` `d0350d7`, the comparable Android Expo export decreased
+  from 15,741,806 to 10,992,395 bytes (4,749,411 bytes / 30.17%); assets
+  decreased by 4,740,948 bytes, 14 unused TTF assets were removed, and the
+  Hermes bundle decreased by 7,581 bytes. Only four used Montserrat weights now
+  use direct package subpaths. The reported artifact over 110 MB is not
+  identified; APK and installed-app size remain unmeasured.
+  Reviewed backup-import, past-due, payment, and LockGate safeguards; no
+  distinct confirmation or validation was removed. Issue #760 is closed and
+  assigned to `sahilsheikh-dev`. Task PR #761 merged into `cleanup` at
+  `fca95e7500535bc7ff431aa73d6e02cfc73b4a83`; PR #762 merged to `develop` at
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`. CI run 47159362063 passed Gates
+  1–4 and GitGuardian. All six ordered local gates exited 0 on the reconciled
+  tree: G1 `npm test -- --coverage` (131 suites, 1,712 passed, 1 skipped;
+  95.94/92.04/98.12/97.53% statement/branch/function/line coverage); G2
+  `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (33 warnings); G4 `npx expo-doctor`
+  0 (20/20); G5 `npx expo export --platform android` 0; G6
+  `npx expo export --platform ios` 0. CM-2 synchronized `develop` to
+  `1b38a2a09385c05ee170ffdadc95e48af7f1899b`; the owner snapshot was refreshed
+  at `2026-12-03T22:48:11+05:30`. No device check was required or performed.
+- **P20-V-R1 / CR-220 (`#755`, 2026-12-03) — Configurable Budget-item recurrence intervals; done in develop.**
+  Continues completed P20-V under Rule 2. Task PR #756 merged the
+  implementation into `phase/20-budget` at
+  `676d1564105bddf810e55c021a58cc2913f65575`; promotion PR #757 merged to
+  `develop` at `a565b31c27ccccdab21c534dd15d9c02184e7bba`; close-out PR #758
+  merged to P20 and #759 to `develop` (`d0350d7`). Issue #755 is closed.
+  Adds day/week/month/year intervals while preserving existing schedules;
+  deterministic anchored month/year dates clamp month ends without drift.
+  Monthly plans total all occurrences, pending rows are per occurrence, and
+  snapshots/edit/delete scopes retain their established behavior. Schema v25
+  is owner-approved; v24 migration and backup compatibility are covered, and
+  P36-A/B Notes are replanned to v26. Focused recurrence/form/schema/backup/
+  migration tests passed. All six ordered local gates exited 0: Gate 1 passed
+  131 suites (1,710 passed, 1 skipped); Gate 3 reported 33 warnings and no
+  errors; Gate 4 passed 20/20 checks. The ledger regression passes. Develop
+  sync merge `c3513b7` and implementation commit `5675493` are recorded;
+  GitGuardian passed on task PR #756. PR #757 CI run 47140613058 passed Gates
+  1–4 and GitGuardian passed. O116 is now owner-reported `Pass` (2026-12-04,
+  CR-222, `#765`) using the confirmed device model/Android/tester. No device
+  check was performed by the agent.
+- **P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; done in develop.**
+  Issue `#750` is closed and assigned to `sahilsheikh-dev`. Commits `d0e28b2` and `d7a5dc2` harden completed debit/credit classification, keep persisted drafts live in Transactions, open the editable prefilled transaction form from Save, and require confirmation to discard. After develop reconciliation, the first Gate 1 attempt exited 1 on two stale assertions; the corrected ordered run passed G1 0 (130 suites, 1,694 passed, 1 skipped), G2 0, G3 0 (33 warnings), G4 0 (20/20), and G5–6 0. Phase sync commit `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. CI run 47119460822 passed Gates 1–4 and GitGuardian. O115 is now owner-reported `Pass` (2026-12-04, CR-222, `#765`); no physical-device check was performed by the agent.
+- **CR-217 (2026-12-03) — Leave the primary workspace on `develop` after final promotion (`#731`). Done in develop.**
+  Existing CM-2 required syncing each merge target but did not state that the primary workspace must finish on `develop` after final promotion. PRs #732–#739 completed the rule and prior evidence. PR #740 merged to `documentation` at `f07acb3db3932950b2a89df6d550cf7ed006dcb7`, and #741 promoted the history records to `develop` at `2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`. The later CR-218 promotion PR #745 merged to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`; CM-2 synchronized that target before work resumed on the separate P20 revision branch.
+- **CR-214 (2026-12-03) — Cross-phase integration and device-result reconciliation (`#717`). Done in develop.**
+  Remote snapshot `2026-12-03T14:44:35+05:30` verifies task PR #727 and merge-evidence PR #728 merged to `documentation` at `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60` and `ad9b3ad34e0ccc6d5c7da9bce0b1838d4cf5d619`. Promotion PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e`; required CI checks and GitGuardian passed. Issue #717 is closed. Current owner-reported results: O92/O94/O102/O103/O104/O105/O107/O111/O112/O113 Pass; O110 is Not run after the owner reported its linked one-time investment criterion failed. Ledger regression tests use tracked P39 summaries rather than unavailable temporary report files. Focused ledger suite: 123/123 passed. Synchronized-tree Gates 1–6 passed in order: Gate 1 exit 0 (130 suites, 1,690 passed, 1 skipped); Gate 2 exit 0; Gate 3 exit 0 (34 warnings); Gate 4 exit 0 (20/20); Android and iOS exports exit 0. No physical-device checks were performed by the agent.
+- **CR-218 (`#742`) — Device-result and remote-history reconciliation. Done in develop; issue closed.** Task PR #744 merged to `documentation` at `6596ce19ee7b76af4fc180c23f74c78ff5a81b3e`; promotion PR #745 merged to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`. O92/O94/O102/O103/O104/O105/O107/O111/O112/O113 are owner-reported Pass; O110 remains Not run pending the linked one-time-investment fix and post-fix owner retest. Focused ledger suite passed (123/123); all six ordered local gates exited 0 (Gate 1: 130 suites, 1,690 passed, 1 skipped; Gate 3: 34 warnings; Gate 4: 20/20). Required Gates 1–4 and GitGuardian passed on #745. No device checks were performed by the agent.
+- **P45-C-R1-R2 (2026-12-03) — Save first-login Goals with linked assets (`#716`). Done in develop.**
+  Linked Goals now save when the hidden Saved amount is blank, and persisted asset links survive store reload. Task PR #722 and phase promotion PR #723 merged; #723 merged at `24f74e3ed136051c11c4aee8ac24a0328fc30fee` with Gates 1–4 and GitGuardian passing. O103 is owner-reported Pass after the post-fix retest (2026-12-03).
+- **P45-C-R1 / CR-210 (2026-12-02) — First-login Budget income and Goal persistence (`#684`).**
+  Reproduced and added coverage for missing-month Budget snapshot creation and real-store Goal rehydration. Valid unlinked Goals persist across restart; existing month data is preserved. Issue #684 is closed and assigned to `sahilsheikh-dev`; PR #686 and task PR #711 are merged. Task merge commit `18dbc80403864487a7652630a7e81bb4625aeb80`; phase promotion PR #712 merged to `develop` at `455811ab94f554c41822169c78fcc9751096fc38`. Gates pass; linked-Goal behavior is tracked separately by P45-C-R1-R2.
+- **P43-H / CR-213 (2026-12-02) — GitHub assignments, milestones, branch protection, and CI gates (`#706`). Done.**
+  Verified Git identity and GitHub account as `sahilsheikh-dev`; audited 292 closed issues and 393 merged PRs for assignees, with 0 unassigned records remaining; created milestone `v1.4.0` (milestone 8) and reconciled P28-F-R8. Branch protection is verified on `develop` and `main`. Issue #706 closed after PRs #707/#708 and close-out PRs #709/#710 merged; #710 merged to develop at `810863b021ac34ff7a0968893fe5c974740d0e2d`. Gate evidence for #710: Gates 1–4 and GitGuardian passed.
+- **P44-C-R2 / CR-209 (2026-12-02) — Refine Heat Map layout and overlap colors (`#680`).** Added two full-width rows, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls. PR #693 merged to P44 and promotion PR #698 merged to develop at `b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`; required checks passed. O112 is owner-reported Pass (2026-12-03).
+- **P20-AB-R2 / CR-215 (2026-12-03) — Restore the Transactions Add (+) action (`#715`).** `AppHeader` renders all configured right actions; regression tests verify Add alongside Filter and Spending Heat Map. Phase-sync PR #718, task PR #719, and promotion PR #720 merged; #720 merged to develop at `0ccfbabd188982a375d1d2cea873889ec0b423e8`, with required checks passing. O111 is owner-reported Pass after the post-fix retest (2026-12-03).
+- **P20-AB-R1 / CR-190 (2026-12-02) — Move labeled missing-link action below Transactions search (`#683`).** Header Filter/Heat Map/Add remain; conditional text action appears below search. PR #692 and P20 promotion PR #696 merged to develop at `190d47f12fd9445d4a36ecc708853aa92ee2c53f`. O111 is owner-reported Pass after the combined placement/Add-action retest (2026-12-03).
+- **P29-W-R3-R4 / P29-O1-R3 / P29-U-R2 (2026-12-03) — Liability EMI dates, maturity scheduling, and asset gain formatting (`#685`, `#676`, `#681`).** P29 PRs #688/#689/#691 and promotion PR #697 merged to develop at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. O113 is owner-reported Pass; O108 remains Not run. O109 is absent from the current checklist; no result was inferred.
+- **P20-AA-R1 / CR-211 (2026-12-01) — Use an accessible calendar icon to return Transactions and Budget to the current month (`#679`).**
+  Replaced visible `Today` text with accessible calendar icons on Transactions and Budget while preserving Month/Year selection and previous/next controls. Task PR #687 merged to P20; PR #696 merged P20 to develop. O107 is owner-reported Pass (2026-12-03).
+- **P20-A-R4 / #677 (2026-12-01) — Fix one-time investment clearing and type-specific pending status labels.**
+  Fixed Budget overview attribution for one-time manual-holding investment entries and type-specific pending labels. The owner later reported that the linked one-time payment criterion still fails; O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`). Schema v24.
+- **P20-A-R4-R1 (`#743`) — Monthly linked manual-holding Budget attribution. Done in develop; issue closed.**
+  Reproduced that paying a monthly Budget item linked to a manual holding left the planned line unchanged and showed a separate linked holding row. Attribution now resolves manual holding-entry deposits through linked Budget items regardless of Budget frequency. The focused real-store/domain tests pass (98 tests), including persistence reload and backup import. All six ordered gates pass: Gate 1 130 suites/1,692 passed/1 skipped; Gate 2 exit 0; Gate 3 exit 0/34 warnings; Gate 4 exit 0/20 checks; Gates 5–6 exports exit 0. No schema or backup-shape change. Task commit `3ad408fa21498151b556caea64ad6990c3ce4a13`; PR #747 merged to `phase/20-budget` at `99551381499458715717004a00f3bab00ee9287d`; PR #748 merged to `develop` at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`. Gates 1–4 workflow run #47084471312 and GitGuardian passed; issue #743 is closed. O110/O114 are now owner-reported `Pass` after the post-fix retest (2026-12-04, CR-222, `#765`). No physical-device check was performed by the agent.
+- **P44-C-R1 / CR-209 (2026-11-29) — Update Spending Heat Map with `All`, equal-width metric order, Month/Year jump + `Today`, and readable day subtitle (`#673`).**
+  Updated heat-map metric, navigation and Day detail behavior; owner-reported O105 Pass (2026-12-03). Schema remains version 24.
+- **P44-D / CR-208 (2026-11-29) — Complete Spending Heat Map `DEC-DEMO` data, layout/a11y tests, and `O104` (`#480`).**
+  Verified deterministic `DEC-DEMO` multi-month heatmap data and simulated layout/accessibility checks; owner-reported O104 Pass (2026-12-03). Schema remains version 24.
+- **P44-C / CR-207 (2026-11-29) — Implement Spending Heat Map screen and stack route (`#479`).**
+  Added `app/spending-heatmap.tsx`, stack route registration (`app/_layout.tsx`, `src/lib/routeKinds.ts`), Transactions header `calendar` action (`app/(tabs)/transactions.tsx`), and `src/components/__tests__/SpendingHeatmapScreen.test.tsx` (5/5 passing, font scales 1.0/1.3/2.0). Phase `P44` is now `75% (3/4)`. Schema remains version 24.
+- **P44-B / CR-206 (2026-11-29) — Implement pure Spending Heat Map domain selector (`#478`).**
+  Added `src/domain/heatmap.ts` (`transactionMetric`, `heatmapMonthBounds`, `clampHeatmapMonth`, `buildMonthlyHeatmap`) and `src/domain/__tests__/heatmap.test.ts` (7/7 passing: unit, seeded-oracle, `trailing-12m-p95`, bounded month navigation, and 50-year/126-year stress fixtures). Phase `P44` is now `50% (2/4)`. Schema remains version 24.
+- **P44-A / CR-205 (2026-11-29) — Complete Spending Heat Map design specification (`#477`, `DEC-P44-01`).**
+  Finalized `/spending-heatmap` Transactions stack route opened from Transactions header `calendar` action, single-pass `O(N)` per-month counting (`Expense` excluding `holding-entry`, `Income` with `excludeNonEarnedInflows` toggle, `Investment` including `holding-entry`), 5 intensity buckets (`0`–`4`) with `month-max` and `trailing-12m-p95` scales, bounded month navigation, `>= 44pt` accessible plain 7-column `View` grid (`L1`–`L4` non-color badges, exact-amount accessibility labels, bucket-range legend), and zero schema v24 impact. Phase `P44` is now `25% (1/4)`. Schema remains version 24.
+- **CR-204 (2026-11-29) — Add `qa-and-release` PR CI workflow for Gates 1–4 (`#664`).**
+  Added `.github/workflows/ci.yml` running Gates 1–4 on pull requests targeting `develop` and `main` using pinned action SHAs, `contents: read`, zero secrets, `.nvmrc` Node 26, and network-only warning handling for `expo-doctor` without weakening Gates 1–3. Branch protection on `develop`/`main` remains a separate owner-authorized follow-up. Schema remains version 24.
+- **P45-C / CR-203 (2026-11-28) — Implement skippable first-login setup and complete Phase P45 (`#641`).**
+  Updated `app/onboarding.tsx` (Name-only + Backup restore shortcut to Home + Skip), `src/domain/schemas.ts`, `src/data/uiStore.ts`, `app/_layout.tsx`, `src/lib/routeKinds.ts`, and added `app/first-login-setup.tsx` for optional Budget & monthly income, Assets, Liabilities, Goals, and Insurance setup. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O103` (`Not run`). Phase `P45` is now `100% (3/3)`. Schema remains version 24.
+- **P45-B / CR-202 (2026-11-28) — Remove `settings.monthlySalary` baseline dependencies (`#640`).**
+  Removed `settings.monthlySalary` fallback from `emergencyFundBaseline` (`src/domain/ef.ts`), `incomeBaselineFor` / `liabilitiesOverview` (`src/domain/summary.ts`, falling back to budgeted monthly income via `plannedIncomeOf`), `createAppStore.ts`, `emergency-fund.tsx`, `ef-allocation-form.tsx`, `goals.tsx`, `goal-form.tsx`, and `liabilities.tsx`, while preserving v1–v24 backup-import and saved-data compatibility. Schema remains version 24.
+- **P45-A / CR-201 (2026-11-28) — Design skippable first-login setup and `settings.monthlySalary` removal (`#639`).**
+  Completed `P45-A` design specification in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md` covering skippable multi-step first-login setup (Name + Backup restore shortcut to Home, optional Budget income entry, Assets, Liabilities, Goals, Insurance), Emergency Fund & Liabilities baseline redesign without `settings.monthlySalary`, and v1–v24 backup compatibility. Schema remains version 24.
+- **P38-C / CR-200 (2026-11-28) — Test skeleton transitions and complete Phase P38 (`#452`).**
+  Added `src/components/__tests__/Skeleton.test.tsx` verifying accessibility (`progressbar`, `busy`), `AccessibilityInfo.isReduceMotionEnabled()`, loading -> success and loading -> explicit error transitions on `RemindersScreen`, and Android async skeleton vs iOS zero-flash on `TransactionDetectionScreen`. Updated `CHANGELOG.md` (`[Unreleased]`) and added physical-device check `O102` (`Not run`). Phase `P38` is now `100% (3/3)`. Schema remains version 24.
+- **P38-B / CR-199 (2026-11-28) — Implement reusable skeleton loaders for genuine async states (`#451`).**
+  Added `src/components/Skeleton.tsx` (`SkeletonBlock`, `SkeletonCard`, `SkeletonGroup`, `AppBootSkeleton`, `useReduceMotion`) with theme tokens, `progressbar`/`busy` accessibility, and reduced-motion support, and connected it to `app/_layout.tsx`, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx` while preserving explicit errors and empty states. Schema remains version 24.
+- **P38-A / CR-198 (2026-11-28) — Inventory genuine async loading states and skeleton loader spec (`#450`).**
+  Inventoried genuine async loading states (`app/_layout.tsx` hydration, `app/reminders.tsx` meta/permission load, `app/backup.tsx` crypto/file busy state, Android `app/transaction-detection.tsx` bridge load) vs synchronous Zustand reads, and documented theme, accessibility, reduced-motion, and error/empty-state rules in `/tmp/wealthwise/reports/p38-a-loading-inventory.md`. Schema remains version 24.
+- **CR-197 (2026-11-28) — Record owner-reported physical-device Pass for `O101`.**
+  Marked `O101` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92` and `O94` remain `Not run`. Issue `#652`. Documentation only; schema remains version 24.
+- **P35-C-R9 / CR-196 (2026-11-28) — Remove Monthly take-home income from Settings Profile and save inline name with top-right checkmark.**
+  Removed `Monthly take-home income` display and input from `app/settings.tsx`, made Name editable inline with a top-right `check` `IconButton` (`Save profile`) instead of separate Save/Cancel buttons, and preserved `profileSettings.monthlySalary` in `data.settings` so Emergency Fund, Liabilities EMI-to-income, and v1–v24 backup imports continue working cleanly alongside planned `P45-B` (`#640`). Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O101` (`Not run`). Issue `#638`. Schema remains version 24.
+- **CR-195 (2026-11-28) — Record owner-reported physical-device Pass for `O93`.**
+  Marked `O93` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92` and `O94` remain `Not run`. Issue `#647`. Documentation only; schema remains version 24.
+- **CR-194 (2026-11-28) — Record owner-reported physical-device Pass for `O97`, `O98`, `O99`, and `O100`.**
+  Marked `O97`, `O98`, `O99`, and `O100` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92`, `O93`, and `O94` remain `Not run`. Issue `#644`. Documentation only; schema remains version 24.
+- **CR-193 (2026-11-28) — Plan first-login setup overhaul, Budget income entry, and Settings profile simplification (`P45-A`–`P45-C`, `P35-C-R9`; Planned work only).**
+  Planned skippable multi-step first-login setup (`P45-A` `#639`, `P45-B` `#640`, `P45-C` `#641`) collecting Name (no income field alongside Name), offering Backup restore (fast-pathing to Home and skipping remaining steps), and offering initial setup for Budget (with income entry), Assets, Liabilities, Goals, and other applicable areas; plus `P35-C-R9` (`#638`) to remove `Monthly take-home income` from Settings Profile and save inline Name edits with a top-right checkmark (removing separate Save/Cancel buttons). Audited all `settings.monthlySalary` dependents (Emergency Fund baseline, Liabilities EMI-to-income ratio, onboarding/Settings forms, schemas, store, migrations) for removal/redesign while preserving v1–v24 backup-import compatibility. No application code changed.
+- **P35-C-R8 / CR-192 (2026-11-28) — Make Settings Save/Cancel buttons equal half-width and record UI action-icon/button-sizing rules.**
+  Added `flex: 1` (`profileActionButton`) to both `Cancel` and `Save` buttons in `app/settings.tsx` so each covers half of the full row width, and added standing UI rules in `AGENTS.md`, `docs/memory/rules.md`, and `docs/PROGRESS.md` (defaulting edit/add/delete operations to top-right icons unless a button is explicitly requested, equal `flex: 1` width for horizontal text-button rows, intrinsic sizing for icon buttons, and text-size-based row rearrangement). Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O100` (`Not run`). Issue `#635`. Schema remains version 24.
+- **P35-C-R7 / CR-191 (2026-11-28) — Replace Edit profile button in Settings with top-right edit icon.**
+  Replaced the `Edit profile` `Button` in `app/settings.tsx` with a top-right `edit-2` `IconButton` inside the Profile summary card to edit name and monthly income inline. Updated `SettingsScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O99` (`Not run`). Issue `#632`. Schema remains version 24.
+- **P20-AB / CR-190 (2026-11-28) — Replace Transactions missing-link three-dot menu with conditional link icon.**
+  Replaced `menuPlacement="leading"` and `menu={[{ label: 'Link missing transactions', ... }]}` on `AppHeader` in `app/(tabs)/transactions.tsx` with a conditional `link` action in `rightActions` opening `/link-missing` only while `unlinkedCount > 0` (hidden otherwise). Updated `TransactionsScreen.test.tsx`, `RouteRenderSmoke.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O98` (`Not run`). Issue `#629`. Schema remains version 24.
+- **P35-C-R6 / CR-190 (2026-11-28) — Inline Profile in Settings, remove Data & developer actions title, and move Pending review drafts to Transactions.**
+  Removed `Data & developer actions` heading in `app/settings.tsx`, removed `app/profile-form.tsx` and its menu/router entries (`app/_layout.tsx`, `src/lib/routeKinds.ts`, `src/lib/appMenu.ts`, `src/components/useAppMenu.ts`), added inline Profile display & editing above Transaction detection in `app/settings.tsx` preserving existing `data.settings`, and moved `Pending review drafts` from `app/transaction-detection.tsx` to `app/(tabs)/transactions.tsx` (preserving `Review & add`, Save/Dismiss, and confirmed `Discard`). Updated tests, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O97` (`Not run`). Issue `#626`. Schema remains version 24.
+- **CR-189 (2026-11-28) — Record owner-reported physical-device Pass for `O86`–`O91`, `O95`, and `O96`.**
+  Marked `O86`, `O87`, `O88`, `O89`, `O90`, `O91`, `O95`, and `O96` as **Pass** in `docs/releases/device-test-checklist.md` under `## Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-11-28`); `O92`, `O93`, and `O94` remain `Not run`. Issue `#623`. Documentation only; schema remains version 24.
+- **P26-A-R1 / CR-188 (2026-11-28) — Reorder bottom tabs to Home, Goals, Budget, Transactions.**
+  Updated `bottomTabs` in `src/components/ui.tsx` and `<Tabs.Screen>` order in `app/(tabs)/_layout.tsx` to **Home, Goals, Budget, Transactions** on Android and iOS while preserving tab behavior and navigation state. Updated `BottomTabBar.test.tsx`, `TabsLayout.test.tsx`, `docs/memory/rules.md`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O96` (`Not run`). Issue `#620`. Schema remains version 24.
+- **P35-C-R5 / CR-188 (2026-11-28) — Hide automatic transaction detection controls and entry points on iOS.**
+  Hidden transaction-detection controls and entry points on iOS across `app/settings.tsx`, `app/(tabs)/index.tsx` (explicitly authorized; hash updated in `rules.md`), `app/(tabs)/transactions.tsx`, and `TransactionDetectionRuntime`, and kept `/transaction-detection` on iOS as a graceful Android-only manual-entry fallback (`app/transaction-detection.tsx`), while preserving Android behavior. Updated `SettingsScreen.test.tsx`, `TransactionDetectionEntryPoints.test.tsx`, `TransactionDetectionScreen.test.tsx`, `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O95` (`Not run`). Issue `#617`. Schema remains version 24.
+- **P35-C-R4 / CR-187 (2026-11-28) — Improve Android transaction-detection reliability and parser coverage.**
+  Fixed backgrounded listener delivery in `plugins/withNotificationListener.js` (`onHostResume`/`onHostPause` in `MODULE_KT` so backgrounded apps enqueue events and post native `Review` notifications), extracted `EXTRA_BIG_TEXT` / `EXTRA_TEXT_LINES` / `EXTRA_MESSAGES` and OEM SMS packages, added `reviewLatest=1` hydration in `app/transaction-form.tsx` and active-drain routing in `ReminderRuntime.tsx`, pre-selected all `DEFAULT_DETECTION_SOURCE_APPS` on opt-in in `app/transaction-detection.tsx` with troubleshooting guidance, and broadened `src/domain/transactionDetection.ts` for combined debit/credit UPI alerts, trailing/colon/verb-prefixed amounts, and real payments mentioning discounts. Updated `PRIVACY.md`, `CHANGELOG.md` (`[Unreleased]`), tests, and added physical-device check `O94` (`Not run`). Issue `#614`. Schema remains version 24.
+- **P35-C-R3 / CR-186 (2026-11-28) — Direct draft modal review flow and compliant searchable source-app picker.**
+  Updated `ReminderRuntime.tsx`, `app/transaction-form.tsx`, `src/lib/transactionDetectionRuntime.ts`, `src/domain/transactionDetection.ts`, `src/lib/notificationListener.ts`, `plugins/withNotificationListener.js`, `app/transaction-detection.tsx`, and `PRIVACY.md`: foreground detections and background `Review` notification taps now open `/transaction-form` directly over the active screen (queuing additional drafts without stacking modals, preserving Dismiss vs Save vs confirmed Discard, and respecting `LockGate` and cold-start fallback); replaced the source-app list with a searchable picker showing installed verified payment apps (`Trusted` via scoped `<queries>`, no `QUERY_ALL_PACKAGES`) plus observed notification-listener apps (`Unverified`). Added `TransactionDraftReviewFlow.test.tsx`, updated `TransactionDetectionScreen.test.tsx` and `CHANGELOG.md` (`[Unreleased]`), and added physical-device checks `O92` and `O93` (`Not run`). Issue `#611`. Schema remains version 24.
+- **P20-AA / CR-185 (2026-11-28) — Add month and year jump selectors to Transactions and Budget.**
+  Added reusable `MonthYearPicker` modal (`src/components/MonthYearPicker.tsx`) and integrated month/year jump triggers into `app/(tabs)/transactions.tsx` (`transactions-month-selector`, unbounded historical/future navigation) and `app/(tabs)/budget.tsx` (`budget-month-selector`, respecting Budget's 24-month forward bound and empty-month setup/apply flows) while preserving previous/next-month controls, sorting, and filters. Added `MonthYearJump.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O91` (`Not run`). Issue `#608`. Schema remains version 24.
+- **P25-B-R1 / CR-184 (2026-11-28) — Confirm backup import after file selection.**
+  Updated `app/backup.tsx` (`confirmAndImportBackup`) so selecting and validating a plain backup or unlocking/validating an encrypted backup prompts `Import backup` / `Cancel` with a clear data-replacement warning before mutating app data, preserving current data and temporary-file cleanup on Cancel and updating preview button wording to `Import backup`. Added `BackupImportConfirm.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O90` (`Not run`). Issue `#605`. Schema remains version 24.
+- **P35-C-R2 / CR-183 (2026-11-28) — Add Settings screen, move Home menu options, and hide enabled auto-detection entry points.**
+  Added dedicated `Settings` screen (`app/settings.tsx`, registered in `app/_layout.tsx` and `src/lib/routeKinds.ts`), replaced Home header's three-dot menu with an accessible `Settings` gear button (`app/(tabs)/index.tsx`), moved all `useAppMenu()` items and the `Automatically detect transactions` control (with live Notification Access vs `POST_NOTIFICATIONS` status and iOS notice) into Settings, and hid Home/Transactions auto-detection entry points while `status === 'enabled'`. Added `SettingsScreen.test.tsx`, updated `TransactionDetectionEntryPoints.test.tsx` and `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O89` (`Not run`). Issue `#602`. Schema remains version 24.
+- **CR-182 (2026-11-28) — Align Expo SDK 58 package versions (`cleanup`).**
+  Aligned the 8 Expo SDK 58 packages flagged by `npx expo-doctor` and `npx expo install --check`: `expo` (`~58.1.0`), `expo-crypto` (`~58.0.9`), `expo-file-system` (`~58.0.15`), `expo-notifications` (`~58.1.10`), `expo-router` (`~58.0.33`), `expo-sharing` (`~58.0.24`), `expo-splash-screen` (`~58.0.15`), and `jest-expo` (`~58.0.16` in `devDependencies`), preserving `.npmrc` (`legacy-peer-deps=true`). Verified `CI=1 npx expo install --check` exits `0` and `npx expo-doctor --verbose` passes `20/20` (`exit=0`). Tracked in issue `#599`. Schema remains version 24.
+- **P35-C-R1 / CR-181 (2026-11-27) — Add Home & Transactions auto-detection entry points.**
+  Added shared status helper `src/lib/transactionDetectionStatus.ts` and `"Automatically detect transactions"` setup/status entry points on Home (`app/(tabs)/index.tsx` under explicit task authorization) and Transactions (`app/(tabs)/transactions.tsx`), accurately reflecting `Unavailable on iOS`, `Not set up`, `Notification access needed`, `Notification permission needed`, and `Enabled` (never misreporting revoked access) and routing to `/transaction-detection`. Added `transactionDetectionStatus.test.ts` and `TransactionDetectionEntryPoints.test.tsx`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O88` (`Not run`). Schema remains version 24.
+- **P24-A-R1 / CR-180 (2026-11-27) — Fix payment-reminder permission failure.**
+  Fixed `undefined is not a function` (`_this.ensureChannel is not a function`) when enabling payment reminders from `FirstLaunchReminderPrompt` or `app/reminders.tsx` by extracting standalone `ensureRemindersChannel()` in `src/lib/reminderNotifications.ts` so unbound `requestPermission` / `scheduleTest` callbacks create the Android `reminders` channel before requesting `POST_NOTIFICATIONS`. Clarified Android 12 vs 13+ and `POST_NOTIFICATIONS` vs Notification Access separation in `app/reminders.tsx`, added `reminderNotifications.test.ts`, updated `CHANGELOG.md` (`[Unreleased]`), and added physical-device check `O87` (`Not run`). Schema remains version 24.
+- **CR-179 (2026-11-27) — GitHub issue inventory audit, durable issue-writing rules, and issue templates.**
+  Audited all 276 non-PR GitHub issues (23 open, 253 closed), completed 205 truncated `...` titles and sparse bodies from verified ledger/PR evidence, added activity summaries to 23 open zero-comment issues, and flagged 13 `P1`–`P14` issues as `Unavailable` for historical estimate (owner input if desired). Updated `AGENTS.md`, `docs/memory/rules.md`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/feature_request.yml`, and added `.github/ISSUE_TEMPLATE/planned_task.yml` with Fibonacci story-point estimates (`1, 2, 3, 5, 8, 13`) and acceptance criteria. Schema remains version 24.
+- **P35-C / CR-178 (2026-11-25) — Opt-in Android notification-based transaction detection.**
+  Implemented Android notification-based transaction detection (`#442`) via `plugins/withNotificationListener.js` (`BIND_NOTIFICATION_LISTENER_SERVICE`, zero SMS permissions), `src/domain/transactionDetection.ts` (in-memory credit/debit parser, OTP/promo/hidden rejection, deduplication, 7-day expiry, `incomeCategoriesForTransaction`), `metaStore.ts` (`transactionDetection` state, schema remains v24), `app/transaction-detection.tsx` (prominent disclosure, source-app allowlist, iOS Android-only notice, draft review/dismiss), `app/transaction-form.tsx` (draft prefill + dynamic income/expense/Investment categorization), and `TransactionDetectionRuntime` (foreground review / generic background `Review` notification). Updated `PRIVACY.md` and `CHANGELOG.md` (`[Unreleased]`). Added physical-device check `O86` (`Not run`, requires installable native build). Phase `P35` is now complete (`3/3`). Schema remains version 24.
+- **P35-B / CR-177 (2026-11-25) — Transaction auto-detection scope validation and implementation design.**
+  Validated P35-A research and finalized P35-C design (`#441`) in `/tmp/wealthwise/reports/p35-b-implementation-design.md`. Confirmed Android-only `NotificationListenerService` (`BIND_NOTIFICATION_LISTENER_SERVICE`) via local Expo module/config plugin, zero SMS permissions, prominent disclosure + affirmative opt-in, user-selected source apps, local-only in-memory parsing with zero raw-text storage, `metaStore` draft queue + deduplication + 7-day expiry (keeping schema v24), dynamic credit/debit/Investment categorization, foreground review sheet, and generic background `Review` notification. Schema remains version 24.
+- **P35-A / CR-176 (2026-11-25) — SMS/notification transaction auto-detection research and plan.**
+  Completed permission, platform, privacy, and store-policy research for P35-A (`#440`). Recommended Android `NotificationListenerService` (`BIND_NOTIFICATION_LISTENER_SERVICE`) with 100% local-only on-device parsing, zero raw-message persistence, in-app Prominent Disclosure + affirmative consent, Android 13+ Restricted Settings guidance for sideloaded APKs, and reviewable local drafts in `metaStore` (never silently creating or altering financial records); **do not request `READ_SMS`/`RECEIVE_SMS`**. Confirmed iOS is unsupported for automatic SMS/notification capture. Full report stored outside Git at `/tmp/wealthwise/reports/p35-a-transaction-detection-research.md`. Schema remains version 24.
+- **P34-A / CR-175 (2026-11-25) — Quick-capture methods research and implementation plan.**
+  Completed Expo SDK 58 (`expo@^58.0.26`) / React Native `0.88.1` research for P34-A (`#437`). Compared app shortcuts (`expo-quick-actions`), Android Quick Settings (`TileService` with API 34+ `PendingIntent`), notification actions (`expo-notifications`), foreground shake (`expo-sensors` `Accelerometer`), double-tap back (rejected), and hardware key combinations (rejected: background `AccessibilityService` violates Google Play policy; unsupported on iOS). Recommended P34-B (App Shortcuts + Android QS Tile + opt-in Notification Action routing to `/transaction-form` behind `LockGate`) and P34-C (opt-in foreground-only shake); background gestures remain out of scope. Full report stored outside Git at `/tmp/wealthwise/reports/p34-a-quick-capture-research.md`. Schema remains version 24.
+- **P28-F-R8 / CR-174 (2026-11-25) — Prepare and publish WealthWise v1.4.0 minor release.**
+  Bumped `app.json`, `package.json`, and `package-lock.json` to `1.4.0` after owner approval of `docs/releases/drafts/v1.4.0.md`. Moved finalized note to `docs/releases/published/v1.4.0.md` with 13 owner-supplied screenshots under `docs/releases/screenshots/v1.4.0/`, updated `CHANGELOG.md`, `README.md`, `docs/releases/published/v1.3.0.md` Download block, `docs/releases/device-test-checklist.md` (`O77`–`O85` moved to `## v1.4.0 device checks`), `.npmrc` (`legacy-peer-deps=true`), and `releaseDownloadDocs.test.ts` / `progressLedger.test.ts`. Merged `release/v1.4.0` to `main` via PR `#579` (`40cc7a2`), built EAS `android-apk` (`21c0f156-39ff-4087-a4e2-df0519121650`, `versionCode` `6`, `106,032,738` bytes), renamed `v1.3.0` asset to `WealthWise-android-v1.3.0.apk`, published GitHub Release `v1.4.0` as Latest, verified all APK and 13 screenshot URLs (`HTTP 200`), and back-merged `main` into `develop`. Issue `#574`. Schema remains version 24.
 - **P40-B / CR-173 (2026-11-25) — Archive completed-phase narrative from `docs/PROGRESS.md`.**
   Moved completed-phase narrative from `docs/PROGRESS.md` (sections 4, 5, 6, 7, 10, and 11) into 6 linked archive files under `docs/memory/archive/` indexed by `docs/memory/archive/README.md`. Reduced `docs/PROGRESS.md` from `13,495` lines (`1,443,604` bytes, ~359,592 tokens) to `~2,035` lines (`~365 KB`, ~91k tokens) while keeping the active dashboard, standing rules, open items, current roadmap, recent CR/verification records, branch index, and independent entities in `docs/PROGRESS.md`. Updated `progressLedger.test.ts` to load and validate both `docs/PROGRESS.md` and `docs/memory/archive/*` without weakening any assertion. Issue `#462`. Schema remains version 24.
 - **P40-A / CR-172 (2026-11-25) — Measure documentation size, parsing-test coverage, and per-prompt read cost.**
@@ -387,7 +621,9 @@
   Gates 1–3 and 5–6 exited 0; Gate 4 exited 1 because npm could not resolve
   `expo-doctor` (`ENOTFOUND registry.npmjs.org`), with no retry. O71 is Not run
   and covers custom earned-income entry, persistence and reopening. O73/O74
-  remain Not run. P36-A/B are replanned to v25. No push or PR was performed.
+  remain Not run. P36-A/B were then replanned to v25; this was superseded by
+  owner-approved P20-V-R1, which moves Notes to v26. No push or PR was
+  performed.
   P20-S-R2 merge `6b50a1d` is on `develop`; phase `phase/20-budget` was
   synced from current `origin/develop`, and the task tree now includes that
   phase history. D1/D2 remain schema-free and implemented; focused
@@ -399,7 +635,8 @@
   the six known SDK 57 patch mismatches (owner-approved cleanup exception);
   Gates 5–6 exited 0. Dependencies and app config did not change since the
   owner run. DEC-P20W-D3-SCHEMA24 resolves schema ownership: P20-W takes v24
-  and P36-A/B are replanned to v25. D3 commit `f2541fd` adds custom income schemas/forms, identity
+  and P36-A/B were then replanned to v25; owner-approved P20-V-R1 later moves
+  Notes to v26. D3 commit `f2541fd` adds custom income schemas/forms, identity
   v23→v24 migration, archive cleanup and backup compatibility. Focused checks
   pass (8 suites / 524 tests). D3 gates: Gate 1 exit 0 (102 suites, 1,381
   passed, one skipped; coverage 95.97/92.15/98.03/97.64%); Gates 2–3 and 5–6
@@ -1036,15 +1273,13 @@
   historical records in [PROGRESS.md](../PROGRESS.md).
 - CR-108 baseline: 101 suites, 1317 tests (1316 passed, 1 skipped) on
   2026-11-11; all six CR-108 gates exited 0.
-- Test counts: 106 suites, 1449 tests (1,448 passed, 1 skipped) on
-  2026-11-22.
-- Latest validated run: 106 suites, 1449 tests
-  (1,437 passed, 1 skipped) on 2026-11-22 on the documentation task tree, which shares the D3 tree. Gate 1
-  coverage was 96.08/92.35/98.22/97.71% statements/branches/functions/lines;
-  Gates 1–3 and 5–6 exited 0. Gate 4 exited 1 because `npx` could not resolve
-  `expo-doctor` from `registry.npmjs.org` (`ENOTFOUND`). D3 uses v24; P36-A/B
-  are replanned to v25. O69–O74 remain Not run.
-  Coverage and exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
+- Test counts: 132 suites, 1722 tests (1,721 passed, 1 skipped) on
+  2026-12-05.
+- Latest validated run: 132 suites, 1722 tests
+  (1,721 passed, 1 skipped) on 2026-12-05. Gate 1 coverage was
+  95.79/91.73/98.14/97.39% statements/branches/functions/lines; all six gates
+  exited 0. Gate 3 reported 33 warnings; Gate 4 passed 20/20. Coverage and
+  exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
 - All six P29-L gates exit 0: Jest coverage, TypeScript, Expo lint with zero
   warnings, Expo Doctor 21/21, Android export and iOS export. Exact commands
   and exit codes are in [PROGRESS.md](../PROGRESS.md).

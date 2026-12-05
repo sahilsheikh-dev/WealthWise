@@ -18,6 +18,8 @@ export function PaidAmountDialog({
   dueAmount,
   dueDate,
   defaultDate,
+  actionLabel = 'Paid',
+  notActionLabel = 'Not paid',
   onPaid,
   onNotPaid,
 }: {
@@ -26,6 +28,8 @@ export function PaidAmountDialog({
   dueAmount: number;
   dueDate?: string;
   defaultDate?: string;
+  actionLabel?: 'Paid' | 'Received' | 'Invested';
+  notActionLabel?: 'Not paid' | 'Not received' | 'Not invested';
   onPaid: (amount: number, date: string) => void;
   onNotPaid: () => void;
 }) {
@@ -76,12 +80,12 @@ export function PaidAmountDialog({
       centered
       contentStyle={styles.card}>
       <View style={styles.content}>
-        <AppText weight="bold" style={typography.h1}>Was this paid?</AppText>
+        <AppText weight="bold" style={typography.h1}>Was this {actionLabel.toLowerCase()}?</AppText>
         <AppText weight="semibold" style={[typography.name, styles.item]}>{title}</AppText>
         {dueDate ? <AppText style={[typography.meta, { color: colors.text2 }]}>Due {formatDate(dueDate)}</AppText> : null}
         <MoneyField
           label="Amount"
-          accessibilityLabel="Paid amount"
+          accessibilityLabel={`${actionLabel} amount`}
           value={amount}
           onChangeText={setAmount}
           error={error}
@@ -95,8 +99,8 @@ export function PaidAmountDialog({
           error={dateError}
         />
         <View style={styles.actions}>
-          <Button label="Paid" onPress={paid} />
-          <Button label="Not paid" variant="soft" onPress={onNotPaid} />
+          <Button label={actionLabel} onPress={paid} />
+          <Button label={notActionLabel} variant="soft" onPress={onNotPaid} />
         </View>
       </View>
     </TopAnchoredSheet>

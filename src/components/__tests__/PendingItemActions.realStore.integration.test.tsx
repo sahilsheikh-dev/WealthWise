@@ -6,7 +6,7 @@ import { createAppStore } from '../../data/createAppStore';
 import { useUIStore } from '../../data/uiStore';
 import { emptyAppData } from '../../domain/actions';
 import { canonicalJson, createBackup, parseBackup } from '../../domain/backup';
-import { budgetLineActual, budgetMonthView } from '../../domain/budget';
+import { budgetLineActual, budgetMonthView, budgetOverview } from '../../domain/budget';
 import { pendingItems } from '../../domain/pending';
 import { monthBudgetFromLines } from '../../testFixtures/budget';
 import { buildDemoData } from '../../mock/demoData';
@@ -248,7 +248,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={today} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      const paidButton = renderer.root.findByProps({ children: 'Marked as paid' });
+      const paidButton = renderer.root.findByProps({ children: 'Invested' });
       await act(async () => { paidButton.props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const writesBeforePaid = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
@@ -278,6 +278,126 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
       await act(async () => { toast?.onAction?.(); });
       expect(storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length - writesBeforeUndo).toBe(1);
       expect(store.getState().data).toEqual(dataAfterCreation);
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('attributes a monthly manual-holding payment to its planned Budget row after reload', async () => {
+    const today = '2026-09-10';
+    const month = today.slice(0, 7);
+    const amount = 5_000;
+    const storage = makeStorage();
+    const store = createPersistedTestStore(storage, {
+      today: () => today,
+      newId: () => 'monthly-linked-entry',
+      isDev: false,
+    });
+    mockActiveStore = store;
+    await store.persist.rehydrate();
+
+    const budgetItem = {
+      id: 'monthly-savings',
+      sectionId: 'savings',
+      name: 'Monthly savings',
+      mode: 'amount' as const,
+      value: amount,
+      frequency: 'monthly' as const,
+      firstDueMonth: month,
+      dueDay: 10,
+      holdingId: 'manual-savings',
+    };
+    const sections = [{ id: 'savings', name: 'Savings and Investments', type: 'invest' as const }];
+    const snapshot = monthBudgetFromLines(month, [{
+      category: budgetItem.name,
+      planned: amount,
+      dueDay: budgetItem.dueDay,
+      frequency: budgetItem.frequency,
+      firstDueMonth: budgetItem.firstDueMonth,
+    }], { incomes: [], sections });
+    snapshot.items = [budgetItem];
+    const before = {
+      ...emptyAppData(today),
+      holdings: [{
+        id: 'manual-savings',
+        kind: 'manual' as const,
+        name: 'Savings reserve',
+        type: 'Savings account' as const,
+        invested: 10_000,
+        value: 10_000,
+        valueAsOf: today,
+        logs: [],
+      }],
+      budgetPlan: {
+        sections,
+        items: [budgetItem],
+        incomes: [],
+        repeatMonthly: true,
+        repeatFrom: month,
+      },
+      monthBudgets: [snapshot],
+    };
+    store.setState({ data: before });
+
+    const pending = pendingItems(before, month, today).find((row) => row.kind === 'budget');
+    if (!pending) throw new Error('The monthly linked savings row was not pending.');
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      await act(async () => {
+        renderer = TestRenderer.create(<PendingItemActions item={pending} today={today} compact />);
+      });
+      if (!renderer) throw new Error('The shared pending action did not render.');
+      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({ accessibilityLabel: 'Confirm paid' }).props.onPress();
+      });
+
+      const paid = store.getState().data;
+      const overviewItems = budgetOverview(paid, month, today).sections
+        .flatMap((section) => section.items);
+      expect(paid.holdings.find((holding) => holding.id === 'manual-savings')?.logs).toHaveLength(1);
+      expect(paid.transactions).toHaveLength(1);
+      expect(paid.budgetPlan?.items).toEqual(before.budgetPlan.items);
+      expect(overviewItems.filter((row) => row.title === budgetItem.name)).toEqual([
+        expect.objectContaining({ planned: amount, actual: amount }),
+      ]);
+      expect(overviewItems.some((row) => row.title === 'Savings reserve')).toBe(false);
+      expect(overviewItems.reduce((sum, row) => sum + row.actual, 0)).toBe(amount);
+
+      const persisted = storage.values.get('wealthwise.app.v1');
+      if (!persisted) throw new Error('Paid state was not persisted.');
+      expect(JSON.parse(persisted).state.data).toEqual(paid);
+
+      const reloadedStore = createPersistedTestStore(storage, {
+        today: () => today,
+        newId: () => 'unused-reload-id',
+        isDev: false,
+      });
+      await reloadedStore.persist.rehydrate();
+      mockActiveStore = reloadedStore;
+      const reloadedItems = budgetOverview(reloadedStore.getState().data, month, today).sections
+        .flatMap((section) => section.items);
+      expect(reloadedItems.filter((row) => row.title === budgetItem.name)).toEqual([
+        expect.objectContaining({ planned: amount, actual: amount }),
+      ]);
+      expect(reloadedItems.some((row) => row.title === 'Savings reserve')).toBe(false);
+
+      const backup = await createBackup(paid, {
+        exportedAt: '2026-09-10T10:00:00.000Z',
+        digest,
+      });
+      const imported = await parseBackup(backup, {
+        digest,
+        today,
+        newId: () => 'unused-backup-id',
+      });
+      if (!imported.ok) throw new Error(`Monthly linked Budget backup did not import: ${imported.message}`);
+      const importedItems = budgetOverview(imported.data, month, today).sections
+        .flatMap((section) => section.items);
+      expect(importedItems.filter((row) => row.title === budgetItem.name)).toEqual([
+        expect.objectContaining({ planned: amount, actual: amount }),
+      ]);
+      expect(importedItems.some((row) => row.title === 'Savings reserve')).toBe(false);
     } finally {
       if (renderer) act(() => renderer?.unmount());
     }
@@ -333,7 +453,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={paidDate} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Marked as paid' }).props.onPress(); });
+      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const writesBefore = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -433,7 +553,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={actionDate} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Marked as paid' }).props.onPress(); });
+      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const beforeWrites = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -491,7 +611,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={today} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Marked as paid' }).props.onPress(); });
+      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       await act(async () => { confirm.props.onPress(); });
       const paid = store.getState().data;
@@ -558,7 +678,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={today} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Marked as paid' }).props.onPress(); });
+      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const beforeWrites = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -620,7 +740,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
     try {
       await act(async () => { renderer = TestRenderer.create(<PaymentConfirmScreen />); });
       if (!renderer) throw new Error('Payment-confirm did not render.');
-      const paid = renderer.root.findByProps({ children: 'Paid' });
+      const paid = renderer.root.findByProps({ children: 'Invested' });
       await act(async () => { paid.props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const writesBefore = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
@@ -677,7 +797,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={demoToday} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Marked as paid' }).props.onPress(); });
+      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       await act(async () => { confirm.props.onPress(); });
       const paid = store.getState().data;
@@ -736,7 +856,7 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
       await act(async () => { renderer = TestRenderer.create(<TransactionsScreen />); });
       if (!renderer) throw new Error('Transactions did not render.');
       expect(renderer.root.findAllByType('text').some((node) => node.children.join('') === 'Emergency savings')).toBe(true);
-      await act(async () => { renderer?.root.findByProps({ children: 'Paid' }).props.onPress(); });
+      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const beforeWrites = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });

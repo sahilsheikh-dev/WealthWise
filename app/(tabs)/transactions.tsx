@@ -1,10 +1,12 @@
 import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { AmountText } from '../../src/components/AmountText';
 import { AppHeader } from '../../src/components/AppHeader';
+import { IconButton } from '../../src/components/IconButton';
+import { MonthYearPicker } from '../../src/components/MonthYearPicker';
 import { PendingItemActions } from '../../src/components/PendingItemActions';
 import { PendingItemRow } from '../../src/components/PendingItemRow';
 import { SortChip } from '../../src/components/SortChip';
@@ -17,9 +19,12 @@ import {
   ListItem,
   Screen,
   SearchField,
+  SectionTitle,
   StatPill,
   WarningBanner,
 } from '../../src/components/ui';
+import type { BackupMeta } from '../../src/data/metaStore';
+import { metaStore } from '../../src/data/store';
 import { useUIStore } from '../../src/data/uiStore';
 import { useAppData } from '../../src/data/useAppData';
 import { useSort } from '../../src/data/useSort';
@@ -29,14 +34,25 @@ import { availableBalance } from '../../src/domain/cashFlow';
 import { shiftMonth } from '../../src/domain/dates';
 import { findUnlinkedEntries } from '../../src/domain/instruments';
 import { describeSource } from '../../src/domain/links';
-import { pendingItems, pendingTransactionType } from '../../src/domain/pending';
+import { pendingItemsWithMaturities, pendingTransactionType } from '../../src/domain/pending';
 import { filterTransactions, groupByDate, monthSummary, transactionCategoryLabel } from '../../src/domain/transactions';
+import {
+  isReviewableTransactionDraft,
+  type PendingTransactionDraft,
+} from '../../src/domain/transactionDetection';
 import type { Transaction } from '../../src/domain/types';
 import { formatAmount } from '../../src/lib/amountDisplay';
 import { todayISO } from '../../src/lib/clock';
+import { confirmAsync } from '../../src/lib/confirm';
 import { formatDate, formatMonth } from '../../src/lib/format';
 import { SORT_OPTIONS } from '../../src/lib/sorting';
 import { swipeIntent } from '../../src/lib/swipe';
+import { removeTransactionDraft } from '../../src/lib/transactionDetectionDrafts';
+import { buildDraftFormRoute } from '../../src/lib/transactionDetectionRuntime';
+import {
+  loadTransactionDetectionStatus,
+  type TransactionDetectionStatusInfo,
+} from '../../src/lib/transactionDetectionStatus';
 import { typography } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
@@ -65,6 +81,50 @@ export default function TransactionsScreen() {
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const today = useMemo(() => todayISO(), []);
   const [touchingChips, setTouchingChips] = useState(false);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [detectionStatus, setDetectionStatus] = useState<TransactionDetectionStatusInfo | null>(null);
+  const [pendingDrafts, setPendingDrafts] = useState<PendingTransactionDraft[]>([]);
+  const visibleDrafts = useMemo(() => {
+    return pendingDrafts.filter(isReviewableTransactionDraft);
+  }, [pendingDrafts]);
+  useEffect(() => {
+    let active = true;
+    let receivedSubscriptionUpdate = false;
+    const refreshDetection = (updatedMeta?: BackupMeta) => {
+      if (updatedMeta) {
+        receivedSubscriptionUpdate = true;
+        setPendingDrafts(updatedMeta.transactionDetection?.pendingDrafts ?? []);
+      } else if (typeof metaStore?.getMeta === 'function') {
+        void metaStore.getMeta().then((meta) => {
+          if (active && !receivedSubscriptionUpdate) {
+            setPendingDrafts(meta?.transactionDetection?.pendingDrafts ?? []);
+          }
+        });
+      }
+      void loadTransactionDetectionStatus(metaStore).then((status) => {
+        if (active) setDetectionStatus(status);
+      });
+    };
+    const unsub = typeof metaStore?.subscribe === 'function'
+      ? metaStore.subscribe(refreshDetection)
+      : () => undefined;
+    refreshDetection();
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
+
+  const discardDraft = (draftId: string) => {
+    void confirmAsync({
+      title: 'Discard detected draft?',
+      message: 'Remove this draft without creating a transaction?',
+      confirmLabel: 'Discard',
+      destructive: true,
+    }).then((confirmed) => {
+      if (confirmed) void removeTransactionDraft(draftId);
+    });
+  };
   useEffect(() => {
     if (params.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(params.month)) setTxMonth(params.month);
   }, [params.month, setTxMonth]);
@@ -79,7 +139,10 @@ export default function TransactionsScreen() {
   }), [month, setTxMonth, touchingChips]);
   const summary = useMemo(() => monthSummary(data.transactions, month), [data.transactions, month]);
   const budgetCategories = useMemo(() => customBudgetCategories(data), [data]);
-  const monthPendingItems = useMemo(() => pendingItems(data, month, today), [data, month, today]);
+  const monthPendingItems = useMemo(
+    () => pendingItemsWithMaturities(data, month, today),
+    [data, month, today],
+  );
   const visiblePendingItems = useMemo(() => monthPendingItems.filter((item) => {
     const type = pendingTransactionType(item);
     return (filter === 'all' || type === filter)
@@ -116,7 +179,6 @@ export default function TransactionsScreen() {
       <ScrollView testID="transactions-content-scroll" style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <AppHeader
           title="Transactions"
-          menuPlacement="leading"
           rightActions={[
             {
               icon: 'filter',
@@ -124,10 +186,8 @@ export default function TransactionsScreen() {
               onPress: () => setFilterPanelOpen((open) => !open),
               expanded: filterPanelOpen,
             },
+            { icon: 'calendar', label: 'Spending heat map', onPress: () => router.push('/spending-heatmap' as Href) },
             { icon: 'plus', label: 'Add transaction', onPress: () => router.push('/transaction-form') },
-          ]}
-          menu={[
-            { label: 'Link missing transactions', icon: 'link', onPress: () => router.push('/link-missing') },
           ]}
         />
         {filterPanelOpen ? (
@@ -172,15 +232,69 @@ export default function TransactionsScreen() {
           </View>
           </Card>
         </View>
-        {unlinkedCount > 0 ? (
+        {detectionStatus && detectionStatus.status !== 'enabled' && detectionStatus.status !== 'unavailable' ? (
           <Pressable
-            testID="unlinked-entry-notice"
+            testID="transaction-detection-entry"
             accessibilityRole="button"
-            accessibilityLabel={`${unlinkedCount} entries have no transaction. Link missing transactions`}
-            onPress={() => router.push('/link-missing')}
+            accessibilityLabel={`Automatically detect transactions: ${detectionStatus.label}. ${detectionStatus.actionLabel}`}
+            onPress={() => router.push('/transaction-detection' as Href)}
             style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <AppText>{unlinkedCount} entries have no transaction. <AppText weight="semibold" style={{ color: colors.primary }}>Link</AppText></AppText>
+            <AppText>
+              Automatically detect transactions ({detectionStatus.label}).{' '}
+              {detectionStatus.pendingDraftCount > 0
+                ? `${detectionStatus.pendingDraftCount} draft${detectionStatus.pendingDraftCount === 1 ? '' : 's'} ready. `
+                : ''}
+              <AppText weight="semibold" style={{ color: colors.primary }}>
+                {detectionStatus.actionLabel}
+              </AppText>
+            </AppText>
           </Pressable>
+        ) : null}
+        {Platform?.OS === 'android' && visibleDrafts.length > 0 ? (
+          <View testID="transactions-pending-drafts" style={styles.draftsSection}>
+            <SectionTitle>Pending review drafts ({visibleDrafts.length})</SectionTitle>
+            {visibleDrafts.map((draft) => (
+                <View key={draft.id} style={styles.draftCardShell}>
+                  <Pressable
+                    testID={`transaction-review-draft-${draft.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Review detected transaction: ${draft.suggestedNote}`}
+                    accessibilityHint="Opens the editable transaction form"
+                    onPress={() => router.push(buildDraftFormRoute(draft) as Href)}
+                    style={({ pressed }) => pressed && styles.draftPressed}>
+                    <Card style={styles.draftCard}>
+                      <View style={styles.draftInfo}>
+                        <AppText style={[typography.name, styles.draftTitle, { color: colors.text1 }]}>
+                          {draft.suggestedNote}
+                        </AppText>
+                        <AppText style={[typography.meta, styles.draftDetails, { color: colors.text3 }]}>
+                          {draft.type === 'income' ? 'Credit' : 'Debit'} · {formatDate(draft.date)} · {draft.sourcePackage}
+                        </AppText>
+                      </View>
+                      <View style={styles.draftFooter}>
+                        <AppText style={[typography.meta, { color: colors.primary }]}>
+                          Tap to review and edit
+                        </AppText>
+                        <AmountText
+                          value={draft.amount}
+                          tier="exact"
+                          tone={draft.type === 'income' ? 'ok' : 'err'}
+                          style={typography.amount}
+                        />
+                      </View>
+                    </Card>
+                  </Pressable>
+                  <View style={styles.draftDiscardButton}>
+                    <IconButton
+                      icon="trash-2"
+                      label="Discard detected draft"
+                      variant="destructive"
+                      onPress={() => discardDraft(draft.id)}
+                    />
+                  </View>
+                </View>
+            ))}
+          </View>
         ) : null}
         <View testID="transactions-month-row" style={styles.monthRow}>
           <Pressable
@@ -191,16 +305,22 @@ export default function TransactionsScreen() {
             <Feather name="chevron-left" size={18} color={colors.text2} />
           </Pressable>
           <Pressable
+            testID="transactions-month-selector"
             accessible
             accessibilityRole="adjustable"
             accessibilityLabel={`Selected month: ${formatMonth(month)}`}
+            accessibilityHint="Tap to jump to a month and year"
             accessibilityActions={[{ name: 'decrement', label: 'Previous month' }, { name: 'increment', label: 'Next month' }]}
+            onPress={() => setMonthPickerOpen(true)}
             onAccessibilityAction={({ nativeEvent }) => {
               if (nativeEvent.actionName === 'decrement') setTxMonth(shiftMonth(month, -1));
               if (nativeEvent.actionName === 'increment') setTxMonth(shiftMonth(month, 1));
             }}
             style={styles.monthAdjustable}>
-            <AppText weight="semibold" style={styles.monthLabel}>{formatMonth(month)}</AppText>
+            <View style={styles.monthPickerTrigger}>
+              <AppText weight="semibold" style={styles.monthLabel}>{formatMonth(month)}</AppText>
+              <Feather name="chevron-down" size={16} color={colors.text3} />
+            </View>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -219,7 +339,7 @@ export default function TransactionsScreen() {
                 router.setParams({ month: currentMonth });
               }}
               style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText weight="semibold">Today</AppText>
+              <Feather name="calendar" size={18} color={colors.text2} />
             </Pressable>
           ) : null}
         </View>
@@ -256,12 +376,24 @@ export default function TransactionsScreen() {
           </WarningBanner>
         ) : null}
 
-        <SearchField
-          accessibilityLabel="Search transactions"
-          placeholder="Search note or category"
-          value={query}
-          onChangeText={setQuery}
-        />
+        <View testID="transactions-search-section">
+          <SearchField
+            accessibilityLabel="Search transactions"
+            placeholder="Search note or category"
+            value={query}
+            onChangeText={setQuery}
+          />
+          {unlinkedCount > 0 ? (
+            <Pressable
+              testID="unlinked-entry-notice"
+              accessibilityRole="button"
+              accessibilityLabel="Link missing transactions"
+              onPress={() => router.push('/link-missing')}
+              style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText weight="semibold" style={{ color: colors.primary }}>Link missing transactions</AppText>
+            </Pressable>
+          ) : null}
+        </View>
 
         {visiblePendingItems.length > 0 ? (
           <View testID="pending-items-section" style={styles.pendingSection}>
@@ -286,7 +418,6 @@ export default function TransactionsScreen() {
                         item={item}
                         today={today}
                         compact
-                        actionLabel={pendingTransactionType(item) === 'income' ? 'Received' : 'Paid'}
                       />
                     )}
                   />
@@ -332,6 +463,15 @@ export default function TransactionsScreen() {
         </View>
       </ScrollView>
       </View>
+      <MonthYearPicker
+        visible={monthPickerOpen}
+        month={month}
+        onSelect={(nextMonth) => {
+          setTxMonth(nextMonth);
+          router.setParams({ month: nextMonth });
+        }}
+        onClose={() => setMonthPickerOpen(false)}
+      />
     </Screen>
   );
 }
@@ -342,9 +482,10 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 100 },
   monthRow: { minHeight: 48, marginHorizontal: 20, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
-  todayButton: { minWidth: 44, height: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   monthLabel: { fontSize: 14 },
   monthAdjustable: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  monthPickerTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metrics: { marginHorizontal: 20, marginTop: 8, flexDirection: 'row', gap: 7 },
   filterRow: { minHeight: 44, marginHorizontal: 20, marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   filterScroller: { flex: 1, minWidth: 0 },
@@ -358,6 +499,15 @@ const styles = StyleSheet.create({
   pendingList: { paddingTop: 4, gap: 4 },
   dateGroup: { marginTop: 14, marginBottom: 3, fontSize: 11 },
   cashCard: { marginHorizontal: 20, marginTop: 0, minHeight: 56, padding: 12, justifyContent: 'center', gap: 8 },
+  draftsSection: { marginHorizontal: 20, marginTop: 8, gap: 8 },
+  draftCardShell: { position: 'relative' },
+  draftCard: { marginHorizontal: 0, marginTop: 0, paddingRight: 70, gap: 10 },
+  draftInfo: { flex: 1, gap: 2 },
+  draftTitle: { paddingRight: 4 },
+  draftDetails: { paddingRight: 4 },
+  draftFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  draftDiscardButton: { position: 'absolute', top: 14, right: 12, zIndex: 1 },
+  draftPressed: { opacity: 0.8 },
   unlinkedNotice: { minHeight: 44, marginHorizontal: 20, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   balanceSummary: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   balanceTitle: { flex: 1, minWidth: 0 },

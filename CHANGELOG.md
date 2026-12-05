@@ -5,6 +5,51 @@ Update this file for every release: add the new version heading and confirmed re
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
+### New Features
+- Added opt-in per-item carry-forward for recurring monthly Budget expenses: each month derives available funds from the unchanged base plus prior positive unused balance, and shows carried amounts in Budget and Transactions (`P20-AC`, schema v26).
+- Added configurable Budget-item recurrence intervals in days, weeks, months, or years, with deterministic anchored schedules, per-occurrence pending rows, month-end clamping, and accessible interval controls (`P20-V-R1`).
+- Aligned recurrence and start-month choices across Income, Investments, and Expenses; Income now supports deterministic custom intervals, and **Only once** applies only to its selected month without a scope prompt (`P20-V-R2`, schema v27).
+- Added the Spending Heat Map (`app/spending-heatmap.tsx`) with two full-width rows of equal-width **All/Income** and **Investments/Expenses** controls, distinct overlapping activity colors without double-counting linked holding entries, month/year selection and an accessible calendar icon to return to the current month. Removed month summaries, peak controls, and the intensity legend while retaining accessible day detail (`P44-C-R2`).
+- Added a skippable multi-step first-login setup flow (`app/onboarding.tsx`, `app/first-login-setup.tsx`): collects Name only (no income alongside Name), offers Backup restore directly during onboarding (routing straight to Home and skipping remaining setup), and offers optional initial setup for Budget (with monthly income entry), Assets, Liabilities, Goals, and Insurance (`P45-C`). Removed remaining `settings.monthlySalary` dependencies from Emergency Fund and Liabilities calculations (Liabilities now falls back from earned-income transactions to budgeted monthly income) while preserving v1–v24 backup-import compatibility (`P45-B`).
+- Added reusable theme- and reduced-motion-aware `Skeleton` loaders (`src/components/Skeleton.tsx`) for genuine asynchronous loading states (`app/_layout.tsx` hydration, `app/reminders.tsx`, `app/backup.tsx`, and Android `app/transaction-detection.tsx`), preserving explicit error/empty states and zero flashes on synchronous store reads (`P38`).
+- Reordered bottom navigation tabs to **Home, Goals, Budget, Transactions** on Android and iOS (`src/components/ui.tsx`, `app/(tabs)/_layout.tsx`) while preserving tab behavior and navigation state.
+- Opt-in Android notification-based transaction detection (`Transaction detection` screen): includes in-app prominent disclosure, user-selected source apps, local-only in-memory parsing without raw-text storage or SMS permissions, duplicate/7-day draft expiry, dynamic credit/debit/Investment categorization, foreground review, and privacy-safe background `Review` notifications (Android only; iOS uses manual entry).
+- Added "Automatically detect transactions" setup and live status entry points on Home and Transactions, showing accurate setup/permission states (`Not set up`, `Notification access needed`, `Notification permission needed`, `Enabled`, or `Unavailable on iOS`) and routing directly to `Transaction detection`.
+- Added a dedicated `Settings` screen (`app/settings.tsx`) reached from a gear button in the Home header (replacing the three-dot menu), moved all global menu options and the transaction auto-detection control there, and hid non-Settings auto-detection entry points while detection is enabled.
+- Added an `Import backup` / `Cancel` confirmation prompt immediately after selecting and validating/decrypting a backup file in `Backup and restore` (`app/backup.tsx`), warning that importing replaces current app data and updating preview action wording to `Import backup`.
+- Added month and year selection to Transactions and Budget, preserving previous/next navigation, sorting, filters, empty states, and Budget's 24-month forward bound; replaced visible `Today` text with accessible calendar icons that return these screens and Spending Heat Map to the current month (`P20-AA-R1`, `P44-C-R2`).
+- Revised transaction-detection review flow to open `/transaction-form` directly as a modal over the current screen on foreground detection or background notification tap, preserving Save/Dismiss/confirmed Discard semantics, and replaced the source-app list with a Play-policy-compliant searchable picker using scoped `<queries>` for verified payment apps and observed listener apps (without `QUERY_ALL_PACKAGES`).
+
+### Improvements
+- Reduced the Android Expo export from 15,741,806 to 10,992,395 bytes (30.17%) by loading only the four used Montserrat weights through individual package subpaths. Asset bytes fell from 10,180,747 to 5,439,799, while the Hermes bundle changed from 5,556,752 to 5,549,171 bytes. This is an Expo-export measurement, not an APK or installed-size claim.
+
+### Fixes
+- Improved Android transaction-notification parsing to retain valid amounts and
+  available merchant, note, and date details; incomplete alerts are ignored.
+  Transaction drafts open the editable form from the whole card without a
+  separate Save button, and incorrect drafts can be removed with the discard
+  icon (`P35-C-R11`).
+- Hardened Android transaction-notification drafts to require clear evidence of a completed debit or credit with a positive amount, and improved live draft review in Transactions with editable Save and confirmed discard actions (`P35-C-R10`).
+- Fixed first-login setup Budget income for months without a budget: creates the missing monthly budget snapshot without replacing existing month data, and keeps valid first-login Goals persistently saved after the form has been submitted (`P45-C-R1`, `#684`).
+- Revised Transactions missing-link placement: kept header Filter, Heat Map, and Add actions, and moved the conditional labeled `Link missing transactions` action below search (`P20-AB-R1`, `#683`).
+- Restored the Transactions header Add (+) action alongside Filter and Spending Heat Map by rendering all configured header actions (`P20-AB-R2`, `#715`).
+- Fixed first-login Goal validation when linking an asset: a blank hidden Saved amount now defaults to zero, and linked asset references survive persisted-store reload (`P45-C-R1-R2`, `#716`).
+- Revised Spending Heat Map: two equal-width rows, All overlap colors, investment-only holding entries, icon-only current-month navigation, and removed summary/peak/legend controls (`P44-C-R2`, `#680`).
+- Separated recurring Liability loan-taking and EMI start dates while preserving legacy schedule behavior and backup compatibility (`P29-W-R3`, `#685`).
+- Fixed one-time investment clearing to attribute the linked holding entry to its intended Budget line without adding a duplicate overview row, and made pending actions type-specific across Expenses, Income, and Investments (`P20-A-R4`).
+- Fixed monthly Budget attribution for linked manual-holding deposits so payment updates the intended planned line instead of adding a duplicate holding row; persistence and schema v24 backup import remain compatible (`P20-A-R4-R1`, `#743`).
+- Fixed Transactions to show undated one-time Budget income in its first due month as a Planned, actionable item without inventing a due date; dated and recurring income behavior remains unchanged (`P20-A-R5`, `#782`).
+- Removed `Monthly take-home income` from the Settings Profile card (`app/settings.tsx`), made the user name editable inline with a top-right checkmark icon to save, and removed separate `Save` and `Cancel` buttons while preserving existing saved `settings.monthlySalary` data (`P35-C-R9`).
+- Made the `Save` and `Cancel` buttons in Settings inline Profile editing (`app/settings.tsx`) equal half-width (`flex: 1` each) covering the full row (`P35-C-R8`).
+- Replaced the `Edit profile` button in Settings (`app/settings.tsx`) with a top-right `edit-2` icon inside the Profile card (`P35-C-R7`).
+- Replaced the Transactions header three-dot menu for missing linked transactions with a conditional header `link` icon opening `/link-missing` only while at least one missing-link transaction is available (`P20-AB`).
+- Updated Settings (`app/settings.tsx`) and Transactions (`app/(tabs)/transactions.tsx`): removed the `Data & developer actions` section title, removed the separate Profile modal route (`app/profile-form.tsx`) while displaying and inline-editing user name and monthly income above Transaction detection in Settings without discarding data, and moved `Pending review drafts` from `Transaction detection` to `Transactions` (`P35-C-R6`).
+- Hidden automatic transaction detection controls and entry points on iOS across Settings (`app/settings.tsx`), Home (`app/(tabs)/index.tsx`), Transactions (`app/(tabs)/transactions.tsx`), and `TransactionDetectionRuntime`, while keeping Android behavior intact and showing a graceful Android-only manual-entry fallback on `/transaction-detection`.
+- Improved Android transaction-detection reliability (`P35-C-R4`): fixed backgrounded listener delivery (`onHostResume`/`onHostPause`), extracted `EXTRA_BIG_TEXT` / `EXTRA_TEXT_LINES` / `EXTRA_MESSAGES`, added `reviewLatest=1` draft hydration for native Review notifications and active-drain routing, pre-selected all verified payment and messaging source apps (including OEM SMS packages) on opt-in, and broadened local parsing for combined debit/credit UPI alerts, trailing/colon/verb-prefixed amounts, and real payments mentioning discounts.
+- Fixed `undefined is not a function` when allowing payment reminders from the first-launch prompt or Reminders screen by removing unbound `this.ensureChannel()` calls in `reminderNotificationAdapter`, ensuring Android creates the `reminders` channel before requesting `POST_NOTIFICATIONS`.
+
 ## [1.4.0] - 2026-11-25
 
 ### New Features

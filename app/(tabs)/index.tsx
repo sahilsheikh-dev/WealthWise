@@ -27,7 +27,13 @@ import { budgetMonthView, createDefaultBudgetPlan } from '../../src/domain/budge
 import { addDays } from '../../src/domain/dates';
 import { duesThroughPreview, type DueTarget } from '../../src/domain/dues';
 import { goalProjection } from '../../src/domain/goalLinks';
-import { pendingItems, type PendingItem } from '../../src/domain/pending';
+import {
+  pendingActionLabel,
+  pendingItems,
+  pendingNotActionLabel,
+  pendingTransactionType,
+  type PendingItem,
+} from '../../src/domain/pending';
 import { policySummary } from '../../src/domain/policySummary';
 import { homeSummary } from '../../src/domain/summary';
 import { expenseCategoryBreakdown, transactionCategoryLabel } from '../../src/domain/transactions';
@@ -36,6 +42,10 @@ import { currentHour, todayISO } from '../../src/lib/clock';
 import { formatDate } from '../../src/lib/format';
 import { greetingFor } from '../../src/lib/greeting';
 import { shouldShowStorageWarning, storageLevel, storageSummary } from '../../src/lib/storageGuard';
+import {
+  loadTransactionDetectionStatus,
+  type TransactionDetectionStatusInfo,
+} from '../../src/lib/transactionDetectionStatus';
 import { typography } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
@@ -69,12 +79,33 @@ export default function HomeScreen() {
   }
   const spendingExpanded = spendingState.expanded;
   const [backupMeta, setBackupMeta] = useState<BackupMeta>({});
+  const [detectionStatus, setDetectionStatus] = useState<TransactionDetectionStatusInfo | null>(null);
   const [homePayment, setHomePayment] = useState<PendingItem | null>(null);
+  const homeActionLabel = homePayment
+    ? pendingActionLabel(pendingTransactionType(homePayment))
+    : 'Paid';
+  const homeNotActionLabel = homePayment
+    ? pendingNotActionLabel(pendingTransactionType(homePayment))
+    : 'Not paid';
   const persistedBytes = useUIStore((state) => state.persistedBytes);
   const setActionToast = useUIStore((state) => state.setActionToast);
   useEffect(() => {
     void metaStore.getMeta().then(setBackupMeta);
   }, []);
+  useEffect(() => {
+    let active = true;
+    const refreshDetection = () => {
+      void loadTransactionDetectionStatus(metaStore).then((status) => {
+        if (active) setDetectionStatus(status);
+      });
+    };
+    refreshDetection();
+    const unsub = typeof metaStore?.subscribe === 'function' ? metaStore.subscribe(refreshDetection) : () => undefined;
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [isFocused]);
   const recordCount = data.transactions.length
     + data.goals.filter((goal) => !goal.auto).length
     + data.holdings.length + data.liabilities.length;
@@ -122,6 +153,7 @@ export default function HomeScreen() {
     if (!item || !item.dueDate) return;
     const source = item.source;
     if (source.kind !== 'plan' && source.kind !== 'liability' && source.kind !== 'policy') return;
+    const actionLabel = pendingActionLabel(pendingTransactionType(item));
     const target: DueTarget = { kind: source.kind, id: source.parentId };
     if (!item.actionable) {
       const entryIds = actions.clearDuesThrough(target, item.dueDate, actualAmount);
@@ -129,7 +161,7 @@ export default function HomeScreen() {
         Alert.alert('Unable to clear due', useAppStore.getState().lastError ?? 'The due could not be cleared.');
         return;
       }
-      setActionToast({ message: `${formatAmount(actualAmount, 'exact', 1)} marked as paid`, actionLabel: 'Undo', onAction: () => {
+      setActionToast({ message: `${actionLabel} ${formatAmount(actualAmount, 'exact', 1)}`, actionLabel: 'Undo', onAction: () => {
         actions.undoClearDuesThrough(target, entryIds);
       } });
     } else {
@@ -138,7 +170,7 @@ export default function HomeScreen() {
         Alert.alert('Unable to clear due', useAppStore.getState().lastError ?? 'The due could not be cleared.');
         return;
       }
-      setActionToast({ message: `${formatAmount(actualAmount, 'exact', 1)} marked as paid`, actionLabel: 'Undo', onAction: () => {
+      setActionToast({ message: `${actionLabel} ${formatAmount(actualAmount, 'exact', 1)}`, actionLabel: 'Undo', onAction: () => {
         actions.undoClearDue(target, entryId);
       } });
     }
@@ -146,7 +178,13 @@ export default function HomeScreen() {
   };
   return (
     <Screen>
-      <AppHeader title={`${greetingFor(currentHour())}, ${data.settings.name || 'Welcome'}`} />
+      <AppHeader
+        title={`${greetingFor(currentHour())}, ${data.settings.name || 'Welcome'}`}
+        showDefaultMenu={false}
+        rightActions={[
+          { icon: 'settings', label: 'Settings', onPress: () => router.push('/settings' as Href) },
+        ]}
+      />
       <Card>
         <AppText style={[typography.label, { color: colors.text3 }]}>Net Worth</AppText>
         <AmountText value={summary.netWorth} tier="hero" tone={summary.netWorth < 0 ? 'err' : 'primary'} weight="bold" style={[typography.big, styles.netWorth]} />
@@ -298,6 +336,31 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
+      {detectionStatus && detectionStatus.status !== 'enabled' && detectionStatus.status !== 'unavailable' ? (
+        <Card>
+          <Pressable
+            testID="home-transaction-detection-entry"
+            accessibilityRole="button"
+            accessibilityLabel={`Automatically detect transactions: ${detectionStatus.label}. ${detectionStatus.actionLabel}`}
+            onPress={() => router.push('/transaction-detection' as Href)}
+            style={styles.detectionEntry}
+          >
+            <View style={styles.detectionHeader}>
+              <AppText weight="semibold" style={{ flex: 1 }}>Automatically detect transactions</AppText>
+              <AppText style={[typography.meta, { color: colors.primary }]} weight="semibold">
+                {detectionStatus.label}
+              </AppText>
+            </View>
+            <AppText style={[typography.meta, { color: colors.text3 }]}>
+              {detectionStatus.description}
+            </AppText>
+            <AppText weight="semibold" style={[typography.meta, { color: colors.primary }]}>
+              {detectionStatus.actionLabel}
+            </AppText>
+          </Pressable>
+        </Card>
+      ) : null}
+
       {dueItems.length > 0 ? (
         <>
           <AppText weight="bold" style={{ color: colors.text3, marginHorizontal: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>Upcoming and due</AppText>
@@ -320,8 +383,8 @@ export default function HomeScreen() {
                   testID={`home-due-actions-${item.id}`}
                   style={[styles.dueActions, fontScale >= 1.3 && styles.dueActionsStacked]}>
                   <Button
-                    label={'Paid'}
-                    accessibilityHint="Confirms whether this scheduled item was paid."
+                    label={pendingActionLabel(pendingTransactionType(item))}
+                    accessibilityHint={`Confirms whether this scheduled item was ${pendingActionLabel(pendingTransactionType(item)).toLowerCase()}.`}
                     style={styles.markPaidButton}
                     onPress={() => { void handleDuePress(item); }}
                   />
@@ -439,6 +502,8 @@ export default function HomeScreen() {
         title={homePayment?.title ?? ''}
         dueAmount={homePayment?.amount ?? 0}
         dueDate={homePayment?.dueDate}
+        actionLabel={homeActionLabel}
+        notActionLabel={homeNotActionLabel}
         onPaid={saveHomePayment}
         onNotPaid={() => setHomePayment(null)}
       />
@@ -461,6 +526,8 @@ const styles = StyleSheet.create({
   categoryRow: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   backupCard: { gap: 10 },
   backupActions: { flexDirection: 'row', gap: 8 },
+  detectionEntry: { minHeight: 44, gap: 6 },
+  detectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   storageActions: { gap: 8, marginTop: 8 },
   quickActions: { marginHorizontal: 20, marginTop: 14, flexDirection: 'row', gap: 8 },
   upcomingCard: { gap: 7 },
