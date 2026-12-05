@@ -2,7 +2,7 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (in progress).**
+- **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (complete in develop).**
   Implemented shared choices and start-month controls across Income,
   Investments, and Expenses; Income supports deterministic custom intervals,
   and Only once applies only to its selected month without a scope prompt.
@@ -10,10 +10,11 @@
   backup compatibility. All six ordered local gates exit 0: G1 132 suites,
   1,729 passed and 1 skipped (coverage 95.81/91.75/98.15/97.42%); G2–G6 exit
   0; Expo lint has 34 warnings and no errors; Expo Doctor passes 20/20.
-  Issue #788 is assigned to `sahilsheikh-dev`. Task commit `28d83ef` and PR #789
-  are merged into `phase/20-budget` at `4d014d4`; promotion to `develop` is
-  pending. O119 is `Not run`; the owner confirmed the device metadata, but no
-  physical verification is claimed.
+  Task commit `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`;
+  evidence PR #790 merged at `e03307b`; phase PR #791 merged to `develop` at
+  `ee8c894398fea1aac1bac8afa37cdb137fd80811`. Issue #788 is closed after all
+  six local gates and GitHub checks passed. O119 is `Not run`; the owner
+  confirmed the device metadata, but no physical verification is claimed.
 - **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
   GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone and
   PR #781 merged to `qa-and-release` at
