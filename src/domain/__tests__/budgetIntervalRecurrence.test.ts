@@ -218,7 +218,7 @@ describe('P20-V-R1 configurable Budget item recurrence', () => {
       .toBe(false);
   });
 
-  it('validates, exports, imports, and persists the custom schedule in schema v25', async () => {
+  it('validates, exports, imports, and persists the custom schedule in schema v26', async () => {
     const { plan } = customItem('2026-01', 31, 'months', 2);
     const data = applyBudgetPlanToMonth(
       { ...emptyAppData(today), budgetPlan: plan },
@@ -226,12 +226,12 @@ describe('P20-V-R1 configurable Budget item recurrence', () => {
       { newId: () => 'unused', today },
     );
     expect(appDataSchema.safeParse(data).success).toBe(true);
-    expect(SCHEMA_VERSION).toBe(25);
+    expect(SCHEMA_VERSION).toBe(26);
     const backup = await createBackup(data, {
       exportedAt: '2026-01-01T00:00:00.000Z',
       digest: async (value) => `test-${value.length}`,
     });
-    expect(JSON.parse(backup)).toMatchObject({ schemaVersion: 25 });
+    expect(JSON.parse(backup)).toMatchObject({ schemaVersion: 26 });
     const imported = await parseBackup(backup, {
       today,
       newId: () => 'unused',

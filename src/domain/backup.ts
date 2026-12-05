@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ensureEfGoal } from './goals';
 import { validateIntegrity } from './links';
 import { budgetGroupFor } from './budgetGroups';
+import { isInsuranceBudgetCategory } from './policyCategories';
 import { migratePersisted } from '../data/migrate';
 import { EF_BUCKETS, EF_BUCKET_META } from './efAllocation';
 import {
@@ -241,6 +242,7 @@ const budgetItemSchema = z.strictObject({
   frequency: budgetItemFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
   customInterval: budgetRecurrenceIntervalSchema.optional(),
+  carryForward: z.boolean().optional(),
   snapshotPlanned: z.number().finite().min(0).max(1_000_000_000).optional(),
   holdingId: z.string().min(1).optional(),
 }).superRefine((item, context) => {
@@ -252,6 +254,13 @@ const budgetItemSchema = z.strictObject({
   }
   if (item.mode === 'percent' && (item.frequency ?? 'monthly') !== 'monthly') {
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
+  }
+  if (item.carryForward && item.frequency === 'once') {
+    context.addIssue({
+      code: 'custom',
+      path: ['carryForward'],
+      message: 'Carry-forward is only available for recurring expense items.',
+    });
   }
   if (item.frequency === 'custom') {
     if (item.dueDay === undefined) {
@@ -281,6 +290,17 @@ const budgetPlanSchema = z.strictObject({
     if (names.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (itemIds.has(item.id)) context.addIssue({ code: 'custom', path: ['items', index, 'id'], message: 'Budget item IDs must be unique' });
     if (section?.system && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
     if (item.snapshotPlanned !== undefined) {
       context.addIssue({ code: 'custom', path: ['items', index, 'snapshotPlanned'], message: 'Plan items cannot contain a frozen month total.' });
     }
@@ -309,6 +329,18 @@ const monthBudgetSchema = z.strictObject({
     if (!sections.has(item.sectionId)) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'Choose an existing section' });
     if (names.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (section?.system && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || item.frequency === 'once'
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });
