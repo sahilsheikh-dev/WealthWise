@@ -2,6 +2,11 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `ee8c894` | P20-V-R2 / CR-227 | develop | No | Merge pull request #791 from sahilsheikh-dev/phase/20-budget |
+| `e03307b` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | Merge pull request #790 from sahilsheikh-dev/task/P20-V-R2-phase-evidence |
+| `c9deab2` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | docs(P20-V-R2): record task integration evidence |
+| `4d014d4` | P20-V-R2 / CR-227 | P20 | No | Merge pull request #789 from sahilsheikh-dev/task/P20-V-R2-budget-form-options |
+| `28d83ef` | P20-V-R2 / CR-227 | P20 | No | feat(budget): align recurrence and start-month options |
 | `09b6b85` | P20-A-R5 / CR-226 | develop | No | Merge pull request #785 from sahilsheikh-dev/phase/20-budget |
 | `25837c7` | P20-A-R5 / CR-226 | P20 | No | Merge pull request #784 from sahilsheikh-dev/task/P20-A-R5-undated-one-time-income |
 | `e4b01ea` | P20-A-R5 / CR-226 | P20 | Yes (documentation) | Merge pull request #783 from sahilsheikh-dev/develop |
