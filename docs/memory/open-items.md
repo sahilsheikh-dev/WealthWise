@@ -17,9 +17,10 @@
   All six task-branch gates passed: `npm test -- --coverage` (130 suites,
   1,697 passed, 1 skipped), `npx tsc --noEmit`, `npx expo lint` (33 warnings,
   no errors), `npx expo-doctor` (20/20), Android export, and iOS export.
-  Schema v24 and backup shape are unchanged. No commit, push, PR, or merge has
-  been made; issue #794 remains open and assigned to `sahilsheikh-dev` with
-  milestone `v1.5.0`.
+  Schema v24 and backup shape are unchanged. Commit `aa4e41b` is pushed; task
+  PR #795 is open to P35 and GitGuardian passes. Issue #794 remains open and
+  assigned to `sahilsheikh-dev` with milestone `v1.5.0`; phase and develop
+  promotions remain pending.
 - O120 is `Not run`; confirmed metadata is realme Narzo 60 Pro 5g, Android 15
   Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
   unassigned until the physical check is performed.
