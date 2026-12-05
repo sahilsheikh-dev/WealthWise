@@ -251,7 +251,7 @@ describe('Budget carry-forward', () => {
       })),
     }, 25) as typeof base;
 
-    expect(SCHEMA_VERSION).toBe(26);
+    expect(SCHEMA_VERSION).toBe(27);
     expect(legacy.budgetPlan?.items[0]?.carryForward).toBe(false);
     expect(legacy.monthBudgets?.[0]?.items[0]?.carryForward).toBe(false);
 
@@ -259,7 +259,7 @@ describe('Budget carry-forward', () => {
       exportedAt: '2026-01-01T00:00:00.000Z',
       digest: async (value) => `test-${value.length}`,
     });
-    expect(JSON.parse(backup)).toMatchObject({ schemaVersion: 26 });
+    expect(JSON.parse(backup)).toMatchObject({ schemaVersion: 27 });
     const imported = await parseBackup(backup, {
       today,
       newId: () => 'unused',

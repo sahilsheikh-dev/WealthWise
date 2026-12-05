@@ -2,6 +2,28 @@
 
 # Open items
 
+## P20-V-R2 / CR-227 Budget recurrence and start-month alignment (In progress; #788; O119 remains Not run)
+
+- Placement: rule 2; searched dashboard, register, phase history, roadmap,
+  memory, branch index, work-placement rules, Budget forms/domain/schema/
+  migration, and recurrence tests; related P20-V-R1/P29-AB; reason: revise
+  completed Budget recurrence behavior and align setup options across
+  categories.
+- Income, Investment, and Expense Budget forms now share recurrence choices
+  and start-month controls. Income supports custom day/week/month/year
+  recurrence using deterministic existing interval semantics. Only once no
+  longer prompts for a scope and affects only its selected month.
+- Schema v27 adds optional custom interval data to Income; the v26-to-v27
+  migration preserves existing records and backup import compatibility through
+  v26. P36-A/B Notes move to v28. Issue #788 is open and assigned to
+  `sahilsheikh-dev` with milestone `v1.5.0`; task branch
+  `task/P20-V-R2-budget-form-options` is based on `phase/20-budget`.
+- Focused regressions pass; all six ordered gates exit 0 (G1: 132 suites,
+  1,729 passed, 1 skipped; G3: 34 warnings/no errors; G4: 20/20). Task commit
+  `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`; promotion
+  to `develop` remains pending. O119 remains `Not run`; the owner confirmed
+  device metadata, but no physical-device verification has been performed.
+
 ## P20-A-R5 / CR-226 Undated one-time Budget income in Transactions (Complete in develop; #782; O118 Not run)
 
 - Placement: rule 2; searched dashboard, register, phase history, roadmap,
