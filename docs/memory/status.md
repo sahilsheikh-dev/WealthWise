@@ -2,7 +2,7 @@
 
 # Status
 - Schema version: v26 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (in progress).**
+- **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring
   income schedules are unchanged. The Received action remains available and
@@ -13,9 +13,10 @@
   the owner confirmed device model (realme
   Narzo 60 Pro 5g), Android version (Android 15 Vanilla Ice Cream), and tester
   (`sahilsheikh-dev`); no verification date is assigned while the check is
-  pending. Issue #782 is open. Phase synchronization PR #783 merged to
-  `phase/20-budget` at `e4b01eacf0ce2c77835a6f814336b5e8efff8869`; task and
-  promotion PRs remain pending.
+  pending. Issue #782 is closed. PR #784 merged to P20 at
+  `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
+  `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
+  on PR #785.
 - **P20-AC / CR-223 (`#768`, 2026-12-04) — Opt-in Budget carry-forward (complete in develop).**
   Adds per-item carry-forward for recurring, non-insurance expense schedules
   only. Availability is derived as the monthly base plus prior positive

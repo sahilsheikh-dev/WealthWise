@@ -2,6 +2,8 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `09b6b85` | P20-A-R5 / CR-226 | develop | No | Merge pull request #785 from sahilsheikh-dev/phase/20-budget |
+| `25837c7` | P20-A-R5 / CR-226 | P20 | No | Merge pull request #784 from sahilsheikh-dev/task/P20-A-R5-undated-one-time-income |
 | `e4b01ea` | P20-A-R5 / CR-226 | P20 | Yes (documentation) | Merge pull request #783 from sahilsheikh-dev/develop |
 | `b928696` | CR-225 | qa-and-release | No | Merge pull request #781 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-sync |
 | `6f4c81b` | CR-225 | qa-and-release | No | chore(release): synchronize qa-and-release with develop for v1.5.0 |

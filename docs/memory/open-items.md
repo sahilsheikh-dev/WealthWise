@@ -2,7 +2,7 @@
 
 # Open items
 
-## P20-A-R5 / CR-226 Undated one-time Budget income in Transactions (In progress; #782; O118 Not run)
+## P20-A-R5 / CR-226 Undated one-time Budget income in Transactions (Complete in develop; #782; O118 Not run)
 
 - Placement: rule 2; searched dashboard, register, phase history, roadmap,
   memory, branch index, pending-income generation, Transactions actions, and
@@ -17,8 +17,10 @@
   exit 0. Gate 1's first run had one timeout (exit 1); isolated rerun passed
   6/6 and the ordered Gate 1 retry passed (132 suites, 1,725 passed, 1 skipped).
   G3 had 33 warnings; G4 passed 20/20. No schema or backup shape change.
-  Issue #782 is open; phase sync PR #783 is merged; task and develop promotion
-  PRs remain pending.
+  Issue #782 is closed. PR #784 merged to P20 at
+  `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
+  `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
+  on PR #785.
 - O118 remains `Not run`; metadata is confirmed as realme Narzo 60 Pro 5g, Android
   15 Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
   unassigned until the owner runs the check.
