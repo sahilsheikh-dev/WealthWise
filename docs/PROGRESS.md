@@ -61,17 +61,15 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
-Snapshot `2026-12-05T11:01:51+05:30` verifies
-`develop=10e1f32210eace009574cb056dd89d9d87bcbb7a` and
-`phase/20-budget=9a98ac0dacd8dae1e9f19e1ed40314f64e78fabc`. PR #775 merged to
-`documentation` at `10f47fda9a4baefb761f87700e2d55f2534e5d39`; issue #774
-remains open while documentation promotion proceeds. PRs #769–#771 and their
-merge/check evidence remain in
-[entity-history-map.md](history/entity-history-map.md). PR #771 Gates 1–4
-(run 47357880929) and GitGuardian passed; all six ordered local gates passed.
+Snapshot `2026-12-05T11:23:16+05:30` verifies `develop=20a55e107dae64194430601699f22fac72d581f3` and
+`phase/20-budget=9a98ac0dacd8dae1e9f19e1ed40314f64e78fabc`. PR #777 merged
+documentation to develop at `20a55e107dae64194430601699f22fac72d581f3`; CR-224/#774
+is closed. PRs #775/#776 and their merge evidence are in
+[entity-history-map.md](history/entity-history-map.md). Local G1–G6 exited 0;
+GitHub Gates 1–4 runs 47485255790 and 47485077665 and GitGuardian passed.
 Owner-reported O92/O94/O102/O103/O104/O105/O107/O110/O111/O112/O113/O114/O115/O116
-are Pass; O117 is owner-reported Pass (2026-12-05; CR-224/#774). No physical
-device check was performed by the agent.
+are Pass; O117 is owner-reported Pass (2026-12-05). No device check was
+performed by the agent.
 
 CR-217 (`#731`) is done in `develop`; PRs #740/#741 and their verified merge
 SHAs are recorded in the remote-history reconciliation below.
@@ -1884,7 +1882,7 @@ These are ongoing independent entities, not numbered development phases.
 | `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`; #761 merged at `fca95e7`; #762 merged to `develop` at `1b38a2a`. |
 | `qa-and-release` | `qa-and-release` | `phase/28-qa-and-release` | `phase-28-complete` | Active | Preserve P28, `phase-28-complete` and historical branch name: `phase/28-qa-and-release`; `origin/qa-and-release` verified at tip `9d914638e50462cbadef84df3294ed07cbf42732`. |
 | `schema-migration` | `schema-migration` | `phase/07-schema-migration` | `phase-07-complete` | Active | Preserve P7, `phase-07-complete` and historical branch name: `phase/07-schema-migration`; `origin/schema-migration` verified at tip `487759ebe7bc0d423631ed16572afddc19f65ad0`. |
-| `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; `origin/documentation` tip `10f47fda9a4baefb761f87700e2d55f2534e5d39`; PR #775 records O117 Pass; sync task `task/docs-o117-develop-sync` is local, PR pending (snapshot `2026-12-05T11:01:51+05:30`). |
+| `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; `origin/documentation` restored at `20a55e1` after PR #777 auto-delete; PR #777 merged O117 records to develop. |
 
 ### P29-O1-R2 / P29-W-R2 month-count layout (2026-11-08)
 
@@ -2042,7 +2040,7 @@ Ongoing repository documentation, README, release notes, screenshots, memory, ru
 | CR-179 | — | Done | Audit and complete all 276 GitHub issues (23 open, 253 closed), add durable issue-writing rules with Fibonacci estimates (`1, 2, 3, 5, 8, 13`) to `AGENTS.md` and `docs/memory/rules.md`, and update `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, new `planned_task.yml`); 13 `P1`–`P14` issues flagged as `Unavailable` for historical estimate (owner input if desired); added regression assertions in `progressLedger.test.ts`; all six ordered gates run. Placement: rule 1; searched dashboard, register, memory, AGENTS.md, docs/memory/rules.md, .github/ISSUE_TEMPLATE/, and remote issues; related P43-E, CR-159, CR-160; reason: GitHub issue inventory audit and repository-process templates are standalone documentation lifecycle work. | 2026-11-27 |
 | CR-222 | — | Done | Record owner-reported physical-device verification Pass for `O110`, `O114`, `O115`, and `O116` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`) in `docs/releases/device-test-checklist.md`; update `PROGRESS.md`, `status.md`, `open-items.md`, and `progressLedger.test.ts`; tracked in issue `#765`; all six ordered gates pass. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, device-test-checklist.md, and progressLedger.test.ts; related P20-A-R4, P20-A-R4-R1, P35-C-R10, P20-V-R1, #765; reason: recording owner-reported physical-device verification results in the device checklist is standalone documentation lifecycle work. | 2026-12-04 |
 | CR-223 | — | Done | Add opt-in carry-forward for recurring expense Budget items under P20-AC; schema v26; PRs #769–#771 merged; issue #768 closed; O117 was Not run at implementation and is now owner-reported Pass under CR-224/#774. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, work-placement.md, branch index, Budget forms/domain/store, and recurrence tests; related P20 Budget work; reason: add a related Budget capability as the next part in Phase P20. | 2026-12-04 |
-| CR-224 | — | In progress | Record owner-reported O117 Pass (`#774`). PR #775 merged to `documentation` at `10f47fda9a4baefb761f87700e2d55f2534e5d39`; G1–G6 exit 0. Develop promotion pending. Placement: rule 1; related P20-AC/CR-223/#768. | 2026-12-05 |
+| CR-224 | — | Done | Record owner-reported O117 Pass (`#774`, closed). PR #775 merged to `documentation` at `10f47fda9a4baefb761f87700e2d55f2534e5d39`; sync PR #776 at `8e097210e404f59696b53b4b73e2e40890443edf`; promotion PR #777 to `develop` at `20a55e107dae64194430601699f22fac72d581f3`. Local G1–G6=0; CI Gates 1–4 runs 47485255790/47485077665 and GitGuardian passed. Placement: rule 1; related P20-AC/CR-223/#768. | 2026-12-05 |
 
 ### Cancelled / unassigned
 

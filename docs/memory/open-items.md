@@ -24,7 +24,8 @@
   run 47357880929 and GitGuardian passed.
 - O117 is owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15
   Vanilla Ice Cream, tester `sahilsheikh-dev`). No physical-device check was
-  performed by the agent.
+  performed by the agent. Documentation PR #777 is merged to `develop` at
+  `20a55e107dae64194430601699f22fac72d581f3`; issue #774 is closed.
 
 ## CR-222 Record owner-reported physical-device Pass for O110, O114, O115, and O116 (Done; #765)
 
