@@ -149,8 +149,6 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
     : !date
     ? 'Value date unknown'
     : `Updated ${updateAge.days ?? 0} days ago`;
-  const summary = row.returnSummary;
-  const returnText = formatReturnText(summary);
   const cashOrBank = isCashOrBankHoldingType(holding.type);
   const hasBackdatedEntries = Boolean(holding.valueAsOf)
     && holding.logs.some((entry) => entry.date < (holding.valueAsOf ?? ''));
@@ -177,7 +175,9 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
       : [
         { text: `${row.gain >= 0 ? 'Gain' : 'Loss'} ` },
         { amount: Math.abs(row.gain) },
-        { text: returnText },
+        ...(row.gainPct === null ? [] : [{
+          text: `, Absolute return ${row.gainPct > 0 ? '+' : ''}${row.gainPct.toFixed(1)}%`,
+        }]),
       ],
     ...(helperLines.length > 0 ? { helperLine: helperLines.join(' ') } : {}),
     statuses: (method === 'manual' || method === 'unitsPrice') && updateAge.stale

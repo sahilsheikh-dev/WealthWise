@@ -11,7 +11,7 @@ changes in Git are limited to `docs/memory/*`, `docs/PROGRESS.md`, and
 `docs/releases/**`, including release drafts. Change other documentation only
 when the owner explicitly requests those files.
 
-WealthWise is an offline-first Expo SDK 57 / React Native application. Use npm
+WealthWise is an offline-first Expo SDK 58 / React Native 0.88 application. Use npm
 (`package-lock.json` is present) and Node.js 26 LTS (`.nvmrc` pins 26.13.0;
 `engines` allows `>=26.0.0 <27`); routes are in `app/`, not `src/app/`.
 
@@ -160,6 +160,12 @@ Work-placement quick start:
   merged task branches and keep phase branches. Do not push unless asked;
   report merge commands in chat.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
+  After all approved changes have reached `develop` and CM-2 synchronization is
+  complete, finish with the primary repository workspace on clean, up-to-date
+  `develop`. If `develop` is checked out in another worktree, detach or move
+  that worktree only if it is clean and agent-managed; never disturb a dirty or
+  owner-controlled worktree. If a safe switch is not possible, stop and report
+  the blocker.
 
 Device checklist policy: see [the release gate](docs/releases/device-test-checklist.md#release-gate) and maintenance rules in `docs/memory/rules.md`.
 
@@ -292,13 +298,23 @@ local Gradle builds still require explicit authorization.
   currently offered.
 - **GitHub issue tracking:** Every approved ledger subtask and standalone Change
   Request maps 1:1 to a GitHub issue under Model A. Every pull request must carry
+  the verified contributor as assignee. Determine the active contributor from
+  Git `user.name`/`user.email`, verify it against `gh api user`, and never
+  infer or ask silently when Git identity is reliable. Assign the issue before
+  implementation begins and assign the PR as soon as it exists. Preserve
+  existing assignees when auditing completed closed issues and merged PRs.
+  At batch boundaries, post concise progress; record no guessed ownership.
   matching phase/lifecycle, type, and semantic standard labels. When work is approved
   into the ledger—or if any approved work starts or completes without a
   corresponding GitHub issue—create or link its issue immediately with
   phase/lifecycle (`phase:pNN` or `lifecycle:*`), type (`type:*`), status
   (`status:planned`), semantic standard
   label (`enhancement`, `bug`, `documentation`), and milestone (`v1.0.0`–`v1.3.1`,
-  `Planned`). Update issue and PR bodies with verified task commits, PR links, and
+  `v1.4.0`, `Planned`). Create or reuse the matching version milestone for each
+  published release; for undecided next-release work use the exact milestone/status
+  represented by the device checklist. After publication reconcile verifiable
+  issue/PR associations to the finalized version and release evidence without
+  inventing mappings. Update issue and PR bodies with verified task commits, PR links, and
   merge evidence as work proceeds. Once merged to `develop` via PR and verified by all six ordered gates,
   update the issue status label to `status:done`, post a retrospective completion
   comment with verified commits, PRs, merge SHAs, and gate evidence, and close
@@ -316,9 +332,33 @@ local Gradle builds still require explicit authorization.
   (`status:superseded`, `wontfix`); its commit `b779c21` was connected as ancestry-only
   in P28-E-R3 and released in `v1.1.1`.
 
+- **Branch protection and quality gates:** Configure `develop` and `main` protection
+  only after verifying admin permission. Require pull requests and successful
+  applicable `Gates 1-4` GitHub Actions checks; prevent direct pushes, force pushes,
+  and branch deletion. Before commit/PR creation, satisfy all task acceptance criteria
+  and run all six local gates in order. No commit, push, merge-ready PR, or merge
+  may proceed while required local gates or GitHub checks are failing or blocked.
+  Report exact exit codes and network-only blockers rather than marking them passed.
+
+## App-size optimization
+
+Before optimizing, identify which artifact the reported size describes (APK,
+AAB, installed app, JavaScript bundle, or Expo export) and record its source
+commit, toolchain, build profile, byte count, and measurement method. Capture a
+baseline and compare equivalent production outputs from the same source tree
+and environment. Inspect export metadata, Hermes bundle bytes, and asset/font
+counts; an Expo export is not an APK or installed-size measurement. Prefer
+measured, reachable contributors over speculative targets, and preserve
+behavior, accessibility, offline operation, privacy, financial validation,
+and consequential-action confirmations. Do not remove distinct safeguards to
+reduce steps. Record before/after totals and component sizes, file and asset
+counts, deltas, and any unmeasured artifact explicitly. Verify relevant tests,
+the six gates below, and regressions; do not run EAS or Gradle builds outside
+the authorized release workflow.
+
 ## Schema and verification
 
-Current persisted schema version: **24**. Preserve migration and backup-import
+Current persisted schema version: **25**. Preserve migration and backup-import
 compatibility.
 
 Run the gates in this order, recording each exit code:
