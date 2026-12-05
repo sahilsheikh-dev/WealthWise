@@ -138,4 +138,38 @@ describe('TransactionDetectionScreen', () => {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }
   }, 15000);
+
+  it('collapses the full-width detection options', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      await act(async () => {
+        renderer = TestRenderer.create(
+          <ThemeProvider>
+            <TransactionDetectionScreen />
+          </ThemeProvider>,
+        );
+        await flushPromises();
+      });
+      if (!renderer) throw new Error('Transaction detection screen did not render');
+
+      const settings = renderer.root.findByProps({ testID: 'transaction-detection-settings' });
+      expect(settings.props.style).toEqual(expect.objectContaining({ alignSelf: 'stretch' }));
+
+      const toggle = findButtonByLabel(renderer.root, 'Auto-detection options');
+      expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ expanded: true }));
+      await act(async () => {
+        toggle.props.onPress();
+      });
+      expect(JSON.stringify(renderer.toJSON())).not.toContain('Detect payment notifications');
+      expect(JSON.stringify(renderer.toJSON())).not.toContain('Eligible source apps');
+
+      await act(async () => {
+        toggle.props.onPress();
+      });
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+    }
+  }, 15000);
 });

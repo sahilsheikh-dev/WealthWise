@@ -1,6 +1,29 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-03 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Open items
+
+## P35-C-R11 / CR-228 Android transaction draft parsing and review (In progress; #794; O120 Not run)
+
+- Placement: rule 2; searched dashboard, register, phase history, roadmap,
+  memory, branch index, entity-history map, GitHub, affected source and tests;
+  related P35-C, P35-C-R3/R6/R10 and CR-219; reason: next sequential revision
+  of completed P35-C transaction-detection behavior.
+- Preserve available amount, merchant/note/date details; reject incomplete
+  notifications; show eligible draft cards above due payments and open the
+  editable form from the whole card without a separate Save button; retain the
+  accessible discard action; make detection options collapsible and full width.
+- The owner-approved UI preview fixture was removed. Focused regressions pass
+  (5 suites, 26 tests); the progress-ledger regression passes (125 tests).
+  All six task-branch gates passed: `npm test -- --coverage` (130 suites,
+  1,697 passed, 1 skipped), `npx tsc --noEmit`, `npx expo lint` (33 warnings,
+  no errors), `npx expo-doctor` (20/20), Android export, and iOS export.
+  Schema v24 and backup shape are unchanged. Commit `aa4e41b` is pushed; task
+  PR #795 is open to P35 and GitGuardian passes. Issue #794 remains open and
+  assigned to `sahilsheikh-dev` with milestone `v1.5.0`; phase and develop
+  promotions remain pending.
+- O120 is `Not run`; confirmed metadata is realme Narzo 60 Pro 5g, Android 15
+  Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
+  unassigned until the physical check is performed.
 
 ## P35-C-R10 Android transaction drafts (In progress; CR-219; #750; O115 Not run)
 

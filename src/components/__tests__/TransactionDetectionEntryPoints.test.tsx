@@ -207,7 +207,7 @@ describe('Home & Transactions auto-detection entry points', () => {
     expect(txTree.root.findAllByProps({ testID: 'transaction-detection-entry' })).toHaveLength(0);
   });
 
-  it('keeps persisted drafts live on Transactions with editable Save and confirmed discard actions', async () => {
+  it('keeps valid drafts above due payments with card review and confirmed discard actions', async () => {
     const { Platform } = jest.requireActual('react-native') as typeof import('react-native');
     const originalOS = Platform.OS;
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
@@ -241,12 +241,18 @@ describe('Home & Transactions auto-detection entry points', () => {
         createdAtMs: 1700000000000,
         expiresAtMs: 1700604800000,
       };
+      const incompleteDraft = {
+        ...draft,
+        id: 'draft-tx-incomplete',
+        suggestedNote: ' ',
+        sourcePackage: '',
+      };
       await act(async () => {
         mockMetaListener?.({
           transactionDetection: {
             enabled: true,
             allowedPackages: ['com.google.android.apps.nbu.paisa.user'],
-            pendingDrafts: [draft],
+            pendingDrafts: [incompleteDraft, draft],
             seenFingerprints: [],
           },
         });
@@ -254,15 +260,17 @@ describe('Home & Transactions auto-detection entry points', () => {
 
       const section = txTree.root.findByProps({ testID: 'transactions-pending-drafts' });
       expect(JSON.stringify(txTree.toJSON())).toContain('Tea House');
+      expect(JSON.stringify(txTree.toJSON())).not.toContain('draft-tx-incomplete');
       const rendered = JSON.stringify(txTree.toJSON());
       const draftsIndex = rendered.indexOf('"testID":"transactions-pending-drafts"');
       const duePaymentsIndex = rendered.indexOf('"testID":"pending-items-section"');
       expect(draftsIndex).toBeGreaterThanOrEqual(0);
       expect(duePaymentsIndex).toBeGreaterThan(draftsIndex);
 
-      const saveBtn = section.findByProps({ accessibilityLabel: 'Save detected transaction' });
+      expect(section.findAllByProps({ accessibilityLabel: 'Save detected transaction' })).toHaveLength(0);
+      const reviewCard = section.findByProps({ testID: 'transaction-review-draft-draft-tx-1' });
       await act(async () => {
-        saveBtn.props.onPress();
+        reviewCard.props.onPress();
       });
       expect(router.push).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -291,4 +299,5 @@ describe('Home & Transactions auto-detection entry points', () => {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }
   });
+
 });

@@ -1,6 +1,17 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-03 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Status
+- **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; in progress.**
+  Parsing retains valid amount and available merchant/note/date details;
+  incomplete drafts are rejected; the eligible draft card opens the editable
+  transaction form without a separate Save button, and detection options are
+  collapsible/full width. The owner-approved UI preview fixture was removed.
+  Focused tests pass (5 suites, 26 tests). O120 is `Not run`; schema v24 and
+  backup shape are unchanged. All six ordered task-branch gates passed:
+  coverage tests (130 suites, 1,697 passed, 1 skipped), TypeScript, lint
+  (33 warnings, no errors), Expo Doctor (20/20), Android export, and iOS export.
+  O120 remains `Not run`. Commit `aa4e41b` is pushed; task PR #795 is open to
+  P35 and GitGuardian passes. Phase and develop promotions remain pending.
 - **P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; in progress.**
   Issue `#750` is assigned to `sahilsheikh-dev`. Commits `d0e28b2` and `d7a5dc2` harden completed debit/credit classification, keep persisted drafts live in Transactions, open the editable prefilled transaction form from Save, and require confirmation to discard. Original task-branch gates passed (G1 0: 127 suites, 1,631 passed, 1 skipped; G2 0; G3 0 with 15 warnings; G4 0, 20/20; G5–6 0). After develop reconciliation, Gate 1 initially exited 1 on two stale test expectations; the corrected run passed G1 0 (130 suites, 1,694 passed, 1 skipped), G2 0, G3 0 (33 warnings), G4 0 (20/20), and G5–6 0. Task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`; PR #752 remains open/conflicting remotely, with required Gates 1–4 not yet run. O115 is `Not run`; no physical-device check was performed.
 - **CR-217 (2026-12-03) — Leave the primary workspace on `develop` after final promotion (`#731`). Done in develop.**

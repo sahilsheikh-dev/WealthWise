@@ -18,6 +18,11 @@ Update this file for every release: add the new version heading and confirmed re
 - Revised transaction-detection review flow to open `/transaction-form` directly as a modal over the current screen on foreground detection or background notification tap, preserving Save/Dismiss/confirmed Discard semantics, and replaced the source-app list with a Play-policy-compliant searchable picker using scoped `<queries>` for verified payment apps and observed listener apps (without `QUERY_ALL_PACKAGES`).
 
 ### Fixes
+- Improved Android transaction-notification parsing to retain valid amounts and
+  available merchant, note, and date details; incomplete alerts are ignored.
+  Transaction drafts open the editable form from the whole card without a
+  separate Save button, and incorrect drafts can be removed with the discard
+  icon (`P35-C-R11`).
 - Hardened Android transaction-notification drafts to require clear evidence of a completed debit or credit with a positive amount, and improved live draft review in Transactions with editable Save and confirmed discard actions (`P35-C-R10`).
 - Fixed first-login setup Budget income for months without a budget: creates the missing monthly budget snapshot without replacing existing month data, and keeps valid first-login Goals persistently saved after the form has been submitted (`P45-C-R1`, `#684`).
 - Revised Transactions missing-link placement: kept header Filter, Heat Map, and Add actions, and moved the conditional labeled `Link missing transactions` action below search (`P20-AB-R1`, `#683`).
