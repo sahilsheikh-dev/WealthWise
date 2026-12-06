@@ -2,6 +2,23 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-238 / P35-C-R12 (`#860`, 2026-12-06) — In progress: refine transaction draft and Profile UI.**
+  Branch `task/P35-C-R12-transaction-profile-ui`, based on develop
+  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`; issue assigned to
+  `sahilsheikh-dev`, milestone `Planned`. Focused regressions pass (4 suites,
+  152 tests); G1–G6 exit `0, 0, 0, 0, 0, 0` (G1 132 suites, 1,743 passed,
+  1 skipped; G3 34 warnings; G4 20/20). PR workflow is pending. O121 is
+  `Not run`.
+  Refreshed snapshot `2026-12-06T22:45:20+05:30`: develop `d9e455e`, 520 PRs
+  (28 `Planned`) and 338 issues (26 `Planned`), none unassigned. PR #859
+  (`docs(cr-237): promote integration closeout ledger`) merged at
+  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb` on
+  `2026-12-06T15:04:02Z`; this was missing from the prior ledger snapshot and
+  entity-history map. The ledger records the discrepancy; `docs/history/` is
+  unchanged.
+  Device metadata for O121 was owner-confirmed: realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-06. No physical
+  device result is claimed.
 - **CR-237 (`#855`, 2026-12-06) — Complete in develop: clarify candidate milestone finalization and organize WealthWise temporary artifacts (`documentation`).**
   Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`,
   518 PRs (26 `Planned`) and 337 issues (25 `Planned`), none unassigned.
