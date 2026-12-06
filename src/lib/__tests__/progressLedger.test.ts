@@ -4125,8 +4125,8 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain(
       '| `3fec9be` | CR-233 / PR #837 | develop | Yes (documentation) | Merge pull request #837 from sahilsheikh-dev/documentation',
     );
-    expect(status).toContain('2026-12-06T11:19:06+05:30');
-    expect(openItems).toContain('2026-12-06T11:19:06+05:30');
+    expect(status).toContain('2026-12-06T11:24:49+05:30');
+    expect(openItems).toContain('2026-12-06T11:24:49+05:30');
     expect(branchIndex).toContain('task/docs-cr234-planned-pr-milestone-audit');
     expect(entityRow).toContain('49 PR milestone fields changed');
     expect(status).toContain('2026-12-06T11:09:41+05:30');

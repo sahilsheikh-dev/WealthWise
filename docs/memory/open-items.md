@@ -20,15 +20,17 @@
 - The post-edit audit snapshot at `2026-12-06T11:09:41+05:30` reports 504 PRs:
   `v1.0.0` 0, `v1.1.0` 28, `v1.1.1` 15, `v1.2.0` 55, `v1.3.0` 40,
   `v1.3.1` 0, `v1.4.0` 48, `v1.5.0` 181, `Planned` 137, no milestone 0.
-  The refreshed snapshot at `2026-12-06T11:19:06+05:30` confirms the same
-  counts and issue #838 remains open, assigned and in `Planned`.
+  The issue-progress snapshot at `2026-12-06T11:19:06+05:30` and final
+  snapshot at `2026-12-06T11:24:49+05:30` confirm the same counts and issue
+  #838 remains open, assigned and in `Planned`.
   Issue milestones were outside this PR-only audit and were not edited. No
   tags or releases changed.
 - R8 reconciliation verified `origin/develop` at
   `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`, the PR #837 merge for CR-233.
   Its history-map omission is corrected using PR #836/#837 metadata and Git
   merge evidence. PR #837 remains `Planned`: it is documentation/ledger
-  closeout with no unique published-release deliverable.
+  closeout with no unique published-release deliverable. Follow-up commit
+  `98c97b9f1637b5b5d5593a7cd0b0513e53fbd669` is local and unpushed.
 - All six ordered local gates exited 0: Gate 1 132 suites/1,740 tests (1,739
   passed, 1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/
   lines), Gate 2 exit 0, Gate 3 exit 0 (34 warnings, no errors), Gate 4 exit 0

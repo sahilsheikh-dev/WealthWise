@@ -13,11 +13,14 @@
   open, assigned to `sahilsheikh-dev`, with milestone `Planned`; issue
   milestones, tags and releases were not changed. Task branch
   `task/docs-cr234-planned-pr-milestone-audit` is local at base `106582f`.
-  The refreshed snapshot `2026-12-06T11:19:06+05:30` confirms unchanged
-  counts and issue state. R8 reconciliation verified PR #837's merge to
+  The issue-progress snapshot `2026-12-06T11:19:06+05:30` and final snapshot
+  `2026-12-06T11:24:49+05:30` confirm unchanged counts and issue state. R8
+  reconciliation verified PR #837's merge to
   `develop` at `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`; PR #836's
   documentation merge and source commit are also verified and now recorded
-  in the entity-history map. Task commits remain local; PR integration is
+  in the entity-history map. Local task commits
+  `f5af965b880f15bce323da8d6d95bd436670896e` and
+  `98c97b9f1637b5b5d5593a7cd0b0513e53fbd669` are unpushed; PR integration is
   pending.
   All six ordered gates exited 0: Gate 1 ran 132 suites/1,740 tests (1,739
   passed, 1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/

@@ -82,12 +82,11 @@ milestone changes are verified, and 137 remain `Planned`. Snapshot
 `2026-12-06T11:09:41+05:30` reports 504 PRs, no PRs without milestones, and
 the final milestone counts recorded in Section 13. A refreshed snapshot at
 `2026-12-06T11:19:06+05:30` after updating issue #838 confirms the same counts
-and that #838 remains open, assigned, and in `Planned`. R8 reconciliation
-verified `origin/develop` at `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`;
-PR #837 is the verified CR-233 documentation promotion at that merge commit.
-Its merge and source commits were missing from the entity-history map and are
-now recorded there. All six ordered gates exited 0; task commits remain local
-and the PR integration workflow is pending.
+and that #838 remains open, assigned, and in `Planned`. The final snapshot at
+`2026-12-06T11:24:49+05:30` confirms unchanged counts and issue state.
+Reconciliation verified `develop` at `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`
+and added the missing #836/#837 history to the map. Task commits remain
+unpushed; all six gates exited 0 and PR integration is pending.
 CR-217 (`#731`) is done in `develop`; PRs #740/#741 and their verified merge
 SHAs are recorded in the remote-history reconciliation below.
 
@@ -1056,7 +1055,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 
 | P29-U-R2 | P29 | P29-U | complete | 2026-12-01 | Fix manual asset-card display so the gain/loss amount and signed absolute-return percentage are distinctly and accessibly labeled; hide null percentages without changing calculations. | Done; positive, negative, zero, null-percentage, and screen accessibility regressions pass. Task PR #688 merged to P29 at `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`; promotion PR #697 merged to `develop` at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. O108 remains Not run. | Test-first commit `462e48efd86ffedb08a16aea97c1e3282ae4fd82`; implementation commit `d8b3b56afd2b668424623306a06870c3c6946b94`; records commit `a283cd9ea74699716904ba74bf3673a2ca04d1f9`; task PR #688; promotion PR #697. | Old: annualized or generic return text was concatenated with the currency amount. New: manual non-cash cards use the absolute signed percentage from `PortfolioRow.gainPct`, omit it when null, and keep portfolio calculations unchanged. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects asset-card presentation established by completed P29-U. | current request |
 
-| CR-234 | documentation | — | in progress | 2026-12-06 | Audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`#838`). | Full 504-PR inventory; 186 `Planned` proposals shown before edits. Verified 49 milestone-only changes; 137 PRs remain `Planned` without sufficient unique release-scope evidence. Audit snapshot `2026-12-06T11:09:41+05:30`: v1.0.0 0, v1.1.0 28, v1.1.1 15, v1.2.0 55, v1.3.0 40, v1.3.1 0, v1.4.0 48, v1.5.0 181, Planned 137, no milestone 0. Refreshed snapshot `2026-12-06T11:19:06+05:30` confirms unchanged counts and issue #838 open/assigned/Planned. R8 reconciliation verified PR #837 and its `3fec9be` develop merge, absent from the history map; the merge and source commits are now mapped. No issue milestones, tags, or releases changed. All six ordered gates exited 0; task commits are local and PR workflow, review, merge, and CM-2 remain pending. | Issue #838; task branch `task/docs-cr234-planned-pr-milestone-audit`; proposal `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`; audit and refreshed snapshots `2026-12-06T11:09:41+05:30`, `2026-12-06T11:19:06+05:30`. | No existing assertion was replaced or weakened. Added ledger regressions for CR-234, the final snapshot, unresolved mapping and verified CR-233 history-map entry. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, branch index, published release notes, `CHANGELOG.md`, entity-history map, Git history, live PR inventory and owner snapshot; related CR-231, CR-232 and CR-233; reason: standalone ongoing GitHub release-milestone audit and ledger update are documentation lifecycle work. No device check applies. | current request |
+| CR-234 | documentation | — | in progress | 2026-12-06 | Audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`#838`). | Full 504-PR inventory; 186 `Planned` proposals shown before edits. Verified 49 milestone-only changes; 137 PRs remain `Planned` without sufficient unique release-scope evidence. Audit snapshot `2026-12-06T11:09:41+05:30`: v1.0.0 0, v1.1.0 28, v1.1.1 15, v1.2.0 55, v1.3.0 40, v1.3.1 0, v1.4.0 48, v1.5.0 181, Planned 137, no milestone 0. Final snapshot `2026-12-06T11:24:49+05:30` confirms unchanged counts and issue #838 open/assigned/Planned. R8 reconciliation verified PR #837 and its `3fec9be` develop merge; the missing history records are now mapped. Task commits are unpushed. No issue milestones, tags, or releases changed. All six ordered gates exited 0; PR workflow, review, merge, and CM-2 remain pending. | Issue #838; task branch `task/docs-cr234-planned-pr-milestone-audit`; proposal `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`; audit and final snapshots `2026-12-06T11:09:41+05:30`, `2026-12-06T11:24:49+05:30`. | No existing assertion was replaced or weakened. Added ledger regressions for CR-234, the final snapshot, unresolved mapping and verified CR-233 history-map entry. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, branch index, published release notes, `CHANGELOG.md`, entity-history map, Git history, live PR inventory and owner snapshot; related CR-231, CR-232 and CR-233; reason: standalone ongoing GitHub release-milestone audit and ledger update are documentation lifecycle work. No device check applies. | current request |
 
 ## 7. Change-request register
 
@@ -2177,17 +2176,16 @@ The post-edit owner snapshot at `2026-12-06T11:09:41+05:30` contains 504 PRs:
 | No milestone | 0 |
 | **Total** | **504** |
 
-The refreshed snapshot at `2026-12-06T11:19:06+05:30`, exported after the
-issue-progress update, confirms these counts and confirms issue #838 remains
-open, assigned to `sahilsheikh-dev`, with milestone `Planned`. Its Git refs
-record `develop` at `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`. PR #837 is
-verified as the CR-233 documentation promotion to `develop`; PR #836 is the
-preceding promotion into `documentation` (`106582f2a6b5c879adb70d7b018da90d530f2585`,
-from source commit `e77a378dadba0a9fbe57efe712c8ed84f4ec9353`). These verified
-merge/source records were absent from the entity-history map and are now
-recorded there. PR #837 remains in the `Planned` closeout group because its
-work has no unique published-release deliverable; this reconciliation does
-not alter milestone counts.
+The final snapshot `2026-12-06T11:24:49+05:30` confirms unchanged counts and
+issue #838 open/assigned/`Planned`; `develop` is
+`3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`. PR #837 is the CR-233 promotion
+to `develop`; PR #836 preceded it on `documentation` at
+`106582f2a6b5c879adb70d7b018da90d530f2585` from
+`e77a378dadba0a9fbe57efe712c8ed84f4ec9353`. These missing map records are
+added. #837 remains `Planned` (closeout, no unique published-release
+deliverable). Issue #838 records local commits
+`f5af965b880f15bce323da8d6d95bd436670896e` and
+`98c97b9f1637b5b5d5593a7cd0b0513e53fbd669`; neither is pushed.
 
 The six ordered local gates all exited `0`:
 
