@@ -3055,7 +3055,7 @@ describe('permanent progress ledger', () => {
 
     expect(mainLedger).toContain('memory/archive/README.md');
     expect(memoryIndex).toContain('archive/README.md');
-    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(495_000);
+    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(505_000);
 
     const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const p40b = dashboard.split('\n').find((line) => line.startsWith('| P40-B |'));
@@ -4112,14 +4112,30 @@ describe('permanent progress ledger', () => {
     const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234 |'));
     const registerRow = register.split('\n').find((line) => line.startsWith('| CR-234 |'));
     const entityRow = entities.split('\n').find((line) => line.startsWith('| CR-234 |'));
+    const revisionPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
+    const revisionRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
+    const revisionEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
     const normalizedEntities = entities.replace(/\s+/g, ' ');
 
     expect(dashboard).toContain('CR-234 (#838)');
+    expect(dashboard).toContain('CR-234-R1 (#843)');
     expect(promptRow).toContain('task/docs-cr234-planned-pr-milestone-audit');
+    expect(promptRow).toContain('Revised by CR-234-R1');
     expect(registerRow).toContain('60/504 audit PRs moved');
+    expect(registerRow).toContain('Revised by CR-234-R1');
+    expect(revisionPromptRow).toContain('#47 -> `v1.1.1`');
+    expect(revisionPromptRow).toContain('#532 -> `v1.4.0`');
+    expect(revisionRegisterRow).toContain('508 PRs');
+    expect(revisionRegisterRow).toContain('128 other PRs remain `Planned`');
+    expect(revisionRegisterRow).toContain('G1–G6 exit 0');
+    expect(revisionEntityRow).toContain('Issue #843');
+    expect(revisionEntityRow).toContain('report `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`');
     expect(registerRow).toContain('126 remain `Planned`');
     expect(registerRow).toContain('506 PRs, `Planned` 128, unassigned 0');
     expect(registerRow).toContain('137-item reassessment');
+    expect(normalizedEntities).toContain('CR-234 is revised by CR-234-R1');
+    expect(normalizedEntities).toContain('#47 -> `v1.1.1` and #532 -> `v1.4.0`');
+    expect(normalizedEntities).toContain('508 PRs, `Planned` 128, no milestone 0');
     expect(entities).toContain('| `v1.1.0` | #21–#30 |');
     expect(entities).toContain('| `v1.5.0` | #699, #701 |');
     expect(entities).toContain('These 137 PRs remain `Planned`');
@@ -4138,12 +4154,25 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain(
       '| `f34fb74` | CR-234 / PR #840 | develop | Yes (documentation) | Merge pull request #840 from sahilsheikh-dev/documentation',
     );
+    expect(historyMap).toContain(
+      '| `47e91da` | CR-234 / PR #841 | documentation | Yes (documentation) | docs(cr-234): record verified audit integration closeout',
+    );
+    expect(historyMap).toContain(
+      '| `2a788b7` | CR-234 / PR #841 | documentation | Yes (documentation) | Merge pull request #841 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit',
+    );
+    expect(historyMap).toContain(
+      '| `3ac9801` | CR-234 / PR #842 | develop | Yes (documentation) | Merge pull request #842 from sahilsheikh-dev/documentation',
+    );
     expect(status).toContain('2026-12-06T12:13:20+05:30');
+    expect(status).toContain('2026-12-06T12:54:06+05:30');
     expect(openItems).toContain('2026-12-06T12:13:20+05:30');
+    expect(openItems).toContain('2026-12-06T12:54:06+05:30');
     expect(branchIndex).toContain('task/docs-cr234-planned-pr-milestone-audit');
+    expect(branchIndex).toContain('task/docs-cr234-r1-planned-pr-milestone-audit');
     expect(entityRow).toContain('60/504 audit PRs moved');
     expect(status).toContain('`Planned` 128');
     expect(openItems).toContain('## CR-234 Planned PR milestone audit');
+    expect(openItems).toContain('## CR-234-R1 Planned PR milestone reassessment');
     expect(openItems.replace(/\s+/g, ' ')).toContain('137 first-pass `Planned` PRs were reassessed individually');
     expect(openItems.replace(/\s+/g, ' ')).toContain('`Planned` 128');
   });
