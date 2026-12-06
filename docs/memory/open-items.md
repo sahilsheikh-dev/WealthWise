@@ -1,74 +1,46 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Open items
 
-## P35-C-R11 / CR-228 physical-device check (implementation complete; O120 Not run)
+CR-229 is complete; no physical-device check applies.
+P35-C-R11 / CR-228 is complete in develop; O120 is owner-reported `Pass`;
+phase PR #796 merged to develop at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`.
+P20-A-R5 / #782: Complete in develop; O118 owner-reported `Pass`.
+P20-V-R2 / #788 is complete in develop; O119 owner-reported `Pass`.
+CR-225 is published; O118–O120 are owner-reported `Pass` and no agent device
+checks were performed.
 
-- Placement: rule 2; searched dashboard, register, phase history, roadmap,
-  memory, branch index, entity-history map, GitHub, affected source and tests;
-  related P35-C, P35-C-R3/R6/R10 and CR-219; reason: next sequential revision
-  of completed P35-C transaction-detection behavior.
-- Valid amounts and available merchant/note/date details are retained;
-  incomplete notifications do not become reviewable drafts. The whole draft
-  card opens the editable transaction form without a separate Save button;
-  discard remains available and settings are collapsible/full width.
-- Implementation is complete in `develop`. The approved preview fixture was
-  removed. Focused feature tests passed (5 suites/26 tests); all six ordered
-  local gates passed (G1: 132 suites, 1,732 passed, 1 skipped; G3: 34 warnings;
-  G4: 20/20). Task PR #795 merged to P35 at `3c78161`; phase PR #796 merged to
-  develop at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`. CI run 47519210848
-  passed Gates 1–4 and GitGuardian passed. Issue #794 is closed.
-- O120 is the remaining open item and is `Not run`; confirmed metadata is
-  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, tester
-  `sahilsheikh-dev`; verification date remains unassigned until the physical
-  check is performed. No schema or backup change.
+## CR-231 Correct published v1.5.0 README and release closeout safeguards (#825; in progress)
 
-## P20-V-R2 / CR-227 Budget recurrence and start-month alignment (Complete in develop; #788 closed; O119 remains Not run)
-
-- Placement: rule 2; searched dashboard, register, phase history, roadmap,
-  memory, branch index, work-placement rules, Budget forms/domain/schema/
-  migration, and recurrence tests; related P20-V-R1/P29-AB; reason: revise
-  completed Budget recurrence behavior and align setup options across
-  categories.
-- Income, Investment, and Expense Budget forms now share recurrence choices
-  and start-month controls. Income supports custom day/week/month/year
-  recurrence using deterministic existing interval semantics. Only once no
-  longer prompts for a scope and affects only its selected month.
-- Schema v27 adds optional custom interval data to Income; the v26-to-v27
-  migration preserves existing records and backup import compatibility through
-  v26. P36-A/B Notes move to v28. Issue #788 is closed; it was assigned to
-  `sahilsheikh-dev` with milestone `v1.5.0`; task branch
-  `task/P20-V-R2-budget-form-options` produced commit `28d83ef`. PR #789
-  merged into `phase/20-budget` at `4d014d4`; evidence PR #790 at `e03307b`;
-  phase PR #791 merged into `develop` at `ee8c894398fea1aac1bac8afa37cdb137fd80811`.
-- Focused regressions pass; all six ordered gates exit 0 (G1: 132 suites,
-  1,729 passed, 1 skipped; G3: 34 warnings/no errors; G4: 20/20). Task commit
-  `28d83ef`; PRs #789–#790 merged into `phase/20-budget`, and PR #791 into
-  `develop`. Issue #788 is closed. O119 remains `Not run`; the owner confirmed
-  device metadata, but no physical-device verification has been performed.
-
-## P20-A-R5 / CR-226 Undated one-time Budget income in Transactions (Complete in develop; #782; O118 Not run)
-
-- Placement: rule 2; searched dashboard, register, phase history, roadmap,
-  memory, branch index, pending-income generation, Transactions actions, and
-  related tests; related P20-A/P20-A-R4/P20-A-R4-R1; reason: revise completed
-  P20-A because undated one-time Budget income was omitted from planned
-  Transactions rows.
-- Only an undated one-time income item with a valid `firstDueMonth` is included
-  in that month as an actionable Planned row without a fabricated `dueDate`.
-  Dated one-time and undated recurring income behavior remains unchanged. The
-  existing Received flow assigns its current-date fallback when saving.
-- Focused task/ledger tests pass (4 suites, 202 tests); all six ordered gates
-  exit 0. Gate 1's first run had one timeout (exit 1); isolated rerun passed
-  6/6 and the ordered Gate 1 retry passed (132 suites, 1,725 passed, 1 skipped).
-  G3 had 33 warnings; G4 passed 20/20. No schema or backup shape change.
-  Issue #782 is closed. PR #784 merged to P20 at
-  `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
-  `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
-  on PR #785.
-- O118 remains `Not run`; metadata is confirmed as realme Narzo 60 Pro 5g, Android
-  15 Vanilla Ice Cream, tester `sahilsheikh-dev`; verification date remains
-  unassigned until the owner runs the check.
+- Placement: rule 1; searched dashboard, register, phase history, roadmap,
+  memory, branch index, release records, Git refs, and issue/PR scope; related
+  CR-225 and documentation lifecycle; reason: published-release
+  documentation and closeout controls are standalone lifecycle work.
+- Root cause is confirmed by Git: PR #803 merged the pre-publication README to
+  `main`; correction commit `87ed7d348df2a272cd99745527f18edded3226ee` later
+  reached `develop`, not `main`. The v1.5.0 tag remains
+  `a088f380eb02bb9645c755f0832905f316049b62`. Do not change the published tag.
+- Issue #825 is open, assigned to `sahilsheikh-dev`, with documentation
+  lifecycle labels and milestone `v1.5.0`. Local documentation and release
+  download regressions are in progress. Focused tests and all six ordered
+  gates remain pending. No device check applies; this is documentation-only.
+- The final GitHub inventory is 56 issues and 84 PRs in `v1.5.0`, 3 issues
+  and 6 PRs in `v1.4.0`, and 23 issues and 21 PRs in `Planned`. No release
+  association was inferred from tag ancestry alone. Remaining `Planned` items
+  have generic lifecycle scope, unshipped P34-A research, or future roadmap
+  scope:
+  - Issues: #814, #731, #706, #556, #462, #461, #449, #448, #447, #446, #445,
+    #444, #443, #439, #438, #437, #436, #435, #434, #286, #285, #284, #283.
+  - PRs: #819, #818, #817, #816, #815, #741, #740, #739, #738, #737, #736,
+    #735, #734, #733, #732, #710, #709, #708, #707, #583, #582.
+  Itemization, milestone reconciliation, and `/tmp` file-verification details
+  are in `/tmp/wealthwise/reports/cr231-v1.5.0-documentation-and-milestone-reconciliation.md`.
+- The v1.4.0 GitHub release Download block now matches its local versioned
+  block; the remote snapshot was refreshed after the edit. No other portion of
+  the published release body was changed. Do not publish, retag, or build.
+- O118–O120 are owner-confirmed Pass and, with the other 29 passed O86–O117
+  checks, now appear in the v1.5.0 checklist section. Next release has no
+  released checks; this documentation-only work adds no new device check.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 

@@ -21,9 +21,8 @@ function readDownloadBlock(contents: string, filePath: string): string {
   const lines = contents.split(/\r?\n/);
   const start = lines.indexOf('## Download');
   if (start < 0) throw new Error(`Missing Download block in ${filePath}.`);
-  const end = lines.indexOf('', start + 1);
-  if (end < 0) throw new Error(`Unterminated Download block in ${filePath}.`);
-  return lines.slice(start, end).join('\n');
+  const end = lines.findIndex((line, index) => index > start && /^#{1,6} /.test(line));
+  return lines.slice(start, end < 0 ? lines.length : end).join('\n').trimEnd();
 }
 
 function readScreenshotRowCounts(table: string): number[] {
@@ -38,6 +37,29 @@ function readScreenshotCategories(table: string): string[] {
 }
 
 describe('published release download documentation', () => {
+  it('keeps the latest published release aligned across release documentation', () => {
+    const latestVersion = 'v1.5.0';
+    const latestReleaseDate = '2026-12-05';
+    const readmePath = join(root, 'README.md');
+    const readme = readFileSync(readmePath, 'utf8');
+    const readmeBlock = readDownloadBlock(readme, readmePath);
+    const releasePath = join(publishedDirectory, `${latestVersion}.md`);
+    const release = readFileSync(releasePath, 'utf8');
+    const historyPath = join(root, 'docs', 'releases', 'release-history.md');
+    const history = readFileSync(historyPath, 'utf8');
+    const overview = readFileSync(join(root, 'docs', 'releases', 'README.md'), 'utf8');
+    const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+
+    expect(readLatestVersion(readmeBlock)).toBe(latestVersion);
+    expect(readDownloadBlock(release, releasePath)).toBe(readmeBlock);
+    expect(readPublishedVersions(history)[0]).toBe(latestVersion);
+    expect(overview).toContain(`Latest published version: ${latestVersion}`);
+    expect(overview).toContain(`Release date: ${latestReleaseDate}`);
+    expect(changelog).toContain(`## [${latestVersion.slice(1)}] - ${latestReleaseDate}`);
+    expect(readme).toContain(`### What's new in ${latestVersion}`);
+    expect(readme).toContain(`docs/releases/screenshots/${latestVersion}/`);
+  });
+
   it('keeps README and the latest published Download blocks identical', () => {
     const readmePath = join(root, 'README.md');
     const readme = readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath);
@@ -142,6 +164,11 @@ describe('published release download documentation', () => {
         date: '2026-11-25',
         previous: 'v1.3.0',
       },
+      'v1.5.0': {
+        type: 'Minor',
+        date: '2026-12-05',
+        previous: 'v1.4.0',
+      },
     } as const;
 
     for (const [version, metadata] of Object.entries(releases)) {
@@ -201,6 +228,7 @@ describe('published release download documentation', () => {
       join(publishedDirectory, 'v1.2.0.md'),
       join(publishedDirectory, 'v1.3.0.md'),
       join(publishedDirectory, 'v1.4.0.md'),
+      join(publishedDirectory, 'v1.5.0.md'),
       join(root, 'docs', 'releases', 'TEMPLATE.md'),
     ];
 
@@ -251,6 +279,10 @@ describe('published release download documentation', () => {
         'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
         'transactions', 'backup-and-restore', 'reminders', 'security', 'profile', 'theme',
       ],
+      'v1.5.0': [
+        'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
+        'transactions', 'backup-and-restore', 'reminders', 'security', 'theme',
+      ],
     } as const;
     const markdownByVersion = {
       'v1.0.0': 'docs/releases/published/v1.0.0.md',
@@ -259,6 +291,7 @@ describe('published release download documentation', () => {
       'v1.2.0': 'docs/releases/published/v1.2.0.md',
       'v1.3.0': 'docs/releases/published/v1.3.0.md',
       'v1.4.0': 'docs/releases/published/v1.4.0.md',
+      'v1.5.0': 'docs/releases/published/v1.5.0.md',
     } as const;
 
     expect(template).toContain('## Screenshots');
@@ -292,6 +325,12 @@ describe('published release download documentation', () => {
     expect(releaseOverview).toContain('Do not wait for the owner to build');
     expect(releaseOverview).toContain('do not ask the owner/developer to provide an APK');
     expect(releaseOverview).toContain('latest **published** release');
+    expect(releaseConfig).toContain('verify on both `main` and `develop`');
+    expect(releaseConfig).toContain('docs-only PR to `main`');
+    expect(releaseConfig).toContain('never retarget the published tag');
+    expect(releaseConfig).toContain('Keep issue and PR work at exact `Planned`');
+    expect(releasePrompt).toContain('On both `main` and `develop`');
+    expect(releasePrompt).toContain('docs-only PR to `main`');
     expect(releaseConfig).toContain('Include every supplied screenshot');
     expect(buildConfig).toContain('builds the Android APK from the release branch');
     expect(buildConfig).toContain('eas build --platform android --profile android-apk');

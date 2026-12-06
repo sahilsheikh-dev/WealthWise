@@ -29,7 +29,8 @@ describe('shared branching and contributor rules', () => {
     expect(exporter).toContain('S=/tmp/wealthwise/remote-snapshot');
     expect(exporter).not.toMatch(/ghp_|github_pat_|Authorization:\s*Bearer/i);
     expect(read('docs/memory/README.md')).toContain('headRefOid');
-    expect(read('docs/memory/README.md')).toContain('detail files for the latest 60 PRs');
+    expect(read('docs/memory/README.md').replace(/\s+/g, ' '))
+      .toContain('detail files for the latest 60 PRs');
     expect(read('docs/memory/README.md')).toContain('refresh the snapshot before the next agent task');
     expect(read('docs/memory/working-style.md')).toContain('Owner-run actions log');
     const progress = read('docs/PROGRESS.md');
