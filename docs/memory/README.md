@@ -1,4 +1,4 @@
-<!-- Purpose: Index and protocol for shared repository AI memory. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Index and protocol for shared repository AI memory. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Shared AI memory
 
@@ -80,8 +80,10 @@ root to export into `/tmp/wealthwise/remote-snapshot/`. The export includes
 `prs.json` fields `number`, `title`, `state`, `base` (`baseRefName`),
 `head` (`headRefName`), `headRefOid`,
 `createdAt`, `updatedAt`, `mergedAt`, `closedAt`, `mergeCommit`, `mergedBy`,
-`url`, `author`, `labels`, and `body`; detail files for the latest 60 PRs;
-releases, tags, issues, remote branches, refs, first-parent logs, all merge
-records, and an export timestamp. Use the supplied snapshot as evidence and
+`url`, `author`, `labels`, `assignees`, `milestone`, and `body`; detail files
+for the latest 60 PRs including assignees and milestone; issue records include
+labels, assignees, and milestone. The export also contains releases, tags,
+remote branches, refs, first-parent logs, all merge records, and an export
+timestamp. Use the supplied snapshot as evidence and
 record its timestamp in the ledger; never infer remote facts from local commit
 subjects alone.
