@@ -2,6 +2,45 @@
 
 # Open items
 
+## CR-234 Planned PR milestone audit (`#838`; in progress)
+
+- Placement: rule 1; searched the dashboard, register, phase history, roadmap,
+  memory, branch index, published release notes, `CHANGELOG.md`,
+  `entity-history-map.md`, Git history, complete live PR inventory and owner
+  snapshot; related CR-231, CR-232 and CR-233; reason: standalone ongoing
+  GitHub release-milestone audit and ledger maintenance are documentation
+  lifecycle work.
+- Fetched a fresh all-state inventory of 504 PRs; 137 first-pass `Planned` PRs
+  were reassessed individually. The initial 49 changes plus 11 new
+  evidence-backed moves are verified: #64–#66 -> `v1.1.1`, #67–#68 ->
+  `v1.0.0`, #116–#117 -> `v1.2.0`, #221–#223 -> `v1.4.0`, and #695 ->
+  `v1.5.0`. The complete pre-edit mapping, including item-specific reasons for
+  all 137, is `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`.
+  Ambiguous, cross-release, process-only and future work remains `Planned`.
+- Refreshed snapshot `2026-12-06T11:45:21+05:30`: 504 PRs; `v1.0.0` 2,
+  `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0,
+  `v1.4.0` 51, `v1.5.0` 182, `Planned` 126, no milestone 0. Issue #838
+  remains open/assigned/`Planned`; no issue milestones, tags or releases were
+  changed.
+- R8 reconciliation verified `origin/develop` at
+  `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`, the PR #837 merge for CR-233.
+  Its history-map omission is corrected using PR #836/#837 metadata and Git
+  merge evidence. PR #837 remains `Planned`: it is documentation/ledger
+  closeout with no unique published-release deliverable. Follow-up commit
+  `98c97b9f1637b5b5d5593a7cd0b0513e53fbd669` is local and unpushed.
+- Final ordered gates G1–G6 completed with exit 0 on 2026-12-06. G1
+  `npm test -- --coverage`: 132 suites, 1,739 passed, 1 skipped; coverage
+  95.80/91.75/98.15/97.44% statements/branches/functions/lines. G2
+  `npx tsc --noEmit`: 0; G3 `npx expo lint`: 0 (34 warnings, no errors); G4
+  `npx expo-doctor`: 0 (20/20); G5 Android export: 0; G6 iOS export: 0.
+  Earlier G1 exit codes were `1, 1, 0, 1, 1, 0`; stale expectations and ledger
+  size were corrected without weakening assertions.
+- Remaining: commit the ledger/memory update, push the
+  existing task branch, and complete task -> `documentation` -> `develop` PRs
+  subject to required checks/reviews; perform CM-2 after each merge; update and
+  close #838 only after verified integration. The branch was at `69dd353`
+  before this continuation's ledger update. No physical-device check applies.
+
 ## CR-233 No-milestone GitHub reconciliation & Planned verification (`#832`; complete)
 
 - All 399 saved audit targets match their intended milestones, with no discrepancies. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs; no-milestone 0/0; `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done` and retains its `Planned` milestone because this lifecycle work is not associated with a published release. Nine audited closed issues and 176 audited PRs remain `Planned` without verified release scope; item-level reasons are in `/tmp/wealthwise/reports/cr233-batch-evidence.md`. All six ordered gates passed (exit 0); PRs #833–#835 merged and CI Gates 1–4 runs 47610576794, 47610914107 and 47611194528 passed. Documentation-only; no device check applies.
