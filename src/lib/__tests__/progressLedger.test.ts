@@ -4276,7 +4276,7 @@ describe('permanent progress ledger', () => {
 
     expect(agents).toContain('After its task is complete, remove generated app exports, APKs, bundles, coverage output, temporary patches, and other files that are no longer useful.');
     expect(agents).toContain('If a full-codebase backup is genuinely necessary, stop and ask the owner first with a specific justification.');
-    expect(dashboard).toContain('CR-239 (`#865`) is in progress on the `cleanup` lifecycle');
+    expect(dashboard).toContain('CR-239 (`#865`) is complete in `develop`');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-239 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-239 |'))).toHaveLength(1);
     expect(status).toContain('CR-239 (`#865`, 2026-12-07)');
