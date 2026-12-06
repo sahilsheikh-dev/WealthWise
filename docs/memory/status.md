@@ -2,27 +2,35 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-234 (`#838`, 2026-12-06) — In progress: audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
+- **CR-234 (`#838`, 2026-12-06) — Complete in develop: audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
   The first pass moved 49 of 186 `Planned` PRs. Individually reassessed all
   137 remaining PRs and verified 11 additional milestone-only changes:
   #64–#66 -> `v1.1.1`, #67–#68 -> `v1.0.0`, #116–#117 -> `v1.2.0`,
   #221–#223 -> `v1.4.0`, and #695 -> `v1.5.0`. Full item-level evidence:
   `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`.
-  Snapshot `2026-12-06T11:45:21+05:30` confirms 504 PRs: `v1.0.0` 2,
-  `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0,
-  `v1.4.0` 51, `v1.5.0` 182, `Planned` 126, no-milestone 0. Ambiguous,
-  cross-release, process-only and future work remains `Planned`. Issue #838
-  remains open/assigned/`Planned`; only PR milestones changed, no tags or
-  releases changed. Task branch `task/docs-cr234-planned-pr-milestone-audit`
-  remains local at base `106582f`; existing commits `f5af965`, `98c97b9`,
-  and `69dd353` are preserved. All six continuation gates exited 0: Gate 1
+  Audit snapshot `2026-12-06T11:45:21+05:30` recorded 504 PRs and 126
+  unresolved `Planned`; the post-close snapshot `2026-12-06T12:13:20+05:30`
+  records 506 PRs: `v1.0.0` 2, `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57,
+  `v1.3.0` 40, `v1.3.1` 0, `v1.4.0` 51, `v1.5.0` 182, `Planned` 128,
+  no-milestone 0. The two added documentation lifecycle PRs (#839/#840)
+  remain `Planned`; the 126 unresolved audited PRs remain so because their
+  release scope is ambiguous, cross-release, process-only, or future work.
+  Task PR #839 merged to documentation at `f607c11c7d5d0156ce663113aa907659b8a9e470`;
+  promotion PR #840 merged to develop at `f34fb7465aaf0f238987d0a38459a1c5200ec1c6`.
+  Issue #838 is closed with `status:done`; its `Planned` milestone is retained
+  because this is lifecycle work. Only PR milestones changed; no tags or
+  releases changed. All six continuation gates exited 0: Gate 1
   passed in the final run (132 suites, 1,739 passed, 1 skipped; 95.80/91.75/
   98.15/97.44% statements/branches/functions/lines); Gate 2 passed; Gate 3
   passed with 34 warnings and no errors; Gate 4 passed 20/20; Android and iOS
   exports passed. Earlier Gate 1 exit codes were 1, 1, 0, 1, 1, 0; stale
   counts/formatting, the byte cap, and outdated assertions were corrected
   without weakening assertions.
-  Task/promotion PRs, CM-2 and issue closeout remain pending. No device check.
+  Final closeout gates were rerun in order: G1–G6 all exited 0. The first
+  closeout G1 attempt exited 1 due to the ledger byte cap and stale CR-234
+  row assertion; both were corrected without weakening assertions.
+  CM-2 completed on clean `develop`; issue #838 was closed after its verified
+  completion evidence was posted. No device check.
 - **CR-233 (`#832`, 2026-12-06) — Complete: reconcile no-milestone issues/PRs and verify the `Planned` backlog (`documentation`).**
   All 399 audit targets match their intended milestones with no discrepancies; the saved comparison found no other changed fields beyond milestone and `updated_at`. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs, no-milestone 0/0, and `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done`; its milestone remains `Planned` because the process work has no published-release association. Nine audited closed issues and 176 audited PRs remain `Planned` for lack of verified published-release scope. All six ordered local gates exited 0. PRs #833–#835 merged; merge SHAs and successful CI runs 47610576794, 47610914107 and 47611194528 are in `docs/PROGRESS.md`. Full item-level evidence is in `/tmp/wealthwise/reports/cr233-batch-evidence.md`.
 - **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**
