@@ -1,4 +1,4 @@
-<!-- Purpose: Index and protocol for shared repository AI memory. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
+<!-- Purpose: Index and protocol for shared repository AI memory. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
 
 # Shared AI memory
 
@@ -63,13 +63,28 @@ merge state describe the same point in time.
 
 For artifact cleanup, inspect both `/tmp` and `/tmp/wealthwise/` with `ll` when
 available, otherwise `ls -la`. Inspect contents when a filename does not prove
-WealthWise provenance or purpose. Search the repository and relevant scripts
-for old-path references; update only references that should remain valid.
-Check destinations for collisions before moving, preserve contents and
-timestamps, and leave unrelated, system, socket, active, or registered
-worktree items untouched. Before moving files, record source and destination,
-byte size, and SHA-256 in a manifest under `/tmp/wealthwise/reports/`. Do not
-delete files or include secrets or private financial data in the manifest.
+WealthWise provenance or purpose. Classify every candidate before cleanup by
+purpose, task, active use, and required evidence. After its task is complete,
+remove generated app exports, APKs, bundles, coverage output, temporary
+patches, and other files that are no longer useful. Keep each artifact only
+while an active task, release workflow, or required audit evidence needs it;
+remove it when that need ends. Keep required reports, snapshots, and logs in
+their designated subfolders, and keep release content in Git, never `/tmp`.
+Do not copy or store the full codebase in `/tmp/wealthwise/` or elsewhere as a
+backup. GitHub is the source for recovering committed code; if a full-codebase
+backup is genuinely necessary, stop and ask the owner first with a specific
+justification.
+
+Do not delete active files, registered Git worktrees or their contents, owner
+changes, unrelated/system files, or evidence repository rules require
+retaining. Never discard uncommitted work; report it for review. Search the
+repository and relevant scripts for old-path references; update only
+references that should remain valid. Do not overwrite files or move them
+without checking for destination collisions; use no-clobber moves and preserve
+contents and timestamps. Before moving files, record source and destination,
+byte size, and SHA-256 in a manifest under `/tmp/wealthwise/reports/`. Keep
+secrets and private financial data out of the manifest. Record cleanup actions
+and measured space reclaimed without secrets or private financial data.
 
 For manual authenticated terminal work, start a recording session and finish it
 with `exit`:
