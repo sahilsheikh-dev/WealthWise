@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-233 (`#832`, 2026-12-06) — In progress: reconcile no-milestone issues/PRs and verify the `Planned` backlog (`documentation`).**
+  Saved pre/post inventories and live GitHub confirm all 399 report targets at their intended milestones: Batch 1 102/102 (14 issues + 88 PRs), Batch 2 121/121 PRs, Batch 3 176/176 PRs. No target is missing or mismatched; only the milestone and `updated_at` changed in the saved comparison. Current live inventory: 331 issues/499 PRs, no-milestone 0/0, `Planned` 28 issues/181 PRs. Nine audited closed issues and 176 PRs remain intentionally `Planned` without verified release scope. All six ordered gates exited 0 (G1–G6); exact commands and results are in `docs/PROGRESS.md` and `/tmp/wealthwise/reports/cr233-batch-evidence.md`. Snapshot `2026-12-06T10:19:32+05:30` is pre-promotion; PRs, final snapshot and issue closure remain pending.
 - **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**
   Audited 7 closed issues and 21 merged PRs previously in `Planned`: moved `#556` (`CR-167`), `#461` (`P40-A`), and `#462` (`P40-B`) to `v1.4.0` (merged before `v1.4.0` and contained in `v1.4.0`); moved `#437` + PRs `#582`–`#583` (`P34-A`), `#706` + PRs `#707`–`#710` (`P43-H`), and `#731` + PRs `#732`–`#741` (`CR-217`) to `v1.5.0` (merged after `v1.4.0` and contained in `v1.5.0`); and retained `CR-229` (`#814`, PRs `#815`–`#819`, merged post-`v1.5.0` for the next release) in `Planned`. Refreshed the remote snapshot; no tags or releases were altered.
 - **CR-231 (`#825`) — Correct published v1.5.0 README and release closeout safeguards (Done in develop).**
