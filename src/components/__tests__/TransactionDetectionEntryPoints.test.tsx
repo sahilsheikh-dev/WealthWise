@@ -6,6 +6,7 @@ import HomeScreen from '../../../app/(tabs)';
 import TransactionsScreen from '../../../app/(tabs)/transactions';
 import { emptyAppData } from '../../domain/actions';
 import type { PendingItem } from '../../domain/pending';
+import { formatAmount } from '../../lib/amountDisplay';
 import {
   getTransactionDetectionStatus,
   loadTransactionDetectionStatus,
@@ -37,6 +38,18 @@ let mockCurrentStatus: TransactionDetectionStatusInfo = getTransactionDetectionS
 let mockMetaListener: ((meta: unknown) => void) | null = null;
 const mockConfirmAsync = jest.fn(async (_options?: unknown) => true);
 const mockRemoveTransactionDraft = jest.fn(async (_draftId: string) => undefined);
+
+function textContent(value: unknown): string {
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  if (Array.isArray(value)) return value.map(textContent).join('');
+  if (typeof value === 'object' && value !== null && 'props' in value) {
+    const props = value.props;
+    if (typeof props === 'object' && props !== null && 'children' in props) {
+      return textContent(props.children);
+    }
+  }
+  return '';
+}
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
@@ -163,7 +176,7 @@ describe('Home & Transactions auto-detection entry points', () => {
       enabled: true,
       listenerGranted: false,
       notificationPermission: 'granted',
-      pendingDraftCount: 0,
+      pendingDraftCount: 1,
     });
     let tree!: TestRenderer.ReactTestRenderer;
     await act(async () => {
@@ -171,6 +184,9 @@ describe('Home & Transactions auto-detection entry points', () => {
     });
     const entry = tree.root.findByProps({ testID: 'transaction-detection-entry' });
     expect(entry.props.accessibilityLabel).toContain('Notification access needed');
+    const renderedNotice = JSON.stringify(tree.toJSON());
+    expect(renderedNotice).not.toContain('1 draft ready');
+    expect(renderedNotice).not.toContain('detected transaction draft ready to review');
 
     mockCurrentStatus = getTransactionDetectionStatus({
       supported: false,
@@ -207,7 +223,7 @@ describe('Home & Transactions auto-detection entry points', () => {
     expect(txTree.root.findAllByProps({ testID: 'transaction-detection-entry' })).toHaveLength(0);
   });
 
-  it('keeps persisted drafts live on Transactions with editable Save and confirmed discard actions', async () => {
+  it('keeps valid drafts above due payments with card review and confirmed discard actions', async () => {
     const { Platform } = jest.requireActual('react-native') as typeof import('react-native');
     const originalOS = Platform.OS;
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
@@ -241,28 +257,54 @@ describe('Home & Transactions auto-detection entry points', () => {
         createdAtMs: 1700000000000,
         expiresAtMs: 1700604800000,
       };
+      const incomeDraft = {
+        ...draft,
+        id: 'draft-tx-income',
+        type: 'income',
+        amount: 113,
+        date: '2026-12-06',
+        suggestedNote: 'Salary',
+      };
+      const incompleteDraft = {
+        ...draft,
+        id: 'draft-tx-incomplete',
+        suggestedNote: ' ',
+        sourcePackage: '',
+      };
       await act(async () => {
         mockMetaListener?.({
           transactionDetection: {
             enabled: true,
             allowedPackages: ['com.google.android.apps.nbu.paisa.user'],
-            pendingDrafts: [draft],
+            pendingDrafts: [incompleteDraft, draft, incomeDraft],
             seenFingerprints: [],
           },
         });
       });
 
       const section = txTree.root.findByProps({ testID: 'transactions-pending-drafts' });
-      expect(JSON.stringify(txTree.toJSON())).toContain('Tea House');
       const rendered = JSON.stringify(txTree.toJSON());
+      expect(rendered).toContain('Tea House');
+      expect(rendered).not.toContain('draft-tx-incomplete');
+      const expenseDetails = `Debit: ${formatAmount(240, 'exact', 1)} · 28 Nov 2026`;
+      const visibleText = section
+        .findAll((node) => node.props.children !== undefined)
+        .map((node) => textContent(node.props.children))
+        .filter((text) => text.length > 0);
+      expect(visibleText).toContain(expenseDetails);
+      expect(visibleText.indexOf('Tea House')).toBeLessThan(visibleText.indexOf(expenseDetails));
+      expect(visibleText).toContain(`Credit: ${formatAmount(113, 'exact', 1)} · 6 Dec 2026`);
+      expect(visibleText.join(' ')).not.toContain('com.google.android.apps.nbu.paisa.user');
+      expect(visibleText.join(' ')).not.toContain('Tap to review and edit');
       const draftsIndex = rendered.indexOf('"testID":"transactions-pending-drafts"');
       const duePaymentsIndex = rendered.indexOf('"testID":"pending-items-section"');
       expect(draftsIndex).toBeGreaterThanOrEqual(0);
       expect(duePaymentsIndex).toBeGreaterThan(draftsIndex);
 
-      const saveBtn = section.findByProps({ accessibilityLabel: 'Save detected transaction' });
+      expect(section.findAllByProps({ accessibilityLabel: 'Save detected transaction' })).toHaveLength(0);
+      const reviewCard = section.findByProps({ testID: 'transaction-review-draft-draft-tx-1' });
       await act(async () => {
-        saveBtn.props.onPress();
+        reviewCard.props.onPress();
       });
       expect(router.push).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -271,7 +313,8 @@ describe('Home & Transactions auto-detection entry points', () => {
         }),
       );
 
-      const discardButton = section.findByProps({ accessibilityLabel: 'Discard detected draft' });
+      const discardButton = section.findAllByProps({ accessibilityLabel: 'Discard detected draft' })[0];
+      if (!discardButton) throw new Error('Expected the expense draft discard action.');
       await act(async () => {
         discardButton.props.onPress();
         await Promise.resolve();
@@ -291,4 +334,5 @@ describe('Home & Transactions auto-detection entry points', () => {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }
   });
+
 });

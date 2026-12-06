@@ -12,17 +12,23 @@ import { FormScreen } from '../src/components/form/FormScreen';
 import { IntegerField } from '../src/components/form/IntegerField';
 import { MoneyField } from '../src/components/form/MoneyField';
 import { SegmentedControl } from '../src/components/form/SegmentedControl';
+import { SwitchRow } from '../src/components/form/SwitchRow';
 import { TextField } from '../src/components/form/TextField';
 import { AppText, Button, EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
 import { useAppActions } from '../src/data/useAppData';
 import { effectiveMonthBudget } from '../src/domain/budget';
-import { shiftMonth } from '../src/domain/dates';
 import { holdingCapabilities } from '../src/domain/holdingCapabilities';
+import { isInsuranceBudgetCategory } from '../src/domain/policyCategories';
 import { todayISO } from '../src/lib/clock';
 import { formatAmount } from '../src/lib/amountDisplay';
 import { formatMonth } from '../src/lib/format';
+import {
+  BUDGET_RECURRENCE_INTERVAL_OPTIONS,
+  BUDGET_RECURRENCE_OPTIONS,
+  budgetStartMonths,
+} from '../src/lib/budgetRecurrenceOptions';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -37,6 +43,7 @@ const budgetItemFormSchema = z.object({
   day: z.string(),
   intervalUnit: z.enum(['days', 'weeks', 'months', 'years']),
   intervalCount: z.string(),
+  carryForward: z.boolean(),
   scope: z.enum(['month', 'following']),
   holdingId: z.string(),
 }).superRefine((values, context) => {
@@ -72,6 +79,13 @@ const budgetItemFormSchema = z.object({
     if (values.day === '') {
       context.addIssue({ code: 'custom', path: ['day'], message: 'Choose a due day for custom recurrence.' });
     }
+  }
+  if (values.carryForward && values.frequency === 'once') {
+    context.addIssue({
+      code: 'custom',
+      path: ['carryForward'],
+      message: 'Carry-forward is only available for recurring expense items.',
+    });
   }
 });
 
@@ -114,6 +128,7 @@ export default function BudgetItemFormScreen() {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isDirty, isSubmitting, submitCount },
   } = useForm<BudgetItemFormInput>({
     resolver: zodResolver(budgetItemFormSchema),
@@ -128,15 +143,21 @@ export default function BudgetItemFormScreen() {
       day: item?.dueDay === undefined ? '' : String(item.dueDay),
       intervalUnit: item?.customInterval?.unit ?? 'months',
       intervalCount: item?.customInterval ? String(item.customInterval.count) : '1',
+      carryForward: item?.carryForward ?? false,
       scope: requestedScope === 'month' ? 'month' : 'following',
       holdingId: item?.holdingId ?? '',
     },
   });
   const mode = useWatch({ control, name: 'mode' }) ?? 'amount';
+  const name = useWatch({ control, name: 'name' }) ?? '';
   const frequency = useWatch({ control, name: 'frequency' }) ?? 'monthly';
   const holdingId = useWatch({ control, name: 'holdingId' }) ?? '';
   const linkedHolding = data.holdings.find((holding) => holding.id === holdingId);
-  const firstDueMonths = Array.from({ length: 25 }, (_, index) => shiftMonth(month, index));
+  const carryForwardAvailable = section?.type === 'spend'
+    && section.system === undefined
+    && frequency !== 'once'
+    && !isInsuranceBudgetCategory(name.trim());
+  const firstDueMonths = budgetStartMonths(month, item?.firstDueMonth);
   const [scopeDialogOpen, setScopeDialogOpen] = useState(false);
   const [deleteScopeDialogOpen, setDeleteScopeDialogOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<z.output<typeof budgetItemFormSchema> | null>(null);
@@ -154,6 +175,10 @@ export default function BudgetItemFormScreen() {
 
   const remove = async () => {
     if (!item) return;
+    if (item.frequency === 'once') {
+      applyDelete('following');
+      return;
+    }
     setDeleteScopeDialogOpen(true);
   };
 
@@ -173,13 +198,20 @@ export default function BudgetItemFormScreen() {
   };
 
   const save = handleSubmit((values) => {
+    if (values.frequency === 'once') {
+      applySave('following', values);
+      return;
+    }
     setPendingValues(values);
     setScopeDialogOpen(true);
   });
 
-  const applySave = (selectedScope: 'month' | 'following') => {
+  const applySave = (
+    selectedScope: 'month' | 'following',
+    submittedValues?: z.output<typeof budgetItemFormSchema>,
+  ) => {
     setScopeDialogOpen(false);
-    const values = pendingValues;
+    const values = submittedValues ?? pendingValues;
     if (!values) return;
     if (selectedScope === 'month' && values.firstDueMonth > month) {
       setError('firstDueMonth', { type: 'manual', message: 'This month only conflicts with a start month later than the viewed month.' });
@@ -200,6 +232,7 @@ export default function BudgetItemFormScreen() {
     const resolvedDueDay = linkedPlan
       ? Number(linkedPlan.trackFrom.slice(8, 10))
       : values.day === '' ? null : Number(values.day);
+    const resolvedCarryForward = carryForwardAvailable && values.carryForward;
     if (item) {
       actions.editBudgetStructureItem(month, item.id, {
         name: resolvedName,
@@ -209,6 +242,7 @@ export default function BudgetItemFormScreen() {
         frequency: resolvedFrequency,
         firstDueMonth: resolvedFirstDueMonth,
         customInterval: linkedPlan ? null : resolvedCustomInterval,
+        carryForward: resolvedCarryForward,
         holdingId: values.holdingId || null,
       }, selectedScope, today);
     } else {
@@ -219,6 +253,7 @@ export default function BudgetItemFormScreen() {
         value: resolvedValue,
         frequency: resolvedFrequency,
         firstDueMonth: resolvedFirstDueMonth,
+        carryForward: resolvedCarryForward,
         ...(resolvedCustomInterval === null ? {} : { customInterval: resolvedCustomInterval }),
         ...(values.holdingId ? { holdingId: values.holdingId } : {}),
         ...(resolvedDueDay === null ? {} : { dueDay: resolvedDueDay }),
@@ -326,7 +361,10 @@ export default function BudgetItemFormScreen() {
               { label: 'Amount', value: 'amount' },
               { label: 'Percent', value: 'percent' },
             ] : [{ label: 'Amount', value: 'amount' }]}
-            onChange={field.onChange}
+            onChange={(value) => {
+              field.onChange(value);
+              if (value === 'percent' && frequency !== 'monthly') setValue('frequency', 'monthly');
+            }}
             error={errors.mode?.message}
           />
         )}
@@ -367,17 +405,12 @@ export default function BudgetItemFormScreen() {
               label="Frequency"
               accessibilityLabel="Budget item frequency"
               value={field.value}
-              options={[
-                { value: 'monthly', title: 'Monthly' },
-                ...(mode === 'percent' ? [] : [
-                  { value: 'quarterly', title: 'Quarterly' },
-                  { value: 'half-yearly', title: 'Half-yearly' },
-                  { value: 'yearly', title: 'Yearly' },
-                  { value: 'once', title: 'Once only' },
-                  { value: 'custom', title: 'Custom interval' },
-                ]),
-              ]}
-              onChange={field.onChange}
+              options={BUDGET_RECURRENCE_OPTIONS}
+              onChange={(value) => {
+                field.onChange(value);
+                if (value !== 'monthly' && mode === 'percent') setValue('mode', 'amount');
+                if (value === 'once') setValue('carryForward', false);
+              }}
               error={errors.frequency?.message}
             />
             {frequency === 'custom' ? (
@@ -406,12 +439,7 @@ export default function BudgetItemFormScreen() {
                       label="Interval unit"
                       accessibilityLabel="Budget recurrence unit"
                       value={field.value}
-                      options={[
-                        { value: 'days', title: 'Days' },
-                        { value: 'weeks', title: 'Weeks' },
-                        { value: 'months', title: 'Months' },
-                        { value: 'years', title: 'Years' },
-                      ]}
+                      options={BUDGET_RECURRENCE_INTERVAL_OPTIONS}
                       onChange={field.onChange}
                     />
                   )}
@@ -438,6 +466,24 @@ export default function BudgetItemFormScreen() {
       <AppText style={[typography.meta, { color: colors.text3 }]}>
         Earlier months are not offered because past months are frozen.
       </AppText>
+      {carryForwardAvailable ? (
+        <Controller
+          control={control}
+          name="carryForward"
+          render={({ field }) => (
+            <>
+              <SwitchRow
+                label="Carry unspent amount forward"
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+              <AppText style={[typography.meta, { color: colors.text3 }]}>
+                Adds this recurring expense&apos;s positive remaining balance to the next month. Overspending does not carry forward.
+              </AppText>
+            </>
+          )}
+        />
+      ) : null}
         </>
       ) : null}
       <Controller

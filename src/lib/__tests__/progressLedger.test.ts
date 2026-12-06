@@ -61,6 +61,68 @@ describe('permanent progress ledger', () => {
     expect(dashboard).toContain('| P41-B-R1 | — | Done |');
   });
 
+  it('records CR-229 branch pruning and preserves the owner release-draft worktree', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const qaAndRelease = ledger.split('### qa-and-release')[1]?.split('### schema-migration')[0] ?? '';
+    const archivedLog = readFileSync(
+      join(process.cwd(), 'docs/memory/archive/session-and-release-log.md'),
+      'utf8',
+    );
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    expect(register).toContain('CR-229');
+    expect(qaAndRelease).toContain('CR-229');
+    expect(archivedLog).toContain('### Section 7 change-request register row');
+    expect(archivedLog).toContain('Complete in develop; #817 `c13f626`; gates/CI pass; CM-2; issue closed.');
+    expect(archivedLog).toContain('### Section 13 lifecycle row');
+    expect(archivedLog).toContain('Pruned 17 local/12 remote refs; owner draft preserved; #817→develop `c13f626`; #814 closed; gates/CI/CM-2 pass.');
+    expect(promptLog).not.toContain('| CR-229 |');
+    expect(archivedLog).toContain('task/qa-CR-229-prune-merged-task-branches');
+    expect(archivedLog).toContain('#issuecomment-7441541691');
+    expect(archivedLog).toContain('Placement: rule 1;');
+    expect(archivedLog).toContain('Removed 17 local/12 remote refs and two clean worktrees');
+    expect(archivedLog).toContain('dirty owner draft');
+    expect(archivedLog).toContain('`2026-12-05T22:34:20+05:30`');
+    expect(archivedLog).toContain('PR #815 merged to QA at');
+    expect(archivedLog).toContain('54f9641caecdefae6ea8b9a654ca64c39d712287');
+    expect(archivedLog).toContain('task branch deleted');
+    expect(archivedLog).toContain('#issuecomment-7441541691');
+    expect(status).toContain('CR-229 (`#814`)');
+    expect(status).toContain('task/CR-225-v1.5.0-release-draft');
+    expect(status).toContain('c13f6262986a7c53c055161bb4964dfe8c45d935');
+    expect(openItems).not.toContain('## CR-229');
+    expect(openItems).toContain('physical-device check applies.');
+  });
+
+  it('records CR-230 branch pruning and reconciles PR 813 history', () => {
+    const entityHistory = readFileSync(
+      join(process.cwd(), 'docs/history/entity-history-map.md'),
+      'utf8',
+    );
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+
+    expect(ledger).toContain('| CR-230 | qa-and-release | — | complete |');
+    expect(ledger).toContain('seven refs deleted');
+    expect(ledger).toContain('8fe1ae4f25d034d3324e49d6bfc7659a06372e73');
+    expect(entityHistory).toContain(
+      '| `dedb80a` | CR-225 | develop | Yes (documentation) | docs(release): record final v1.5.0 closeout PR evidence |',
+    );
+    expect(entityHistory).toContain(
+      '| `a169f05` | CR-230 | qa-and-release | Yes (documentation) | docs(qa): reconcile v1.5.0 closeout ref cleanup |',
+    );
+    expect(entityHistory).toContain(
+      '| `08674c5` | CR-230 | qa-and-release | Yes (documentation) | Merge pull request #821 from sahilsheikh-dev/task/qa-CR-230-prune-v1-5-closeout-refs |',
+    );
+    expect(entityHistory).toContain(
+      '| `8fe1ae4` | CR-230 | develop | Yes (documentation) | Merge pull request #822 from sahilsheikh-dev/qa-and-release |',
+    );
+    expect(status).toContain('CR-230 (`#820`)');
+    expect(status).toContain('Done in develop');
+    expect(openItems).not.toContain('## CR-230');
+  });
+
   it('records P28-F-R6-R3 task and phase PR integration', () => {
     const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
     const revisionRow = independentEntities.split('\n').find((line) => line.startsWith('| P28-F-R6-R3 |'));
@@ -92,6 +154,7 @@ describe('permanent progress ledger', () => {
       'v1.2.0 device checks',
       'v1.3.0 device checks',
       'v1.4.0 device checks',
+      'v1.5.0 device checks',
     ];
     const ids = [...checklist.matchAll(/^\| ([A-Z]+[0-9]+) \|/gm)].map(([, id]) => id);
     const expectedIds = ['X1', 'X2', 'X3', 'X4', 'A1', 'A2', 'A3', 'A4', 'B5', 'B6', 'C7', 'C8', 'D9', 'D10', 'D11', 'D12', 'E13', 'E14', 'E15', 'E16', 'E17', 'F18', 'F19', 'F20', 'G21', 'G22', 'G23', 'H24', 'H25', 'H26', 'H27', 'H28', 'I29', 'I30', 'J31', 'J32', 'J33', 'K34', 'K35', 'K36', 'L37', 'M38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'O45', 'O46', 'O47', 'O48', 'O49', 'O50', 'O51', 'O52', 'O53', 'O54', 'O55', 'O56', 'O57', 'O58', 'O59', 'O60', 'O61', 'O62', 'O63', 'O64', 'O65', 'O66', 'O67', 'O68', 'O69', 'O70', 'O71', 'O72', 'O73', 'O74', 'O75', 'O76', 'O77', 'O78', 'O79', 'O80', 'O81', 'O82', 'O83', 'O84', 'O85', 'O86', 'O87', 'O88', 'O89', 'O90', 'O91', 'O92', 'O93', 'O94', 'O95', 'O96', 'O97', 'O98', 'O99', 'O100', 'O101', 'O102', 'O103', 'O104', 'O105'];
@@ -103,16 +166,32 @@ describe('permanent progress ledger', () => {
     expectedIds.push('O114');
     expectedIds.push('O115');
     expectedIds.push('O116');
+    expectedIds.push('O117');
+    expectedIds.push('O118');
+    expectedIds.push('O119');
+    expectedIds.push('O120');
+    expectedIds.push('O121');
 
     expect(h1).toEqual(['# WealthWise Android Device Test Checklist']);
-    expect(h2[0]).toBe(expectedSections[0]);
+    expect(h2[0]).toBe('Next release device checks');
     expect(h2.filter((heading) => expectedSections.includes(heading))).toEqual(expectedSections);
     expect(h2).toContain('Release gate');
     expect(checklist).toContain('any row in ANY section of the device checklist');
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual([...expectedIds].sort());
 
-    for (const [index, heading] of expectedSections.entries()) {
+    const nextReleaseStart = checklist.indexOf('## Next release device checks');
+    const firstReleaseStart = checklist.indexOf('## v1.0.0 device checks');
+    const nextRelease = checklist.slice(nextReleaseStart, firstReleaseStart);
+    expect(nextRelease).toContain('| App version | TBD (unassigned until release draft finalization) |');
+    expect(nextRelease).toContain('| Device model | realme Narzo 60 Pro 5g |');
+    expect(nextRelease).toContain('| Android version | 15 Vanilla Ice Cream |');
+    expect(nextRelease).toContain('| Tester | sahilsheikh-dev |');
+    expect(nextRelease).toContain('| Date | 2026-12-06 |');
+    expect(nextRelease).toContain('| ID | Test | Result | Notes |');
+    expect(nextRelease).toMatch(/^\| O121 \|.*\| Not run \|/m);
+
+    for (const heading of expectedSections) {
       const start = checklist.indexOf(`## ${heading}`);
       const nextHeading = checklist.indexOf('\n## ', start + 1);
       const section = checklist.slice(start, nextHeading === -1 ? undefined : nextHeading);
@@ -122,10 +201,16 @@ describe('permanent progress ledger', () => {
       }
       expect(section).toContain('| ID | Test | Result | Notes |');
 
-      if (index > 0) {
-        const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
-        expect(results.every(([, , result]) => result === 'Pass')).toBe(true);
+      const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
+      if (heading === 'Next release device checks') {
+        expect(results).toHaveLength(1);
+        expect(results[0]?.[1]).toBe('O121');
+        expect(results[0]?.[2]).toBe('Not run');
+        continue;
       }
+
+      expect(results.length).toBeGreaterThan(0);
+      expect(results.every(([, , result]) => result === 'Pass')).toBe(true);
     }
   });
 
@@ -356,7 +441,7 @@ describe('permanent progress ledger', () => {
     expect(monthlyRevision).toContain('3ad408fa21498151b556caea64ad6990c3ce4a13');
     expect(monthlyRevision).toContain('PR #747 merged to `phase/20-budget`');
     expect(monthlyRevision).toContain('99551381499458715717004a00f3bab00ee9287d');
-    expect(monthlyRevision).toContain('O110/O114 remain Not run');
+    expect(monthlyRevision).toContain('O110/O114 were Not run pending owner retests, then owner-reported Pass on 2026-12-04');
     expect(monthlyRevision).toContain('Placement: rule 2;');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-A-R4 |'))).toHaveLength(1);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-A-R4-R1 |'))).toHaveLength(1);
@@ -365,16 +450,16 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P20-A-R4-R1 — Fix monthly linked manual-holding Budget attribution');
     expect(checklist).toContain('| O110 |');
     expect(checklist.split('\n').find((line) => line.startsWith('| O110 |')))
-      .toMatch(/\| Not run \|.*criterion failed/);
+      .toMatch(/\| Pass \|.*owner-reported post-fix physical-device verification, 2026-12-04/);
     expect(checklist.split('\n').find((line) => line.startsWith('| O114 |')))
-      .toMatch(/\| Not run \|.*verification date unassigned/i);
+      .toMatch(/\| Pass \|.*owner-reported post-fix physical-device verification, 2026-12-04/);
     expect(decisions).toContain('DEC-P20-A-R4');
     expect(changelog).toContain('P20-A-R4');
     expect(status).toContain('P20-A-R4 / #677');
-    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
+    expect(status).toContain('O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
     expect(status).toContain('P20-A-R4-R1 (`#743`) — Monthly linked manual-holding Budget attribution. Done in develop; issue closed.');
     expect(openItems).toContain('P20-A-R4');
-    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 pending owner retest)');
+    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 Pass)');
 
     for (const [pr, deviceCheck] of [[686, 'O106'], [687, 'O107'], [688, 'O108'], [689, 'O109']] as const) {
       expect(reconciliation).toContain(`PR #${pr}`);
@@ -422,8 +507,8 @@ describe('permanent progress ledger', () => {
     expect(p20uR1).toContain('start month, frequency, due day');
     expect(p20uR1).toContain('both scopes');
     expect(p20uR1).toContain('H1–H5 findings are recorded in CONT3');
-    expect(ledger).toContain('Overall progress █████████░ 93% (228/244)');
-    expect(ledger).toContain('P20         ██████████ 100% (59/59)');
+    expect(ledger).toContain('Overall progress █████████░ 93% (232/249)');
+    expect(ledger).toContain('P20         ██████████ 98% (61/62)');
     const o73 = checklist.split('\n').find((line) => line.startsWith('| O73 |'));
     expect(o73).toContain('one-time and recurring');
     expect(o73).toContain('Spend, Invest and Income');
@@ -435,7 +520,7 @@ describe('permanent progress ledger', () => {
     expect(register).toContain('| CR-117 |');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-U-R1 |'))).toHaveLength(1);
     expect(roadmap).toContain('P20-U-R1');
-    expect(branchIndex).toMatch(/\| P20 \| `phase\/20-budget` \| `phase-20-complete` \| `567549354ac145032eafe518e20c874ed08d9e1d` \| 59 \|/);
+    expect(branchIndex).toMatch(/\| P20 \| `phase\/20-budget` \| `phase-20-complete` \| `567549354ac145032eafe518e20c874ed08d9e1d` \| 62 \|/);
 
     // Entity checks: CR-115 belongs in documentation entity under Section 13
     expect(independentEntities).toContain('| CR-115 |');
@@ -860,8 +945,8 @@ describe('permanent progress ledger', () => {
         expect(count?.done).toBe(0);
         expect(count?.total).toBe(4);
       } else if (phase === 20) {
-        expect(count?.done).toBe(59);
-        expect(count?.total).toBe(59);
+        expect(count?.done).toBe(61);
+        expect(count?.total).toBe(62);
         expect(dashboard.split('\n').find((line) => line.startsWith('| P20-A-R2 |')))
           .toContain('Revised by P20-A-R2-R1 and P20-A-R3');
         expect(dashboard.split('\n').find((line) => line.startsWith('| P20-A-R3 |')))
@@ -966,7 +1051,7 @@ describe('permanent progress ledger', () => {
         expect(branch).toBe('phase/35-transaction-auto-detect');
         expect(tag).toBe('—');
         expect(commit).toBe('—');
-        expect(Number(count)).toBe(13);
+        expect(Number(count)).toBe(15);
         continue;
       }
       if (number === 38) {
@@ -1353,9 +1438,9 @@ describe('permanent progress ledger', () => {
     expect(revisionRow).toContain('phase PR #165');
     expect(registerRow).toContain('185a5ea125f64ac104344f00ad013d68cdb7a946');
     expect(registerRow).toContain('6b50a1d');
-    expect(phaseRow).toContain('| 59 |');
-    expect(ledger).toContain('Overall progress █████████░ 93% (228/244)');
-    expect(ledger).toContain('P20         ██████████ 100% (59/59)');
+    expect(phaseRow).toContain('| 62 |');
+    expect(ledger).toContain('Overall progress █████████░ 93% (232/249)');
+    expect(ledger).toContain('P20         ██████████ 98% (61/62)');
     expect(status).toContain('P20-S-R2-R1 records the verified');
   });
 
@@ -1386,9 +1471,9 @@ describe('permanent progress ledger', () => {
     expect(revisionRow).toContain('9e47856f20848e03ac6a4b8e699f47c387d08161');
     expect(registerRow).toContain('CM-2 synchronized local `develop`');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-W-R1 |'))).toHaveLength(1);
-    expect(phaseRow).toContain('| 59 |');
-    expect(ledger).toContain('Overall progress █████████░ 93% (228/244)');
-    expect(ledger).toContain('P20         ██████████ 100% (59/59)');
+    expect(phaseRow).toContain('| 62 |');
+    expect(ledger).toContain('Overall progress █████████░ 93% (232/249)');
+    expect(ledger).toContain('P20         ██████████ 98% (61/62)');
     expect(status).toContain('P20-W-R1 records task PR #174 and phase PR #175');
     expect(openItems).toContain('STOP GATE RESOLVED (DEC-P20W-D3-SCHEMA24');
     expect(openItems).toContain('O69–O72 remain Not run');
@@ -1408,7 +1493,7 @@ describe('permanent progress ledger', () => {
     const decisions = readFileSync(join(process.cwd(), 'docs/memory/decisions.md'), 'utf8');
     const history = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
 
-    expect(originalRow).toContain('Done; Revised by P20-V-R1');
+    expect(originalRow).toContain('Done; Revised by P20-V-R1 and P20-V-R2');
     expect(revisionRow).toContain('| Done |');
     expect(revisionRow).toContain('CR-220');
     expect(revisionRow).toContain('#755');
@@ -1419,7 +1504,7 @@ describe('permanent progress ledger', () => {
     expect(ledger).toContain('676d1564105bddf810e55c021a58cc2913f65575');
     expect(ledger).toContain('a565b31c27ccccdab21c534dd15d9c02184e7bba');
     expect(ledger).toContain('#758/#759 merged to P20/develop');
-    expect(changeRequest).toContain('O116 Not run');
+    expect(changeRequest).toContain('O116 owner-reported Pass');
     expect(changeRequest).toContain('P20-V-R1');
     expect(changeRequest).toContain('#756–#759 merged');
     expect(openItems).toContain('task/P20-V-R1-budget-interval-recurrence');
@@ -1427,16 +1512,17 @@ describe('permanent progress ledger', () => {
     expect(ledger).toContain('676d1564105bddf810e55c021a58cc2913f65575');
     expect(branchIndex).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
     expect(branchIndex).toContain('567549354ac145032eafe518e20c874ed08d9e1d');
-    expect(branchIndex).toContain('| 59 |');
-    expect(checklist).toMatch(/\| O116 \|[^\n]*\| Not run \|[^\n]*P20-V-R1/);
-    expect(project).toContain('Schema version: v25');
-    expect(project).toContain('P36-A/B Notes are replanned to schema v26');
+    expect(branchIndex).toContain('| 62 |');
+    expect(checklist).toMatch(/\| O116 \|[^\n]*\| Pass \|[^\n]*P20-V-R1; owner-reported physical-device verification, 2026-12-04/);
+    expect(project).toContain('Schema version: v27');
+    expect(project).toContain('P36-A/B Notes were replanned to schema v26 at the time');
+    expect(project).toContain('P20-AC, and v28 by P20-V-R2');
     expect(status).toContain('P20-V-R1');
     expect(status).toContain('All six ordered local gates exited 0');
-    expect(status).toContain('O116 is `Not run`');
+    expect(status).toContain('O116 is now owner-reported `Pass` (2026-12-04');
     expect(openItems).toContain('P20-V-R1');
     expect(openItems).toContain('ordered local gates pass with exit 0');
-    expect(openItems).toContain('O116 is `Not run`');
+    expect(openItems).toContain('O116 is owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
     expect(history).toContain('`5675493` | P20-V-R1');
     expect(history).toContain('`676d156` | P20-V-R1');
     expect(history).toContain('`a565b31` | P20-V-R1');
@@ -1682,7 +1768,7 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').find((line) => line.startsWith('| CR-125 |'))).toContain('P20-X');
     expect(register.split('\n').find((line) => line.startsWith('| CR-125 |'))).toBeDefined();
     expect(verification).toContain('### 2026-11-22 — P20-X Budget category and item sorting');
-    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*59\s*\|/);
+    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*62\s*\|/);
     expect(checklist).toContain('| O75 |');
     expect(checklist).toContain('P20-X; owner-reported physical-device verification, 2026-11-22.');
     expect(status).toContain('P20-X');
@@ -1708,7 +1794,7 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').find((line) => line.startsWith('| CR-126 |'))).toContain('P20-Y');
     expect(register.split('\n').find((line) => line.startsWith('| CR-126 |'))).toBeDefined();
     expect(verification).toContain('### 2026-11-22 — P20-Y Budget payment date, multi-asset budget links, and limited expense categories');
-    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*59\s*\|/);
+    expect(branchIndex.split('\n').find((line) => line.startsWith('| P20 |'))).toMatch(/\|\s*62\s*\|/);
     expect(checklist).toContain('| O76 |');
     expect(checklist).toContain('P20-Y; owner-reported physical-device verification, 2026-11-22.');
     expect(status).toContain('P20-Y');
@@ -1926,7 +2012,7 @@ describe('permanent progress ledger', () => {
     }
   });
 
-  it('records CR-137 rule prohibiting app version assignment until release draft finalization', () => {
+  it('records CR-137 version rules and published v1.5.0 checklist state', () => {
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const independentEntities = ledger.split('## 13. Independent entities')[1] ?? '';
@@ -1939,7 +2025,9 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-137 |'))).toHaveLength(1);
     expect(independentEntities.split('\n').filter((line) => line.startsWith('| CR-137 |'))).toHaveLength(1);
     expect(matrix).toContain('CR-137');
-    expect(checklist).toContain('TBD (unassigned until release draft finalization)');
+    expect(checklist).toContain('## Next release device checks');
+    expect(checklist).toContain('## v1.5.0 device checks');
+    expect(checklist).toContain('| App version | 1.5.0 |');
     expect(openItems).toContain('CR-137');
     expect(status).toContain('CR-137');
 
@@ -2792,7 +2880,7 @@ describe('permanent progress ledger', () => {
       .toContain('| Done |');
     expect(agents).toContain('sahilsheikh-dev');
     expect(agents).toContain('implementation begins');
-    expect(rules).toContain('v1.4.0');
+    expect(rules.replace(/\s+/g, ' ')).toContain('exact `Planned` while the next version is undecided');
     expect(rules).toContain('Gates 1-4');
     expect(status).toContain('P43-H');
     expect(openItems).toContain('#706');
@@ -2970,7 +3058,7 @@ describe('permanent progress ledger', () => {
 
     expect(mainLedger).toContain('memory/archive/README.md');
     expect(memoryIndex).toContain('archive/README.md');
-    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(465_000);
+    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(520_000);
 
     const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const p40b = dashboard.split('\n').find((line) => line.startsWith('| P40-B |'));
@@ -3017,7 +3105,7 @@ describe('permanent progress ledger', () => {
     expect(p35a).toMatch(/Placement:\s+rule 3/);
     expect(p35a).toContain('/tmp/wealthwise/reports/p35-a-transaction-detection-research.md');
     expect(p35a).toContain('#440');
-    expect(dashboard).toMatch(/P35\s+(?:███░░░░░░░ 33% \(1\/3\)|███████░░░ 67% \(2\/3\)|██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:███░░░░░░░ 33% \(1\/3\)|███████░░░ 67% \(2\/3\)|██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-176 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-176 |'))).toHaveLength(1);
     expect(matrix).toContain('CR-176');
@@ -3040,7 +3128,7 @@ describe('permanent progress ledger', () => {
     expect(p35b).toMatch(/Placement:\s+rule 3/);
     expect(p35b).toContain('/tmp/wealthwise/reports/p35-b-implementation-design.md');
     expect(p35b).toContain('#441');
-    expect(dashboard).toMatch(/P35\s+(?:███████░░░ 67% \(2\/3\)|██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:███████░░░ 67% \(2\/3\)|██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-177 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-177 |'))).toHaveLength(1);
     expect(matrix).toContain('CR-177');
@@ -3059,12 +3147,12 @@ describe('permanent progress ledger', () => {
     const privacy = readFileSync(join(process.cwd(), 'PRIVACY.md'), 'utf8');
 
     const p35c = dashboard.split('\n').find((line) => line.startsWith('| P35-C |'));
-    expect(p35c).toContain('| Done; Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6, P35-C-R7, P35-C-R8, P35-C-R9 and P35-C-R10 |');
+    expect(p35c).toContain('| Done; Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6, P35-C-R7, P35-C-R8, P35-C-R9, P35-C-R10, P35-C-R11 and P35-C-R12 |');
     expect(p35c).toContain('P35-B Go');
     expect(p35c).toMatch(/Placement:\s+rule 3/);
     expect(p35c).toContain('#442');
     expect(p35c).toContain('O86');
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:3\/3|4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-178 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-178 |'))).toHaveLength(1);
     expect(matrix).toContain('CR-178');
@@ -3072,7 +3160,7 @@ describe('permanent progress ledger', () => {
     expect(openItems).toContain('O86');
     expect(status).toContain('P35-C');
     expect(checklist).toContain('| O86 |');
-    expect(checklist).toContain('| Not run |');
+    expect(checklist).toMatch(/\| O86 \|[^\n]*\| Pass \|/);
     expect(privacy).toContain('BIND_NOTIFICATION_LISTENER_SERVICE');
   });
 
@@ -3128,7 +3216,7 @@ describe('permanent progress ledger', () => {
     const p35cr1 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R1 |'));
     expect(p35cr1).toContain('| Done |');
     expect(p35cr1).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:4\/4|5\/5|6\/6|7\/7|8\/8|9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-181 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-181 |'))).toHaveLength(1);
     expect(checklist).toContain('| O88 |');
@@ -3152,11 +3240,11 @@ describe('permanent progress ledger', () => {
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
 
     expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     const p35cr2 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R2 |'));
     expect(p35cr2).toContain('| Done |');
     expect(p35cr2).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-183 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-183 |'))).toHaveLength(1);
     expect(checklist).toContain('| O89 |');
@@ -3189,7 +3277,7 @@ describe('permanent progress ledger', () => {
     expect(p20aa).toContain('Done; Revised by P20-AA-R1');
     expect(p20aaRevision).toContain('| Done |');
     expect(p20aa).toMatch(/Placement:\s+rule 4/);
-    expect(dashboard).toMatch(/P20\s+██████████ 100% \(59\/59\)/);
+    expect(dashboard).toMatch(/P20\s+██████████ 98% \(61\/62\)/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-185 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-185 |'))).toHaveLength(1);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-211 |'))).toHaveLength(1);
@@ -3209,11 +3297,11 @@ describe('permanent progress ledger', () => {
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
 
     expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     const p35cr3 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R3 |'));
     expect(p35cr3).toContain('| Done |');
     expect(p35cr3).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-186 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-186 |'))).toHaveLength(1);
     expect(checklist).toContain('| O92 |');
@@ -3227,11 +3315,11 @@ describe('permanent progress ledger', () => {
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
 
     expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     const p35cr4 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R4 |'));
     expect(p35cr4).toContain('| Done |');
     expect(p35cr4).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-187 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-187 |'))).toHaveLength(1);
     expect(checklist).toContain('| O94 |');
@@ -3244,11 +3332,11 @@ describe('permanent progress ledger', () => {
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
 
     expect(dashboard.split('\n').find((line) => line.startsWith('| P35-C |'))).toContain('Revised by P35-C-R1, P35-C-R2, P35-C-R3, P35-C-R4, P35-C-R5, P35-C-R6');
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     const p35cr5 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R5 |'));
     expect(p35cr5).toContain('| Done |');
     expect(p35cr5).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-188 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-188 |'))).toHaveLength(1);
     expect(checklist).toContain('| O95 |');
@@ -3292,7 +3380,7 @@ describe('permanent progress ledger', () => {
     const p35cr6 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R6 |'));
     expect(p35cr6).toContain('| Done |');
     expect(p35cr6).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:9\/9|10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
     expect(checklist).toContain('| O97 |');
@@ -3307,7 +3395,7 @@ describe('permanent progress ledger', () => {
     const p20ab = dashboard.split('\n').find((line) => line.startsWith('| P20-AB |'));
     expect(p20ab).toContain('Done; Revised by P20-AB-R1');
     expect(p20ab).toMatch(/Placement:\s+rule 4/);
-    expect(dashboard).toMatch(/P20\s+██████████ 100% \(59\/59\)/);
+    expect(dashboard).toMatch(/P20\s+██████████ 98% \(61\/62\)/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-190 |'))).toHaveLength(1);
     expect(checklist).toContain('| O98 |');
@@ -3322,7 +3410,7 @@ describe('permanent progress ledger', () => {
     const p35cr7 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R7 |'));
     expect(p35cr7).toContain('| Done |');
     expect(p35cr7).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \((?:10\/10|11\/11)\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-191 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-191 |'))).toHaveLength(1);
     expect(checklist).toContain('| O99 |');
@@ -3337,7 +3425,7 @@ describe('permanent progress ledger', () => {
     const p35cr8 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R8 |'));
     expect(p35cr8).toContain('| Done |');
     expect(p35cr8).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \(11\/11\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\))/);
+    expect(dashboard).toMatch(/P35\s+(?:██████████ 100% \(11\/11\)|█████████░ 92% \(11\/12\)|█████████░ 92% \(12\/13\)|██████████ 100% \((?:12\/12|13\/13)\)|█████████░ 93% \(13\/14\)|██████████ 100% \(14\/14\)|█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-192 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-192 |'))).toHaveLength(1);
     expect(checklist).toContain('| O100 |');
@@ -3358,7 +3446,7 @@ describe('permanent progress ledger', () => {
       }
       expect(row).toMatch(/Placement:\s+rule [25]/);
     }
-    expect(dashboard).toMatch(/P35\s+██████████ 100% \(13\/13\)/);
+    expect(dashboard).toMatch(/P35\s+(?:█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(dashboard).toMatch(/P45\s+██████████ 100% \(5\/5\)/);
     expect(roadmap).toContain('**P45 —');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-193 |'))).toHaveLength(1);
@@ -3406,7 +3494,7 @@ describe('permanent progress ledger', () => {
     const p35cr9 = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R9 |'));
     expect(p35cr9).toContain('| Done |');
     expect(p35cr9).toMatch(/Placement:\s+rule 2/);
-    expect(dashboard).toMatch(/P35\s+██████████ 100% \(13\/13\)/);
+    expect(dashboard).toMatch(/P35\s+(?:█████████░ 93% \(14\/15\)|██████████ 100% \(15\/15\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-196 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-196 |'))).toHaveLength(1);
     expect(checklist).toContain('| O101 |');
@@ -3428,7 +3516,7 @@ describe('permanent progress ledger', () => {
     expect(p35cr10).toContain('task PR #751 merged to P35');
     expect(p35cr10).toContain('phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`');
     expect(openItems).toContain('task/P35-C-R10-transaction-draft-review');
-    expect(openItems).toContain('P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Not run)');
+    expect(openItems).toContain('P35-C-R10 Android transaction drafts (Complete in develop; CR-219; #750 closed; O115 Pass)');
     expect(p35cr10).toMatch(/Placement:\s+rule 2/);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-219 |'))).toHaveLength(1);
     expect(entityHistoryMap).toContain('| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751');
@@ -3436,10 +3524,41 @@ describe('permanent progress ledger', () => {
     expect(entityHistoryMap).toContain('| #752 | P35-C-R10 |');
     expect(roadmap).toContain('P35-C-R10 — Done (`#750` closed)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` |');
-    expect(o115).toContain('| Not run |');
+    expect(o115).toContain('| Pass |');
     expect(status).toContain('P35-C-R10 / CR-219 (2026-12-03) — Android transaction draft filtering and review; done in develop');
     expect(status).toContain('phase PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`');
     expect(openItems).toContain('P35-C-R10 Android transaction drafts');
+  });
+
+  it('records P35-C-R11 notification parsing and review under CR-228', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+    const revision = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R11 |'));
+    const deviceCheck = checklist.split('\n').find((line) => line.startsWith('| O120 |'));
+
+    expect(revision).toContain('| #794 | Done |');
+    expect(revision).toContain('whole card');
+    expect(revision).toMatch(/Placement:\s+rule 2/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-228 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-228 |'))).toHaveLength(1);
+    expect(roadmap).toContain('P35-C-R11 — Done (`#794` closed)');
+    expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 15 |');
+    expect(deviceCheck).toContain('| Pass |');
+    expect(status).toContain('P35-C-R11 / CR-228');
+    expect(status.replace(/\s+/g, ' ')).toContain('phase PR #796 merged to `develop` at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`');
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(status.replace(/\s+/g, ' ')).toContain('O118, O119, and O120 are owner-reported `Pass`');
+    expect(openItems).toContain('O118–O120 are owner-reported `Pass`');
+    expect(historyMap).toContain('| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795');
+    expect(historyMap).toContain('| `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796');
+    expect(ledger).toContain('Overall progress █████████░ 93% (232/249)');
   });
 
   it('records owner-reported physical-device Pass for O101 under CR-197', () => {
@@ -3462,6 +3581,7 @@ describe('permanent progress ledger', () => {
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const entities = ledger.split('## 13. Independent entities')[1] ?? '';
 
     const p38a = dashboard.split('\n').find((line) => line.startsWith('| P38-A |'));
     expect(p38a).toContain('| Done |');
@@ -3567,6 +3687,8 @@ describe('permanent progress ledger', () => {
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
     const archive = readFileSync(join(process.cwd(), 'docs/memory/archive/session-and-release-log.md'), 'utf8');
+    const changeRequestArchive = readFileSync(join(process.cwd(), 'docs/memory/archive/change-request-register.md'), 'utf8');
+    const promptArchive = readFileSync(join(process.cwd(), 'docs/memory/archive/prompt-and-session-log.md'), 'utf8');
     const reconciliation = archive.split('### DOCS-REMOTE-SYNC-2026-12-03')[1]?.split('\n### ')[0] ?? '';
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
@@ -3609,6 +3731,8 @@ describe('permanent progress ledger', () => {
     expect(reconciliation).toContain('PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e`');
     expect(cr214).toContain('Done in develop');
     expect(cr214).toContain('edf95afb96997833e8acd1baa431b90ce32b8b5e');
+    expect(changeRequestArchive).toContain('PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e`');
+    expect(promptArchive).toContain('Focused ledger suite passed (123/123)');
     expect(cr217).toContain('Done in develop');
     expect(promptCr217).toContain('2ad8627b82a6556a228fa0cadc7c3ebc18b943d1');
     expect(cr218).toContain('Issue #742');
@@ -3620,16 +3744,17 @@ describe('permanent progress ledger', () => {
     for (const id of ['O92', 'O94', 'O102', 'O103', 'O104', 'O105', 'O107', 'O111', 'O112', 'O113']) {
       expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported (?:post-fix )?physical-device verification, 2026-12-03`));
     }
-    expect(checklist).toMatch(/\| O110 \|[^\n]*\| Not run \|[^\n]*owner reported the linked one-time investment criterion failed on 2026-12-03/);
-    expect(checklist).toMatch(/\| O114 \|[^\n]*\| Not run \|[^\n]*owner post-fix retest pending/);
+    for (const id of ['O110', 'O114', 'O115', 'O116']) {
+      expect(checklist).toMatch(new RegExp(`\\| ${id} \\|[^\\n]*\\| Pass \\|[^\\n]*owner-reported (?:post-fix )?physical-device verification, 2026-12-04 \\(realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev\\)`));
+    }
     expect(status).toContain('O103 is owner-reported Pass after the post-fix retest (2026-12-03)');
     expect(status).toContain('O111 is owner-reported Pass after the post-fix retest (2026-12-03)');
-    expect(status).toContain('O110 is kept `Not run` pending revision P20-A-R4-R1 (`#743`)');
-    expect(status).toContain('O110/O114 remain Not run pending the owner post-fix retest');
+    expect(status).toContain('O110 was kept `Not run` pending revision P20-A-R4-R1 (`#743`) and post-fix owner retest, and is now owner-reported `Pass` (2026-12-04, CR-222, `#765`)');
+    expect(status).toContain('O110/O114 are now owner-reported `Pass` after the post-fix retest (2026-12-04, CR-222, `#765`)');
     expect(openItems).toContain('Final synchronized-tree Gates 1–6 passed in order:');
     expect(openItems).toContain('CR-214 integration and device-result reconciliation (Complete in develop; #717 closed)');
     expect(openItems).toContain('CR-218 device-result and remote-history reconciliation (Complete in develop; #742 closed)');
-    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 pending owner retest)');
+    expect(openItems).toContain('P20-A-R4-R1 monthly linked manual-holding Budget attribution (Done in develop; #743 closed; O110/O114 Pass)');
   });
 
   it('records qa-and-release PR CI workflow under CR-204', () => {
@@ -3699,7 +3824,7 @@ describe('permanent progress ledger', () => {
     expect(checklist).toContain('| O104 |');
   });
 
-  it('records P44-C-R1 Spending Heat Map All metric, equal-width order, Month/Year jump + Today, and readable subtitle under CR-209', () => {
+  it('records P44-C-R1 as superseded by the final P44-C-R2 Heat Map behavior', () => {
     const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
@@ -3708,12 +3833,39 @@ describe('permanent progress ledger', () => {
     const p44c = dashboard.split('\n').find((line) => line.startsWith('| P44-C |'));
     expect(p44c).toContain('Revised by P44-C-R1');
     const p44cr1 = dashboard.split('\n').find((line) => line.startsWith('| P44-C-R1 |'));
-    expect(p44cr1).toContain('| Done |');
+    expect(p44cr1).toContain('| Done; Revised by P44-C-R2 |');
     expect(p44cr1).toContain('CR-209');
+    expect(p44cr1).toContain('replaced visible Today text with an accessible calendar icon');
     expect(dashboard).toMatch(/P44\s+██████████ 100% \(6\/6\)/);
+    const prompt = promptLog.split('\n').find((line) => line.startsWith('| CR-209 |'));
+    const change = register.split('\n').find((line) => line.startsWith('| CR-209 |'));
+    expect(prompt).toContain('later revised by P44-C-R2');
+    expect(change).toContain('P44-C-R2 / #680 later superseded');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-209 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-209 |'))).toHaveLength(1);
     expect(checklist).toContain('| O105 |');
+  });
+
+  it('records CR-231 release closeout evidence and milestone safeguards', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+
+    expect(dashboard).toContain('CR-231 (#825): done in `develop`');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-231 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-231 |'))).toHaveLength(1);
+    expect(promptLog).toContain('87ed7d3');
+    expect(status).toContain('Tag `v1.5.0` remains unchanged');
+    expect(openItems).toContain('23 issues and 21 PRs in `Planned`');
+    expect(rules.replace(/\s+/g, ' ')).toContain(
+      'Tag ancestry alone is insufficient to establish release scope',
+    );
+    expect(agents).toContain('Do not mark closeout complete until both branches agree.');
+    expect(entityHistoryMap).toContain('| `87ed7d3` | CR-231 | develop |');
   });
 
   it('records P20-V-R1 integration PRs #758 and #759 across the ledger and history map', () => {
@@ -3755,8 +3907,8 @@ describe('permanent progress ledger', () => {
     expect(cleanupBranch).toContain('task/cleanup-app-size-runtime-audit');
     expect(cleanupBranch).toContain('#761');
     expect(cleanupBranch).toContain('#762 merged to `develop` at `1b38a2a`');
-    expect(documentationBranch).toContain('`c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`');
-    expect(documentationBranch).toContain('13 behind `develop`, no unique commits');
+    expect(documentationBranch).toContain('PR #778 restored the branch at `9719fc5`');
+    expect(documentationBranch).toContain('PR #779 promoted O117 evidence to develop');
     expect(historyMap).toContain(
       '| `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |',
     );
@@ -3769,5 +3921,348 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('PR #762 merged to `develop` at\n  `1b38a2a');
     expect(status).toContain('Montserrat');
     expect(changelog).toContain('Montserrat');
+  });
+
+  it('records the owner-reported physical-device Pass for O117', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const phaseRows = dashboard.split('\n');
+    const taskRow = phaseRows.find((line) => line.startsWith('| P20-AC |'));
+    const decisions = readFileSync(join(process.cwd(), 'docs/memory/decisions.md'), 'utf8');
+    const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+
+    expect(taskRow).toContain('| Done |');
+    expect(taskRow).toContain('P20-AC');
+    expect(ledger).toContain('CR-223');
+    expect(ledger).toContain('CR-224');
+    expect(ledger).toContain('Issue #768');
+    expect(ledger).toContain('Issue #774');
+    expect(ledger).toContain('PR #775 merged into `documentation` at `10f47fda9a4baefb761f87700e2d55f2534e5d39`');
+    expect(ledger).toContain('PR #779 merged to `develop` at `be8d9a8377c5889c9aa22dc43249a6e10196b76a`');
+    expect(ledger).toContain('PR #771 merged to develop at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`');
+    expect(ledger).toContain('Placement: rule 4; searched dashboard, register, phase history, roadmap, memory');
+    expect(ledger).toContain('O117');
+    expect(ledger).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
+    expect(status).toContain('Schema version: v27');
+    expect(status).toContain('Issue #768 is closed');
+    expect(status).toContain('Issue #774 is closed');
+    expect(status).toContain('O117 is owner-reported `Pass`');
+    expect(openItems).toContain('O117 is owner-reported `Pass`');
+    expect(openItems).toContain('issue #774 is closed');
+    expect(historyMap).toContain('| `20a55e1` | CR-224 | develop | Yes (documentation) | Merge pull request #777');
+    expect(historyMap).toContain('| `8e09721` | CR-224 | documentation | Yes (documentation) | Merge pull request #776');
+    expect(historyMap).toContain('| `10f47fd` | CR-224 | documentation | Yes (documentation) | Merge pull request #775');
+    expect(decisions).toContain('DEC-P20-AC-CARRY-FORWARD-V26');
+    expect(openItems).not.toContain('O117 remains');
+    expect(checklist).toContain('| Date | 2026-12-05 |');
+    expect(checklist).toContain('O117 | Verify opt-in Budget carry-forward');
+    expect(checklist).toMatch(/\| O117 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(checklist).toContain('sahilsheikh-dev');
+    expect(changelog).toContain('P20-AC');
+  });
+
+  it('tracks the published v1.5.0 release and owner-reported device results', () => {
+    const releaseNote = readFileSync(
+      join(process.cwd(), 'docs/releases/published/v1.5.0.md'),
+      'utf8',
+    );
+    const checklist = readFileSync(
+      join(process.cwd(), 'docs/releases/device-test-checklist.md'),
+      'utf8',
+    );
+    const releaseHistory = readFileSync(
+      join(process.cwd(), 'docs/releases/release-history.md'),
+      'utf8',
+    );
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const downloadBlock = releaseNote.split('## Download')[1]?.split("## What's new")[0] ?? '';
+    const screenshotLinks = [...releaseNote.matchAll(
+      /<td><a href="([^"]+)"><img src="([^"]+)"/g,
+    )];
+
+    expect(releaseNote).toContain('# WealthWise v1.5.0');
+    expect(releaseNote).toContain('**Release date:** 2026-12-05');
+    expect(screenshotLinks).toHaveLength(12);
+    expect(releaseNote).not.toContain('Contributors');
+    expect(downloadBlock).toContain('Latest version: v1.5.0');
+    expect(downloadBlock).toContain('/releases/latest/download/WealthWise-android-latest-v1.5.0.apk');
+    expect(checklist).toContain('## Next release device checks');
+    expect(checklist).toContain('## v1.5.0 device checks');
+    expect(checklist).toContain('| App version | 1.5.0 |');
+    expect(checklist).toMatch(/\| O118 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(checklist).toMatch(/\| O119 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(checklist).toMatch(/\| O120 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(releaseHistory).toContain('| v1.5.0 | 2026-12-05 | Minor |');
+    expect(releaseHistory).toContain('632b80f7-347b-4562-bbde-753c7e224f4b');
+    expect(status).toContain('v1.5.0 is published');
+    expect(status).toContain('849ab7693d150576c4fed5d7804645d179115700');
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(status).toContain('v1.5.0 is published; closeout complete');
+    expect(releaseHistory).toContain('Published; artifact verified against EAS (104,127,025 bytes)');
+    expect(status).toMatch(/O118–O120 are owner-reported\s+Pass/);
+    expect(openItems).toContain('CR-225');
+  });
+
+  it('records P20-V-R2 Budget recurrence alignment and O119', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const entities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const originalRow = dashboard.split('\n').find((line) => line.startsWith('| P20-V |'));
+    const revisionRow = dashboard.split('\n').find((line) => line.startsWith('| P20-V-R2 |'));
+    const changeRequest = register.split('\n').find((line) => line.startsWith('| CR-227 |'));
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const project = readFileSync(join(process.cwd(), 'docs/memory/project.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
+
+    expect(originalRow).toContain('Revised by P20-V-R1 and P20-V-R2');
+    expect(revisionRow).toContain('#788');
+    expect(revisionRow).toContain('Schema v27');
+    expect(revisionRow).toContain('O119 owner-reported Pass under CR-225');
+    expect(revisionRow).toContain('Placement: rule 2;');
+    expect(changeRequest).toContain('P20-V-R2');
+    expect(changeRequest).toContain('#788');
+    expect(promptLog).toContain('| CR-227 | P20 | P20-V-R2 |');
+    expect(branchIndex).toContain('task/P20-V-R2-budget-form-options');
+    expect(checklist).toMatch(/\| O119 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(project).toContain('Schema version: v27');
+    expect(project).toContain('P20-AC, and v28 by P20-V-R2');
+    expect(status).toContain('P20-V-R2');
+    expect(status.replace(/\s+/g, ' ')).toContain('O118, O119, and O120 are owner-reported `Pass`');
+    expect(openItems).toContain('O119 owner-reported `Pass`');
+    expect(changelog).toContain('P20-V-R2');
+    expect(entities).toContain('PR #781 merged to `qa-and-release` at `b928696c74d9ff90eb32c10d3ba9707277c9055f`');
+  });
+
+  it('records the undated one-time Budget income revision and owner-reported device result', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const original = dashboard.split('\n').find((line) => line.startsWith('| P20-A |'));
+    const revision = dashboard.split('\n').find((line) => line.startsWith('| P20-A-R5 |'));
+    const checklist = readFileSync(
+      join(process.cwd(), 'docs/releases/device-test-checklist.md'),
+      'utf8',
+    );
+    const changelog = readFileSync(join(process.cwd(), 'CHANGELOG.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+
+    expect(original).toContain('Revised by P20-A-R5');
+    expect(revision).toContain('| complete |');
+    expect(revision).toContain('#782 closed');
+    expect(revision).toContain('Placement: rule 2;');
+    expect(ledger).toContain('| CR-226 |');
+    expect(ledger).toContain('Issue #782');
+    expect(ledger).toContain('PR #784');
+    expect(ledger).toContain('PR #785');
+    expect(ledger).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
+    expect(checklist).toContain('| O118 | Verify undated one-time Budget income');
+    expect(checklist).toMatch(/\| O118 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
+    expect(checklist).toContain('| Date | 2026-12-06 |');
+    expect(status).toContain('P20-A-R5 / #782');
+    expect(status).toContain('complete in develop');
+    expect(status).toContain('O118 is owner-reported');
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(status.replace(/\s+/g, ' ')).toContain('O118, O119, and O120 are owner-reported `Pass`');
+    expect(status.replace(/\s+/g, ' ')).toContain('O118 is owner-reported `Pass`');
+    expect(openItems).toContain('P20-A-R5');
+    expect(openItems).toContain('Complete in develop');
+    expect(openItems).toContain('O118 owner-reported `Pass`');
+    expect(changelog).toContain('P20-A-R5');
+    expect(historyMap).toContain('Merge pull request #784');
+    expect(historyMap).toContain('25837c7');
+    expect(historyMap).toContain('Merge pull request #785');
+    expect(historyMap).toContain('09b6b85');
+  });
+
+  it('records CR-225 closeout and main-to-develop synchronization', () => {
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const releaseRow = register.split('\n').find((line) => line.startsWith('| CR-225 |'));
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+
+    expect(releaseRow).toContain('| Complete;');
+    expect(releaseRow).toContain('#809 unmerged; #780 closed');
+    expect(status).toContain('PR #809 was closed unmerged');
+    expect(status).toContain('v1.5.0 is published; closeout complete');
+    expect(status.replace(/\s+/g, ' ')).toContain(
+      'bridge PR #810 synchronized its history into `develop` at `c87d3fad9b5850da7f596e8a94bb36259320a654`',
+    );
+    expect(openItems).not.toContain('CR-225 / #780');
+    expect(historyMap).toContain('| `fd67d12` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #807');
+    expect(historyMap).toContain('| `3ac36d9` | CR-225 | develop | Yes (documentation) | Merge pull request #808');
+    expect(historyMap).toContain('| `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop');
+    expect(historyMap).toContain('| `c87d3fa` | CR-225 | develop | No | Merge pull request #810');
+    expect(historyMap).toContain('| `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811');
+    expect(historyMap).toContain('| `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812');
+  });
+
+  it('records CR-234 Planned PR milestone audit evidence and unresolved mappings', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const entities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234 |'));
+    const registerRow = register.split('\n').find((line) => line.startsWith('| CR-234 |'));
+    const entityRow = entities.split('\n').find((line) => line.startsWith('| CR-234 |'));
+    const revisionPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
+    const revisionRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
+    const revisionEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
+    const consolidatedPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
+    const consolidatedRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
+    const consolidatedEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
+    const issueAuditPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-235 |'));
+    const issueAuditRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-235 |'));
+    const issueAuditEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-235 |'));
+    const dateCorrectionPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-236 |'));
+    const dateCorrectionRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-236 |'));
+    const dateCorrectionEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-236 |'));
+    const normalizedEntities = entities.replace(/\s+/g, ' ');
+
+    expect(dashboard).toContain('CR-234 (#838)');
+    expect(dashboard).toContain('CR-234-R1 (#843)');
+    expect(promptRow).toContain('task/docs-cr234-planned-pr-milestone-audit');
+    expect(promptRow).toContain('Revised by CR-234-R1');
+    expect(registerRow).toContain('60/504 audit PRs moved');
+    expect(registerRow).toContain('Revised by CR-234-R1');
+    expect(revisionPromptRow).toContain('#47 -> `v1.1.1`');
+    expect(revisionPromptRow).toContain('#532 -> `v1.4.0`');
+    expect(revisionRegisterRow).toContain('508 PRs');
+    expect(revisionRegisterRow).toContain('128 other PRs remain `Planned`');
+    expect(revisionRegisterRow).toContain('G1–G6 exit 0');
+    expect(revisionEntityRow).toContain('Issue #843');
+    expect(revisionEntityRow).toContain('report `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`');
+    expect(consolidatedPromptRow).toContain('#846');
+    expect(consolidatedPromptRow).toContain('109 PRs moved');
+    expect(consolidatedRegisterRow).toContain('510-PR live inventory');
+    expect(consolidatedRegisterRow).toContain('21 remain `Planned`');
+    expect(consolidatedEntityRow).toContain('Issue #846');
+    expect(consolidatedEntityRow).toContain('cr234-r2-consolidated-mapping.md');
+    expect(issueAuditPromptRow).toContain('#849');
+    expect(issueAuditPromptRow).toContain('9 issues moved');
+    expect(issueAuditRegisterRow).toContain('334-issue live inventory');
+    expect(issueAuditRegisterRow).toContain('22 remain `Planned`');
+    expect(issueAuditEntityRow).toContain('Issue #849');
+    expect(issueAuditEntityRow).toContain('cr235-consolidated-mapping.md');
+    expect(dateCorrectionPromptRow).toContain('#852');
+    expect(dateCorrectionPromptRow).toContain('#230');
+    expect(dateCorrectionPromptRow).toContain('#231');
+    expect(dateCorrectionRegisterRow).toContain('514 PRs');
+    expect(dateCorrectionRegisterRow).toContain('336 issues');
+    expect(dateCorrectionEntityRow).toContain('Issue #852');
+    expect(registerRow).toContain('126 remain `Planned`');
+    expect(registerRow).toContain('506 PRs, `Planned` 128, unassigned 0');
+    expect(registerRow).toContain('137-item reassessment');
+    expect(normalizedEntities).toContain('CR-234 is revised by CR-234-R1');
+    expect(normalizedEntities).toContain('#47 -> `v1.1.1` and #532 -> `v1.4.0`');
+    expect(normalizedEntities).toContain('508 PRs, `Planned` 128, no milestone 0');
+    expect(entities).toContain('| `v1.1.0` | #21–#30 |');
+    expect(entities).toContain('| `v1.5.0` | #699, #701 |');
+    expect(entities).toContain('These 137 PRs remain `Planned`');
+    expect(normalizedEntities).toContain('changed only milestones for #64–#66 -> `v1.1.1`');
+    expect(normalizedEntities).toContain('#221–#223 -> `v1.4.0`, and #695 -> `v1.5.0`');
+    expect(normalizedEntities).toContain('126 remain `Planned`, 0 have no milestone');
+    expect(normalizedEntities).toContain('Final ordered gates G1–G6 exited 0');
+    expect(normalizedEntities).toContain('G4 `npx expo-doctor`: 0 (20/20)');
+    expect(normalizedEntities).toContain('G5 Android export: 0. G6 iOS export: 0');
+    expect(historyMap).toContain(
+      '| `3fec9be` | CR-233 / PR #837 | develop | Yes (documentation) | Merge pull request #837 from sahilsheikh-dev/documentation',
+    );
+    expect(historyMap).toContain(
+      '| `f607c11` | CR-234 / PR #839 | documentation | Yes (documentation) | Merge pull request #839 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit',
+    );
+    expect(historyMap).toContain(
+      '| `f34fb74` | CR-234 / PR #840 | develop | Yes (documentation) | Merge pull request #840 from sahilsheikh-dev/documentation',
+    );
+    expect(historyMap).toContain(
+      '| `47e91da` | CR-234 / PR #841 | documentation | Yes (documentation) | docs(cr-234): record verified audit integration closeout',
+    );
+    expect(historyMap).toContain(
+      '| `2a788b7` | CR-234 / PR #841 | documentation | Yes (documentation) | Merge pull request #841 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit',
+    );
+    expect(historyMap).toContain(
+      '| `3ac9801` | CR-234 / PR #842 | develop | Yes (documentation) | Merge pull request #842 from sahilsheikh-dev/documentation',
+    );
+    expect(status).toContain('2026-12-06T12:13:20+05:30');
+    expect(status).toContain('2026-12-06T12:54:06+05:30');
+    expect(openItems).toContain('2026-12-06T12:13:20+05:30');
+    expect(openItems).toContain('2026-12-06T12:54:06+05:30');
+    expect(branchIndex).toContain('task/docs-cr234-planned-pr-milestone-audit');
+    expect(branchIndex).toContain('task/docs-cr234-r1-planned-pr-milestone-audit');
+    expect(entityRow).toContain('60/504 audit PRs moved');
+    expect(status).toContain('`Planned` 128');
+    expect(openItems).toContain('## CR-234 Planned PR milestone audit');
+    expect(openItems).toContain('## CR-234-R1 Planned PR milestone reassessment');
+    expect(openItems.replace(/\s+/g, ' ')).toContain('137 first-pass `Planned` PRs were reassessed individually');
+    expect(openItems.replace(/\s+/g, ' ')).toContain('`Planned` 128');
+  });
+
+  it('records CR-237 milestone finalization and verified temporary-artifact handling', () => {
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const readme = readFileSync(join(process.cwd(), 'docs/memory/README.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const sessionLog = ledger.split('## 11. Session and release log')[1]?.split('## 12. Phase branch index')[0] ?? '';
+
+    expect(agents).toContain('`Planned` is exclusively the backlog for');
+    expect(agents).toContain('gh issue edit <issue> --milestone "$version"');
+    expect(agents).toContain('gh pr edit <PR> --milestone "$version"');
+    expect(agents).toContain('work added afterward stays in `Planned`');
+    expect(rules).toContain('snapshot of the complete live `Planned` issue and PR sets');
+    expect(readme).toContain('inspect both `/tmp` and `/tmp/wealthwise/`');
+    expect(readme).toContain('manifest under `/tmp/wealthwise/reports/`');
+    expect(status).toContain('CR-237 (`#855`');
+    expect(status).toContain('39 inactive WealthWise files moved (4,787,124 bytes)');
+    expect(openItems).toContain('`p45-dependency-stat.txt` remains untouched');
+    expect(openItems).toContain('the owner moved it to `v1.1.1`');
+    expect(sessionLog).toContain('#847 task `81036a5` -> documentation `fdbab02`');
+    expect(sessionLog).toContain('#853 task `247bc7c` -> documentation `4886fee`');
+    expect(sessionLog).toContain('tmp-artifact-move-manifest-2026-12-06.tsv');
+  });
+
+  it('records P35-C-R12 transaction and Profile UI work with O121 pending', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const sessionLog = ledger.split('## 11. Session and release log')[1]?.split('## 12. Phase branch index')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const revision = dashboard.split('\n').find((line) => line.startsWith('| P35-C-R12 |'));
+    const deviceCheck = checklist.split('\n').find((line) => line.startsWith('| O121 |'));
+
+    expect(revision).toContain('| #860 | Done |');
+    expect(revision).toMatch(/Placement:\s+rule 2/);
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-238 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-238 |'))).toHaveLength(1);
+    expect(roadmap).toContain('P35-C-R12 — Done (`#860` closed)');
+    expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 15 |');
+    expect(deviceCheck).toContain('| Not run |');
+    expect(dashboard).toContain('Overall progress █████████░ 93% (232/249)');
+    expect(dashboard).toContain('P35         ██████████ 100% (15/15)');
+    expect(status).toContain('CR-238 / P35-C-R12 (`#860`, 2026-12-06)');
+    expect(status).toContain('Complete in develop');
+    expect(status).toMatch(/PR #861 merged into\s+`phase\/35-transaction-auto-detect`/);
+    expect(status).toContain('d3e574aac02c4a16b4efb3f1a8bb9048c56159c9');
+    expect(openItems).toContain('## O121 P35-C-R12 physical-device verification (`Not run`)');
+    expect(openItems).toContain('Issue #860 is closed with');
+    expect(sessionLog).toContain('Phase-promotion validation (2026-12-06), in required order');
+    expect(sessionLog).toContain('d3e574aac02c4a16b4efb3f1a8bb9048c56159c9');
+    expect(sessionLog).toContain('npx expo export --platform ios');
   });
 });

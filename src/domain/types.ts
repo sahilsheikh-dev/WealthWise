@@ -234,8 +234,9 @@ export type BudgetIncomeItem = {
   category: string;
   amount: number;
   day?: number;
-  frequency?: Exclude<BudgetItemFrequency, 'custom'>;
+  frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
 };
 
 export type BudgetOtherIncomeItem = {
@@ -275,6 +276,7 @@ export type BudgetItem = {
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
   customInterval?: BudgetRecurrenceInterval;
+  carryForward?: boolean;
   snapshotPlanned?: number;
   holdingId?: string;
 };

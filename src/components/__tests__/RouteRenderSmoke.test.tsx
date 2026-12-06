@@ -799,7 +799,7 @@ describe('route render smoke audit', () => {
       const frequency = renderer.root.findAllByType(Dropdown)
         .find((node) => node.props.label === 'Frequency');
       expect(frequency?.props.value).toBe('yearly');
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.value)
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Income start month' }).props.value)
         .toBe(updatedFirstDueMonth);
     } finally {
       if (renderer) act(() => renderer?.unmount());
@@ -1599,7 +1599,7 @@ describe('route render smoke audit', () => {
       });
       expect(actions.addBudgetItem).toHaveBeenCalledWith(month, {
         sectionId: 'pets', name: 'Pet sitting', mode: 'amount', value: 500, frequency: 'monthly',
-        firstDueMonth: month,
+        firstDueMonth: month, carryForward: false,
       }, 'month', todayISO());
       const itemSaveToast = useUIStore.getState().actionToast;
       expect(itemSaveToast?.actionLabel).toBe('Undo');
@@ -1668,6 +1668,7 @@ describe('route render smoke audit', () => {
         value: 700,
         frequency: 'quarterly',
         firstDueMonth: shiftMonth(month, 3),
+        carryForward: false,
       }, 'following', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -1690,7 +1691,7 @@ describe('route render smoke audit', () => {
       expect(actions.editBudgetStructureItem).toHaveBeenCalledWith(month, 'pet-care', {
         name: 'Pet boarding', mode: 'amount', value: 300, dueDay: 12,
         frequency: 'monthly', firstDueMonth: month, holdingId: null,
-        customInterval: null,
+        customInterval: null, carryForward: false,
       }, 'month', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -1806,7 +1807,8 @@ describe('route render smoke audit', () => {
         await Promise.resolve();
       });
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
-        name: 'Consulting', amount: 1500, category: 'Freelance', day: 15, frequency: 'monthly',
+        name: 'Consulting', amount: 1500, category: 'Freelance', day: 15,
+        frequency: 'monthly', firstDueMonth: month,
       }, 'following', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -1912,6 +1914,7 @@ describe('route render smoke audit', () => {
             { value: 'half-yearly', title: 'Half-yearly' },
             { value: 'yearly', title: 'Yearly' },
             { value: 'once', title: 'Once only' },
+            { value: 'custom', title: 'Custom interval' },
           ]);
         await act(async () => {
           renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Quarterly contract');
@@ -1921,7 +1924,7 @@ describe('route render smoke audit', () => {
         });
         selectDropdownOption(renderer, 'Income frequency', 'Quarterly');
         await act(async () => {
-          renderer?.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.onChangeText(firstDueMonth);
+          selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
           await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
         });
         await act(async () => {
@@ -1970,7 +1973,7 @@ describe('route render smoke audit', () => {
           renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Adjusted contract');
           renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('13000');
           selectDropdownOption(renderer, 'Income frequency', 'Half-yearly');
-          renderer?.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.onChangeText(updatedFirstDueMonth);
+          selectDropdownOption(renderer, 'Income start month', formatMonth(updatedFirstDueMonth));
           await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
         });
         await act(async () => {
@@ -2083,7 +2086,8 @@ describe('route render smoke audit', () => {
         await Promise.resolve();
       });
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
-        name: 'Consulting', amount: 750, category: 'Consulting', frequency: 'monthly',
+        name: 'Consulting', amount: 750, category: 'Consulting',
+        frequency: 'monthly', firstDueMonth: month,
       }, 'following', todayISO());
     } finally {
       if (renderer) act(() => renderer?.unmount());
@@ -2166,7 +2170,7 @@ describe('route render smoke audit', () => {
             ? 'Quarterly'
             : item.frequency === 'half-yearly' ? 'Half-yearly' : 'Yearly');
           await act(async () => {
-            renderer?.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.onChangeText(firstDueMonth);
+            selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
             await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
           });
           await act(async () => {

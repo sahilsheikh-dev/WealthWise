@@ -1,4 +1,4 @@
-<!-- Purpose: Stable product and repository facts for AI contributors. | Last updated: 2026-12-03 | Updates: owner and AI agents -->
+<!-- Purpose: Stable product and repository facts for AI contributors. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Project
 
@@ -11,10 +11,13 @@ runtime synchronization.
   migration), Zod, React Hook Form and Jest.
 - Toolchain: Node.js 26; `.nvmrc` selects 26.13.0 and `engines` allows
   `>=26.0.0 <27`.
-- Schema version: v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`). Custom
-  interval recurrence is supported for Budget items only; existing recurrence
+- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`). Custom
+  interval recurrence is supported for Budget items and Budget income; opt-in carry-forward
+  applies only to recurring, non-insurance Budget expenses. Existing recurrence
   behavior for Budget items, Budget income, and insurance premiums remains
-  compatible. Investment plans and liabilities remain excluded.
+  compatible. P36-A/B Notes were replanned to schema v26 by P20-V-R1, v27 by
+  P20-AC, and v28 by P20-V-R2. Investment plans and liabilities remain
+  excluded.
 - Liability and goal lists show in-progress entries before collapsed
   Completed/Achieved groups. A liability is completed below Rs 1 outstanding
   or when closed; goals at or above target are achieved. The pinned Emergency
@@ -56,18 +59,19 @@ runtime synchronization.
   pure utilities and platform helpers in `src/lib/`; demo data in `src/mock/`.
 - Other source groups: `src/hooks/`, `src/theme/`, `src/constants/`, `assets/`
   and `scripts/`.
-- Test counts: 106 suites, 1449 tests (1,448 passed; one skipped) on
-  2026-11-22. The merged D3 task tree Gate 1 coverage was
-  96.08/92.35/98.22/97.71% statements/branches/functions/lines. See
-  [status.md](status.md) for exact ordered-gate results and local merge SHAs;
-  the latest Gate 4 exit was not captured.
+- Test counts: 132 suites, 1740 tests (1,739 passed; one skipped) on
+  2026-12-06. Gate 1 coverage was 95.80/91.75/98.15/97.44% statements/
+  branches/functions/lines; all six CR-234 ordered gates exited 0. See
+  [status.md](status.md) for exact gate results and [PROGRESS.md](../PROGRESS.md)
+  for milestone-audit evidence. The merged D3 task tree Gate 1 coverage was
+  96.08/92.35/98.22/97.71% statements/branches/functions/lines.
 - P20-W-D3's pre-merge Gate 1 was 102 suites, 1382 tests (1,381 passed; one
   skipped), coverage 95.97/92.15/98.03/97.64% statements/branches/functions/
   lines; `src/data` 91.12/87.51/94.53/94.21%, `src/domain`
   96.93/92.97/98.81/98.32%, and pure `src/lib` 100% in all measures. Gates
   2–3 and 5–6 exited 0. Gate 4 exited 1 with `ENOTFOUND registry.npmjs.org`
-  on its single attempt. D3 uses schema v24; the later approved P20-V-R1
-  schema-v25 work replans P36-A/B to v26.
+  on its single attempt. D3 uses schema v24; later P20-V-R1 and P20-AC schema
+  approvals moved P36-A/B Notes to v27.
   O69–O72 remain Not run. P20-W gate evidence is recorded
   in [status.md](status.md) and the [progress ledger](../PROGRESS.md).
 - P20-W integration: task PR #174 merged into `phase/20-budget` at
@@ -75,16 +79,29 @@ runtime synchronization.
   CM-2 synchronized local `develop`. P20-W-R1 records the merge evidence.
   D1/D2 and D3 are integrated. D3 implementation commit `f2541fd` widens
   earned-income categories under v24; its focused suites passed (8 suites /
-  524 tests). The original D3-to-v25 Notes plan was superseded when approved
-  Budget interval recurrence took schema v25 and replanned P36-A/B to v26.
+  524 tests). The original D3-to-v25 Notes plan was superseded when Budget interval
+  recurrence took schema v25 and P20-AC carry-forward took schema v26,
+  replanning P36-A/B to v27.
   Gates 1–3 and 5–6 passed; Gate 4 failed with the documented DNS error.
   Device checks O69–O72 remain Not run.
 - **P20-V-R1** adds custom Budget-item intervals using exact calendar days for
   day/week schedules and original-anchor, month-end-clamped month/year
   schedules. Month snapshots preserve totals, occurrence rows retain their
   identity, and schema v24 data remains supported by migration and backups.
-  P36-A/B Notes are replanned to schema v26. See
+  P36-A/B Notes were replanned to schema v26 at the time of this decision and
+  later moved to v27 by DEC-P20-AC-CARRY-FORWARD-V26 and v28 by
+  DEC-P20-V-R2-SCHEMA27. See
   [status.md](status.md) and the [open items](open-items.md) for active work.
+- **P20-V-R2** extends the same deterministic custom interval model to Budget
+  income, aligns recurrence and start-month controls across Budget categories,
+  and makes Only once apply solely to its selected month without a scope
+  prompt. Schema v27 and v26 backup compatibility are tracked in the
+  [decision record](../PROGRESS.md#dec-p20-v-r2-schema27-2026-12-05).
+- **P20-AC** adds an optional carry-forward flag to eligible recurring expense
+  items. Monthly availability is derived from the scheduled base plus prior
+  positive remainder, less expense actuals; no persisted monthly balance is
+  introduced. Schema v26 migration and backups preserve older records with the
+  feature off by default.
 - P21-F synced Gate 1 was 102 suites, 1,366 tests (1,365 passed; one skipped),
   coverage 95.96/92.14/98.03/97.63%. Gates 1–3 and 5–6 exited 0. Gate 4
   network attempt exited 1 (`ENOTFOUND registry.npmjs.org`); the owner-supplied

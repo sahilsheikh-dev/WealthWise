@@ -37,10 +37,41 @@ const validInput = {
 };
 
 describe('appDataSchema', () => {
-  it('accepts the typed mock app data and exports schema version twenty-five', () => {
+  it('accepts the typed mock app data and exports schema version twenty-seven', () => {
     expect(appDataSchema.parse(mockAppData)).toEqual(mockAppData);
-    expect(SCHEMA_VERSION).toBe(25);
+    expect(SCHEMA_VERSION).toBe(27);
     expect(new Set(TRANSACTION_CATEGORIES.expense).size).toBe(TRANSACTION_CATEGORIES.expense.length);
+  });
+
+  it('preserves custom Income recurrence and the selected start month', () => {
+    const data = structuredClone(mockAppData);
+    const income = data.budgetPlan?.incomes[0];
+    if (!income) throw new Error('Budget income fixture is missing.');
+    Object.assign(income, {
+      frequency: 'custom',
+      customInterval: { unit: 'weeks', count: 2 },
+      firstDueMonth: '2026-03',
+    });
+
+    const parsed = appDataSchema.safeParse(data);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.budgetPlan?.incomes[0]).toMatchObject({
+        frequency: 'custom',
+        customInterval: { unit: 'weeks', count: 2 },
+        firstDueMonth: '2026-03',
+      });
+    }
+
+    const monthly = structuredClone(mockAppData);
+    const monthlyIncome = monthly.budgetPlan?.incomes[0];
+    if (!monthlyIncome) throw new Error('Budget income fixture is missing.');
+    Object.assign(monthlyIncome, { frequency: 'monthly', firstDueMonth: '2026-03' });
+    const monthlyParsed = appDataSchema.safeParse(monthly);
+    expect(monthlyParsed.success).toBe(true);
+    if (monthlyParsed.success) {
+      expect(monthlyParsed.data.budgetPlan?.incomes[0]?.firstDueMonth).toBe('2026-03');
+    }
   });
 
   it('accepts, trims and bounds custom earned-income categories in AppData', () => {
