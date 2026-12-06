@@ -10,7 +10,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | — |
+| Date | 2026-12-06 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -18,6 +18,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 
 | ID | Test | Result | Notes |
 |---|---|---|---|
+| O121 | Verify Android pending transaction drafts show the note first and the correct Credit/Debit direction, formatted amount, and date together without the source package ID or review hint; confirm the card still opens the editable transaction form and confirmed discard works. In Settings, verify the name or “Enter name” appears without section/name headings, options appear in the required order, Automatically detect transactions opens its settings, the enable/source-app controls remain available, search spans the card width, and Erase all data remains separate. | Not run | P35-C-R12. |
 
 ## v1.0.0 device checks
 

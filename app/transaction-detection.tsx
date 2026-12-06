@@ -234,10 +234,12 @@ export default function TransactionDetectionScreen() {
                     Only notifications from selected apps are inspected. Android restricts broad installed-app visibility without QUERY_ALL_PACKAGES, so WealthWise shows installed apps from the verified payment catalogue plus apps observed by the notification listener.
                   </AppText>
                   <SearchField
+                    testID="transaction-detection-source-search"
                     value={appQuery}
                     onChangeText={setAppQuery}
                     placeholder="Search source apps"
                     accessibilityLabel="Search source apps"
+                    style={styles.sourceAppSearch}
                   />
                   <View style={styles.pickerList}>
                     {pickerItems.map((app) => (
@@ -355,6 +357,12 @@ const styles = StyleSheet.create({
   settingsActions: {
     marginTop: 12,
     gap: 8,
+  },
+  sourceAppSearch: {
+    alignSelf: 'stretch',
+    marginHorizontal: 0,
+    marginTop: 0,
+    width: '100%',
   },
   draftHeader: {
     flexDirection: 'row',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Switch } from 'react-native';
+import { Platform, StyleSheet, Switch } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -134,6 +134,32 @@ describe('TransactionDetectionScreen', () => {
       const updatedMeta = await metaStore.getMeta();
       expect(updatedMeta.transactionDetection?.allowedPackages).toContain('com.google.android.apps.messaging');
       expect(updatedMeta.transactionDetection?.allowedPackages).toContain('com.snapwork.hdfc');
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+    }
+  }, 15000);
+
+  it('makes source-app search span the available card width', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      await act(async () => {
+        renderer = TestRenderer.create(
+          <ThemeProvider>
+            <TransactionDetectionScreen />
+          </ThemeProvider>,
+        );
+        await flushPromises();
+      });
+      if (!renderer) throw new Error('Transaction detection screen did not render');
+
+      const searchField = renderer.root.findByProps({ testID: 'transaction-detection-source-search' });
+      expect(StyleSheet.flatten(searchField.props.style)).toEqual(expect.objectContaining({
+        alignSelf: 'stretch',
+        marginHorizontal: 0,
+        width: '100%',
+      }));
     } finally {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }
