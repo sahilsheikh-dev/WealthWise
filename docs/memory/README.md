@@ -50,15 +50,26 @@ personal financial data, credentials, tokens or private account information here
 ## Remote snapshot export and terminal evidence
 
 Before repository work, the owner should provide a fresh remote snapshot and
-terminal evidence. Keep both under `/tmp/wealthwise/remote-snapshot/` (other
-WealthWise temporary outputs belong under `/tmp/wealthwise/reports/`,
-`/tmp/wealthwise/logs/`, and `/tmp/wealthwise/build-artifacts/`); agents
-must not run the export script when the task prohibits network access.
+terminal evidence. Keep every WealthWise temporary file under
+`/tmp/wealthwise/`, never directly under `/tmp` or the `/tmp/wealthwise/` root.
+Use `remote-snapshot/`, `reports/`, `logs/`, `build-artifacts/`, and
+`scripts/` when helper scripts need a temporary home. Agents must not run the
+export script when the task prohibits network access.
 After every manual merge, refresh the snapshot before the next agent task—and
 refresh the snapshot with `scripts/export-remote-snapshot.sh` whenever remote state
 changes (PR/issue updates or tag/release changes) or at task start if the latest
 snapshot is older than current remote changes—so refs, PR records, issues, and
 merge state describe the same point in time.
+
+For artifact cleanup, inspect both `/tmp` and `/tmp/wealthwise/` with `ll` when
+available, otherwise `ls -la`. Inspect contents when a filename does not prove
+WealthWise provenance or purpose. Search the repository and relevant scripts
+for old-path references; update only references that should remain valid.
+Check destinations for collisions before moving, preserve contents and
+timestamps, and leave unrelated, system, socket, active, or registered
+worktree items untouched. Before moving files, record source and destination,
+byte size, and SHA-256 in a manifest under `/tmp/wealthwise/reports/`. Do not
+delete files or include secrets or private financial data in the manifest.
 
 For manual authenticated terminal work, start a recording session and finish it
 with `exit`:

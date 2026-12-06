@@ -2,6 +2,30 @@
 
 # Open items
 
+## CR-237 release-milestone and `/tmp` artifact policy (`#855`; in progress)
+
+- Placement: rule 1 standalone documentation lifecycle; searched dashboard,
+  register, phase history, roadmap, memory, branch index, prior CR-234 records,
+  affected policy files and `/tmp`; related CR-234-R2, CR-235 and CR-236.
+- The candidate-finalization policy now specifies an immutable captured set
+  of `Planned` issues and PRs, in-scope classification, exact milestone-only
+  updates, live verification, and post-publication verification. Work created
+  after capture stays `Planned`.
+- Inspected 40 plausible `/tmp` candidates; moved 39 verified inactive
+  WealthWise files (4,787,124 bytes). Hashes and timestamps verified.
+  `p45-dependency-stat.txt` remains untouched because provenance is
+  inconclusive. The full source/destination manifest is
+  `/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`.
+- Focused ledger test passed (138 tests); ordered Gates 1–6 exited
+  `0, 0, 0, 0, 0, 0`. Gate 3 had 34 warnings; Gate 4 passed 20/20.
+- Gate 6's iOS export was moved from ignored `dist/` to
+  `/tmp/wealthwise/build-artifacts/cr237-expo-export-ios-final-2026-12-06` and added
+  to the manifest.
+- Snapshot `2026-12-06T19:58:44+05:30`: develop `cd8be820`; 516 PRs
+  (`Planned` 24, unassigned 0), 337 issues (`Planned` 25, unassigned 0).
+- Issue #855 is the single assigned combined task; task branch:
+  `task/docs-cr237-release-milestone-temp-artifacts`. No device check applies.
+
 ## CR-236 consolidated date-based PR and issue milestone correction (`#852`; complete)
 
 - Placement: rule 1 standalone documentation lifecycle; searched
@@ -15,8 +39,9 @@
   published release at/after both dates is v1.4.0 at
   `2026-11-25T12:11:12Z`.
 - PRs #815–#819, audit PRs #847–#851, and issue #814/audit issues are
-  post-v1.5.0 and remain `Planned`. Open issues and closed-unmerged PR #39
-  remain `Planned`.
+  post-v1.5.0 and remain `Planned`. Open issues remain `Planned`. PR #39 is
+  closed/unmerged; the owner moved it to `v1.1.1` on 2026-12-06, verified in
+  the refreshed snapshot.
 - Gates G1 0, G2 0, G3 0 (34 warnings), G4 0 (20/20), G5 0, G6 0.
 
 ## CR-235 consolidated Planned issue milestone reassignment (`#849`; complete)
@@ -42,8 +67,10 @@
   `docs/`; related CR-234 and CR-234-R1.
 - A 510-PR live inventory was reviewed. 109 PRs moved to published-version
   milestones; 21 remain `Planned` and 0 have no milestone.
-- Remaining: PRs #815–#819, #830–#831, #833–#837, and #839–#845 merged after
-  v1.5.0; closed-unmerged #39; and #230/#231 reference unpublished v1.3.1.
+- Remaining at the CR-234-R2 audit snapshot: PRs #815–#819, #830–#831,
+  #833–#837, and #839–#845 merged after v1.5.0; closed-unmerged #39; and
+  #230/#231 referenced unpublished v1.3.1. The owner later moved #39 to
+  `v1.1.1` on 2026-12-06; it is no longer in `Planned`.
 - Assignment rule: clear release scope first, otherwise earliest published
   release whose `publishedAt` is on or after `mergedAt`. No tag ancestry or
   merge order was used as the sole release evidence.

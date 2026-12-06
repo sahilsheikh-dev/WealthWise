@@ -5,11 +5,13 @@ This `AGENTS.md` is the repository's single instruction entry point for every
 AI tool. Keep tool-specific instruction files out of the repository; update
 these shared instructions instead.
 
-Reports, audits and generated output belong in chat or `/tmp`; release content
-must remain in Git and never be placed under `/tmp`. Routine documentation
-changes in Git are limited to `docs/memory/*`, `docs/PROGRESS.md`, and
-`docs/releases/**`, including release drafts. Change other documentation only
-when the owner explicitly requests those files.
+WealthWise reports, audits, generated output, scripts, snapshots, logs, exports
+and build artifacts belong only under `/tmp/wealthwise/` in an appropriate
+subfolder; never create them directly under `/tmp` or the `/tmp/wealthwise/`
+root. Release content must remain in Git and never be placed under `/tmp`.
+Routine documentation changes in Git are limited to `docs/memory/*`,
+`docs/PROGRESS.md`, and `docs/releases/**`, including release drafts. Change
+other documentation only when the owner explicitly requests those files.
 
 WealthWise is an offline-first Expo SDK 58 / React Native 0.88 application. Use npm
 (`package-lock.json` is present) and Node.js 26 LTS (`.nvmrc` pins 26.13.0;
@@ -48,13 +50,22 @@ apply only that exception and preserve all other rules.
 - **R4 — Documentation scope:** routine Git documentation is limited to
   `docs/memory/*`, `docs/PROGRESS.md`, `docs/releases/**`, `CONTRIBUTING.md`,
   `SECURITY.md`, and `.github/**`. Change other documentation only when
-  explicitly authorized. Keep WealthWise temporary artifacts under
-  `/tmp/wealthwise/{remote-snapshot,reports,logs,build-artifacts}/`. Inspect
-  contents to establish provenance; move only confirmed WealthWise files,
-  preserve contents and timestamps, never overwrite a destination, and leave
-  active files in place. Keep reports and generated output out of Git and
-  private financial data/secrets out of reports. Release content remains in
-  Git, never `/tmp`.
+  explicitly authorized. Keep every WealthWise temporary file under
+  `/tmp/wealthwise/`, organized in `remote-snapshot/`, `reports/`, `logs/`,
+  `build-artifacts/`, or `scripts/` (create `scripts/` when helper scripts need
+  a home). Do not create WealthWise files directly under `/tmp` or the
+  `/tmp/wealthwise/` root. For cleanup, inspect both `/tmp` and
+  `/tmp/wealthwise/` with `ll` when available, otherwise `ls -la`; inspect
+  contents when provenance or purpose is unclear. Move only confirmed,
+  inactive WealthWise files. Leave unrelated projects, system files, sockets,
+  active files and registered worktrees untouched. Search the repository and
+  relevant scripts for old-path references; update only references that should
+  remain valid. Check every destination for collisions and use no-clobber
+  moves; preserve file contents and timestamps. Before moving, write a
+  source-to-destination manifest with byte sizes and SHA-256 checksums under
+  `/tmp/wealthwise/reports/`; keep secrets and private financial data out of
+  the manifest. Do not delete files. Keep reports and generated output out of
+  Git. Release content remains in Git, never `/tmp`.
 - **R5 — Preserve owner edits:** when the owner edits a file after agent
   changes, ask whether they want those owner edits reverted before changing
   the affected file further. Revert or overwrite owner edits only when the
@@ -323,15 +334,33 @@ local Gradle builds still require explicit authorization.
   phase/lifecycle (`phase:pNN` or `lifecycle:*`), type (`type:*`), status
   (`status:planned`), semantic standard
   label (`enhancement`, `bug`, `documentation`), and milestone (the exact
-  published version or `Planned`). Keep work in exact `Planned` while the next
-  version is undecided or its candidate is not finalized. After publication,
-  move only issue/PR work with a verified release-scope association supported
-  by release notes, issue/PR content, relevant Git changes, or owner snapshots.
-  Tag ancestry proves inclusion but is not sufficient by itself to establish
-  release scope; never infer from dates or merge order. Leave unrelated future
-  work in `Planned` and list genuinely ambiguous mappings for owner follow-up.
-  Create/reuse a version milestone
-  only when supported by verified release evidence. Update issue and PR bodies
+  published version, an owner-authorized candidate version, or `Planned`).
+  `Planned` is exclusively the backlog for
+  the next release while its version is undecided or its candidate is not
+  finalized; it is not a parking place for completed historical work. Do not
+  create or assign an unpublished version milestone until the owner authorizes
+  candidate preparation and finalizes the candidate version.
+
+  **Candidate-finalization milestone procedure (issues and PRs):** when the
+  owner finalizes the next candidate and its version, export and preserve a
+  timestamped, itemized snapshot of the complete live set of issues and PRs
+  currently in `Planned`. Treat that captured set as the only eligible set for
+  this candidate; work added afterward stays in `Planned` for the next
+  candidate. Classify each captured issue and PR as intended for this
+  candidate or not, using verified release scope and owner evidence. Create or
+  reuse the exact version milestone only after that approval. Update only the
+  milestone of captured items intended for the candidate, using
+  `gh issue edit <issue> --milestone "$version"` for issues and
+  `gh pr edit <PR> --milestone "$version"` for PRs; preserve all other fields.
+  Refresh the snapshot and verify each changed item and the batch counts live.
+  After publication, verify the captured assignments against the finalized
+  release and correct any mismatch using verified evidence. Move completed
+  historical work out of `Planned` when its published-release association is
+  established; keep only future or genuinely ambiguous work there and record
+  unresolved mappings for owner follow-up. Tag ancestry alone is insufficient
+  to establish release scope; do not infer scope from dates or merge order.
+  Create/reuse a version milestone only when candidate preparation is
+  authorized. Update issue and PR bodies
   with verified task commits, PR links, and
   merge evidence as work proceeds. Once merged to `develop` via PR and verified by all six ordered gates,
   update the issue status label to `status:done`, post a retrospective completion
