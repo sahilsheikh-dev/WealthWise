@@ -2,7 +2,7 @@
 
 # Open items
 
-## CR-234 Planned PR milestone audit (`#838`; in progress)
+## CR-234 Planned PR milestone audit (`#838`; complete)
 
 - Placement: rule 1; searched the dashboard, register, phase history, roadmap,
   memory, branch index, published release notes, `CHANGELOG.md`,
@@ -17,17 +17,28 @@
   `v1.5.0`. The complete pre-edit mapping, including item-specific reasons for
   all 137, is `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`.
   Ambiguous, cross-release, process-only and future work remains `Planned`.
-- Refreshed snapshot `2026-12-06T11:45:21+05:30`: 504 PRs; `v1.0.0` 2,
-  `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0,
-  `v1.4.0` 51, `v1.5.0` 182, `Planned` 126, no milestone 0. Issue #838
-  remains open/assigned/`Planned`; no issue milestones, tags or releases were
-  changed.
+- The refreshed post-close snapshot `2026-12-06T12:13:20+05:30` records
+  506 PRs: `v1.0.0` 2, `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57,
+  `v1.3.0` 40, `v1.3.1` 0, `v1.4.0` 51, `v1.5.0` 182, `Planned` 128,
+  and no milestone 0. The 126 unresolved audit PRs remain `Planned` for
+  their item-specific reasons in the reassessment report; PRs #839 and #840
+  are documentation lifecycle work and likewise have no published-release
+  scope.
+- Task PR #839 merged to `documentation` at
+  `f607c11c7d5d0156ce663113aa907659b8a9e470`; promotion PR #840 merged to
+  `develop` at `f34fb7465aaf0f238987d0a38459a1c5200ec1c6`. CM-2 completed on
+  clean `develop`. Both PR Gates 1–4 runs and GitGuardian passed; all six
+  ordered local gates exited 0. The first closeout G1 attempt exited 1 due to
+  the ledger byte cap and stale CR-234 row assertion; the corrected rerun
+  passed without weakening tests. Issue #838 is closed with `status:done` and
+  retains `Planned`; no issue milestones, tags or releases were changed.
 - R8 reconciliation verified `origin/develop` at
   `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`, the PR #837 merge for CR-233.
   Its history-map omission is corrected using PR #836/#837 metadata and Git
   merge evidence. PR #837 remains `Planned`: it is documentation/ledger
   closeout with no unique published-release deliverable. Follow-up commit
-  `98c97b9f1637b5b5d5593a7cd0b0513e53fbd669` is local and unpushed.
+  `98c97b9f1637b5b5d5593a7cd0b0513e53fbd669` was pushed in PR #839 and
+  integrated into `develop` through PR #840.
 - Final ordered gates G1–G6 completed with exit 0 on 2026-12-06. G1
   `npm test -- --coverage`: 132 suites, 1,739 passed, 1 skipped; coverage
   95.80/91.75/98.15/97.44% statements/branches/functions/lines. G2
@@ -35,11 +46,9 @@
   `npx expo-doctor`: 0 (20/20); G5 Android export: 0; G6 iOS export: 0.
   Earlier G1 exit codes were `1, 1, 0, 1, 1, 0`; stale expectations and ledger
   size were corrected without weakening assertions.
-- Remaining: commit the ledger/memory update, push the
-  existing task branch, and complete task -> `documentation` -> `develop` PRs
-  subject to required checks/reviews; perform CM-2 after each merge; update and
-  close #838 only after verified integration. The branch was at `69dd353`
-  before this continuation's ledger update. No physical-device check applies.
+- The 126 unresolved audit PRs remain `Planned` with item-specific reasons;
+  no additional owner decision was required to complete the audit. No
+  physical-device check applies.
 
 ## CR-233 No-milestone GitHub reconciliation & Planned verification (`#832`; complete)
 

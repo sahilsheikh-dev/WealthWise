@@ -4116,9 +4116,9 @@ describe('permanent progress ledger', () => {
 
     expect(dashboard).toContain('CR-234 (#838)');
     expect(promptRow).toContain('task/docs-cr234-planned-pr-milestone-audit');
-    expect(registerRow).toContain('504 PRs');
-    expect(registerRow).toContain('verified 60 moves across 504 PRs');
-    expect(registerRow).toContain('126 remain `Planned`, 0 unassigned');
+    expect(registerRow).toContain('60/504 audit PRs moved');
+    expect(registerRow).toContain('126 remain `Planned`');
+    expect(registerRow).toContain('506 PRs, `Planned` 128, unassigned 0');
     expect(registerRow).toContain('137-item reassessment');
     expect(entities).toContain('| `v1.1.0` | #21–#30 |');
     expect(entities).toContain('| `v1.5.0` | #699, #701 |');
@@ -4132,13 +4132,19 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain(
       '| `3fec9be` | CR-233 / PR #837 | develop | Yes (documentation) | Merge pull request #837 from sahilsheikh-dev/documentation',
     );
-    expect(status).toContain('2026-12-06T11:45:21+05:30');
-    expect(openItems).toContain('2026-12-06T11:45:21+05:30');
+    expect(historyMap).toContain(
+      '| `f607c11` | CR-234 / PR #839 | documentation | Yes (documentation) | Merge pull request #839 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit',
+    );
+    expect(historyMap).toContain(
+      '| `f34fb74` | CR-234 / PR #840 | develop | Yes (documentation) | Merge pull request #840 from sahilsheikh-dev/documentation',
+    );
+    expect(status).toContain('2026-12-06T12:13:20+05:30');
+    expect(openItems).toContain('2026-12-06T12:13:20+05:30');
     expect(branchIndex).toContain('task/docs-cr234-planned-pr-milestone-audit');
-    expect(entityRow).toContain('Across 504 PRs, 60 moves are verified');
-    expect(status).toContain('`Planned` 126');
+    expect(entityRow).toContain('60/504 audit PRs moved');
+    expect(status).toContain('`Planned` 128');
     expect(openItems).toContain('## CR-234 Planned PR milestone audit');
     expect(openItems.replace(/\s+/g, ' ')).toContain('137 first-pass `Planned` PRs were reassessed individually');
-    expect(openItems.replace(/\s+/g, ' ')).toContain('`Planned` 126');
+    expect(openItems.replace(/\s+/g, ' ')).toContain('`Planned` 128');
   });
 });
