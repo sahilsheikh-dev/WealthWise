@@ -10,37 +10,36 @@
   snapshot; related CR-231, CR-232 and CR-233; reason: standalone ongoing
   GitHub release-milestone audit and ledger maintenance are documentation
   lifecycle work.
-- Fetched 504 PRs across all states; 186 were initially `Planned`. The full
-  proposal for all 186 was surfaced before any GitHub edits. Exactly 49
-  evidence-backed PR milestone fields changed and were verified; 137 PRs
-  remain in `Planned` because the PR scope does not establish a unique
-  published release. Their grouped rationale and exact PR ranges are recorded
-  in Section 13 of `docs/PROGRESS.md`; the complete per-PR proposal is
-  `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`.
-- The post-edit audit snapshot at `2026-12-06T11:09:41+05:30` reports 504 PRs:
-  `v1.0.0` 0, `v1.1.0` 28, `v1.1.1` 15, `v1.2.0` 55, `v1.3.0` 40,
-  `v1.3.1` 0, `v1.4.0` 48, `v1.5.0` 181, `Planned` 137, no milestone 0.
-  The issue-progress snapshot at `2026-12-06T11:19:06+05:30` and final
-  snapshot at `2026-12-06T11:24:49+05:30` confirm the same counts and issue
-  #838 remains open, assigned and in `Planned`.
-  Issue milestones were outside this PR-only audit and were not edited. No
-  tags or releases changed.
+- Fetched a fresh all-state inventory of 504 PRs; 137 first-pass `Planned` PRs
+  were reassessed individually. The initial 49 changes plus 11 new
+  evidence-backed moves are verified: #64–#66 -> `v1.1.1`, #67–#68 ->
+  `v1.0.0`, #116–#117 -> `v1.2.0`, #221–#223 -> `v1.4.0`, and #695 ->
+  `v1.5.0`. The complete pre-edit mapping, including item-specific reasons for
+  all 137, is `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`.
+  Ambiguous, cross-release, process-only and future work remains `Planned`.
+- Refreshed snapshot `2026-12-06T11:45:21+05:30`: 504 PRs; `v1.0.0` 2,
+  `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0,
+  `v1.4.0` 51, `v1.5.0` 182, `Planned` 126, no milestone 0. Issue #838
+  remains open/assigned/`Planned`; no issue milestones, tags or releases were
+  changed.
 - R8 reconciliation verified `origin/develop` at
   `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`, the PR #837 merge for CR-233.
   Its history-map omission is corrected using PR #836/#837 metadata and Git
   merge evidence. PR #837 remains `Planned`: it is documentation/ledger
   closeout with no unique published-release deliverable. Follow-up commit
   `98c97b9f1637b5b5d5593a7cd0b0513e53fbd669` is local and unpushed.
-- All six ordered local gates exited 0: Gate 1 132 suites/1,740 tests (1,739
-  passed, 1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/
-  lines), Gate 2 exit 0, Gate 3 exit 0 (34 warnings, no errors), Gate 4 exit 0
-  (20/20), Android export exit 0 and iOS export exit 0.
-- Remaining: obtain authorization to push and complete the task-to-documentation
-  and documentation-to-develop PR workflow with required reviews/checks;
-  perform CM-2 after each target merge; close issue #838 only after verified
-  integration. Current task branch is
-  `task/docs-cr234-planned-pr-milestone-audit` at base `106582f`; no PR for
-  this follow-up has been recorded. No physical-device check applies.
+- Final ordered gates G1–G6 completed with exit 0 on 2026-12-06. G1
+  `npm test -- --coverage`: 132 suites, 1,739 passed, 1 skipped; coverage
+  95.80/91.75/98.15/97.44% statements/branches/functions/lines. G2
+  `npx tsc --noEmit`: 0; G3 `npx expo lint`: 0 (34 warnings, no errors); G4
+  `npx expo-doctor`: 0 (20/20); G5 Android export: 0; G6 iOS export: 0.
+  Earlier G1 exit codes were `1, 1, 0, 1, 1, 0`; stale expectations and ledger
+  size were corrected without weakening assertions.
+- Remaining: commit the ledger/memory update, push the
+  existing task branch, and complete task -> `documentation` -> `develop` PRs
+  subject to required checks/reviews; perform CM-2 after each merge; update and
+  close #838 only after verified integration. The branch was at `69dd353`
+  before this continuation's ledger update. No physical-device check applies.
 
 ## CR-233 No-milestone GitHub reconciliation & Planned verification (`#832`; complete)
 

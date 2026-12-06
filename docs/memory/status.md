@@ -3,30 +3,26 @@
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
 - **CR-234 (`#838`, 2026-12-06) — In progress: audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
-  Fetched and reviewed the all-state inventory of 504 PRs; 186 were initially
-  `Planned`. The complete proposal was recorded before edits. Exactly 49
-  evidence-backed PR milestone fields changed; 137 remain `Planned` with
-  unresolved scope grouped by reason in Section 13 of `docs/PROGRESS.md`.
-  Audit snapshot `2026-12-06T11:09:41+05:30` reports 504 PRs: `v1.0.0` 0,
-  `v1.1.0` 28, `v1.1.1` 15, `v1.2.0` 55, `v1.3.0` 40, `v1.3.1` 0,
-  `v1.4.0` 48, `v1.5.0` 181, Planned 137, no-milestone 0. Issue #838 is
-  open, assigned to `sahilsheikh-dev`, with milestone `Planned`; issue
-  milestones, tags and releases were not changed. Task branch
-  `task/docs-cr234-planned-pr-milestone-audit` is local at base `106582f`.
-  The issue-progress snapshot `2026-12-06T11:19:06+05:30` and final snapshot
-  `2026-12-06T11:24:49+05:30` confirm unchanged counts and issue state. R8
-  reconciliation verified PR #837's merge to
-  `develop` at `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`; PR #836's
-  documentation merge and source commit are also verified and now recorded
-  in the entity-history map. Local task commits
-  `f5af965b880f15bce323da8d6d95bd436670896e` and
-  `98c97b9f1637b5b5d5593a7cd0b0513e53fbd669` are unpushed; PR integration is
-  pending.
-  All six ordered gates exited 0: Gate 1 ran 132 suites/1,740 tests (1,739
-  passed, 1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/
-  lines), Gate 2 exit 0, Gate 3 exit 0 (34 warnings, no errors), Gate 4 exit 0
-  (20/20), Android export exit 0, and iOS export exit 0. PR integration
-  remains pending. No device check applies.
+  The first pass moved 49 of 186 `Planned` PRs. Individually reassessed all
+  137 remaining PRs and verified 11 additional milestone-only changes:
+  #64–#66 -> `v1.1.1`, #67–#68 -> `v1.0.0`, #116–#117 -> `v1.2.0`,
+  #221–#223 -> `v1.4.0`, and #695 -> `v1.5.0`. Full item-level evidence:
+  `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`.
+  Snapshot `2026-12-06T11:45:21+05:30` confirms 504 PRs: `v1.0.0` 2,
+  `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0,
+  `v1.4.0` 51, `v1.5.0` 182, `Planned` 126, no-milestone 0. Ambiguous,
+  cross-release, process-only and future work remains `Planned`. Issue #838
+  remains open/assigned/`Planned`; only PR milestones changed, no tags or
+  releases changed. Task branch `task/docs-cr234-planned-pr-milestone-audit`
+  remains local at base `106582f`; existing commits `f5af965`, `98c97b9`,
+  and `69dd353` are preserved. All six continuation gates exited 0: Gate 1
+  passed in the final run (132 suites, 1,739 passed, 1 skipped; 95.80/91.75/
+  98.15/97.44% statements/branches/functions/lines); Gate 2 passed; Gate 3
+  passed with 34 warnings and no errors; Gate 4 passed 20/20; Android and iOS
+  exports passed. Earlier Gate 1 exit codes were 1, 1, 0, 1, 1, 0; stale
+  counts/formatting, the byte cap, and outdated assertions were corrected
+  without weakening assertions.
+  Task/promotion PRs, CM-2 and issue closeout remain pending. No device check.
 - **CR-233 (`#832`, 2026-12-06) — Complete: reconcile no-milestone issues/PRs and verify the `Planned` backlog (`documentation`).**
   All 399 audit targets match their intended milestones with no discrepancies; the saved comparison found no other changed fields beyond milestone and `updated_at`. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs, no-milestone 0/0, and `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done`; its milestone remains `Planned` because the process work has no published-release association. Nine audited closed issues and 176 audited PRs remain `Planned` for lack of verified published-release scope. All six ordered local gates exited 0. PRs #833–#835 merged; merge SHAs and successful CI runs 47610576794, 47610914107 and 47611194528 are in `docs/PROGRESS.md`. Full item-level evidence is in `/tmp/wealthwise/reports/cr233-batch-evidence.md`.
 - **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**

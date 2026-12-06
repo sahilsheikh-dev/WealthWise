@@ -4112,26 +4112,33 @@ describe('permanent progress ledger', () => {
     const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234 |'));
     const registerRow = register.split('\n').find((line) => line.startsWith('| CR-234 |'));
     const entityRow = entities.split('\n').find((line) => line.startsWith('| CR-234 |'));
+    const normalizedEntities = entities.replace(/\s+/g, ' ');
 
     expect(dashboard).toContain('CR-234 (#838)');
     expect(promptRow).toContain('task/docs-cr234-planned-pr-milestone-audit');
-    expect(registerRow).toContain('504 live PRs');
-    expect(registerRow).toContain('49 milestone-only changes');
-    expect(registerRow).toContain('137 PRs remain `Planned`');
-    expect(registerRow).toContain('assignment/retention ranges with grouped reasons');
+    expect(registerRow).toContain('504 PRs');
+    expect(registerRow).toContain('verified 60 moves across 504 PRs');
+    expect(registerRow).toContain('126 remain `Planned`, 0 unassigned');
+    expect(registerRow).toContain('137-item reassessment');
     expect(entities).toContain('| `v1.1.0` | #21–#30 |');
     expect(entities).toContain('| `v1.5.0` | #699, #701 |');
     expect(entities).toContain('These 137 PRs remain `Planned`');
+    expect(normalizedEntities).toContain('changed only milestones for #64–#66 -> `v1.1.1`');
+    expect(normalizedEntities).toContain('#221–#223 -> `v1.4.0`, and #695 -> `v1.5.0`');
+    expect(normalizedEntities).toContain('126 remain `Planned`, 0 have no milestone');
+    expect(normalizedEntities).toContain('Final ordered gates G1–G6 exited 0');
+    expect(normalizedEntities).toContain('G4 `npx expo-doctor`: 0 (20/20)');
+    expect(normalizedEntities).toContain('G5 Android export: 0. G6 iOS export: 0');
     expect(historyMap).toContain(
       '| `3fec9be` | CR-233 / PR #837 | develop | Yes (documentation) | Merge pull request #837 from sahilsheikh-dev/documentation',
     );
-    expect(status).toContain('2026-12-06T11:24:49+05:30');
-    expect(openItems).toContain('2026-12-06T11:24:49+05:30');
+    expect(status).toContain('2026-12-06T11:45:21+05:30');
+    expect(openItems).toContain('2026-12-06T11:45:21+05:30');
     expect(branchIndex).toContain('task/docs-cr234-planned-pr-milestone-audit');
-    expect(entityRow).toContain('49 PR milestone fields changed');
-    expect(status).toContain('2026-12-06T11:09:41+05:30');
-    expect(status).toContain('Planned 137');
+    expect(entityRow).toContain('Across 504 PRs, 60 moves are verified');
+    expect(status).toContain('`Planned` 126');
     expect(openItems).toContain('## CR-234 Planned PR milestone audit');
-    expect(openItems.replace(/\s+/g, ' ')).toContain('137 PRs remain in `Planned`');
+    expect(openItems.replace(/\s+/g, ' ')).toContain('137 first-pass `Planned` PRs were reassessed individually');
+    expect(openItems.replace(/\s+/g, ' ')).toContain('`Planned` 126');
   });
 });
