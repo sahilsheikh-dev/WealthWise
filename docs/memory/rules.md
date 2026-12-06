@@ -1,11 +1,11 @@
-<!-- Purpose: Engineering invariants, protected surfaces and verification commands. | Last updated: 2026-11-22 | Updates: owner and AI agents -->
+<!-- Purpose: Engineering invariants, protected surfaces and verification commands. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Rules
 
 ## Invariants
 
-- Persisted schema is v25 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
-  preserve migrations and backup imports from schemas v1–v24.
+- Persisted schema is v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
+  preserve migrations and backup imports from schemas v1–v27.
 
 ## App-size optimization
 
@@ -46,11 +46,19 @@
   approval. Only `vX.Y.Z` release tags are maintained in the repository;
   non-release, phase, and intermediate tags are prohibited and must not be
   created. Legacy non-release tags were deleted under approved task P43-B.
+  Published release tags are immutable. With explicit owner authorization,
+  correct post-publication documentation through a docs-only PR to `main`,
+  then integrate the correction into `develop` through a PR.
 - **R4 — Documentation scope:** routine documentation committed to Git is
   limited to `docs/memory/*`, `docs/PROGRESS.md`, `docs/releases/**`,
   `CONTRIBUTING.md`, `SECURITY.md`, and `.github/**`. Other documentation
-  files may be changed only when explicitly named. Reports and generated
-  output belong in chat or `/tmp`; release content must remain in Git.
+  files may be changed only when explicitly named. Keep WealthWise temporary
+  artifacts under `/tmp/wealthwise/{remote-snapshot,reports,logs,build-artifacts}/`.
+  Inspect contents to establish provenance; move only confirmed WealthWise
+  files, preserve contents and timestamps, never overwrite a destination, and
+  leave active files in place. Keep reports and generated output out of Git
+  and private financial data/secrets out of reports. Release content remains
+  in Git, never `/tmp`.
 - **R6 — Work placement:** classify every new ledger row, task and branch by
   searching the dashboard, register, phase history, roadmap, memory and
   touched source/features. Apply the first match: (1) ongoing standalone
@@ -228,6 +236,12 @@
   releases-page link for every release. During release preparation of an
   approved candidate, update README (Download block, What's new, Screenshots)
   and release docs to use the newer release assets and screenshots.
+  Release closeout must verify that `main` and `develop` both contain the
+  current published release's README Download/What's new/screenshots,
+  published note, release-history entry, and `CHANGELOG.md` entry. If a
+  post-publication correction is needed, obtain owner authorization, make a
+  docs-only PR to `main`, then a PR back to `develop`; never retarget the
+  published tag. Do not mark closeout complete until both branches agree.
   Verify the current latest URL and
   every affected versioned link with `curl -I -L`, HTTP 200 and expected size.
   Name screenshots `WealthWise-vX.Y.Z-screenshot-<screen>.png`, commit them
@@ -300,11 +314,15 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
   infer ownership. Update issue/PR progress, commits, PR links, merge evidence,
   and completion status with verified remote facts.
 - **Taxonomy:**
-  - Milestones: every published version, including `v1.4.0`, has a matching
-    milestone. Use `Planned` for work with no decided next-release version.
-    Create/reuse the release milestone during release preparation; after
-    publication reconcile only verifiable issue/PR associations to the finalized
-    version and release evidence consistently with the device checklist.
+  - Milestones: every published version has a matching milestone. Keep work
+    in exact `Planned` while the next version is undecided or its candidate is
+    not finalized. After publication move only issue/PR work with a verified
+    release-scope association supported by release notes, issue/PR content,
+    relevant Git changes, or owner snapshots. Tag ancestry proves inclusion
+    but is not sufficient by itself to establish release scope; never infer
+    from dates or merge order. Leave unrelated future work in `Planned` and
+    list genuinely ambiguous mappings for owner follow-up. Create/reuse a
+    version milestone only when supported by verified release evidence.
   - Phase/Lifecycle labels: `phase:p01`–`phase:p44` (excluding reserved slots
     P27, P28, P32) or `lifecycle:documentation`, `lifecycle:cleanup`,
     `lifecycle:qa-and-release`, `lifecycle:schema-migration`.
