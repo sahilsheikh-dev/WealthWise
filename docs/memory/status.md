@@ -31,6 +31,11 @@
   row assertion; both were corrected without weakening assertions.
   CM-2 completed on clean `develop`; issue #838 was closed after its verified
   completion evidence was posted. No device check. Revised by CR-234-R1 (#843).
+- **CR-235 (`#849`, 2026-12-06) — Complete: consolidate the remaining `Planned` issue milestone reassignment (`documentation`).**
+  The live 334-issue inventory has 22 issues in `Planned` and 0 without a
+  milestone. Nine closed implemented issues moved: #548–#550, #552–#554,
+  and #566 to `v1.4.0`; #592 and #664 to `v1.5.0`. Open P7/P33/P34/P36/P37
+  and post-v1.5.0 audit issues remain `Planned`. Gates G1–G6 exit 0.
 - **CR-234-R2 (`#846`, 2026-12-06) — Complete: consolidate and finish the remaining `Planned` PR milestone reassignment (`documentation`).**
   The live 510-PR inventory has 21 PRs in `Planned` and 0 without a milestone.
   A total of 109 PRs were moved using the owner-authorized task fallback:

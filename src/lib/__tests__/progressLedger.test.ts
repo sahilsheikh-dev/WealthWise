@@ -4118,6 +4118,9 @@ describe('permanent progress ledger', () => {
     const consolidatedPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
     const consolidatedRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
     const consolidatedEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
+    const issueAuditPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-235 |'));
+    const issueAuditRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-235 |'));
+    const issueAuditEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-235 |'));
     const normalizedEntities = entities.replace(/\s+/g, ' ');
 
     expect(dashboard).toContain('CR-234 (#838)');
@@ -4139,6 +4142,12 @@ describe('permanent progress ledger', () => {
     expect(consolidatedRegisterRow).toContain('21 remain `Planned`');
     expect(consolidatedEntityRow).toContain('Issue #846');
     expect(consolidatedEntityRow).toContain('cr234-r2-consolidated-mapping.md');
+    expect(issueAuditPromptRow).toContain('#849');
+    expect(issueAuditPromptRow).toContain('9 issues moved');
+    expect(issueAuditRegisterRow).toContain('334-issue live inventory');
+    expect(issueAuditRegisterRow).toContain('22 remain `Planned`');
+    expect(issueAuditEntityRow).toContain('Issue #849');
+    expect(issueAuditEntityRow).toContain('cr235-consolidated-mapping.md');
     expect(registerRow).toContain('126 remain `Planned`');
     expect(registerRow).toContain('506 PRs, `Planned` 128, unassigned 0');
     expect(registerRow).toContain('137-item reassessment');
