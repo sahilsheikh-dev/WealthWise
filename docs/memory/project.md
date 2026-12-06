@@ -1,4 +1,4 @@
-<!-- Purpose: Stable product and repository facts for AI contributors. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
+<!-- Purpose: Stable product and repository facts for AI contributors. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Project
 
@@ -59,12 +59,12 @@ runtime synchronization.
   pure utilities and platform helpers in `src/lib/`; demo data in `src/mock/`.
 - Other source groups: `src/hooks/`, `src/theme/`, `src/constants/`, `assets/`
   and `scripts/`.
-- Test counts: 132 suites, 1722 tests (1,721 passed; one skipped) on
-  2026-12-05. Gate 1 coverage was 95.79/91.73/98.14/97.39% statements/
-  branches/functions/lines. The merged D3 task tree Gate 1 coverage was
-  96.08/92.35/98.22/97.71% statements/branches/functions/lines. See
-  [status.md](status.md) for exact ordered-gate results and local merge SHAs;
-  the latest Gate 4 exit was not captured.
+- Test counts: 132 suites, 1740 tests (1,739 passed; one skipped) on
+  2026-12-06. Gate 1 coverage was 95.80/91.75/98.15/97.44% statements/
+  branches/functions/lines; all six CR-234 ordered gates exited 0. See
+  [status.md](status.md) for exact gate results and [PROGRESS.md](../PROGRESS.md)
+  for milestone-audit evidence. The merged D3 task tree Gate 1 coverage was
+  96.08/92.35/98.22/97.71% statements/branches/functions/lines.
 - P20-W-D3's pre-merge Gate 1 was 102 suites, 1382 tests (1,381 passed; one
   skipped), coverage 95.97/92.15/98.03/97.64% statements/branches/functions/
   lines; `src/data` 91.12/87.51/94.53/94.21%, `src/domain`

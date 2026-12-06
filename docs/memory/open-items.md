@@ -2,6 +2,38 @@
 
 # Open items
 
+## CR-234 Planned PR milestone audit (`#838`; in progress)
+
+- Placement: rule 1; searched the dashboard, register, phase history, roadmap,
+  memory, branch index, published release notes, `CHANGELOG.md`,
+  `entity-history-map.md`, Git history, complete live PR inventory and owner
+  snapshot; related CR-231, CR-232 and CR-233; reason: standalone ongoing
+  GitHub release-milestone audit and ledger maintenance are documentation
+  lifecycle work.
+- Fetched 504 PRs across all states; 186 were initially `Planned`. The full
+  proposal for all 186 was surfaced before any GitHub edits. Exactly 49
+  evidence-backed PR milestone fields changed and were verified; 137 PRs
+  remain in `Planned` because the PR scope does not establish a unique
+  published release. Their grouped rationale and exact PR ranges are recorded
+  in Section 13 of `docs/PROGRESS.md`; the complete per-PR proposal is
+  `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`.
+- The post-edit snapshot at `2026-12-06T11:09:41+05:30` reports 504 PRs:
+  `v1.0.0` 0, `v1.1.0` 28, `v1.1.1` 15, `v1.2.0` 55, `v1.3.0` 40,
+  `v1.3.1` 0, `v1.4.0` 48, `v1.5.0` 181, `Planned` 137, no milestone 0.
+  Issue #838 remains open, assigned to `sahilsheikh-dev`, with milestone
+  `Planned`; issues were out of scope and were not edited. No tags or releases
+  changed.
+- All six ordered local gates exited 0: Gate 1 132 suites/1,740 tests (1,739
+  passed, 1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/
+  lines), Gate 2 exit 0, Gate 3 exit 0 (34 warnings, no errors), Gate 4 exit 0
+  (20/20), Android export exit 0 and iOS export exit 0.
+- Remaining: commit the ledger and regression update; complete the
+  task-to-documentation and documentation-to-develop PR workflow with required
+  reviews/checks; perform CM-2 after each target merge; close issue #838 only
+  after verified integration. Current task branch is
+  `task/docs-cr234-planned-pr-milestone-audit` at base `106582f`; no commit or
+  PR has been recorded. No physical-device check applies.
+
 ## CR-233 No-milestone GitHub reconciliation & Planned verification (`#832`; complete)
 
 - All 399 saved audit targets match their intended milestones, with no discrepancies. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs; no-milestone 0/0; `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done` and retains its `Planned` milestone because this lifecycle work is not associated with a published release. Nine audited closed issues and 176 audited PRs remain `Planned` without verified release scope; item-level reasons are in `/tmp/wealthwise/reports/cr233-batch-evidence.md`. All six ordered gates passed (exit 0); PRs #833–#835 merged and CI Gates 1–4 runs 47610576794, 47610914107 and 47611194528 passed. Documentation-only; no device check applies.

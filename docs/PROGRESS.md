@@ -76,6 +76,13 @@ at `f790c4d7b3cc507085e4e8e39454062116367bec`. #825 remains assigned to
 `sahilsheikh-dev` with milestone `v1.5.0`; the tag is unchanged. All six
 ordered local gates and PR #827 Gates 1–4/GitGuardian pass; focused regressions
 pass (151 tests).
+CR-234 (#838) is active on `task/docs-cr234-planned-pr-milestone-audit`.
+The 504-PR all-state audit began with 186 `Planned` PRs; 49 evidence-backed
+milestone changes are verified, and 137 remain `Planned`. Snapshot
+`2026-12-06T11:09:41+05:30` reports 504 PRs, no PRs without milestones, and
+the final milestone counts recorded in Section 13. All six ordered gates
+exited 0; local commit and integration remain pending. Issue #838 remains open
+in `Planned`.
 CR-217 (`#731`) is done in `develop`; PRs #740/#741 and their verified merge
 SHAs are recorded in the remote-history reconciliation below.
 
@@ -1044,6 +1051,8 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 
 | P29-U-R2 | P29 | P29-U | complete | 2026-12-01 | Fix manual asset-card display so the gain/loss amount and signed absolute-return percentage are distinctly and accessibly labeled; hide null percentages without changing calculations. | Done; positive, negative, zero, null-percentage, and screen accessibility regressions pass. Task PR #688 merged to P29 at `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`; promotion PR #697 merged to `develop` at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. O108 remains Not run. | Test-first commit `462e48efd86ffedb08a16aea97c1e3282ae4fd82`; implementation commit `d8b3b56afd2b668424623306a06870c3c6946b94`; records commit `a283cd9ea74699716904ba74bf3673a2ca04d1f9`; task PR #688; promotion PR #697. | Old: annualized or generic return text was concatenated with the currency amount. New: manual non-cash cards use the absolute signed percentage from `PortfolioRow.gainPct`, omit it when null, and keep portfolio calculations unchanged. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `instrumentCard.ts`, tests, and `RouteRenderSmoke.test.tsx`; related P29-U and P29-U-R1; reason: corrects asset-card presentation established by completed P29-U. | current request |
 
+| CR-234 | documentation | — | in progress | 2026-12-06 | Audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`#838`). | Full 504-PR inventory; 186 `Planned` proposals shown before edits. Verified 49 milestone-only changes; 137 PRs remain `Planned` without sufficient unique release-scope evidence. Snapshot `2026-12-06T11:09:41+05:30`: v1.0.0 0, v1.1.0 28, v1.1.1 15, v1.2.0 55, v1.3.0 40, v1.3.1 0, v1.4.0 48, v1.5.0 181, Planned 137, no milestone 0. Issue #838 remains open/assigned with `Planned`; no issue milestones, tags, or releases changed. All six ordered gates exited 0; commit, PR workflow, review, merge, and CM-2 remain pending. | Issue #838; task branch `task/docs-cr234-planned-pr-milestone-audit`; proposal `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`; snapshot `2026-12-06T11:09:41+05:30`. | No existing assertion was replaced or weakened. Added a ledger regression for the CR-234 register, branch, counts, snapshot, and unresolved mapping. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, branch index, published release notes, `CHANGELOG.md`, entity-history map, Git history, live PR inventory and owner snapshot; related CR-231, CR-232 and CR-233; reason: standalone ongoing GitHub release-milestone audit and ledger update are documentation lifecycle work. No device check applies. | current request |
+
 ## 7. Change-request register
 
 | ID | Request | Status | Owner / evidence |
@@ -1119,6 +1128,8 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-231 | Correct published v1.5.0 README (`#825`). | Done in develop: PR #826 -> main `68071566771ffac32b3f0f83f2f878e748270aa6`; PR #827 -> develop `f790c4d7b3cc507085e4e8e39454062116367bec`. G1–G6, CI run 47603388004 and GitGuardian pass. | Issue #825; PRs #826/#827; commits `0501a55`, `855722c`, `f8e3b9d`. | Root cause: #803 preceded `87ed7d3`; tag unchanged. Planned audit and `/tmp` mapping report recorded. Placement: rule 1; searched dashboard/register/history/roadmap/memory/refs; related CR-225; reason: published-release docs are lifecycle work. | current request |
 | CR-232 | Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`#829`). | Done; moved `#556`, `#461`, `#462` to `v1.4.0` and `#437`, `#706`, `#731`, PRs `#582`–`#583`, `#707`–`#710`, `#732`–`#741` to `v1.5.0`; retained `CR-229` (`#814`, `#815`–`#819`, post-`v1.5.0` / next release) in `Planned`; snapshot refreshed; all six ordered local gates exit 0. | Issue `#829`; task branch `task/docs-cr-232-milestone-audit`. | Old assertion in `progressLedger.test.ts` capped `mainLedger` at `< 480_000` bytes; raised to `< 495_000` bytes after `CR-223`–`CR-232` additions while preserving archive reduction. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, published release notes, CHANGELOG.md, Git history/tags, and remote snapshot; related CR-231, CR-229, CR-217, P43-H, CR-167, P40-A/B, P34-A; reason: standalone GitHub milestone audit and ledger update are documentation lifecycle work. | 2026-12-06 |
 | CR-233 | Reconcile all no-milestone GitHub issues and PRs and verify `Planned` backlog (`#832`). | Done; 399/399 targets verified, 0 no-milestone issues/PRs. Snapshot at 10:40:15 confirms 331 issues/502 PRs and `Planned` 28/184; issue #832 closed `status:done` but retains `Planned` milestone. Nine audited issues and 176 audited PRs remain `Planned` for lack of verified release scope. All six ordered gates exited 0; PRs #833–#835 merged, with verified SHAs and CI runs recorded in Section 6. | Issue `#832`; task branches `task/docs-cr-233-no-milestone-reconciliation`, `task/docs-cr-233-integration-evidence`, `task/docs-cr-233-closeout`; report `/tmp/wealthwise/reports/cr233-batch-evidence.md`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, published release notes, CHANGELOG.md, entity-history-map.md, Git history/tags, and live GitHub API; related CR-231, CR-232, CR-229; reason: standalone GitHub milestone reconciliation and ledger update are documentation lifecycle work. | 2026-12-06 |
+| CR-234 | Audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`#838`). | In progress; 504 live PRs audited across states; proposed all 186 `Planned` mappings before edits; applied and verified exactly 49 milestone-only changes; 137 PRs remain `Planned`. No-milestone 0; snapshot `2026-12-06T11:09:41+05:30`. All six ordered local gates exited 0; integration remains pending; issue #838 stays open. | Issue #838; `task/docs-cr234-planned-pr-milestone-audit`; itemized proposal `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`. | Exact final counts and all assignment/retention ranges with grouped reasons are in the CR-234 audit record below. No release tag or release changed. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, branch index, release notes, changelog, history map, Git history and owner snapshot; related CR-231–CR-233; reason: ongoing GitHub milestone audit and ledger maintenance are documentation lifecycle work. | 2026-12-06 |
+
 > CR-229's completed branch-pruning row is preserved in [the archived session log](memory/archive/session-and-release-log.md). Earlier register entries (CR-1 through CR-139) are archived in [the register archive](memory/archive/change-request-register.md).
 
 | CR-220 | Budget intervals (P20-V-R1) | Done; #755 closed; v25; #756–#759 merged; O116 owner-reported Pass (CR-222, #765). | Merge evidence in entity-history-map.md. Placement: rule 2; searched ledger/history; related P20-V; reason: reconcile. | 2026-12-03 |
@@ -1888,6 +1899,9 @@ Placement: rule 1; searched dashboard, register, phase history, roadmap, memory 
 ## 12. Phase branch index
 
 P20-V-R2: `task/P20-V-R2-budget-form-options`, PRs #789–#791.
+Active standalone documentation task: CR-234 (`#838`), branch
+`task/docs-cr234-planned-pr-milestone-audit` from `documentation`; no push or
+PR has been recorded.
 `history/by-phase` is read-only.
 
 | ID | Branch | Tag | Last original commit | Subtask count |
@@ -1942,7 +1956,7 @@ These are ongoing independent entities, not numbered development phases.
 | `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`; #761 merged at `fca95e7`; #762 merged to `develop` at `1b38a2a`. |
 | `qa-and-release` | `qa-and-release` | `phase/28-qa-and-release` | `phase-28-complete` | Active | Preserve P28/tag; historical branch name: `phase/28-qa-and-release`; QA `fd67d12` after #807; develop `c87d3fa` after #810. |
 | `schema-migration` | `schema-migration` | `phase/07-schema-migration` | `phase-07-complete` | Active | Preserve P7, `phase-07-complete` and historical branch name: `phase/07-schema-migration`; `origin/schema-migration` verified at tip `487759ebe7bc0d423631ed16572afddc19f65ad0`. |
-| `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; PR #778 restored the branch at `9719fc5`; PR #779 promoted O117 evidence to develop at `be8d9a8`; CR-231/#825 active on `task/docs-cr-231-post-release-docs-hygiene`. |
+| `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; PR #778 restored the branch at `9719fc5`; PR #779 promoted O117 evidence to develop at `be8d9a8`; CR-231/#825 active on `task/docs-cr-231-post-release-docs-hygiene`; CR-234/#838 active on `task/docs-cr234-planned-pr-milestone-audit`. |
 
 ### P29-O1-R2 / P29-W-R2 month-count layout (2026-11-08)
 
@@ -2107,6 +2121,72 @@ Ongoing repository documentation, README, release notes, screenshots, memory, ru
 | CR-222 | — | Done | Record owner-reported physical-device verification Pass for `O110`, `O114`, `O115`, and `O116` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`) in `docs/releases/device-test-checklist.md`; update `PROGRESS.md`, `status.md`, `open-items.md`, and `progressLedger.test.ts`; tracked in issue `#765`; all six ordered gates pass. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, device-test-checklist.md, and progressLedger.test.ts; related P20-A-R4, P20-A-R4-R1, P35-C-R10, P20-V-R1, #765; reason: recording owner-reported physical-device verification results in the device checklist is standalone documentation lifecycle work. | 2026-12-04 |
 | CR-223 | — | Done | Add opt-in carry-forward for recurring expense Budget items under P20-AC; schema v26; PRs #769–#771 merged; issue #768 closed; O117 was Not run at implementation and is now owner-reported Pass under CR-224/#774. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, work-placement.md, branch index, Budget forms/domain/store, and recurrence tests; related P20 Budget work; reason: add a related Budget capability as the next part in Phase P20. | 2026-12-04 |
 | CR-224 | — | Done | O117 Pass (#774); PR #775 merged into `documentation` at `10f47fda9a4baefb761f87700e2d55f2534e5d39`; PR #779 merged to `develop` at `be8d9a8377c5889c9aa22dc43249a6e10196b76a`; G1–G6 and CI/GG passed. Placement: rule 1; related P20-AC/CR-223; reason: device evidence. | 2026-12-05 |
+| CR-234 | — | In progress | Issue #838 is open, assigned to `sahilsheikh-dev`, milestone `Planned`; task branch `task/docs-cr234-planned-pr-milestone-audit` is local at base `106582f`. Audited the complete 504-PR live inventory; 186 were `Planned`, 49 PR milestone fields changed and were verified, and 137 remain `Planned`. Final snapshot `2026-12-06T11:09:41+05:30`; no issue milestones, tags, or releases changed. All six ordered local gates exited 0; integration remains pending. | Proposal `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`; snapshot `/tmp/wealthwise/remote-snapshot/`; no device check applies. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, branch index, published release notes, changelog, history map, Git history and live PR inventory; related CR-231, CR-232, CR-233; reason: standalone release-milestone audit and ledger closeout are documentation lifecycle work. | 2026-12-06 |
+
+#### CR-234 audit mapping and evidence (2026-12-06)
+
+The complete all-state PR inventory was fetched from GitHub and reconciled with
+the release notes for `v1.0.0`–`v1.5.0`, `CHANGELOG.md`, linked issues, PR
+bodies, changed files and commits, the entity-history map, CR-233 records and
+the owner snapshot. The 186-row proposal was surfaced before any edit.
+Release scope was assigned only when the PR itself matched a published release
+deliverable; merge order, dates, phase number and tag ancestry were not treated
+as sufficient evidence. The 49 changed milestone fields are:
+
+| Milestone | Verified PRs |
+|---|---|
+| `v1.1.0` | #21–#30 |
+| `v1.1.1` | #40 |
+| `v1.2.0` | #118–#119, #134–#141 |
+| `v1.3.0` | #179–#181, #192–#193, #200–#202, #204–#205, #208–#215, #228–#229, #238–#239 |
+| `v1.4.0` | #226–#227, #252–#253 |
+| `v1.5.0` | #699, #701 |
+
+These 137 PRs remain `Planned`; the reason groups account for each item:
+
+| Count | PRs | Reason retained |
+|---:|---|---|
+| 9 | #7, #10, #36–#38, #46, #48, #50–#51 | Historical audit, closeout or ancestry-only ledger records; no matching release-note/CHANGELOG deliverable. |
+| 58 | #31–#35, #47, #49, #52–#55, #75, #79, #81–#82, #85, #142–#148, #151–#156, #162, #168–#169, #218–#219, #240–#243, #254–#255, #260–#266, #534, #536–#537, #541, #543–#545, #590–#591, #666–#667 | Standalone process, audit, roadmap or governance work; no matching published release scope. |
+| 1 | #39 | Closed unmerged; the PR was not included in a release. |
+| 36 | #44–#45, #60–#63, #66–#68, #76, #78, #80, #157–#161, #163, #172–#173, #184–#185, #188–#191, #196–#197, #221–#223, #256–#259, #267 | PR title/body and changed files do not match a published release deliverable; version cue is integration/tag ancestry only. |
+| 14 | #64–#65, #86, #116–#117, #186–#187, #194–#195, #198–#199, #532–#533, #568 | Cross-release documentation/policy sweeps span versions without a uniquely supported target. |
+| 4 | #206–#207, #230–#231 | Future/release-process scope only; no published version is established by the policy/check. |
+| 2 | #535, #665 | No published release note or CHANGELOG entry identifies the standalone work as release scope. |
+| 11 | #695, #815–#819, #833–#837 | QA, ledger or milestone-audit closeout work; no specific published release deliverable. |
+| 2 | #830–#831 | Audit attribution across `v1.4.0` and `v1.5.0`, not product scope for either release. |
+
+The post-edit owner snapshot at `2026-12-06T11:09:41+05:30` contains 504 PRs:
+
+| Milestone | PR count |
+|---|---:|
+| `v1.0.0` | 0 |
+| `v1.1.0` | 28 |
+| `v1.1.1` | 15 |
+| `v1.2.0` | 55 |
+| `v1.3.0` | 40 |
+| `v1.3.1` | 0 |
+| `v1.4.0` | 48 |
+| `v1.5.0` | 181 |
+| `Planned` | 137 |
+| No milestone | 0 |
+| **Total** | **504** |
+
+The six ordered local gates all exited `0`:
+
+| Gate | Command | Exit | Result |
+|---:|---|---:|---|
+| 1 | `npm test -- --coverage` | 0 | 132 suites; 1,740 tests (1,739 passed, 1 skipped); coverage 95.80/91.75/98.15/97.44% statements/branches/functions/lines. |
+| 2 | `npx tsc --noEmit` | 0 | TypeScript check passed. |
+| 3 | `npx expo lint` | 0 | 34 warnings, no errors. |
+| 4 | `npx expo-doctor` | 0 | 20/20 checks passed. |
+| 5 | `npx expo export --platform android` | 0 | Android export completed. |
+| 6 | `npx expo export --platform ios` | 0 | iOS export completed. |
+
+Issue #838 remains open and assigned to `sahilsheikh-dev` with milestone
+`Planned`; issues were outside this audit and were not edited. No tags or
+releases changed. All six local gates exited 0; task/phase PR integration is
+not complete.
 
 ### Cancelled / unassigned
 

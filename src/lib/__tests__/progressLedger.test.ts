@@ -4099,4 +4099,33 @@ describe('permanent progress ledger', () => {
     expect(historyMap).toContain('| `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811');
     expect(historyMap).toContain('| `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812');
   });
+
+  it('records CR-234 Planned PR milestone audit evidence and unresolved mappings', () => {
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
+    const entities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234 |'));
+    const registerRow = register.split('\n').find((line) => line.startsWith('| CR-234 |'));
+    const entityRow = entities.split('\n').find((line) => line.startsWith('| CR-234 |'));
+
+    expect(dashboard).toContain('CR-234 (#838)');
+    expect(promptRow).toContain('task/docs-cr234-planned-pr-milestone-audit');
+    expect(registerRow).toContain('504 live PRs');
+    expect(registerRow).toContain('49 milestone-only changes');
+    expect(registerRow).toContain('137 PRs remain `Planned`');
+    expect(registerRow).toContain('assignment/retention ranges with grouped reasons');
+    expect(entities).toContain('| `v1.1.0` | #21–#30 |');
+    expect(entities).toContain('| `v1.5.0` | #699, #701 |');
+    expect(entities).toContain('These 137 PRs remain `Planned`');
+    expect(branchIndex).toContain('task/docs-cr234-planned-pr-milestone-audit');
+    expect(entityRow).toContain('49 PR milestone fields changed');
+    expect(status).toContain('2026-12-06T11:09:41+05:30');
+    expect(status).toContain('Planned 137');
+    expect(openItems).toContain('## CR-234 Planned PR milestone audit');
+    expect(openItems.replace(/\s+/g, ' ')).toContain('137 PRs remain in `Planned`');
+  });
 });
