@@ -4115,6 +4115,9 @@ describe('permanent progress ledger', () => {
     const revisionPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
     const revisionRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
     const revisionEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-234-R1 |'));
+    const consolidatedPromptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
+    const consolidatedRegisterRow = register.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
+    const consolidatedEntityRow = entities.split('\n').find((line) => line.startsWith('| CR-234-R2 |'));
     const normalizedEntities = entities.replace(/\s+/g, ' ');
 
     expect(dashboard).toContain('CR-234 (#838)');
@@ -4130,6 +4133,12 @@ describe('permanent progress ledger', () => {
     expect(revisionRegisterRow).toContain('G1–G6 exit 0');
     expect(revisionEntityRow).toContain('Issue #843');
     expect(revisionEntityRow).toContain('report `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`');
+    expect(consolidatedPromptRow).toContain('#846');
+    expect(consolidatedPromptRow).toContain('109 PRs moved');
+    expect(consolidatedRegisterRow).toContain('510-PR live inventory');
+    expect(consolidatedRegisterRow).toContain('21 remain `Planned`');
+    expect(consolidatedEntityRow).toContain('Issue #846');
+    expect(consolidatedEntityRow).toContain('cr234-r2-consolidated-mapping.md');
     expect(registerRow).toContain('126 remain `Planned`');
     expect(registerRow).toContain('506 PRs, `Planned` 128, unassigned 0');
     expect(registerRow).toContain('137-item reassessment');

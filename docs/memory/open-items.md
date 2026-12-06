@@ -2,7 +2,25 @@
 
 # Open items
 
-## CR-234-R1 Planned PR milestone reassessment (`#843`; in progress)
+## CR-234-R2 consolidated Planned PR milestone reassignment (`#846`; complete)
+
+- Placement: rule 2 revision of completed CR-234-R1; standalone documentation
+  lifecycle; searched dashboard, register, phase history, roadmap, memory,
+  live all-state PR inventory, owner snapshots, release records and
+  `docs/`; related CR-234 and CR-234-R1.
+- A 510-PR live inventory was reviewed. 109 PRs moved to published-version
+  milestones; 21 remain `Planned` and 0 have no milestone.
+- Remaining: PRs #815–#819, #830–#831, #833–#837, and #839–#845 merged after
+  v1.5.0; closed-unmerged #39; and #230/#231 reference unpublished v1.3.1.
+- Assignment rule: clear release scope first, otherwise earliest published
+  release whose `publishedAt` is on or after `mergedAt`. No tag ancestry or
+  merge order was used as the sole release evidence.
+- Six gates passed: G1 0, G2 0, G3 0 (34 warnings), G4 0 (20/20), G5 0,
+  G6 0.
+- Snapshot: `2026-12-06T14:00:43+05:30`. Item report:
+  `/tmp/wealthwise/reports/cr234-r2-consolidated-mapping.md`.
+
+## CR-234-R1 Planned PR milestone reassessment (`#843`; complete)
 
 - Placement: rule 2 revision of completed CR-234, within standalone
   documentation lifecycle; searched dashboard, register, phase history,

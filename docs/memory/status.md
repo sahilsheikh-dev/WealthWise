@@ -31,7 +31,15 @@
   row assertion; both were corrected without weakening assertions.
   CM-2 completed on clean `develop`; issue #838 was closed after its verified
   completion evidence was posted. No device check. Revised by CR-234-R1 (#843).
-- **CR-234-R1 (`#843`, 2026-12-06) — In progress: reassess every current
+- **CR-234-R2 (`#846`, 2026-12-06) — Complete: consolidate and finish the remaining `Planned` PR milestone reassignment (`documentation`).**
+  The live 510-PR inventory has 21 PRs in `Planned` and 0 without a milestone.
+  A total of 109 PRs were moved using the owner-authorized task fallback:
+  v1.1.0 30, v1.1.1 42, v1.2.0 66, v1.3.0 80, v1.4.0 82, v1.5.0 187.
+  The remaining 21 are post-v1.5.0 audit/workflow PRs, closed-unmerged #39,
+  or PRs #230/#231 with only the unpublished v1.3.1 reference. The complete
+  mapping is `/tmp/wealthwise/reports/cr234-r2-consolidated-mapping.md`.
+  Gates G1–G6 all exited 0; G3 has 34 existing warnings and G4 passed 20/20.
+- **CR-234-R1 (`#843`, 2026-12-06) — Complete: reassess every current
   `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
   From the refreshed 508-PR inventory, moved only #47 to `v1.1.1` and #532
   to `v1.4.0`; 128 other PRs remain `Planned` for item-specific reasons in
