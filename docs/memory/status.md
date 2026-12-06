@@ -1,7 +1,44 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**
+  Audited 7 closed issues and 21 merged PRs previously in `Planned`: moved `#556` (`CR-167`), `#461` (`P40-A`), and `#462` (`P40-B`) to `v1.4.0` (merged before `v1.4.0` and contained in `v1.4.0`); moved `#437` + PRs `#582`–`#583` (`P34-A`), `#706` + PRs `#707`–`#710` (`P43-H`), and `#731` + PRs `#732`–`#741` (`CR-217`) to `v1.5.0` (merged after `v1.4.0` and contained in `v1.5.0`); and retained `CR-229` (`#814`, PRs `#815`–`#819`, merged post-`v1.5.0` for the next release) in `Planned`. Refreshed the remote snapshot; no tags or releases were altered.
+- **CR-231 (`#825`) — Correct published v1.5.0 README and release closeout safeguards (Done in develop).**
+  Issue #825 is assigned to `sahilsheikh-dev`, with documentation
+  lifecycle labels and milestone `v1.5.0`. Root cause is verified: release PR
+  #803 delivered the pre-publication README to `main`; correction commit
+  `87ed7d348df2a272cd99745527f18edded3226ee` reached `develop`, not `main`.
+  Tag `v1.5.0` remains unchanged at
+  `a088f380eb02bb9645c755f0832905f316049b62`. The v1.4.0 GitHub release
+  Download block was corrected; PR #826 merged the README and closeout
+  safeguards to `main` at `68071566771ffac32b3f0f83f2f878e748270aa6`.
+  PR #827 merged the develop-based bridge at
+  `f790c4d7b3cc507085e4e8e39454062116367bec`; focused regressions passed
+  (151 tests) and all six ordered gates exited 0 (G1: 132 suites, 1,738 passed,
+  1 skipped; G3: 34 warnings, 0 errors; G4: 20/20). PR #827 Gates 1–4 and
+  GitGuardian passed.
+  O118–O120 are owner-reported Pass and now appear under the v1.5.0 checklist
+  section; no new device check applies to this documentation-only work.
+- **CR-230 (`#820`) — Prune merged v1.5.0 closeout task refs (Done in develop).**
+  Removed all seven local and remote refs after verifying each PR merge and
+  ancestry in `origin/develop`, not `origin/main`; added missing PR #813
+  history-map evidence. Task PR #821 merged to QA at
+  `08674c52e204ca4de7025149f52d010daafd68c0`; promotion PR #822 merged to
+  develop at `8fe1ae4f25d034d3324e49d6bfc7659a06372e73`. All six ordered local
+  gates and PR #822 Gates 1–4/GitGuardian passed; CM-2 completed on clean
+  develop. Issue #820 is closed. No device check, release, or `main` action.
+- **CR-229 (`#814`) — Prune merged task branches already contained in `main` (complete).**
+  Removed 17 local and 12 remote task refs after verifying each deleted tip
+  was in `origin/main` and matched a merged PR; removed two clean temporary
+  task worktrees. Kept all phase/lifecycle/release refs and preserved the
+  dirty owner-controlled v1.5.0 release-draft worktree. PRs #815/#816 merged
+  to QA at `54f9641caecdefae6ea8b9a654ca64c39d712287` and
+  `b530d8e0277d9532eab8d1468d4fd21993962662`; #817 merged to develop at
+  `c13f6262986a7c53c055161bb4964dfe8c45d935`. CM-2 passed; #814 closed.
+  The owner-controlled `task/CR-225-v1.5.0-release-draft` worktree remains
+  preserved. Gates 1–6 exit 0; CI #47546535261/GitGuardian passed; no device
+  check.
 - **P35-C-R11 / CR-228 (`#794`, 2026-12-05) — Android transaction draft parsing and review; complete in develop.**
   Valid notification details are retained, incomplete drafts are rejected,
   the whole draft card opens the editable transaction form without a separate
@@ -10,9 +47,10 @@
   at `3c78161`; phase PR #796 merged to `develop` at
   `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`; issue #794 is closed.
   Task and develop-synchronized Gates 1–6 exited 0 (integrated G1: 132 suites,
-  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20). CI run 47519210848
-  passed Gates 1–4 and GitGuardian passed. O120 is `Not run`; the owner
-  confirmed device metadata, but no physical check is claimed. R11 adds no
+  1,732 passed, 1 skipped; G3: 34 warnings; G4: 20/20).   CI run 47519210848
+  passed Gates 1–4 and GitGuardian passed. O120 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent. R11 adds no
   schema or backup change.
 - **P20-V-R2 / CR-227 (`#788`, 2026-12-05) — Align Budget recurrence and start-month options (complete in develop).**
   Implemented shared choices and start-month controls across Income,
@@ -25,16 +63,43 @@
   Task commit `28d83ef` and PR #789 merged into `phase/20-budget` at `4d014d4`;
   evidence PR #790 merged at `e03307b`; phase PR #791 merged to `develop` at
   `ee8c894398fea1aac1bac8afa37cdb137fd80811`. Issue #788 is closed after all
-  six local gates and GitHub checks passed. O119 is `Not run`; the owner
-  confirmed the device metadata, but no physical verification is claimed.
-- **CR-225 (`#780`, v1.5.0 release preparation) — existing lifecycle work remains open.**
-  GitHub confirms issue #780 is Open/assigned with the v1.5.0 milestone and
-  PR #781 merged to `qa-and-release` at
-  `b928696c74d9ff90eb32c10d3ba9707277c9055f`. The preserved draft and
-  screenshots were restored in a separate `task/CR-225-v1.5.0-release-draft`
-  worktree; the draft now includes P20-V-R2 recurrence/start-month/Only-once
-  behavior and remains uncommitted for owner approval. The original stash
-  remains intact; no release tag, candidate build, or publication was performed.
+  six local gates and GitHub checks passed. O119 is owner-reported `Pass`
+  (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); no physical check is claimed by the agent.
+- **CR-225 (`#780`, v1.5.0 release) — v1.5.0 is published; closeout complete.**
+  PR #801 merged to `qa-and-release` at
+  `683022b4547a849b0f5881b247f5d0226cd6d826`; PR #802 merged to `develop` at
+  `a088f380eb02bb9645c755f0832905f316049b62`; PR #803 merged to `main` at
+  `849ab7693d150576c4fed5d7804645d179115700`. The v1.5.0 tag points to the
+  approved candidate commit `a088f380eb02bb9645c755f0832905f316049b62`, and
+  the GitHub Release was published 2026-12-05.
+  EAS build `632b80f7-347b-4562-bbde-753c7e224f4b` used `android-apk`,
+  Android versionCode 7; its 104,127,025-byte APK was privately verified
+  against the uploaded artifact. Latest/direct APK URLs and all 12 screenshot
+  links returned HTTP 200 with expected sizes; the v1.4.0 versioned APK
+  remains available and its superseded latest-named duplicate was removed.
+  Post-publication closeout gates 1–6 exited 0 (G1: 132 suites, 1,733 passed,
+  1 skipped; G2: 0; G3: 0 with 34 warnings; G4: 0, 20/20; G5: 0; G6: 0).
+  An initial G1 attempt exited 1 after a temporary ledger-header mismatch;
+  correcting the header fixed it before the successful run. O118, O119, and
+  O120 are owner-reported `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android
+  15 Vanilla Ice Cream, `sahilsheikh-dev`); the agent performed no physical
+  device checks. PR #804 merged publication records to QA at
+  `0dbc2e3677969b0ad7042280c32d18dcab4403dc`; PRs #805–#807 recorded QA merge
+  evidence, with #807 at `fd67d1274d801b6506843d9f4b795f51c4ed5770`. PR #808
+  promoted QA to `develop` at `3ac36d9d73d5fd592293d50e6765f7204e937805`;
+  Gates 1–4 run 47534406451 and GitGuardian passed. PR #803 merged the
+  release into `main` at `849ab7693d150576c4fed5d7804645d179115700`. Direct
+  sync PR #809 was closed unmerged because `main` was behind `develop`; bridge
+  PR #810 synchronized its history into `develop` at
+  `c87d3fad9b5850da7f596e8a94bb36259320a654` (bridge commit
+  `f2c5ae8c67b2d1329121ef81ac87953e3d6e86e5`). PR #810 Gates 1–4 run
+  47536061743 and GitGuardian passed; CM-2 completed and `origin/main` is an
+  ancestor of `develop`. Issue #780 is closed; no release actions remain.
+  Final closeout PR #811 merged to `qa-and-release` at
+  `a31f537d4b061288d34cb7aea4c8c17233c71b85`; PR #812 promoted the bridge to
+  `develop` at `320a6d70ce0ff982e0b7f933b57513ab56007f72`. PR #812 passed
+  Gates 1–4 and GitGuardian; CM-2 synchronization completed.
 - **P20-A-R5 / #782 (2026-12-05) — Show undated one-time Budget income in Transactions (complete in develop).**
   Only one-time income with a valid `firstDueMonth` and no `day` is now
   projected as Planned without a fabricated due date; dated and recurring
@@ -42,11 +107,10 @@
   uses the existing current-date fallback. Focused verification: 4 suites,
   202 tests passed. G1 retry exit 0 (132 suites, 1,725 passed, 1 skipped)
   after one initial timeout and isolated 6/6; G2–G6 exit 0. G3 had 33 warnings;
-  G4 passed 20/20. No schema or backup shape change. O118 remains `Not run`;
-  the owner confirmed device model (realme
-  Narzo 60 Pro 5g), Android version (Android 15 Vanilla Ice Cream), and tester
-  (`sahilsheikh-dev`); no verification date is assigned while the check is
-  pending. Issue #782 is closed. PR #784 merged to P20 at
+  G4 passed 20/20. No schema or backup shape change. O118 is owner-reported
+  `Pass` (2026-12-05; realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`); the agent performed no device check. Issue #782 is closed.
+  PR #784 merged to P20 at
   `25837c742193bcd468bd4d4a8fe989132265f923`; PR #785 merged to `develop` at
   `09b6b857261351d9495119665f6e70a5dbdf0fec`. Gates 1-4 and GitGuardian passed
   on PR #785.

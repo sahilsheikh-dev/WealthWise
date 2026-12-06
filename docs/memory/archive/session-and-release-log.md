@@ -1805,3 +1805,40 @@ branches, versions, tags or release artifacts.
 - P20-A-R4-R1 regressions failed before the source fix. `npm test -- --runInBand src/domain/__tests__/budget.test.ts src/components/__tests__/PendingItemActions.realStore.integration.test.tsx` exited 0 (2 suites, 98 tests), covering payment, unchanged plan, reload, and v24 backup import.
 - P20-A-R4-R1 final reconciliation gates, in order: Gate 1 `npm test -- --coverage` exit 0 (130 suites, 1,692 passed, 1 skipped; coverage 96.09/92.33/98.17/97.67%); Gate 2 `npx tsc --noEmit` exit 0; Gate 3 `npx expo lint` exit 0 (34 warnings); Gate 4 `npx expo-doctor` exit 0 (20/20); Gate 5 `npx expo export --platform android` exit 0; Gate 6 `npx expo export --platform ios` exit 0. Both exports emitted only the non-fatal `ios.enableSceneSupport` deprecation notice. Commit `3ad408fa21498151b556caea64ad6990c3ce4a13` was merged by PR #747 into `phase/20-budget` at `99551381499458715717004a00f3bab00ee9287d`; promotion PR #748 merged to `develop` at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`. Gates 1–4 workflow run #47084471312 and GitGuardian passed; issue #743 is closed and assigned to `sahilsheikh-dev` with `status:done`/`Planned`. O110/O114 remain Not run pending the owner post-fix retest; no agent device checks.
 - P35-C-R10 final integration: snapshot `2026-12-03T19:22:27+05:30` verifies phase head `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d` and PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4` (2026-12-03T13:50:27Z). Local ordered gates: Gate 1 `npm test -- --coverage` exit 0 (130 suites, 1,694 passed, 1 skipped); Gate 2 `npx tsc --noEmit` exit 0; Gate 3 `npx expo lint` exit 0 (33 warnings); Gate 4 `npx expo-doctor` exit 0 (20/20); Gate 5 Android export exit 0; Gate 6 iOS export exit 0. CI run 47119460822 passed Gates 1–4 and GitGuardian passed. Issue #750 closed. O115 remains `Not run`; no physical-device check was performed.
+
+## CR-229 branch pruning (2026-12-05)
+
+Archived from [docs/PROGRESS.md](../../PROGRESS.md) after completion to keep
+the current ledger below its enforced byte limit. The current CR-229 summary
+and link remain in the canonical ledger.
+
+### Section 6 prompt and session log row
+
+| CR-229 | qa-and-release | — | complete | 2026-12-05 | Prune merged task branches (#814). | Done in develop; #815/#816→QA; #817→develop `c13f626`; gates/CI pass; CM-2; issue closed. | PRs #815–#817; `task/qa-CR-229-prune-merged-task-branches` deleted; `#issuecomment-7441541691`. | Placement: rule 1; searched ledger, memory, snapshot and refs; related QA; reason: branch hygiene. | current request |
+
+### Section 7 change-request register row
+
+| CR-229 | Prune merged task branches (`#814`). | Complete in develop; #817 `c13f626`; gates/CI pass; CM-2; issue closed. | PRs #815–#817. | Placement: rule 1; searched ledger/memory/snapshot/refs; related QA; reason: branch hygiene. | 2026-12-05 |
+
+### Section 10 verification
+
+- 17 local/12 remote refs and two clean worktrees removed; owner draft preserved.
+- #815→QA `54f9641`; #816→QA `b530d8e`; #817→develop
+  `c13f6262986a7c53c055161bb4964dfe8c45d935`; #814 closed; CM-2 passed.
+- G1–G6 exit 0; CI #47546535261/GitGuardian pass; no device check.
+
+### Section 11 session detail
+
+- Placement: rule 1; searched ledger/memory/snapshot/refs; related QA; #814 assigned.
+- Removed 17 local/12 remote refs and two clean worktrees; retained phases,
+  releases and dirty owner draft. Evidence `#issuecomment-7441541691`; snapshot
+  `2026-12-05T22:34:20+05:30`. PR #815 merged to QA at
+  `54f9641caecdefae6ea8b9a654ca64c39d712287`; task branch deleted. PR #816
+  merged to QA at `b530d8e0277d9532eab8d1468d4fd21993962662`; PR #817 merged
+  to develop at `c13f6262986a7c53c055161bb4964dfe8c45d935`; CM-2 passed.
+  #814 closed; G1–G6 exit 0; CI #47546535261/GitGuardian passed; no device
+  check. Snapshot omits issue fields; verified live.
+
+### Section 13 lifecycle row
+
+| CR-229 | — | Complete | Pruned 17 local/12 remote refs; owner draft preserved; #817→develop `c13f626`; #814 closed; gates/CI/CM-2 pass. | PRs #815–#817; snapshot 22:47. Placement: rule 1; searched ledger/memory/snapshot/refs; related QA; reason: branch hygiene. | 2026-12-05 |
