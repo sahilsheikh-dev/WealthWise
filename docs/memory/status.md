@@ -1627,3 +1627,11 @@
 - Updated Rule R3 across `AGENTS.md`, `docs/memory/rules.md`, and `docs/PROGRESS.md` to establish that only `vX.Y.Z` release tags are maintained in the repository and non-release tags are prohibited.
 - Updated `PROGRESS.md`, `open-items.md`, and `progressLedger.test.ts`.
 
+- **CR-236 (`#852`, 2026-12-06) — Complete: consolidate date-based PR and issue milestone correction (`documentation`).**
+  Live PR inventory: 514 PRs, 23 `Planned`, 0 unassigned. PR #230 and
+  #231 moved to `v1.4.0` using UTC date fallback. Live issue inventory:
+  336 issues, 24 `Planned`, 0 unassigned. PRs #815–#819 and issue #814
+  remain `Planned` because they completed after v1.5.0's exact
+  `2026-12-05T14:31:54Z` publication. Post-v1.5.0 audit PRs/issues remain
+  `Planned`; open and unmerged items remain `Planned`.
+  Gates G1–G6 exit 0.

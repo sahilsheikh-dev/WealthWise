@@ -2,6 +2,23 @@
 
 # Open items
 
+## CR-236 consolidated date-based PR and issue milestone correction (`#852`; complete)
+
+- Placement: rule 1 standalone documentation lifecycle; searched
+  dashboard, register, phase history, roadmap, memory, complete live PR/issue
+  inventories, release timestamps, `docs/`, history map and ledger;
+  related CR-234-R2 and CR-235.
+- Complete item report:
+  `/tmp/wealthwise/reports/cr236-date-correction-mapping.md`.
+- PR #230 moved to `v1.4.0` at UTC merge `2026-11-22T18:43:11Z`; PR #231
+  moved to `v1.4.0` at UTC merge `2026-11-22T18:43:33Z`. The earliest
+  published release at/after both dates is v1.4.0 at
+  `2026-11-25T12:11:12Z`.
+- PRs #815–#819, audit PRs #847–#851, and issue #814/audit issues are
+  post-v1.5.0 and remain `Planned`. Open issues and closed-unmerged PR #39
+  remain `Planned`.
+- Gates G1 0, G2 0, G3 0 (34 warnings), G4 0 (20/20), G5 0, G6 0.
+
 ## CR-235 consolidated Planned issue milestone reassignment (`#849`; complete)
 
 - Placement: rule 1; standalone documentation lifecycle work; searched
