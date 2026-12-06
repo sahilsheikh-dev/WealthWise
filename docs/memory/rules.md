@@ -1,4 +1,4 @@
-<!-- Purpose: Engineering invariants, protected surfaces and verification commands. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
+<!-- Purpose: Engineering invariants, protected surfaces and verification commands. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
 
 # Rules
 
@@ -56,18 +56,27 @@
   temporary file under `/tmp/wealthwise/`, organized in `remote-snapshot/`,
   `reports/`, `logs/`, `build-artifacts/`, or `scripts/` when helper scripts
   need a home. Do not create WealthWise files directly under `/tmp` or the
-  `/tmp/wealthwise/` root. For cleanup, inspect both locations with `ll` when
+  `/tmp/wealthwise/` root. Classify every candidate before cleanup. After its
+  task is complete, remove generated app exports, APKs, bundles, coverage
+  output, temporary patches, and other files that are no longer useful. Keep an
+  artifact only while it is needed for an active task, release workflow, or
+  required audit evidence; remove it when that need ends. Keep required reports,
+  snapshots, and logs in their designated subfolders; release content remains
+  in Git, never `/tmp`.
+  Before cleanup, inspect both `/tmp` and `/tmp/wealthwise/` with `ll` when
   available, otherwise `ls -la`; inspect contents when provenance or purpose is
-  unclear. Move only confirmed, inactive WealthWise files. Leave unrelated
-  projects, system files, sockets, active files, and registered worktrees
-  untouched. Search the repository and relevant scripts for old-path
-  references; update only references that should remain valid. Check for
-  destination collisions and use no-clobber moves; preserve file contents and
-  timestamps. Before moving, write a source-to-destination manifest with byte
-  sizes and SHA-256 checksums under `/tmp/wealthwise/reports/`. Do not delete
-  files or include secrets or private financial data in the manifest. Keep
-  reports and generated output out of Git. Release content remains in Git,
-  never `/tmp`.
+  unclear and check references and active use. Do not delete active files,
+  registered Git worktrees or their contents, owner changes, unrelated/system
+  files, or evidence repository rules require retaining. Never discard
+  uncommitted work; report it for review. Search the repository and relevant
+  scripts for old-path references; update only references that should remain
+  valid. Do not overwrite files or move them without checking for destination
+  collisions; use no-clobber moves and preserve file contents and timestamps.
+  Before moving, write a source-to-destination manifest with byte sizes and
+  SHA-256 checksums under `/tmp/wealthwise/reports/`; keep secrets and private
+  financial data out of the manifest. Record cleanup actions and measured
+  space reclaimed without secrets or private financial data. Keep reports and
+  generated output out of Git.
 - **R6 — Work placement:** classify every new ledger row, task and branch by
   searching the dashboard, register, phase history, roadmap, memory and
   touched source/features. Apply the first match: (1) ongoing standalone
