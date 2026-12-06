@@ -30,7 +30,19 @@
   closeout G1 attempt exited 1 due to the ledger byte cap and stale CR-234
   row assertion; both were corrected without weakening assertions.
   CM-2 completed on clean `develop`; issue #838 was closed after its verified
-  completion evidence was posted. No device check.
+  completion evidence was posted. No device check. Revised by CR-234-R1 (#843).
+- **CR-234-R1 (`#843`, 2026-12-06) — In progress: reassess every current
+  `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
+  From the refreshed 508-PR inventory, moved only #47 to `v1.1.1` and #532
+  to `v1.4.0`; 128 other PRs remain `Planned` for item-specific reasons in
+  `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`.
+  Snapshot `2026-12-06T12:54:06+05:30`: `v1.0.0` 2, `v1.1.0` 28,
+  `v1.1.1` 19, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0, `v1.4.0` 52,
+  `v1.5.0` 182, `Planned` 128, no milestone 0. Issue #843 is the existing
+  assigned task; branch `task/docs-cr234-r1-planned-pr-milestone-audit`.
+  Ledger/map updates are in progress; all six ordered gates passed (G1:
+  132 suites, 1,739 passed, 1 skipped; G3: 34 warnings; G4: 20/20; exports
+  passed). Task and promotion PR integration are pending.
 - **CR-233 (`#832`, 2026-12-06) — Complete: reconcile no-milestone issues/PRs and verify the `Planned` backlog (`documentation`).**
   All 399 audit targets match their intended milestones with no discrepancies; the saved comparison found no other changed fields beyond milestone and `updated_at`. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs, no-milestone 0/0, and `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done`; its milestone remains `Planned` because the process work has no published-release association. Nine audited closed issues and 176 audited PRs remain `Planned` for lack of verified published-release scope. All six ordered local gates exited 0. PRs #833–#835 merged; merge SHAs and successful CI runs 47610576794, 47610914107 and 47611194528 are in `docs/PROGRESS.md`. Full item-level evidence is in `/tmp/wealthwise/reports/cr233-batch-evidence.md`.
 - **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**

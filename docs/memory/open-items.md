@@ -2,6 +2,26 @@
 
 # Open items
 
+## CR-234-R1 Planned PR milestone reassessment (`#843`; in progress)
+
+- Placement: rule 2 revision of completed CR-234, within standalone
+  documentation lifecycle; searched dashboard, register, phase history,
+  roadmap, memory, branch index, release notes, `CHANGELOG.md`,
+  `entity-history-map.md`, Git history, complete live inventory and owner
+  snapshot; related CR-234 and CR-231–CR-233; reason: reassess individual PR
+  release attribution from current verified evidence.
+- The complete 508-PR inventory had 130 PRs in `Planned`. Only #47 moved to
+  `v1.1.1` and #532 to `v1.4.0`; all other 128 remain `Planned`, with each
+  item's reviewed content and missing release-scope evidence recorded in
+  `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`.
+  The `2026-12-06T12:54:06+05:30` snapshot confirms final audit counts and
+  zero PRs without a milestone. No issue milestone, tag, or release changed.
+- Existing issue #843 is assigned; task branch is
+  `task/docs-cr234-r1-planned-pr-milestone-audit`. Corrections to the omitted
+  #841/#842/`47e91da` history-map evidence are included. Gates and PR
+  integration are pending; all six ordered local gates exited 0. No device
+  check applies.
+
 ## CR-234 Planned PR milestone audit (`#838`; complete)
 
 - Placement: rule 1; searched the dashboard, register, phase history, roadmap,

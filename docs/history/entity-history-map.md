@@ -2,6 +2,9 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `3ac9801` | CR-234 / PR #842 | develop | Yes (documentation) | Merge pull request #842 from sahilsheikh-dev/documentation |
+| `2a788b7` | CR-234 / PR #841 | documentation | Yes (documentation) | Merge pull request #841 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit |
+| `47e91da` | CR-234 / PR #841 | documentation | Yes (documentation) | docs(cr-234): record verified audit integration closeout |
 | `f34fb74` | CR-234 / PR #840 | develop | Yes (documentation) | Merge pull request #840 from sahilsheikh-dev/documentation |
 | `f607c11` | CR-234 / PR #839 | documentation | Yes (documentation) | Merge pull request #839 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit |
 | `bf5d451` | CR-234 / PR #839 | documentation | Yes (documentation) | docs(cr-234): record reassessment and gate evidence |
