@@ -52,13 +52,22 @@
 - **R4 — Documentation scope:** routine documentation committed to Git is
   limited to `docs/memory/*`, `docs/PROGRESS.md`, `docs/releases/**`,
   `CONTRIBUTING.md`, `SECURITY.md`, and `.github/**`. Other documentation
-  files may be changed only when explicitly named. Keep WealthWise temporary
-  artifacts under `/tmp/wealthwise/{remote-snapshot,reports,logs,build-artifacts}/`.
-  Inspect contents to establish provenance; move only confirmed WealthWise
-  files, preserve contents and timestamps, never overwrite a destination, and
-  leave active files in place. Keep reports and generated output out of Git
-  and private financial data/secrets out of reports. Release content remains
-  in Git, never `/tmp`.
+  files may be changed only when explicitly named. Keep every WealthWise
+  temporary file under `/tmp/wealthwise/`, organized in `remote-snapshot/`,
+  `reports/`, `logs/`, `build-artifacts/`, or `scripts/` when helper scripts
+  need a home. Do not create WealthWise files directly under `/tmp` or the
+  `/tmp/wealthwise/` root. For cleanup, inspect both locations with `ll` when
+  available, otherwise `ls -la`; inspect contents when provenance or purpose is
+  unclear. Move only confirmed, inactive WealthWise files. Leave unrelated
+  projects, system files, sockets, active files, and registered worktrees
+  untouched. Search the repository and relevant scripts for old-path
+  references; update only references that should remain valid. Check for
+  destination collisions and use no-clobber moves; preserve file contents and
+  timestamps. Before moving, write a source-to-destination manifest with byte
+  sizes and SHA-256 checksums under `/tmp/wealthwise/reports/`. Do not delete
+  files or include secrets or private financial data in the manifest. Keep
+  reports and generated output out of Git. Release content remains in Git,
+  never `/tmp`.
 - **R6 — Work placement:** classify every new ledger row, task and branch by
   searching the dashboard, register, phase history, roadmap, memory and
   touched source/features. Apply the first match: (1) ongoing standalone
@@ -169,9 +178,9 @@
   one persisted write.
 - Preserve unrequested behavior; remove replaced implementations rather than
   keeping parallel paths. Never weaken tests to get green.
-- Reports, audits and generated output belong in chat replies or `/tmp`.
-  Release content, including checklists, belongs in `docs/releases/` and never
-  in `/tmp`.
+- WealthWise reports, audits and generated output belong under
+  `/tmp/wealthwise/` in an appropriate subfolder; release content, including
+  checklists, belongs in `docs/releases/` and never in `/tmp`.
 - Anyone starting or continuing release work creates or reuses
   `docs/releases/drafts/vX.Y.Z.md`. Do not commit it before owner approval of
   the Markdown draft; then include it in the approved task -> phase ->
@@ -314,15 +323,28 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
   infer ownership. Update issue/PR progress, commits, PR links, merge evidence,
   and completion status with verified remote facts.
 - **Taxonomy:**
-  - Milestones: every published version has a matching milestone. Keep work
+  - Milestones: every published version has a matching milestone; an
+    owner-authorized candidate may have its exact version milestone only after
+    candidate preparation is approved. Keep work
     in exact `Planned` while the next version is undecided or its candidate is
-    not finalized. After publication move only issue/PR work with a verified
-    release-scope association supported by release notes, issue/PR content,
-    relevant Git changes, or owner snapshots. Tag ancestry proves inclusion
-    but is not sufficient by itself to establish release scope; never infer
-    from dates or merge order. Leave unrelated future work in `Planned` and
-    list genuinely ambiguous mappings for owner follow-up. Create/reuse a
-    version milestone only when supported by verified release evidence.
+    not finalized; `Planned` is exclusively the next-release backlog, not a
+    historical holding area. Do not create or assign an unpublished version
+    before the owner authorizes candidate preparation and finalizes its version.
+    At candidate finalization, export and preserve a timestamped, itemized
+    snapshot of the complete live `Planned` issue and PR sets. Classify each
+    captured item as in-scope or out-of-scope for that candidate using verified
+    release-scope and owner evidence; only the captured, in-scope items may be
+    assigned that version. Items added after capture remain `Planned` for the
+    next candidate. Create/reuse the exact milestone only after approval, then
+    change only milestones: use `gh issue edit <issue> --milestone "$version"`
+    for issues and `gh pr edit <PR> --milestone "$version"` for PRs. Refresh
+    the snapshot and verify each changed item and batch counts live, preserving
+    every other field. After publication, verify the captured assignments
+    against the finalized release. Move completed historical work out of
+    `Planned` when a published-release association is established; retain only
+    future or genuinely ambiguous work and record unresolved mappings for
+    owner follow-up. Tag ancestry alone is insufficient to establish release
+    scope; do not infer scope from dates or merge order.
   - Phase/Lifecycle labels: `phase:p01`–`phase:p44` (excluding reserved slots
     P27, P28, P32) or `lifecycle:documentation`, `lifecycle:cleanup`,
     `lifecycle:qa-and-release`, `lifecycle:schema-migration`.

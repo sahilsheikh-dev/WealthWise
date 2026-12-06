@@ -61,8 +61,9 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
-Snapshot `2026-12-06T12:54:06+05:30`: develop `3ac9801`, refreshed after
-the CR-234-R1 milestone updates; QA and main refs are in the remote snapshot.
+Snapshot `2026-12-06T19:58:44+05:30`: develop `cd8be82`; 516 PRs (24
+`Planned`, 0 without milestone) and 337 issues (25 `Planned`, 0 without
+milestone). Snapshot refreshed after issue #855 was created.
 O118–O120 are owner-reported Pass; no agent device checks.
 
 CR-230: complete; refs pruned; #813 mapped; #821/#822 merged; #820 closed.
@@ -78,11 +79,14 @@ ordered local gates and PR #827 Gates 1–4/GitGuardian pass; focused regression
 pass (151 tests).
 CR-234 (#838) complete in `develop` via #839/#840; revised by CR-234-R1 (#843)
 and CR-234-R2 (#846).
-CR-234-R1 is in progress: all 130 pre-edit `Planned` PRs reviewed; only #47 ->
-`v1.1.1` and #532 -> `v1.4.0` moved. Snapshot 12:54: 508 PRs, `Planned` 128,
-no milestone 0. Itemized reasons for the other 128 are in
-`/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`.
-G1–G6 all exited 0; task and promotion PR integration is pending.
+CR-234-R1 (#843) is complete in `develop`: #47 -> `v1.1.1`, #532 ->
+`v1.4.0`; #841 merged to documentation at `2a788b70`, #842 to develop at
+`3ac98012`; issue closed with `status:done`. CR-234-R2 (#846), CR-235 (#849),
+and CR-236 (#852) are also complete; their prior evidence remains in their
+itemized records below.
+CR-237 (#855) is active; rules, 39 verified file moves and history-map
+omissions are recorded below. Latest snapshot: 516 PRs/337 issues; none
+unassigned.
 CR-217 (`#731`) is done in `develop`; PRs #740/#741 and their verified merge
 SHAs are recorded in the remote-history reconciliation below.
 
@@ -951,10 +955,11 @@ evidence present in exports/checkpoints.
 | CR-232 | documentation | — | complete | 2026-12-06 | Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`#829`). | Done; moved `#556`, `#461`, `#462` to `v1.4.0` and `#437`, `#706`, `#731`, PRs `#582`–`#583`, `#707`–`#710`, `#732`–`#741` to `v1.5.0` per Git commit/tag/scope evidence; retained `CR-229` (`#814`, `#815`–`#819`, merged post-`v1.5.0` for next release) in `Planned`; snapshot refreshed (`2026-12-06T09:47:xx+05:30`); six ordered local gates exit 0. | Issue `#829`; task branch `task/docs-cr-232-milestone-audit`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, published release notes, CHANGELOG.md, Git history/tags, and remote snapshot; related CR-231, CR-229, CR-217, P43-H, CR-167, P40-A/B, P34-A; reason: standalone GitHub milestone audit and ledger update are documentation lifecycle work. | current request |
 | CR-233 | documentation | — | complete | 2026-12-06 | Reconcile all no-milestone GitHub issues and PRs and verify `Planned` backlog (`#832`). | Complete. All 399 report targets match their intended milestones: Batch 1 102/102 (14 issues + 88 PRs), Batch 2 121/121 PRs, Batch 3 176/176 PRs; no mismatches. Snapshot `2026-12-06T10:40:15+05:30` confirms 331 issues/502 PRs, no-milestone 0/0, `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done`; its `Planned` milestone remains because this lifecycle work has no published-release scope. Nine audited closed issues and 176 audited PRs intentionally remain `Planned` without verifiable release scope. All six local gates exited 0; CI runs 47610576794, 47610914107 and 47611194528 passed Gates 1–4. PR #833 merged to documentation at `add1762c68f53175af64660b6747a3becdbfd8ce`; PR #834 at `80d9b48a994e30baa90f41cf61d447d931c157fa`; PR #835 merged to develop at `866e62ec936e946bfed5edc1a75eccdc300e065b`. | Issue `#832`; task branches `task/docs-cr-233-no-milestone-reconciliation`, `task/docs-cr-233-integration-evidence`, and `task/docs-cr-233-closeout`; report `/tmp/wealthwise/reports/cr233-batch-evidence.md`; snapshot `2026-12-06T10:40:15+05:30` (post-closure, post-promotion). | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, published release notes, CHANGELOG.md, entity-history-map.md, Git history/tags, and live GitHub API; related CR-231, CR-232, CR-229; reason: standalone GitHub milestone reconciliation and ledger update are documentation lifecycle work. | current request |
 | CR-234 | documentation | — | revised | 2026-12-06 | Audit `Planned` PRs against published releases v1.0.0–v1.5.0 (`#838`). | Complete in develop through #839/#840; **Revised by CR-234-R1 and CR-234-R2** for fresh individual and consolidated reassessment. Original audit evidence and counts remain in the detailed historical section below. | Issue #838; task branch `task/docs-cr234-planned-pr-milestone-audit`; PRs #839/#840. | The original 504-PR audit is preserved; R1 and R2 revise it with later verified mappings and the owner-authorized date fallback. | current request |
-| CR-234-R1 | documentation | CR-234 | current | 2026-12-06 | Individually reassess the current `Planned` PR inventory against published releases `v1.0.0`–`v1.5.0` (`#843`). | Updated #47 -> `v1.1.1` and #532 -> `v1.4.0`; 128 other PRs remain `Planned`. Snapshot `2026-12-06T12:54:06+05:30`: 508 PRs, `Planned` 128, no milestone 0. G1–G6 exit 0; PR integration pending. | Issue #843; task branch `task/docs-cr234-r1-planned-pr-milestone-audit`; report `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`. | Placement: rule 2 revision of completed CR-234, within standalone documentation lifecycle; searched dashboard, register, phase history, roadmap, memory, branch index, release notes, CHANGELOG, history map, complete live inventory and owner snapshot; related CR-234, CR-231–CR-233; reason: reassess the completed milestone audit against current per-PR evidence. | current request |
-| CR-234-R2 | documentation | CR-234-R1 | current | 2026-12-06 | Consolidate all remaining `Planned` PR milestone assignments (`#846`). | Live 510-PR inventory; 109 PRs moved, 21 remain `Planned`, 0 unassigned. Final counts: v1.1.0 30, v1.1.1 42, v1.2.0 66, v1.3.0 80, v1.4.0 82, v1.5.0 187, `Planned` 21. | Issue #846; task branch `task/docs-cr234-r2-consolidated-planned-pr-audit`; report `/tmp/wealthwise/reports/cr234-r2-consolidated-mapping.md`. | Placement: rule 2 revision of completed CR-234-R1; searched dashboard, register, phase history, roadmap, memory, live PR inventory, release records, owner snapshots and docs; related CR-234/CR-234-R1; reason: complete one consolidated reassignment instead of separate PR audits. | current request |
-| CR-235 | documentation | — | current | 2026-12-06 | Consolidate all remaining `Planned` issue milestones (`#849`). | Live 334-issue inventory; 9 issues moved, 22 remain `Planned`, 0 unassigned. | Issue #849; task branch `task/docs-cr235-consolidated-issue-milestone-audit`; report `/tmp/wealthwise/reports/cr235-consolidated-mapping.md`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, live issue inventory, implementing PR evidence, docs and release records; related CR-232–CR-234-R2; reason: one consolidated issue-milestone audit for documentation lifecycle work. | current request |
-| CR-236 | documentation | — | current | 2026-12-06 | Consolidate exact date-based PR and issue milestone corrections (`#852`). | PR #230 -> `v1.4.0`, PR #231 -> `v1.4.0`; PR inventory 514 with 23 `Planned`, issue inventory 336 with 24 `Planned`, no unassigned items. | Issue #852; task branch `task/docs-cr236-date-based-milestone-correction`; report `/tmp/wealthwise/reports/cr236-date-correction-mapping.md`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, complete live PR/issue inventories, exact release timestamps and docs; related CR-234-R2, CR-235; reason: one consolidated UTC date-correction audit. | current request |
+| CR-234-R1 | documentation | CR-234 | complete | 2026-12-06 | Individually reassess the current `Planned` PR inventory against published releases `v1.0.0`–`v1.5.0` (`#843`). | Updated #47 -> `v1.1.1` and #532 -> `v1.4.0`; 128 other PRs remain `Planned`. Snapshot `2026-12-06T12:54:06+05:30`: 508 PRs, `Planned` 128, no milestone 0. G1–G6 exit 0; #841 merged to documentation at `2a788b70`, #842 to develop at `3ac98012`; issue closed/status:done. | Issue #843; task branch `task/docs-cr234-r1-planned-pr-milestone-audit`; report `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`. | Placement: rule 2 revision of completed CR-234, within standalone documentation lifecycle; searched dashboard, register, phase history, roadmap, memory, branch index, release notes, CHANGELOG, history map, complete live inventory and owner snapshot; related CR-234, CR-231–CR-233; reason: reassess the completed milestone audit against current per-PR evidence. | current request |
+| CR-234-R2 | documentation | CR-234-R1 | complete | 2026-12-06 | Consolidate all remaining `Planned` PR milestone assignments (`#846`). | Live 510-PR inventory; 109 PRs moved, 21 remain `Planned`, 0 unassigned. Final counts: v1.1.0 30, v1.1.1 42, v1.2.0 66, v1.3.0 80, v1.4.0 82, v1.5.0 187, `Planned` 21. #847/#848 merged at `fdbab02`/`d44b91a`; issue #846 closed/status:done. | Issue #846; task branch `task/docs-cr234-r2-consolidated-planned-pr-audit`; report `/tmp/wealthwise/reports/cr234-r2-consolidated-mapping.md`. | Placement: rule 2 revision of completed CR-234-R1; searched dashboard, register, phase history, roadmap, memory, live PR inventory, release records, owner snapshots and docs; related CR-234/CR-234-R1; reason: complete one consolidated reassignment instead of separate PR audits. | current request |
+| CR-235 | documentation | — | complete | 2026-12-06 | Consolidate all remaining `Planned` issue milestones (`#849`). | Live 334-issue inventory; 9 issues moved, 22 remain `Planned`, 0 unassigned. #850/#851 merged at `7308fd9`/`766e523`; issue #849 closed/status:done. | Issue #849; task branch `task/docs-cr235-consolidated-issue-milestone-audit`; report `/tmp/wealthwise/reports/cr235-consolidated-mapping.md`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, live issue inventory, implementing PR evidence, docs and release records; related CR-232–CR-234-R2; reason: one consolidated issue-milestone audit for documentation lifecycle work. | current request |
+| CR-236 | documentation | — | complete | 2026-12-06 | Consolidate exact date-based PR and issue milestone corrections (`#852`). | PR #230 -> `v1.4.0`, PR #231 -> `v1.4.0`; PR inventory 514 with 23 `Planned`, issue inventory 336 with 24 `Planned`, no unassigned items. #853/#854 merged at `4886fee`/`cd8be82`; issue #852 closed/status:done. | Issue #852; task branch `task/docs-cr236-date-based-milestone-correction`; report `/tmp/wealthwise/reports/cr236-date-correction-mapping.md`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, complete live PR/issue inventories, exact release timestamps and docs; related CR-234-R2, CR-235; reason: one consolidated UTC date-correction audit. | current request |
+| CR-237 | documentation | — | in progress | 2026-12-06 | Clarify `Planned` and organize temp artifacts (`#855`). | 39 files verified; P45 file retained. | #855; task/docs-cr237-release-milestone-temp-artifacts; manifest `/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/policy/temp; related CR-234-R2–CR-236; reason: docs lifecycle. | current request |
 | P20-U-R1-R1 | P20 | P20-U-R1 | current | 2026-11-22 | Record local task/phase PR merge evidence. | Done; #180/#181 merge commits are in local Git; O73 Not run. Owner-reported PR #181 edit/comment and failed PR-create attempts are not independently verified by supplied terminal files. | `5cf3360a55cbd57f97945f6bed4c7cb7a2a03478`; `22f332fe9310e92c50d94cc6640c19f4e1552dcc` | Terminal captures contain only clipboard redirection commands. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and Git refs; related P20-U-R1; reason: next sequential integration evidence revision. | current request |
 | P20-V-R1 | P20 | P20-V | complete | 2026-12-03 | Budget intervals/v25. | Done; #755 closed; #756–#759 merged to develop (`d0350d7`); O116 owner-reported Pass (2026-12-04, CR-222). | PRs #755–#759; SHAs in history map. | Placement: rule 2; searched ledger/Git refs; related P20-V; reason: integration. | current request |
 | P20-AC | P20 | — | complete | 2026-12-04 | Add opt-in carry-forward to recurring expense Budget items. | Done in develop; issue #768 closed. Schema v26 owner-approved; O117 was `Not run` at implementation and is now owner-reported Pass under CR-224/#774. Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a`; task PR #769 merged to P20 at `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged to P20 at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`; promotion PR #771 merged to develop at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. All six ordered local gates passed; PR #771 Gates 1–4 (run 47357880929) and GitGuardian passed. | Issue #768; PRs #769–#771; implementation task branch `task/P20-AC-budget-carry-forward` (merged/deleted); evidence task branches `task/P20-AC-phase-integration-evidence` and `task/P20-AC-develop-integration-evidence` (closeout). | Old status had no carry-forward model and marked promotion pending. New: records verified development merge and issue closure. O117's later owner-reported Pass is CR-224/#774. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, branch index, Budget forms/domain/store and recurrence tests; related P20 Budget work; reason: related Budget capability belongs in completed P20. | current request |
@@ -1050,7 +1055,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-224 | documentation | — | Done | 2026-12-05 | O117 Pass (`Issue #774`). | G1–G6/CI/GG pass; PR #779 merged to `develop` at `be8d9a8`. | PRs #775–#779. | Old: Not run; new: Pass. Placement: rule 1; searched ledger/checklist/memory; related P20-AC; reason: device evidence. | 2026-12-05 |
 | CR-213 | P43 | P43-H | complete | 2026-12-02 | GitHub assignment, milestone, branch-protection and CI gate governance. | Done; issue #706 closed; PRs #707/#708 merged at `c33a826af918f26d6d673fb14955b29bfd7e3ca7`; close-out PR #709 merged to documentation at `814a43dd44a3ce31376150d30090722c71506f3f` and #710 merged to develop at `810863b021ac34ff7a0968893fe5c974740d0e2d`; current API confirms `Gates 1-4` protections on both protected branches. | Issue #706; task/docs-p43-h-github-governance. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/GitHub/workflow evidence; related P43-A/B/E/F/G; reason repository governance. | current request |
 | CR-234 | documentation | — | revised | 2026-12-06 | Audit `Planned` PRs against published releases (`#838`). | Complete in develop through #839/#840; **Revised by CR-234-R1**. | Issue #838; task branch `task/docs-cr234-planned-pr-milestone-audit`. | Original audit retained; this revision corrects two PR mappings. | current request |
-| CR-234-R1 | documentation | CR-234 | current | 2026-12-06 | Reassess every `Planned` PR individually (`#843`). | Moved #47 -> `v1.1.1`, #532 -> `v1.4.0`; 128 remain `Planned`; gates and PRs pending. | Issue #843; `task/docs-cr234-r1-planned-pr-milestone-audit`; report `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`; snapshot `2026-12-06T12:54:06+05:30`. | Placement: rule 2; no issue milestone, tag, or release changed. | current request |
+| CR-234-R1 | documentation | CR-234 | complete | 2026-12-06 | Reassess every `Planned` PR individually (`#843`). | Moved #47 -> `v1.1.1`, #532 -> `v1.4.0`; 128 remain `Planned`; G1–G6 exit 0. #841/#842 merged at `2a788b70`/`3ac98012`; issue #843 closed/status:done. | Issue #843; `task/docs-cr234-r1-planned-pr-milestone-audit`; report `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`; snapshot `2026-12-06T12:54:06+05:30`. | Placement: rule 2; no issue milestone, tag, or release changed. | current request |
 > Earlier prompt and session log entries (CR-139 and earlier) are archived in [memory/archive/prompt-and-session-log.md](memory/archive/prompt-and-session-log.md).
 
 | P29-O1-R3 | P29 | P29-O1 | complete | 2026-12-01 | Planned maturity income for one-time/recurring assets. | Done; task PR #689 merged to P29; promotion PR #697 merged to `develop` at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. The checklist has no O109 row; no result was inferred. | Test commits `cdeec35`,`78816fa`,`71d9d6b`; issue #676; PR #689; promotion #697. | Old: maturity only manual withdrawal. New: one planned income/withdrawal transaction with no duplicate. | current request |
@@ -1140,6 +1145,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-234-R2 | Consolidate all remaining `Planned` PR milestones (`#846`). | 510-PR live inventory; 109 PRs moved, 21 remain `Planned`, 0 unassigned. G1–G6 exit 0. | Issue #846; `task/docs-cr234-r2-consolidated-planned-pr-audit`; report `/tmp/wealthwise/reports/cr234-r2-consolidated-mapping.md`; snapshot `2026-12-06T14:00:43+05:30`. | Placement: rule 2; searched dashboard/register/history/roadmap/memory/live inventory/release docs; related CR-234/CR-234-R1; reason: one consolidated audit with the owner-authorized date fallback. | 2026-12-06 |
 | CR-235 | Consolidate all remaining `Planned` issue milestones (`#849`). | 334-issue live inventory; 9 issues moved (`#548–#550`, `#552–#554`, `#566` to `v1.4.0`; `#592`, `#664` to `v1.5.0`), 22 remain `Planned`, 0 unassigned. G1–G6 exit 0. | Issue #849; `task/docs-cr235-consolidated-issue-milestone-audit`; report `/tmp/wealthwise/reports/cr235-consolidated-mapping.md`; snapshot `2026-12-06T14:38:42+05:30`. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/live inventory/linked PRs/release docs; related CR-232–CR-234-R2; reason: consolidated issue-milestone audit. | 2026-12-06 |
 | CR-236 | Consolidate exact UTC date-based PR and issue milestone corrections (`#852`). | Live 514 PRs with 23 `Planned`; live 336 issues with 24 `Planned`; 0 unassigned. PR #230/#231 moved to `v1.4.0`. G1–G6 exit 0. | Issue #852; `task/docs-cr236-date-based-milestone-correction`; report `/tmp/wealthwise/reports/cr236-date-correction-mapping.md`; snapshot `2026-12-06T15:01:57+05:30`. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/live inventories/release timestamps/docs; related CR-234-R2/CR-235; reason: consolidated UTC date-correction audit. | 2026-12-06 |
+| CR-237 | Clarify milestones and organize artifacts (`#855`). | 39 files verified; ambiguous P45 file retained. | #855; task/docs-cr237-release-milestone-temp-artifacts; manifest `/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`; snapshot `2026-12-06T19:58:44+05:30`. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/policy/temp; related CR-234-R2–CR-236; reason: docs lifecycle. | 2026-12-06 |
 
 > CR-229's completed branch-pruning row is preserved in [the archived session log](memory/archive/session-and-release-log.md). Earlier register entries (CR-1 through CR-139) are archived in [the register archive](memory/archive/change-request-register.md).
 
@@ -1696,6 +1702,10 @@ evidence for the fixes.
 
 > Completed verification records through CR-230 are archived in [memory/archive/verification-matrix.md](memory/archive/verification-matrix.md). Current task verification and gate evidence remain here.
 
+### CR-237 validation (2026-12-06)
+
+Focused `npm test -- --runTestsByPath src/lib/__tests__/progressLedger.test.ts --runInBand`: 0 (138 tests). Ordered gates: G1 `npm test -- --coverage` 0 (132 suites; 1,740 passed, 1 skipped); G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (34 warnings); G4 `npx expo-doctor` 0 (20/20); G5 `npx expo export --platform android` 0; G6 `npx expo export --platform ios` 0. Documentation-only; no device check.
+
 ### CR-231 release documentation and milestone verification (in progress)
 
 - Focused regressions after final conflict resolution
@@ -1758,6 +1768,32 @@ evidence for the fixes.
   and GitGuardian passed; CM-2 clean on develop; #820 closed. No device check.
 
 ## 11. Session and release log
+
+### CR-237 temporary artifact cleanup and policy update (2026-12-06)
+
+Issue #855 is the assigned, labeled combined task. Placement: rule 1;
+searched dashboard, register, phase history, roadmap, memory, branch index,
+prior CR-234 audits, affected rules and `/tmp`; related CR-234-R2–CR-236;
+reason: ongoing documentation lifecycle work.
+
+Snapshot `2026-12-06T19:58:44+05:30`: develop `cd8be820`; 516 PRs
+(`Planned` 24) and 337 issues (`Planned` 25), none unassigned. Missing
+history-map rows: #847 task `81036a5` -> documentation `fdbab02`; #848 develop
+`d44b91a`; #850 task `f48cbf2` -> documentation `7308fd9`; #851 develop
+`766e523`; #853 task `247bc7c` -> documentation `4886fee`; #854 develop
+`cd8be820`. Facts are recorded here; `docs/history/` is unchanged because it
+was not authorized for edits.
+
+Audited 40 candidate files; moved 39 inactive verified WealthWise files
+(4,787,124 bytes), preserving timestamps and hashes. The manifest is
+`/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`;
+`p45-dependency-stat.txt` remains untouched (provenance unclear). Gate 6's
+Final 51-file export is in `/tmp/wealthwise/build-artifacts/cr237-expo-export-ios-final-2026-12-06`.
+No unrelated, system, socket, active or registered worktree items were moved;
+no files deleted or active old-path references found. The ledger regression
+replaces “Tag ancestry proves inclusion” with “Tag ancestry alone is
+insufficient to establish release scope”; reason: ancestry alone does not
+prove release scope.
 
 ### P35-C-R11 develop promotion (2026-12-05)
 
@@ -1913,6 +1949,8 @@ P20-V-R2: `task/P20-V-R2-budget-form-options`, PRs #789–#791.
 CR-234 (`#838`) task branch `task/docs-cr234-planned-pr-milestone-audit` was
 merged to `documentation` by PR #839 at `f607c11`; PR #840 promoted it to
 `develop` at `f34fb74`.
+CR-237 (`#855`) task branch: `task/docs-cr237-release-milestone-temp-artifacts`,
+based on `documentation` at `4886fee`.
 `history/by-phase` is read-only.
 
 | ID | Branch | Tag | Last original commit | Subtask count |
@@ -1967,7 +2005,7 @@ These are ongoing independent entities, not numbered development phases.
 | `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`; #761 merged at `fca95e7`; #762 merged to `develop` at `1b38a2a`. |
 | `qa-and-release` | `qa-and-release` | `phase/28-qa-and-release` | `phase-28-complete` | Active | Preserve P28/tag; historical branch name: `phase/28-qa-and-release`; QA `fd67d12` after #807; develop `c87d3fa` after #810. |
 | `schema-migration` | `schema-migration` | `phase/07-schema-migration` | `phase-07-complete` | Active | Preserve P7, `phase-07-complete` and historical branch name: `phase/07-schema-migration`; `origin/schema-migration` verified at tip `487759ebe7bc0d423631ed16572afddc19f65ad0`. |
-| `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; PR #778 restored the branch at `9719fc5`; PR #779 promoted O117 evidence to develop at `be8d9a8`; CR-231/#825 active on `task/docs-cr-231-post-release-docs-hygiene`; CR-234/#838 PR #839 -> `f607c11`, #840 -> `f34fb74`; CR-234-R1/#843 is on `task/docs-cr234-r1-planned-pr-milestone-audit`. |
+| `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; PR #778 restored the branch at `9719fc5`; PR #779 promoted O117 evidence to develop at `be8d9a8`; CR-231/#825 complete; CR-234/#838 PR #839 -> `f607c11`, #840 -> `f34fb74`; CR-234-R1/#843 task branch `task/docs-cr234-r1-planned-pr-milestone-audit`, PR #841 -> `2a788b70`, #842 -> `3ac98012`; CR-234-R2/#846 PR #847 -> `fdbab02`, #848 -> `d44b91a`; CR-235/#849 PR #850 -> `7308fd9`, #851 -> `766e523`; CR-236/#852 PR #853 -> `4886fee`, #854 -> `cd8be820`; CR-237/#855 on `task/docs-cr237-release-milestone-temp-artifacts`. |
 
 ### P29-O1-R2 / P29-W-R2 month-count layout (2026-11-08)
 

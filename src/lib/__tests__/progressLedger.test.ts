@@ -3858,7 +3858,9 @@ describe('permanent progress ledger', () => {
     expect(promptLog).toContain('87ed7d3');
     expect(status).toContain('Tag `v1.5.0` remains unchanged');
     expect(openItems).toContain('23 issues and 21 PRs in `Planned`');
-    expect(rules).toContain('Tag ancestry proves inclusion');
+    expect(rules.replace(/\s+/g, ' ')).toContain(
+      'Tag ancestry alone is insufficient to establish release scope',
+    );
     expect(agents).toContain('Do not mark closeout complete until both branches agree.');
     expect(entityHistoryMap).toContain('| `87ed7d3` | CR-231 | develop |');
   });
@@ -4202,5 +4204,29 @@ describe('permanent progress ledger', () => {
     expect(openItems).toContain('## CR-234-R1 Planned PR milestone reassessment');
     expect(openItems.replace(/\s+/g, ' ')).toContain('137 first-pass `Planned` PRs were reassessed individually');
     expect(openItems.replace(/\s+/g, ' ')).toContain('`Planned` 128');
+  });
+
+  it('records CR-237 milestone finalization and verified temporary-artifact handling', () => {
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const readme = readFileSync(join(process.cwd(), 'docs/memory/README.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const sessionLog = ledger.split('## 11. Session and release log')[1]?.split('## 12. Phase branch index')[0] ?? '';
+
+    expect(agents).toContain('`Planned` is exclusively the backlog for');
+    expect(agents).toContain('gh issue edit <issue> --milestone "$version"');
+    expect(agents).toContain('gh pr edit <PR> --milestone "$version"');
+    expect(agents).toContain('work added afterward stays in `Planned`');
+    expect(rules).toContain('snapshot of the complete live `Planned` issue and PR sets');
+    expect(readme).toContain('inspect both `/tmp` and `/tmp/wealthwise/`');
+    expect(readme).toContain('manifest under `/tmp/wealthwise/reports/`');
+    expect(status).toContain('CR-237 (`#855`');
+    expect(status).toContain('39 inactive WealthWise files moved (4,787,124 bytes)');
+    expect(openItems).toContain('`p45-dependency-stat.txt` remains untouched');
+    expect(openItems).toContain('the owner moved it to `v1.1.1`');
+    expect(sessionLog).toContain('#847 task `81036a5` -> documentation `fdbab02`');
+    expect(sessionLog).toContain('#853 task `247bc7c` -> documentation `4886fee`');
+    expect(sessionLog).toContain('tmp-artifact-move-manifest-2026-12-06.tsv');
   });
 });
