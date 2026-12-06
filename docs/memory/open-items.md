@@ -2,7 +2,7 @@
 
 # Open items
 
-## CR-239 temporary-artifact cleanup review (`#865`; in progress)
+## CR-239 temporary-artifact cleanup (`#865`; complete)
 
 - Placement: rule 1 standalone cleanup lifecycle; searched dashboard,
   register, phase history, roadmap, memory, branch index, shared rules, and
@@ -11,7 +11,8 @@
   Focused policy regressions pass (2 suites, 145 tests); all six ordered gates
   exit 0. Classified cleanup removed 540,924 KiB allocated; see
   `/tmp/wealthwise/reports/cr239-cleanup-summary-2026-12-07.md`. Task and
-  promotion PR integration remain pending.
+  PR #867 merged into `cleanup` at `bae0122`; PR #868 promoted it to
+  `develop` at `9496e6e`. Issue #865 is closed with `status:done`.
 - Preserve `cr224-gates.patch`, `cr231-develop-doc-sync.patch`, and
   `o117-develop-sync.patch`: reverse-application checks do not prove their
   changes are fully represented in the current tree. Preserve the one-off

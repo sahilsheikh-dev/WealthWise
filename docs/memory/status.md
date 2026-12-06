@@ -2,7 +2,7 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-239 (`#865`, 2026-12-07) — In progress on `cleanup`: temporary-artifact cleanup lifecycle.**
+- **CR-239 (`#865`, 2026-12-07) — Complete in develop: temporary-artifact cleanup lifecycle.**
   Issue assigned to `sahilsheikh-dev`; task branch
   `task/cleanup-cr239-temporary-artifact-retention`. Updated `AGENTS.md` and
   shared memory to classify artifacts, remove obsolete generated outputs after
@@ -11,8 +11,10 @@
   all six ordered gates exit 0. Removed 540,924 KiB allocated from classified
   completed-task artifacts and generated output; details are in
   `/tmp/wealthwise/reports/cr239-cleanup-summary-2026-12-07.md`. Task and
-  promotion PR integration remain pending. No device check applies; O121
-  remains `Not run`.
+  PR #867 merged into `cleanup` at `bae0122eefedca9f342838a1098c078e94b3f86f`;
+  PR #868 promoted it to `develop` at
+  `9496e6ef06d40b522d4b5597dbb33d86cea064af`. Issue #865 is closed with
+  `status:done`. No device check applies; O121 remains `Not run`.
 - **CR-238 / P35-C-R12 (`#860`, 2026-12-06) — Complete in develop: refine transaction draft and Profile UI.**
   Task branch `task/P35-C-R12-transaction-profile-ui`, commit
   `16198cb847f360f3fa5e8c1bec662f144b1b2f0b`, based on develop
