@@ -7235,3 +7235,104 @@ Gradle build, version bump, or release preparation was performed.
   - Replacement: `TransactionsScreen.test.tsx` asserts `Link missing transactions` is absent when `unlinkedCount === 0` (and opens `/link-missing` when `unlinkedCount > 0`); `RouteRenderSmoke.test.tsx` asserts Transactions header excludes `'More options'` and starts with `['Filter', 'Add transaction']`; `progressLedger.test.ts` adds `'O98'`, `200/223`, `53/53` / `53`, and `P20-AB` test.
   - Reason: `P20-AB` replaces the Transactions missing-link three-dot menu with a conditional header link icon (`CR-190`, `#629`).
 - Ordered six gates: all run with actual exit codes recorded.
+
+### P20-AC / CR-223 verification (complete in develop)
+
+- Focused carry-forward/domain/schema/backup/migration/pending/form suites pass:
+  `npm test -- --runTestsByPath src/domain/__tests__/budgetCarryForward.test.ts src/domain/__tests__/schemas.test.ts src/domain/__tests__/budgetIntervalRecurrence.test.ts src/domain/__tests__/backup.test.ts src/data/__tests__/createAppStore.test.ts src/data/__tests__/migrate.test.ts src/domain/__tests__/pending.test.ts src/domain/__tests__/budget.test.ts src/components/__tests__/budgetFormRoundtrip.test.tsx --runInBand`
+  (exit 0; 9 suites, 384 tests).
+- The ledger regression was added first and failed because P20-AC had not yet
+  been recorded. Existing exact add-item equality coverage found that writing
+  `carryForward: false` on every new item changed the persisted object shape;
+  the implementation now omits the optional field when disabled, preserving
+  the persisted data shape. The form explicitly submits `carryForward: false`
+  by default; route assertions verify that opt-in remains off for new and
+  edited items. The explicit `false` state remains in a frozen snapshot when
+  the user turns carry-forward off.
+- Gate 1 `npm test -- --coverage` exited 0: 132 suites, 1,721 passed, 1
+  skipped (1,722 total; 95.79/91.73/98.14/97.39% statements/branches/
+  functions/lines). Its earlier failure was fixed without weakening
+  assertions: route tests now include the default-off form field, and the
+  safe-storage future-version fixture uses v27 because v26 is now current.
+  The focused route/storage rerun passed (2 suites, 208 tests).
+- Ordered Gates 2–6 all exited 0: `npx tsc --noEmit`; `npx expo lint` (33
+  warnings, 0 errors; an unescaped JSX apostrophe was corrected); `npx
+  expo-doctor` (20/20); Android export; iOS export. No EAS or Gradle build was
+  run. Task commit `979ffbd95048ec4854022ed32f6fcf45ab3e1d7a` and PR #769
+  merged into `phase/20-budget` at
+  `253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`; evidence PR #770 merged there
+  at `bb25b919834a41aa92fd2380d8c6594bccfca7ef`. Promotion PR #771 merged to
+  `develop` at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`; Gates 1–4 (run
+  47357880929) and GitGuardian passed. Issue #768 is closed. O117 is `Not
+  run`; no physical-device check was performed.
+- Ledger assertions previously recorded P20-AC as In progress and P20 at
+  59/60 because promotion was pending. They now record Done, P20 60/60, and
+  overall 229/245 after verified PR #771 integration. O117 is owner-reported
+  Pass under CR-224/#774 (2026-12-05); no physical-device check was performed
+  by the agent.
+- Replaced the ledger's O117 `Not run` expectation with owner-confirmed `Pass`
+  and 2026-12-05 metadata; no assertion was weakened.
+- The first final Gate 1 run exited 1 because three ledger expectations still
+  asserted 59 completed P20 parts and 98%. Updated those assertions to 60/60
+  and 100% (overall 229/245) after the verified merge; no behavior assertion
+  was weakened. The ordered final rerun passed all six gates: Gate 1 exit 0
+  (132 suites, 1,721 passed, 1 skipped); Gate 2 exit 0; Gate 3 exit 0 (33
+  warnings, 0 errors); Gate 4 exit 0 (20/20); Gates 5–6 exports exit 0.
+
+### P20-V-R1 / CR-220 verification (complete in develop)
+
+- Ordered gates G1–G6 all exited 0: G1 `npm test -- --coverage` (131 suites,
+  1,710 passed, 1 skipped; 95.94/92.04/98.12/97.53% statements/branches/
+  functions/lines); G2 `npx tsc --noEmit`; G3 `npx expo lint` (33 warnings,
+  0 errors); G4 `npx expo-doctor` (20/20); G5 `npx expo export --platform android`;
+  G6 `npx expo export --platform ios`. O116 is owner-reported Pass
+  (2026-12-04, CR-222); no device check was performed by the agent.
+- Sync `c3513b76c161eee3d5d2cec51d192cde1a8afe8b`; implementation
+  `567549354ac145032eafe518e20c874ed08d9e1d`; PR #756 merged to P20 at
+  `676d1564105bddf810e55c021a58cc2913f65575`; #757 merged to develop at
+  `a565b31c27ccccdab21c534dd15d9c02184e7bba`. CI 47140613058 Gates 1–4 and
+  GitGuardian passed; #755 closed; O116 owner-reported Pass (CR-222, #765);
+  no device check performed by the agent.
+
+### P35-C-R10 / CR-219 verification (complete in develop)
+
+- Hardened notification parsing to require clear completed debit/credit evidence and a positive transaction amount; pending/failed/reversed, balance-only, OTP, promotional, amount-less and ambiguous alerts are rejected. Persisted drafts update live in Transactions above due payments; Save opens the editable prefilled transaction form, and discard requires confirmation.
+- Focused task tests passed (125). The original task branch gates passed before the develop sync: Gate 1 `npm test -- --coverage` exit 0 (127 suites, 1,631 passed, 1 skipped); Gate 2 `npx tsc --noEmit` exit 0; Gate 3 `npx expo lint` exit 0 (15 warnings); Gate 4 `npx expo-doctor` exit 0 (20/20); Gates 5–6 Android/iOS exports exit 0.
+- After reconciling the phase branch with current `develop`, the first Gate 1 attempt exited 1 (two stale regression expectations); both were corrected without weakening unrelated assertions. The ordered rerun passed: Gate 1 exit 0 (130 suites, 1,694 passed, 1 skipped); Gate 2 exit 0; Gate 3 exit 0 (33 warnings); Gate 4 exit 0 (20/20); Gate 5 Android export exit 0; Gate 6 iOS export exit 0.
+- Commits `d0e28b2` and `d7a5dc2`; task PR #751 merged to P35 at `33e60e3fde3c5694646c853cfe7db6eabbe66d54`. Phase sync commit `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d`; PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. Issue #750 is closed. CI run 47119460822 passed Gates 1–4 and GitGuardian. Local Gates 1–6 exited 0 on the synchronized phase tree. O115 is owner-reported Pass (2026-12-04, CR-222).
+- O115 is owner-reported Pass (CR-222); no physical-device checks were performed by the agent. Ledger assertions use tracked P39 summaries and verifiable PR/history evidence, not unavailable local reports.
+
+### P20-A-R5 / CR-226 verification (complete in develop)
+
+- Focused task/ledger tests: 4 suites/202 pass. G1 first exit 1 (one timeout);
+  isolated suite 6/6; ordered retry exit 0 (132 suites, 1,725 passed, 1 skipped).
+  G2–G6 exit 0; G3 33 warnings, G4 20/20.
+- Ledger assertions updated: P20 `60/60` → `60/61` because R5 adds a pending row;
+  Next release Date `2026-12-05` → `—` because O117's date is per-result and
+  O118 is owner-reported Pass under CR-225. No schema/backup change; #782 closed; PR #783 sync
+  `e4b01ea`.
+
+### P35-C-R11 / CR-228 verification
+
+PR #795 -> P35 `3c78161d236d29667b98f4adea13aabc975d8ac2`; PR #796 -> develop
+`5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604` (2026-12-05T12:25:02Z). Gates 1–6
+exited 0 on `b052b5f303e21de3c9f9c9e74ab12bdfcb0b9966`: `npm test -- --coverage`
+(132 suites, 1,732 passed, 1 skipped); `npx tsc --noEmit`; `npx expo lint`
+(34 warnings); `npx expo-doctor` (20/20); `npx expo export --platform android`;
+`npx expo export --platform ios`. CI run 47519210848 and GitGuardian passed.
+Focused regressions: 5 suites/26 tests; ledger: 131 tests. Issue #794
+closed; snapshot `2026-12-05T17:58:15+05:30` verifies merge. O120 is
+owner-reported Pass under CR-225; no schema/backup change. Ledger expectations changed from pending to
+completed on verified merge; no behavior assertion was weakened.
+
+### CR-230 branch pruning verification
+
+- Ledger regression: 135/135. Replaced pending/open expectations with verified
+  #821/#822 merges and closed-issue evidence; no assertion was weakened.
+- G1 `npm test -- --coverage` 0 (132 suites, 1,736 passed, 1 skipped;
+  95.80/91.75/98.15/97.44%); G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0
+  (34 warnings); G4 `npx expo-doctor` 0 (20/20); G5 `npx expo export
+  --platform android` 0; G6 `npx expo export --platform ios` 0.
+- PR #821 -> QA `08674c52e204ca4de7025149f52d010daafd68c0`; #822 -> develop
+  `8fe1ae4f25d034d3324e49d6bfc7659a06372e73`. Gates 1–4 (CI run 47551720702)
+  and GitGuardian passed; CM-2 clean on develop; #820 closed. No device check.
