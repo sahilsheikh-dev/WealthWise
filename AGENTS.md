@@ -42,12 +42,19 @@ apply only that exception and preserve all other rules.
   explicit owner approval. Only `vX.Y.Z` release tags are maintained in the
   repository; non-release, phase, and intermediate tags are prohibited and
   must not be created. Legacy non-release tags were deleted under approved
-  task P43-B.
+  task P43-B. Published release tags are immutable. With explicit owner
+  authorization, correct post-publication documentation through a docs-only PR
+  to `main`, then integrate the correction into `develop` through a PR.
 - **R4 — Documentation scope:** routine Git documentation is limited to
   `docs/memory/*`, `docs/PROGRESS.md`, `docs/releases/**`, `CONTRIBUTING.md`,
   `SECURITY.md`, and `.github/**`. Change other documentation only when
-  explicitly authorized. Reports and generated output belong in chat or
-  `/tmp`; release content must remain in Git, never `/tmp`.
+  explicitly authorized. Keep WealthWise temporary artifacts under
+  `/tmp/wealthwise/{remote-snapshot,reports,logs,build-artifacts}/`. Inspect
+  contents to establish provenance; move only confirmed WealthWise files,
+  preserve contents and timestamps, never overwrite a destination, and leave
+  active files in place. Keep reports and generated output out of Git and
+  private financial data/secrets out of reports. Release content remains in
+  Git, never `/tmp`.
 - **R5 — Preserve owner edits:** when the owner edits a file after agent
   changes, ask whether they want those owner edits reverted before changing
   the affected file further. Revert or overwrite owner edits only when the
@@ -266,6 +273,12 @@ local Gradle builds still require explicit authorization.
   that alternative.
   The README Download block and latest published release Download block must
   be identical.
+  Release closeout must verify that `main` and `develop` both contain the
+  current published release's README Download/What's new/screenshots,
+  published note, release-history entry, and `CHANGELOG.md` entry. If a
+  post-publication correction is needed, obtain owner authorization, make a
+  docs-only PR to `main`, then a PR back to `develop`; never retarget the
+  published tag. Do not mark closeout complete until both branches agree.
   Every release updates the README Download and What's new sections and its
   releases-page link. During release preparation of an approved candidate,
   update `README.md` (Download block, What's new, and Screenshots gallery),
@@ -309,12 +322,17 @@ local Gradle builds still require explicit authorization.
   corresponding GitHub issue—create or link its issue immediately with
   phase/lifecycle (`phase:pNN` or `lifecycle:*`), type (`type:*`), status
   (`status:planned`), semantic standard
-  label (`enhancement`, `bug`, `documentation`), and milestone (`v1.0.0`–`v1.3.1`,
-  `v1.4.0`, `Planned`). Create or reuse the matching version milestone for each
-  published release; for undecided next-release work use the exact milestone/status
-  represented by the device checklist. After publication reconcile verifiable
-  issue/PR associations to the finalized version and release evidence without
-  inventing mappings. Update issue and PR bodies with verified task commits, PR links, and
+  label (`enhancement`, `bug`, `documentation`), and milestone (the exact
+  published version or `Planned`). Keep work in exact `Planned` while the next
+  version is undecided or its candidate is not finalized. After publication,
+  move only issue/PR work with a verified release-scope association supported
+  by release notes, issue/PR content, relevant Git changes, or owner snapshots.
+  Tag ancestry proves inclusion but is not sufficient by itself to establish
+  release scope; never infer from dates or merge order. Leave unrelated future
+  work in `Planned` and list genuinely ambiguous mappings for owner follow-up.
+  Create/reuse a version milestone
+  only when supported by verified release evidence. Update issue and PR bodies
+  with verified task commits, PR links, and
   merge evidence as work proceeds. Once merged to `develop` via PR and verified by all six ordered gates,
   update the issue status label to `status:done`, post a retrospective completion
   comment with verified commits, PRs, merge SHAs, and gate evidence, and close

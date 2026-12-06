@@ -1,8 +1,50 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Open items
 
 CR-229 is complete; no physical-device check applies.
+P35-C-R11 / CR-228 is complete in develop; O120 is owner-reported `Pass`;
+phase PR #796 merged to develop at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`.
+P20-A-R5 / #782: Complete in develop; O118 owner-reported `Pass`.
+P20-V-R2 / #788 is complete in develop; O119 owner-reported `Pass`.
+CR-225 is published; O118–O120 are owner-reported `Pass` and no agent device
+checks were performed.
+
+## CR-231 Correct published v1.5.0 README and release closeout safeguards (#825; in progress)
+
+- Placement: rule 1; searched dashboard, register, phase history, roadmap,
+  memory, branch index, release records, Git refs, and issue/PR scope; related
+  CR-225 and documentation lifecycle; reason: published-release
+  documentation and closeout controls are standalone lifecycle work.
+- Root cause is confirmed by Git: PR #803 merged the pre-publication README to
+  `main`; correction commit `87ed7d348df2a272cd99745527f18edded3226ee` later
+  reached `develop`, not `main`. The v1.5.0 tag remains
+  `a088f380eb02bb9645c755f0832905f316049b62`. Do not change the published tag.
+- Issue #825 is open, assigned to `sahilsheikh-dev`, with documentation
+  lifecycle labels and milestone `v1.5.0`. PR #826 merged the correction to
+  `main` at `68071566771ffac32b3f0f83f2f878e748270aa6`. The conflict-resolved
+  develop-based bridge passes 3 focused suites / 151 tests and all six gates:
+  G1 132 suites, 1,738 passed, 1 skipped; G2 exit 0; G3 exit 0 (34 warnings,
+  no errors); G4 20/20; G5/G6 exit 0. Promotion PR is pending. PR #826 Gates
+  1–4 and GitGuardian passed. No device check applies.
+- The final GitHub inventory is 56 issues and 84 PRs in `v1.5.0`, 3 issues
+  and 6 PRs in `v1.4.0`, and 23 issues and 21 PRs in `Planned`. These 23 issues
+  and 21 PRs in `Planned` have no verified release association. No release
+  association was inferred from tag ancestry alone. Remaining `Planned` items
+  have generic lifecycle scope, unshipped P34-A research, or future roadmap
+  scope:
+  - Issues: #814, #731, #706, #556, #462, #461, #449, #448, #447, #446, #445,
+    #444, #443, #439, #438, #437, #436, #435, #434, #286, #285, #284, #283.
+  - PRs: #819, #818, #817, #816, #815, #741, #740, #739, #738, #737, #736,
+    #735, #734, #733, #732, #710, #709, #708, #707, #583, #582.
+  Itemization, milestone reconciliation, and `/tmp` file-verification details
+  are in `/tmp/wealthwise/reports/cr231-v1.5.0-documentation-and-milestone-reconciliation.md`.
+- The v1.4.0 GitHub release Download block now matches its local versioned
+  block; the remote snapshot was refreshed after the edit. No other portion of
+  the published release body was changed. Do not publish, retag, or build.
+- O118–O120 are owner-confirmed Pass and, with the other 29 passed O86–O117
+  checks, now appear in the v1.5.0 checklist section. Next release has no
+  released checks; this documentation-only work adds no new device check.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
 

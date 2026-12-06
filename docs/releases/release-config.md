@@ -49,11 +49,11 @@ gh repo view
 | Version Approval | Required |
 
 Bug-fix-only releases bump PATCH. Releases with visible new features bump
-MINOR; breaking changes bump MAJOR. Release 2 is planned as v1.1.0 if it
-includes the Budget Pace graph, otherwise v1.0.1; confirm the scope and version
-with the owner when preparing that release. Change `app.json`, `package.json`
-and `package-lock.json` versions only in the release-preparation task for that
-version.
+MINOR; breaking changes bump MAJOR. Determine the next version from the latest
+published release and verified scope; do not retain a fixed forecast from an
+older release plan. Confirm the scope and version with the owner. Change
+`app.json`, `package.json` and `package-lock.json` versions only in the
+release-preparation task for that version.
 
 ## 4. Release Scope
 
@@ -198,6 +198,12 @@ Follow the shared repository rules in [`AGENTS.md`](../../AGENTS.md),
     asset digest that cannot be removed by editing the release.
   - Keep the latest published Download block identical to README; older
     releases use their versioned asset link and versioned download filename.
+  - Before release closeout, verify on both `main` and `develop` that the
+    README Download/What's new/screenshots, published note, release-history
+    entry, and `CHANGELOG.md` entry match the latest published release. If a
+    post-publication correction is needed, obtain owner authorization, use a
+    docs-only PR to `main`, then a PR back to `develop`; never retarget the
+    published tag.
   - Update the README Download and What's new sections and its releases-page
     link for every release. During release preparation of an approved candidate,
     update README (Download block, What's new, and Screenshots gallery),
@@ -240,6 +246,12 @@ Follow the shared repository rules in [`AGENTS.md`](../../AGENTS.md),
   - Confirm the README, published Markdown, release history, version-specific
     screenshots and GitHub release body agree. The release remains incomplete
     until every check passes.
+  - Keep issue and PR work at exact `Planned` while the next version is
+    undecided or its candidate is not finalized. After publication, move only
+    items with a verified association to that exact release, using Git,
+    issue/PR records, or owner snapshots. Do not infer association from dates
+    or merge order; leave unrelated future work in `Planned` and report
+    genuinely ambiguous mappings.
   - For old published records, change only that version's Download block,
     except for screenshot additions explicitly authorized by the owner; do not
     otherwise rewrite the file.

@@ -1,7 +1,22 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-231 (`#825`) — Correct published v1.5.0 README and release closeout safeguards (in progress).**
+  Issue #825 is open, assigned to `sahilsheikh-dev`, with documentation
+  lifecycle labels and milestone `v1.5.0`. Root cause is verified: release PR
+  #803 delivered the pre-publication README to `main`; correction commit
+  `87ed7d348df2a272cd99745527f18edded3226ee` reached `develop`, not `main`.
+  Tag `v1.5.0` remains unchanged at
+  `a088f380eb02bb9645c755f0832905f316049b62`. The v1.4.0 GitHub release
+  Download block was corrected; PR #826 merged the README and closeout
+  safeguards to `main` at `68071566771ffac32b3f0f83f2f878e748270aa6`.
+  The develop-based bridge is conflict-resolved; focused regressions pass
+  (151 tests) and all six ordered gates exit 0 (G1: 132 suites, 1,738 passed,
+  1 skipped; G3: 34 warnings, 0 errors; G4: 20/20). Promotion PR is pending.
+  O118–O120 are owner-reported
+  Pass and now appear under the v1.5.0 checklist section; no new device check
+  applies to this documentation-only work.
 - **CR-230 (`#820`) — Prune merged v1.5.0 closeout task refs (Done in develop).**
   Removed all seven local and remote refs after verifying each PR merge and
   ancestry in `origin/develop`, not `origin/main`; added missing PR #813
