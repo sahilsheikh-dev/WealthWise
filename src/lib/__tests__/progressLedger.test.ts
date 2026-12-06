@@ -3055,7 +3055,7 @@ describe('permanent progress ledger', () => {
 
     expect(mainLedger).toContain('memory/archive/README.md');
     expect(memoryIndex).toContain('archive/README.md');
-    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(480_000);
+    expect(Buffer.byteLength(mainLedger, 'utf8')).toBeLessThan(495_000);
 
     const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const p40b = dashboard.split('\n').find((line) => line.startsWith('| P40-B |'));

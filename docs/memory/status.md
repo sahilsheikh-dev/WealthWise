@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**
+  Audited 7 closed issues and 21 merged PRs previously in `Planned`: moved `#556` (`CR-167`), `#461` (`P40-A`), and `#462` (`P40-B`) to `v1.4.0` (merged before `v1.4.0` and contained in `v1.4.0`); moved `#437` + PRs `#582`–`#583` (`P34-A`), `#706` + PRs `#707`–`#710` (`P43-H`), and `#731` + PRs `#732`–`#741` (`CR-217`) to `v1.5.0` (merged after `v1.4.0` and contained in `v1.5.0`); and retained `CR-229` (`#814`, PRs `#815`–`#819`, merged post-`v1.5.0` for the next release) in `Planned`. Refreshed the remote snapshot; no tags or releases were altered.
 - **CR-231 (`#825`) — Correct published v1.5.0 README and release closeout safeguards (Done in develop).**
   Issue #825 is assigned to `sahilsheikh-dev`, with documentation
   lifecycle labels and milestone `v1.5.0`. Root cause is verified: release PR

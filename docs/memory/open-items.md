@@ -2,6 +2,10 @@
 
 # Open items
 
+## CR-232 Planned milestone audit (`#829`; complete)
+
+- Audited 7 closed issues and 21 merged PRs previously in `Planned`: moved `#556`, `#461`, `#462` to `v1.4.0`; moved `#437`, `#582`–`#583`, `#706`, `#707`–`#710`, `#731`, `#732`–`#741` to `v1.5.0`; retained `CR-229` (`#814`, `#815`–`#819`, merged post-`v1.5.0` for the next release) in `Planned`. Refreshed remote snapshot; no tags or releases altered.
+
 CR-229 is complete; no physical-device check applies.
 P35-C-R11 / CR-228 is complete in develop; O120 is owner-reported `Pass`;
 phase PR #796 merged to develop at `5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604`.
