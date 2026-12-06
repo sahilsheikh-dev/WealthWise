@@ -2,6 +2,9 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `3fec9be` | CR-233 / PR #837 | develop | Yes (documentation) | Merge pull request #837 from sahilsheikh-dev/documentation |
+| `106582f` | CR-233 / PR #836 | documentation | Yes (documentation) | Merge pull request #836 from sahilsheikh-dev/task/docs-cr-233-closeout |
+| `e77a378` | CR-233 / PR #836 | documentation | Yes (documentation) | docs(cr-233): record final snapshot and issue closeout |
 | `f790c4d` | CR-231 / PR #827 | develop | Yes (documentation) | Merge pull request #827 from sahilsheikh-dev/task/CR-231-main-to-develop-sync |
 | `f8e3b9d` | CR-231 / PR #827 | develop | Yes (documentation) | docs(release): sync v1.5.0 closeout to develop |
 | `6807156` | CR-231 / PR #826 | main | Yes (documentation) | Merge pull request #826 from sahilsheikh-dev/task/docs-cr-231-post-release-docs-hygiene |

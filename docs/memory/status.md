@@ -7,17 +7,23 @@
   `Planned`. The complete proposal was recorded before edits. Exactly 49
   evidence-backed PR milestone fields changed; 137 remain `Planned` with
   unresolved scope grouped by reason in Section 13 of `docs/PROGRESS.md`.
-  Snapshot `2026-12-06T11:09:41+05:30` reports 504 PRs: `v1.0.0` 0,
+  Audit snapshot `2026-12-06T11:09:41+05:30` reports 504 PRs: `v1.0.0` 0,
   `v1.1.0` 28, `v1.1.1` 15, `v1.2.0` 55, `v1.3.0` 40, `v1.3.1` 0,
   `v1.4.0` 48, `v1.5.0` 181, Planned 137, no-milestone 0. Issue #838 is
   open, assigned to `sahilsheikh-dev`, with milestone `Planned`; issue
   milestones, tags and releases were not changed. Task branch
   `task/docs-cr234-planned-pr-milestone-audit` is local at base `106582f`.
+  The refreshed snapshot `2026-12-06T11:19:06+05:30` confirms unchanged
+  counts and issue state. R8 reconciliation verified PR #837's merge to
+  `develop` at `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`; PR #836's
+  documentation merge and source commit are also verified and now recorded
+  in the entity-history map. Task commits remain local; PR integration is
+  pending.
   All six ordered gates exited 0: Gate 1 ran 132 suites/1,740 tests (1,739
   passed, 1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/
   lines), Gate 2 exit 0, Gate 3 exit 0 (34 warnings, no errors), Gate 4 exit 0
-  (20/20), Android export exit 0, and iOS export exit 0. Commit and PR
-  integration remain pending. No device check applies.
+  (20/20), Android export exit 0, and iOS export exit 0. PR integration
+  remains pending. No device check applies.
 - **CR-233 (`#832`, 2026-12-06) — Complete: reconcile no-milestone issues/PRs and verify the `Planned` backlog (`documentation`).**
   All 399 audit targets match their intended milestones with no discrepancies; the saved comparison found no other changed fields beyond milestone and `updated_at`. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs, no-milestone 0/0, and `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done`; its milestone remains `Planned` because the process work has no published-release association. Nine audited closed issues and 176 audited PRs remain `Planned` for lack of verified published-release scope. All six ordered local gates exited 0. PRs #833–#835 merged; merge SHAs and successful CI runs 47610576794, 47610914107 and 47611194528 are in `docs/PROGRESS.md`. Full item-level evidence is in `/tmp/wealthwise/reports/cr233-batch-evidence.md`.
 - **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**

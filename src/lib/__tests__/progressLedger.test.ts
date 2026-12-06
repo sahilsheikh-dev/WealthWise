@@ -4106,6 +4106,7 @@ describe('permanent progress ledger', () => {
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
     const entities = ledger.split('## 13. Independent entities')[1] ?? '';
+    const historyMap = readFileSync(join(process.cwd(), 'docs/history/entity-history-map.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
     const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
     const promptRow = promptLog.split('\n').find((line) => line.startsWith('| CR-234 |'));
@@ -4121,6 +4122,11 @@ describe('permanent progress ledger', () => {
     expect(entities).toContain('| `v1.1.0` | #21–#30 |');
     expect(entities).toContain('| `v1.5.0` | #699, #701 |');
     expect(entities).toContain('These 137 PRs remain `Planned`');
+    expect(historyMap).toContain(
+      '| `3fec9be` | CR-233 / PR #837 | develop | Yes (documentation) | Merge pull request #837 from sahilsheikh-dev/documentation',
+    );
+    expect(status).toContain('2026-12-06T11:19:06+05:30');
+    expect(openItems).toContain('2026-12-06T11:19:06+05:30');
     expect(branchIndex).toContain('task/docs-cr234-planned-pr-milestone-audit');
     expect(entityRow).toContain('49 PR milestone fields changed');
     expect(status).toContain('2026-12-06T11:09:41+05:30');

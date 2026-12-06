@@ -17,22 +17,28 @@
   published release. Their grouped rationale and exact PR ranges are recorded
   in Section 13 of `docs/PROGRESS.md`; the complete per-PR proposal is
   `/tmp/wealthwise/reports/cr234-proposed-mapping-2026-12-06.md`.
-- The post-edit snapshot at `2026-12-06T11:09:41+05:30` reports 504 PRs:
+- The post-edit audit snapshot at `2026-12-06T11:09:41+05:30` reports 504 PRs:
   `v1.0.0` 0, `v1.1.0` 28, `v1.1.1` 15, `v1.2.0` 55, `v1.3.0` 40,
   `v1.3.1` 0, `v1.4.0` 48, `v1.5.0` 181, `Planned` 137, no milestone 0.
-  Issue #838 remains open, assigned to `sahilsheikh-dev`, with milestone
-  `Planned`; issues were out of scope and were not edited. No tags or releases
-  changed.
+  The refreshed snapshot at `2026-12-06T11:19:06+05:30` confirms the same
+  counts and issue #838 remains open, assigned and in `Planned`.
+  Issue milestones were outside this PR-only audit and were not edited. No
+  tags or releases changed.
+- R8 reconciliation verified `origin/develop` at
+  `3fec9be3842198d396e8b1ccb2f2ed8fb5c7f66a`, the PR #837 merge for CR-233.
+  Its history-map omission is corrected using PR #836/#837 metadata and Git
+  merge evidence. PR #837 remains `Planned`: it is documentation/ledger
+  closeout with no unique published-release deliverable.
 - All six ordered local gates exited 0: Gate 1 132 suites/1,740 tests (1,739
   passed, 1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/
   lines), Gate 2 exit 0, Gate 3 exit 0 (34 warnings, no errors), Gate 4 exit 0
   (20/20), Android export exit 0 and iOS export exit 0.
-- Remaining: commit the ledger and regression update; complete the
-  task-to-documentation and documentation-to-develop PR workflow with required
-  reviews/checks; perform CM-2 after each target merge; close issue #838 only
-  after verified integration. Current task branch is
-  `task/docs-cr234-planned-pr-milestone-audit` at base `106582f`; no commit or
-  PR has been recorded. No physical-device check applies.
+- Remaining: obtain authorization to push and complete the task-to-documentation
+  and documentation-to-develop PR workflow with required reviews/checks;
+  perform CM-2 after each target merge; close issue #838 only after verified
+  integration. Current task branch is
+  `task/docs-cr234-planned-pr-milestone-audit` at base `106582f`; no PR for
+  this follow-up has been recorded. No physical-device check applies.
 
 ## CR-233 No-milestone GitHub reconciliation & Planned verification (`#832`; complete)
 
