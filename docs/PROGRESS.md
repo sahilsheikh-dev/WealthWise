@@ -1671,18 +1671,19 @@ evidence for the fixes.
 
 ### CR-231 release documentation and milestone verification (in progress)
 
-- Focused regression
+- Focused regressions before main sync
   (`npm test -- --runInBand src/lib/__tests__/progressLedger.test.ts src/lib/__tests__/releaseDownloadDocs.test.ts`)
-  exited 0: 2 suites, 143 tests passed. An earlier focused run exited 1
-  (3 stale ledger assertions); those were corrected without removing coverage.
-- Six ordered gates: Gate 1 `npm test -- --coverage` first exited 1 (one
-  timeout in `TransactionDraftReviewFlow.test.tsx` and one stale
-  `branchingDocs.test.ts` string assertion), then exited 0 on retry (132
-  suites passed, 1 skipped, 1,734 tests passed). The isolated transaction
-  review suite passed (6 tests). Gate 2 `npx tsc --noEmit` exited 0; Gate 3
-  `npx expo lint` exited 0 (34 warnings, 0 errors); Gate 4 `npx expo-doctor`
-  exited 0 (20/20); Gate 5 `npx expo export --platform android` exited 0;
-  Gate 6 `npx expo export --platform ios` exited 0.
+  exited 0: 2 suites, 143 tests passed. After merging `origin/main`, the
+  focused release/ledger/documentation set exited 0: 3 suites, 148 tests.
+- Six ordered gates on the conflict-resolved task branch: Gate 1
+  `npm test -- --coverage` exited 0 (132 suites passed, 1 skipped, 1,735
+  tests passed). An earlier attempt exited 1 on one transaction-flow timeout
+  and one stale line-wrap assertion; its retry before main sync passed with
+  1,734 tests. The isolated transaction review suite passed (6 tests). Gate 2
+  `npx tsc --noEmit` exited 0; Gate 3 `npx expo lint` exited 0 (34 warnings,
+  0 errors); Gate 4 `npx expo-doctor` exited 0 (20/20); Gate 5
+  `npx expo export --platform android` exited 0; Gate 6
+  `npx expo export --platform ios` exited 0.
 - Link checks with `curl -I -L`: 50 v1.4.0/v1.5.0 screenshot URLs returned
   HTTP 200; raw image sizes matched local files when Content-Length was
   provided. The current v1.5.0 APK URL returned HTTP 200 at 104,127,025 bytes;
@@ -1702,6 +1703,14 @@ evidence for the fixes.
   README to `main`; the documentation correction `87ed7d348df2a272cd99745527f18edded3226ee`
   reached `develop` but not `main`. The tag still targets
   `a088f380eb02bb9645c755f0832905f316049b62`.
+- To resolve PR #826's divergence, `origin/main` was merged into the task
+  branch without rewriting history. The updated merge keeps the published
+  v1.5.0 state and retains the complete release history. Candidate-era
+  assertions were updated to verify the published checklist heading, latest
+  Download block, current release-history entry, and owner-reported Pass rows;
+  release Download tests now locate `Latest version:` within the section
+  instead of assuming it begins the block. The stale candidate-release row
+  auto-merged from `main` was removed because v1.5.0 is published.
 - Verify README/latest-note parity on `main` and `develop`, the v1.4.0
   Download-block-only correction, and release links after synchronization.
 - The Planned audit leaves 23 issues and 21 PRs without verified association
