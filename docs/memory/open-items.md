@@ -10,7 +10,7 @@ P20-V-R2 / #788 is complete in develop; O119 owner-reported `Pass`.
 CR-225 is published; O118–O120 are owner-reported `Pass` and no agent device
 checks were performed.
 
-## CR-231 Correct published v1.5.0 README and release closeout safeguards (#825; in progress)
+## CR-231 Correct published v1.5.0 README and release closeout safeguards (#825; complete)
 
 - Placement: rule 1; searched dashboard, register, phase history, roadmap,
   memory, branch index, release records, Git refs, and issue/PR scope; related
@@ -20,13 +20,16 @@ checks were performed.
   `main`; correction commit `87ed7d348df2a272cd99745527f18edded3226ee` later
   reached `develop`, not `main`. The v1.5.0 tag remains
   `a088f380eb02bb9645c755f0832905f316049b62`. Do not change the published tag.
-- Issue #825 is open, assigned to `sahilsheikh-dev`, with documentation
+- Issue #825 is assigned to `sahilsheikh-dev`, with documentation
   lifecycle labels and milestone `v1.5.0`. PR #826 merged the correction to
-  `main` at `68071566771ffac32b3f0f83f2f878e748270aa6`. The conflict-resolved
-  develop-based bridge passes 3 focused suites / 151 tests and all six gates:
+  `main` at `68071566771ffac32b3f0f83f2f878e748270aa6`; PR #827 merged the
+  develop-based bridge at `f790c4d7b3cc507085e4e8e39454062116367bec`.
+  Focused regressions passed (3 suites / 151 tests) and all six gates passed:
   G1 132 suites, 1,738 passed, 1 skipped; G2 exit 0; G3 exit 0 (34 warnings,
-  no errors); G4 20/20; G5/G6 exit 0. Promotion PR is pending. PR #826 Gates
-  1–4 and GitGuardian passed. No device check applies.
+  no errors); G4 20/20; G5/G6 exit 0. PR #827 Gates 1–4 and GitGuardian passed.
+  No device check applies. 23 issues and 21 PRs remain in `Planned` because
+  their association to a published release could not be verified; see the
+  report for the itemized owner follow-up.
 - The final GitHub inventory is 56 issues and 84 PRs in `v1.5.0`, 3 issues
   and 6 PRs in `v1.4.0`, and 23 issues and 21 PRs in `Planned`. These 23 issues
   and 21 PRs in `Planned` have no verified release association. No release

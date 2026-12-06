@@ -3852,7 +3852,7 @@ describe('permanent progress ledger', () => {
     const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
     const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
 
-    expect(dashboard).toContain('CR-231 (#825): in progress');
+    expect(dashboard).toContain('CR-231 (#825): done in `develop`');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-231 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-231 |'))).toHaveLength(1);
     expect(promptLog).toContain('87ed7d3');
