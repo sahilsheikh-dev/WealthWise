@@ -2,7 +2,7 @@
 
 # Open items
 
-## CR-237 release-milestone and `/tmp` artifact policy (`#855`; in progress)
+## CR-237 release-milestone and `/tmp` artifact policy (`#855`; complete)
 
 - Placement: rule 1 standalone documentation lifecycle; searched dashboard,
   register, phase history, roadmap, memory, branch index, prior CR-234 records,
@@ -21,10 +21,14 @@
 - Gate 6's iOS export was moved from ignored `dist/` to
   `/tmp/wealthwise/build-artifacts/cr237-expo-export-ios-final-2026-12-06` and added
   to the manifest.
-- Snapshot `2026-12-06T19:58:44+05:30`: develop `cd8be820`; 516 PRs
-  (`Planned` 24, unassigned 0), 337 issues (`Planned` 25, unassigned 0).
+- Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`;
+  518 PRs (`Planned` 26, unassigned 0), 337 issues (`Planned` 25, unassigned 0).
 - Issue #855 is the single assigned combined task; task branch:
   `task/docs-cr237-release-milestone-temp-artifacts`. No device check applies.
+- PR #856 merged to documentation at `f1f59662da66387427f09052aecece1df80331ec`;
+  #857 promoted to develop at `70fca52ccc592a124d4e0d208830ac99b80fbb2d`.
+  Local Gates 1–6, required PR Gates 1–4, and GitGuardian passed; CM-2
+  completed on develop. No remaining owner action or device check.
 
 ## CR-236 consolidated date-based PR and issue milestone correction (`#852`; complete)
 

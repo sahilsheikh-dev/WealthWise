@@ -2,18 +2,18 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-237 (`#855`, 2026-12-06) — In progress: clarify candidate milestone finalization and organize verified WealthWise temporary artifacts (`documentation`).**
-  Issue #855 is the single assigned combined task. The live snapshot
-  `2026-12-06T19:58:44+05:30` reports develop `cd8be820`, 516 PRs (24
-  `Planned`, 0 unassigned) and 337 issues (25 `Planned`, 0 unassigned).
-  Verified 39 inactive WealthWise files moved (4,787,124 bytes), with hashes
-  and timestamps checked; `p45-dependency-stat.txt` remains untouched because
-  provenance is inconclusive. Manifest:
+- **CR-237 (`#855`, 2026-12-06) — Complete in develop: clarify candidate milestone finalization and organize WealthWise temporary artifacts (`documentation`).**
+  Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`,
+  518 PRs (26 `Planned`) and 337 issues (25 `Planned`), none unassigned.
+  PR #856 merged to documentation at `f1f59662da66387427f09052aecece1df80331ec`;
+  #857 promoted to develop at `70fca52ccc592a124d4e0d208830ac99b80fbb2d`.
+  39 inactive WealthWise files moved (4,787,124 bytes); hashes/timestamps
+  verified; ambiguous
+  `p45-dependency-stat.txt` remains untouched. Manifest:
   `/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`.
-  The task branch is `task/docs-cr237-release-milestone-temp-artifacts`;
-  focused ledger test passed (138 tests); ordered Gates 1–6 exited
-  `0, 0, 0, 0, 0, 0`. Gate 3 has 34 warnings; Gate 4 passed 20/20.
-  The Gate 6 export is retained under
+  Focused test passed (138 tests); local Gates 1–6 exited `0, 0, 0, 0, 0, 0`;
+  PR Gates 1–4 and GitGuardian passed; CM-2 completed on develop. Gate 3 had
+  34 warnings; Gate 4 passed 20/20. iOS export:
   `/tmp/wealthwise/build-artifacts/cr237-expo-export-ios-final-2026-12-06`.
 - **CR-234 (`#838`, 2026-12-06) — Complete in develop: audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
   The first pass moved 49 of 186 `Planned` PRs. Individually reassessed all
