@@ -4,7 +4,7 @@
 
 ## CR-233 No-milestone GitHub reconciliation & Planned verification (`#832`; in progress)
 
-- Verified all 399 saved audit targets against live GitHub with no mismatches: Batch 1 102/102 (14 issues + 88 PRs), Batch 2 121/121 PRs, Batch 3 176/176 PRs. Current inventory is 331 issues and 499 PRs; no-milestone counts are 0/0 and `Planned` counts are 28 issues/181 PRs. Nine audited closed issues and 176 PRs remain `Planned` because release scope is unverified; item-level reasons are in `/tmp/wealthwise/reports/cr233-batch-evidence.md`. All six ordered gates passed (G1–G6, exit 0); PR promotion and issue closure are pending. This is documentation-only work; no device check applies. Snapshot `2026-12-06T10:19:32+05:30` predates the task PR and final issue close.
+- Verified all 399 saved audit targets against live GitHub with no mismatches: Batch 1 102/102 (14 issues + 88 PRs), Batch 2 121/121 PRs, Batch 3 176/176 PRs. After PR #833 creation, current counts are 331 issues/500 PRs; no-milestone 0/0; `Planned` 28 issues/182 PRs. Nine audited closed issues and 176 PRs remain `Planned` because release scope is unverified; item-level reasons are in `/tmp/wealthwise/reports/cr233-batch-evidence.md`. All six ordered gates passed (G1–G6, exit 0); task PR #833 merged to documentation at `add1762c`, and post-merge CI run 47610576794 passed Gates 1–4. Documentation-to-develop promotion and issue closure are pending. This is documentation-only work; no device check applies. Snapshot `2026-12-06T10:19:32+05:30` predates PR #833.
 
 ## CR-232 Planned milestone audit (`#829`; complete)
 
