@@ -2,6 +2,27 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-234 (`#838`, 2026-12-06) — In progress: audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
+  The first pass moved 49 of 186 `Planned` PRs. Individually reassessed all
+  137 remaining PRs and verified 11 additional milestone-only changes:
+  #64–#66 -> `v1.1.1`, #67–#68 -> `v1.0.0`, #116–#117 -> `v1.2.0`,
+  #221–#223 -> `v1.4.0`, and #695 -> `v1.5.0`. Full item-level evidence:
+  `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`.
+  Snapshot `2026-12-06T11:45:21+05:30` confirms 504 PRs: `v1.0.0` 2,
+  `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0,
+  `v1.4.0` 51, `v1.5.0` 182, `Planned` 126, no-milestone 0. Ambiguous,
+  cross-release, process-only and future work remains `Planned`. Issue #838
+  remains open/assigned/`Planned`; only PR milestones changed, no tags or
+  releases changed. Task branch `task/docs-cr234-planned-pr-milestone-audit`
+  remains local at base `106582f`; existing commits `f5af965`, `98c97b9`,
+  and `69dd353` are preserved. All six continuation gates exited 0: Gate 1
+  passed in the final run (132 suites, 1,739 passed, 1 skipped; 95.80/91.75/
+  98.15/97.44% statements/branches/functions/lines); Gate 2 passed; Gate 3
+  passed with 34 warnings and no errors; Gate 4 passed 20/20; Android and iOS
+  exports passed. Earlier Gate 1 exit codes were 1, 1, 0, 1, 1, 0; stale
+  counts/formatting, the byte cap, and outdated assertions were corrected
+  without weakening assertions.
+  Task/promotion PRs, CM-2 and issue closeout remain pending. No device check.
 - **CR-233 (`#832`, 2026-12-06) — Complete: reconcile no-milestone issues/PRs and verify the `Planned` backlog (`documentation`).**
   All 399 audit targets match their intended milestones with no discrepancies; the saved comparison found no other changed fields beyond milestone and `updated_at`. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs, no-milestone 0/0, and `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done`; its milestone remains `Planned` because the process work has no published-release association. Nine audited closed issues and 176 audited PRs remain `Planned` for lack of verified published-release scope. All six ordered local gates exited 0. PRs #833–#835 merged; merge SHAs and successful CI runs 47610576794, 47610914107 and 47611194528 are in `docs/PROGRESS.md`. Full item-level evidence is in `/tmp/wealthwise/reports/cr233-batch-evidence.md`.
 - **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**
@@ -1331,13 +1352,13 @@
   historical records in [PROGRESS.md](../PROGRESS.md).
 - CR-108 baseline: 101 suites, 1317 tests (1316 passed, 1 skipped) on
   2026-11-11; all six CR-108 gates exited 0.
-- Test counts: 132 suites, 1722 tests (1,721 passed, 1 skipped) on
-  2026-12-05.
-- Latest validated run: 132 suites, 1722 tests
-  (1,721 passed, 1 skipped) on 2026-12-05. Gate 1 coverage was
-  95.79/91.73/98.14/97.39% statements/branches/functions/lines; all six gates
-  exited 0. Gate 3 reported 33 warnings; Gate 4 passed 20/20. Coverage and
-  exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
+- Test counts: 132 suites, 1740 tests (1,739 passed, 1 skipped) on
+  2026-12-06.
+- Latest validated run: 132 suites, 1740 tests
+  (1,739 passed, 1 skipped) on 2026-12-06. Gate 1 coverage was
+  95.80/91.75/98.15/97.44% statements/branches/functions/lines; all six
+  gates exited 0. Gate 3 reported 34 warnings and no errors; Gate 4 passed
+  20/20. Coverage and exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
 - All six P29-L gates exit 0: Jest coverage, TypeScript, Expo lint with zero
   warnings, Expo Doctor 21/21, Android export and iOS export. Exact commands
   and exit codes are in [PROGRESS.md](../PROGRESS.md).
