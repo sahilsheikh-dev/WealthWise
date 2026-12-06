@@ -2,6 +2,27 @@
 
 # Open items
 
+## CR-238 P35-C-R12 transaction draft and Profile UI (`#860`; in progress)
+
+- Placement: rule 2 revision of completed P35-C; searched dashboard,
+  register, phase history, roadmap, memory, branch index, and affected P35
+  code/tests; related P35-C-R11 / CR-228; next sequential revision.
+- Refine pending draft presentation and simplify Profile/preferences while
+  preserving draft review/discard behavior, settings navigation, and
+  transaction-detection controls. Focused regressions pass (4 suites, 152
+  tests); G1–G6 pass (`0, 0, 0, 0, 0, 0`; G3 has 34 warnings; G4 is 20/20).
+  Await PR workflow and owner-observed O121 device verification.
+- Issue #860 is assigned to `sahilsheikh-dev` with milestone `Planned`.
+  Task branch: `task/P35-C-R12-transaction-profile-ui`; no commit or PR yet.
+- O121 is `Not run`. Owner confirmed device metadata:
+  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`,
+  2026-12-06. Physical verification remains outstanding.
+- Remote reconciliation snapshot `2026-12-06T22:45:20+05:30` verifies
+  develop `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`, PR #859 promotion,
+  520 PRs (28 `Planned`) and 338 issues (26 `Planned`), with none unassigned.
+  The prior ledger snapshot and entity-history map omitted #859; the ledger
+  records the discrepancy, with `docs/history/` unchanged.
+
 ## CR-237 release-milestone and `/tmp` artifact policy (`#855`; complete)
 
 - Placement: rule 1 standalone documentation lifecycle; searched dashboard,
