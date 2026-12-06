@@ -61,12 +61,14 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
-Remote reconciliation snapshot (`2026-12-06T22:45:20+05:30`): develop
-`d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`; 520 PRs (28 `Planned`) and
+Remote reconciliation snapshot (`2026-12-06T23:00:55+05:30`): develop
+`d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`; P35 phase
+`b4499b8848e10a2f21da8fc72db58f1059ade48f`; 521 PRs (29 `Planned`) and
 338 issues (26 `Planned`); none unassigned. PR #859 (`docs(cr-237): promote
 integration closeout ledger`) merged to develop at `2026-12-06T15:04:02Z`;
 the prior CR-237 snapshot and entity-history map omitted this promotion. The
-ledger omission is corrected here; `docs/history/` is unchanged.
+ledger omission is corrected here; `docs/history/` is unchanged. PR #861 has
+merged into the P35 phase; promotion to develop remains pending.
 O118–O120 are owner-reported Pass; O121 is `Not run`; no agent device checks.
 
 CR-230: complete; refs pruned; #813 mapped; #821/#822 merged; #820 closed.
@@ -1806,13 +1808,29 @@ Physical-device check O121 is `Not run`; its metadata was confirmed by the owner
 Issue #860 is assigned to `sahilsheikh-dev` with milestone `Planned`;
 task branch `task/P35-C-R12-transaction-profile-ui` is based on
 `develop` `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`. Refreshed snapshot
-`2026-12-06T22:45:20+05:30` records 520 PRs (28 `Planned`) and 338 issues
-(26 `Planned`), no unassigned items. It verifies PR #859 merged to `develop`
+`2026-12-06T23:00:55+05:30` records develop
+`d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`, phase
+`b4499b8848e10a2f21da8fc72db58f1059ade48f`, 521 PRs (29 `Planned`) and
+338 issues (26 `Planned`), no unassigned items. It verifies PR #859 merged to `develop`
 at `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb` at `2026-12-06T15:04:02Z`;
 the preceding ledger snapshot and entity-history map had no #859 record. This
 ledger omission is corrected here without changing `docs/history/`.
-Implementation, focused UI tests and Gates 1–6 are complete; PR workflow is
-pending. O121 is `Not run`.
+Commit `16198cb847f360f3fa5e8c1bec662f144b1b2f0b` implements the UI changes.
+Task PR #861 merged into `phase/35-transaction-auto-detect` at
+`b4499b8848e10a2f21da8fc72db58f1059ade48f` on `2026-12-06T17:27:01Z`;
+GitGuardian passed and the ordered local Gates 1–6 exited `0, 0, 0, 0, 0, 0`.
+CM-2 completed on the phase branch. Issue #860 remains open; phase-to-develop
+promotion and O121 physical-device verification remain pending. O121 is
+`Not run`.
+
+Phase-promotion validation (2026-12-06), in required order:
+G1 `npm test -- --coverage` 0 (132 suites; 1,743 passed, 1 skipped);
+G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (34 warnings);
+G4 `npx expo-doctor` 0 (20/20); G5
+`npx expo export --platform android --output-dir /tmp/wealthwise/build-artifacts/p35-c-r12-phase-promote-android-2026-12-06`
+0; G6
+`npx expo export --platform ios --output-dir /tmp/wealthwise/build-artifacts/p35-c-r12-phase-promote-ios-2026-12-06`
+0. Exports are outside the repository.
 
 ### CR-237 temporary artifact cleanup and policy update (2026-12-06)
 

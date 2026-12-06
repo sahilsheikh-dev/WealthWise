@@ -4238,6 +4238,7 @@ describe('permanent progress ledger', () => {
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
     const roadmap = ledger.split('## 9. Upcoming roadmap')[1]?.split('## 10. Verification matrix')[0] ?? '';
+    const sessionLog = ledger.split('## 11. Session and release log')[1]?.split('## 12. Phase branch index')[0] ?? '';
     const branchIndex = ledger.split('## 12. Phase branch index')[1]?.split('## 13. Independent entities')[0] ?? '';
     const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
     const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
@@ -4255,6 +4256,12 @@ describe('permanent progress ledger', () => {
     expect(dashboard).toContain('Overall progress █████████░ 93% (231/249)');
     expect(dashboard).toContain('P35         █████████░ 93% (14/15)');
     expect(status).toContain('CR-238 / P35-C-R12 (`#860`, 2026-12-06)');
+    expect(status).toMatch(/PR #861 merged into\s+`phase\/35-transaction-auto-detect`/);
+    expect(status).toContain('b4499b8848e10a2f21da8fc72db58f1059ade48f');
     expect(openItems).toContain('## CR-238 P35-C-R12 transaction draft and Profile UI (`#860`; in progress)');
+    expect(openItems).toContain('phase-to-develop promotion and');
+    expect(openItems).toContain('PR #861 merged into');
+    expect(sessionLog).toContain('Phase-promotion validation (2026-12-06), in required order');
+    expect(sessionLog).toContain('npx expo export --platform ios');
   });
 });

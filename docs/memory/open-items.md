@@ -11,15 +11,21 @@
   preserving draft review/discard behavior, settings navigation, and
   transaction-detection controls. Focused regressions pass (4 suites, 152
   tests); G1–G6 pass (`0, 0, 0, 0, 0, 0`; G3 has 34 warnings; G4 is 20/20).
-  Await PR workflow and owner-observed O121 device verification.
+  Task PR #861 merged into the P35 phase; phase-to-develop promotion and
+  owner-observed O121 device verification remain pending.
 - Issue #860 is assigned to `sahilsheikh-dev` with milestone `Planned`.
-  Task branch: `task/P35-C-R12-transaction-profile-ui`; no commit or PR yet.
+  Task branch `task/P35-C-R12-transaction-profile-ui` has commit
+  `16198cb847f360f3fa5e8c1bec662f144b1b2f0b`. PR #861 merged into
+  `phase/35-transaction-auto-detect` at
+  `b4499b8848e10a2f21da8fc72db58f1059ade48f` on `2026-12-06T17:27:01Z`;
+  GitGuardian passed. Issue remains open pending promotion to develop.
 - O121 is `Not run`. Owner confirmed device metadata:
   realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`,
   2026-12-06. Physical verification remains outstanding.
-- Remote reconciliation snapshot `2026-12-06T22:45:20+05:30` verifies
-  develop `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`, PR #859 promotion,
-  520 PRs (28 `Planned`) and 338 issues (26 `Planned`), with none unassigned.
+- Remote reconciliation snapshot `2026-12-06T23:00:55+05:30` verifies
+  develop `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`, P35 phase
+  `b4499b8848e10a2f21da8fc72db58f1059ade48f`, PR #859 promotion,
+  521 PRs (29 `Planned`) and 338 issues (26 `Planned`), with none unassigned.
   The prior ledger snapshot and entity-history map omitted #859; the ledger
   records the discrepancy, with `docs/history/` unchanged.
 

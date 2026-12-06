@@ -3,14 +3,19 @@
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
 - **CR-238 / P35-C-R12 (`#860`, 2026-12-06) — In progress: refine transaction draft and Profile UI.**
-  Branch `task/P35-C-R12-transaction-profile-ui`, based on develop
-  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`; issue assigned to
+  Task branch `task/P35-C-R12-transaction-profile-ui`, commit
+  `16198cb847f360f3fa5e8c1bec662f144b1b2f0b`, based on develop
+  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`. Issue assigned to
   `sahilsheikh-dev`, milestone `Planned`. Focused regressions pass (4 suites,
   152 tests); G1–G6 exit `0, 0, 0, 0, 0, 0` (G1 132 suites, 1,743 passed,
-  1 skipped; G3 34 warnings; G4 20/20). PR workflow is pending. O121 is
-  `Not run`.
-  Refreshed snapshot `2026-12-06T22:45:20+05:30`: develop `d9e455e`, 520 PRs
-  (28 `Planned`) and 338 issues (26 `Planned`), none unassigned. PR #859
+  1 skipped; G3 34 warnings; G4 20/20). Task PR #861 merged into
+  `phase/35-transaction-auto-detect` at
+  `b4499b8848e10a2f21da8fc72db58f1059ade48f` (`2026-12-06T17:27:01Z`);
+  GitGuardian passed and CM-2 completed on the phase branch. Phase-to-develop
+  promotion remains pending. O121 is `Not run`.
+  Refreshed snapshot `2026-12-06T23:00:55+05:30`: develop `d9e455e`, phase
+  `b4499b8`, 521 PRs (29 `Planned`) and 338 issues (26 `Planned`), none
+  unassigned. PR #859
   (`docs(cr-237): promote integration closeout ledger`) merged at
   `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb` on
   `2026-12-06T15:04:02Z`; this was missing from the prior ledger snapshot and
