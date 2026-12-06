@@ -2,6 +2,21 @@
 
 # Open items
 
+## CR-235 consolidated Planned issue milestone reassignment (`#849`; complete)
+
+- Placement: rule 1; standalone documentation lifecycle work; searched
+  dashboard, register, phase history, roadmap, memory, live all-state issue
+  inventory, repository docs, implementing PR evidence and release records;
+  related CR-232–CR-234-R2.
+- Live 334-issue inventory: 9 issues moved, 22 remain `Planned`, 0 unassigned.
+  #548–#550, #552–#554, and #566 moved to `v1.4.0`; #592 and #664 moved to
+  `v1.5.0`. Open P7/P33/P34/P36/P37 issues remain `Planned`; post-v1.5.0
+  audit/cleanup issues and #814 remain `Planned`.
+- Snapshot: `2026-12-06T14:38:42+05:30`. Item report:
+  `/tmp/wealthwise/reports/cr235-consolidated-mapping.md`.
+- Six gates passed: G1 0, G2 0, G3 0 (34 warnings), G4 0 (20/20), G5 0,
+  G6 0.
+
 ## CR-234-R2 consolidated Planned PR milestone reassignment (`#846`; complete)
 
 - Placement: rule 2 revision of completed CR-234-R1; standalone documentation
