@@ -1,6 +1,25 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
 
 # Open items
+
+## CR-239 temporary-artifact cleanup review (`#865`; in progress)
+
+- Placement: rule 1 standalone cleanup lifecycle; searched dashboard,
+  register, phase history, roadmap, memory, branch index, shared rules, and
+  temporary-data inventory; related cleanup lifecycle and CR-237.
+- The task branch is `task/cleanup-cr239-temporary-artifact-retention`.
+  Focused policy regressions pass (2 suites, 145 tests); all six ordered gates
+  exit 0. Classified cleanup removed 540,924 KiB allocated; see
+  `/tmp/wealthwise/reports/cr239-cleanup-summary-2026-12-07.md`. Task and
+  promotion PR integration remain pending.
+- Preserve `cr224-gates.patch`, `cr231-develop-doc-sync.patch`, and
+  `o117-develop-sync.patch`: reverse-application checks do not prove their
+  changes are fully represented in the current tree. Preserve the one-off
+  GitHub assignment audit script because its owner/provenance is uncertain;
+  it was not run. Review these items before any later cleanup.
+- Preserve all registered Git worktrees, required reports, remote snapshots,
+  and logs. O121 remains the only outstanding physical-device check; this
+  repository-process task adds no device check.
 
 ## O121 P35-C-R12 physical-device verification (`Not run`)
 

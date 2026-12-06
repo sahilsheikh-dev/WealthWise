@@ -22,11 +22,15 @@ describe('shared branching and contributor rules', () => {
     expect(agents).toContain('Keep an artifact only while it is needed for an active task, release workflow, or required audit evidence; remove it when that need ends.');
     expect(agents).toContain('Do not copy or store the full codebase in `/tmp/wealthwise/` or elsewhere as a backup.');
     expect(agents).toContain('GitHub is the source for recovering committed code.');
+    expect(agents).toContain('If a full-codebase backup is genuinely necessary, stop and ask the owner first with a specific justification.');
     expect(agents).toContain('Never discard uncommitted work; report it for review.');
+    expect(agents).toContain('registered Git worktrees or their contents');
+    expect(agents).toContain('Record cleanup actions and measured space reclaimed');
     expect(rules).toContain('Classify every candidate before cleanup.');
     expect(rules).toContain('required audit evidence');
-    expect(memoryIndex).toContain('Classify every candidate before cleanup.');
+    expect(memoryIndex).toContain('Classify every candidate before cleanup by purpose, task, active use, and required evidence.');
     expect(memoryIndex).not.toContain('Do not delete files.');
+    expect(read('docs/memory/working-style.md')).toContain('measured space reclaimed');
   });
 
   it('tracks owner-run and remote-only actions from verifiable evidence', () => {

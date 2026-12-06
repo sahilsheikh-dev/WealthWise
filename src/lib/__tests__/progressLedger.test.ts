@@ -4265,4 +4265,23 @@ describe('permanent progress ledger', () => {
     expect(sessionLog).toContain('d3e574aac02c4a16b4efb3f1a8bb9048c56159c9');
     expect(sessionLog).toContain('npx expo export --platform ios');
   });
+
+  it('records CR-239 temporary-artifact cleanup and protected owner work', () => {
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8').replace(/\s+/g, ' ');
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+
+    expect(agents).toContain('After its task is complete, remove generated app exports, APKs, bundles, coverage output, temporary patches, and other files that are no longer useful.');
+    expect(agents).toContain('If a full-codebase backup is genuinely necessary, stop and ask the owner first with a specific justification.');
+    expect(dashboard).toContain('CR-239 (`#865`) is in progress on the `cleanup` lifecycle');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-239 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-239 |'))).toHaveLength(1);
+    expect(status).toContain('CR-239 (`#865`, 2026-12-07)');
+    expect(openItems).toContain('cr224-gates.patch');
+    expect(openItems).toContain('owner/provenance is uncertain');
+    expect(openItems).toContain('O121 remains the only outstanding physical-device check');
+  });
 });

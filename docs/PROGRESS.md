@@ -72,40 +72,16 @@ PR #862 merged the phase to develop at `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9
 Issue #860 is closed with `status:done`; O121 remains `Not run`.
 O118–O120 are owner-reported Pass; O121 is `Not run`; no agent device checks.
 
-CR-230: complete; refs pruned; #813 mapped; #821/#822 merged; #820 closed.
-
-CR-231 (#825): done in `develop`; published v1.5.0 README/release records and
-closeout/milestone safeguards now align across `main` and `develop`. Root cause
-verified: release PR #803 reached `main` before correction `87ed7d3` reached
-`develop`. PR #826 merged the correction to `main` at
-`68071566771ffac32b3f0f83f2f878e748270aa6`; PR #827 merged the develop bridge
-at `f790c4d7b3cc507085e4e8e39454062116367bec`. #825 remains assigned to
-`sahilsheikh-dev` with milestone `v1.5.0`; the tag is unchanged. All six
-ordered local gates and PR #827 Gates 1–4/GitGuardian pass; focused regressions
-pass (151 tests).
-CR-234 (#838) complete in `develop` via #839/#840; revised by CR-234-R1 (#843)
-and CR-234-R2 (#846).
-CR-234-R1 (#843) is complete in `develop`: #47 -> `v1.1.1`, #532 ->
-`v1.4.0`; #841 merged to documentation at `2a788b70`, #842 to develop at
-`3ac98012`; issue closed with `status:done`. CR-234-R2 (#846), CR-235 (#849),
-and CR-236 (#852) are also complete; their prior evidence remains in their
-itemized records below.
-CR-237 (#855) complete in develop: #856 -> documentation `f1f59662`;
-#857 -> develop `70fca52`. 39 files verified; ambiguous P45 file retained.
-G1–G6 and PR checks passed; CM-2 complete.
-P35-C-R12 / CR-238 (`#860`) is complete in `develop` via PR #862 at
-`d3e574aac02c4a16b4efb3f1a8bb9048c56159c9`; issue closed with `status:done`.
-All six local gates and PR #862 Gates 1–4/GitGuardian passed. O121 remains
-`Not run` pending owner-observed physical-device verification.
-CR-217 (`#731`) is done in `develop`; PRs #740/#741 and their verified merge
-SHAs are recorded in the remote-history reconciliation below.
-
-CR-218 (`#742`) is complete in `develop`; issue #742 is closed after PRs #744
-and #745. P20-A-R4-R1 (`#743`) is complete in `develop`; task PR #747 merged
-into `phase/20-budget` at `99551381499458715717004a00f3bab00ee9287d`, and
-promotion PR #748 merged to `develop` at
-`6aa07496493c2c3a672e826d4ea520a048bb1c7c`. O110 and O114 are owner-reported
-Pass after the 2026-12-04 retest (CR-222, #765).
+CR-230 is complete. CR-231 (#825): done in `develop`; see Sections 6–7 and 11
+for verified release-closeout details. CR-234 (#838) is complete in `develop`;
+CR-234-R1 (#843), CR-234-R2 (#846), CR-235 (#849), and CR-236 (#852) are
+complete; see their register entries. CR-237–CR-238 are complete; CR-217/#731
+and CR-218/#742 are also complete. O121 remains `Not run`.
+CR-239 (`#865`) is in progress on the `cleanup` lifecycle: clarify task-
+completion cleanup and full-codebase backup boundaries, then remove only
+classified inactive artifacts. Issue assigned to `sahilsheikh-dev`; all six
+ordered local gates exit 0. Removed classified completed-task artifacts and
+generated output (540,924 KiB allocated); PR integration remains pending.
 
 Repository-backed `Done` requires a verified commit and test; app completion
 confirmed by the user is explicitly marked with its confirmation date. `Held`
@@ -1077,6 +1053,8 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 
 | CR-234 | documentation | — | complete | 2026-12-06 | Audit `Planned` PRs against published releases v1.0.0–v1.5.0 (`#838`). | Integrated in develop: #839 merged to documentation at `f607c11c7d5d0156ce663113aa907659b8a9e470`; #840 to develop at `f34fb7465aaf0f238987d0a38459a1c5200ec1c6`. Six gates and PR checks pass. Audit snapshot: 504 PRs, 60 moves, 126 unresolved `Planned`; post-close snapshot `2026-12-06T12:13:20+05:30`: 506 PRs, `Planned` 128, no milestone 0. Issue #838 closed/status:done; milestone remains `Planned`. | Issue #838; task branch `task/docs-cr234-planned-pr-milestone-audit`; reassessment `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`. | Only evidence-backed PR milestones changed; no issue milestone, tag, or release changed. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, release notes, CHANGELOG, history map, live inventory and snapshot; related CR-231–CR-233; reason: standalone GitHub milestone audit and ledger maintenance. No device check applies. | current request |
 
+| CR-239 | cleanup | — | in progress | 2026-12-07 | Codify task-completion cleanup of temporary artifacts, preserve required evidence, and prohibit full-codebase backups (`#865`). | Shared policy and focused regression updated; all six ordered local gates exit 0; removed 540,924 KiB of classified completed-task artifacts/generated output. PR integration pending. | Issue #865; `task/cleanup-cr239-temporary-artifact-retention`; test-first commit `c7ca654`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, branch index, shared rules, and temporary inventory; related cleanup lifecycle and CR-237; reason: ongoing standalone repository cleanup and process work. | current request |
+
 ## 7. Change-request register
 
 | ID | Request | Status | Owner / evidence |
@@ -1165,6 +1143,8 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-220 | Budget intervals (P20-V-R1) | Done; #755 closed; v25; #756–#759 merged; O116 owner-reported Pass (CR-222, #765). | Merge evidence in entity-history-map.md. Placement: rule 2; searched ledger/history; related P20-V; reason: reconcile. | 2026-12-03 |
 | CR-221 | App-size audit | Done; #760 closed; export -30.17%; local G1–G6=0; #761 cleanup `fca95e7`; #762 develop `1b38a2a`; CI 47159362063 Gates 1–4/GitGuardian pass; no device check. Placement: rule 1; searched ledger/memory; related cleanup; reason: lifecycle. | 2026-12-03 |
 | CR-222 | Record owner-reported physical-device Pass for O110, O114, O115, and O116 (`#765`). | Done; checks O110, O114, O115, and O116 marked Pass in `docs/releases/device-test-checklist.md` under `Next release device checks` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-04`); ledger, memory, and `progressLedger.test.ts` updated; all six ordered local gates exit 0. | Issue `#765`; task branch `task/docs-device-checks-o110-o114-o115-o116`. | Old assertions in `progressLedger.test.ts` expected `O110`, `O114`, `O115`, and `O116` to be `Not run` / pending owner retest in checklist, `status.md`, and `open-items.md`, expected `| Not run |` in `checklist` (CR-178), and capped `mainLedger` at `< 465_000` bytes (P40-B). New assertions verify owner-reported `Pass` on `2026-12-04` (including `O86` `Pass`), `CR-222` records, and `mainLedger` `< 480_000` bytes while preserving archive reduction; no unrelated assertions weakened. Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, device checklist, and ledger tests; related P20-A-R4, P20-A-R4-R1, P35-C-R10, P20-V-R1, and `#765`; reason: recording owner-reported physical-device verification results is ongoing documentation lifecycle work. | 2026-12-04 |
+
+| CR-239 | Temporary artifact cleanup lifecycle (`#865`). | In progress on `cleanup`; focused regressions pass (145 tests), G1–G6 exit 0, and classified cleanup removed 540,924 KiB allocated; task/promotion PRs pending. | Issue #865; task branch `task/cleanup-cr239-temporary-artifact-retention`; test-first commit `c7ca654`. | Placement: rule 1; searched dashboard, register, phase history, roadmap, memory, branch index, rules, and temporary data; related cleanup lifecycle and CR-237; reason: standalone cleanup-policy work. | 2026-12-07 |
 
 ## 8. Known issues and risks
 
@@ -1805,6 +1785,17 @@ merged to develop as `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` at
   `8fe1ae4f25d034d3324e49d6bfc7659a06372e73`. Gates 1–4 (CI run 47551720702)
   and GitGuardian passed; CM-2 clean on develop; #820 closed. No device check.
 
+### CR-239 validation (2026-12-07)
+
+- Focused ledger and policy regressions pass: 2 suites, 145 tests. Ordered
+  Gates 1–6 all exit 0: G1 132 suites (1,745 passed, 1 skipped); G2 typecheck;
+  G3 lint (0 errors, 34 warnings); G4 Expo Doctor (20/20); G5 Android export;
+  G6 iOS export. Removed 540,924 KiB allocated across seven completed Expo
+  exports, four APK copies, the 138-file CR-234 patch cache, and generated
+  `dist/`/`coverage/` (including outputs recreated by final gates). Cleanup details and exact paths are in
+  `/tmp/wealthwise/reports/cr239-cleanup-summary-2026-12-07.md`; gate output is
+  under `/tmp/wealthwise/logs/`. No device check applies; O121 remains `Not run`.
+
 ## 11. Session and release log
 
 ### CR-238 integration closeout (2026-12-06)
@@ -2012,6 +2003,17 @@ Placement: rule 1; searched dashboard, register, phase history, roadmap, memory 
 
 > Historical session and release log entries through 2026-12-02 are archived in [memory/archive/session-and-release-log.md](memory/archive/session-and-release-log.md).
 
+### CR-239 temporary-artifact cleanup (2026-12-07)
+
+Issue #865; standalone `cleanup` lifecycle; task branch
+`task/cleanup-cr239-temporary-artifact-retention`. Updated shared policy and
+regressions. All six ordered local gates exited 0. Removed 540,924 KiB
+allocated from seven completed Expo exports, four APK copies, the CR-234 patch
+cache, and generated repository `dist/`/`coverage/`. Preserved registered
+worktrees, the active P35 preview bundles, required reports/snapshots/logs,
+three patches with incomplete reverse checks, and an unverified-provenance
+helper script for owner review. Task PR and promotion evidence remain pending.
+
 ## 12. Phase branch index
 
 P20-V-R2: `task/P20-V-R2-budget-form-options`, PRs #789–#791.
@@ -2072,7 +2074,7 @@ These are ongoing independent entities, not numbered development phases.
 
 | Entity | Current branch | Historical branch name | Retained tag | Status | Notes |
 |---|---|---|---|---|---|
-| `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`; #761 merged at `fca95e7`; #762 merged to `develop` at `1b38a2a`. |
+| `cleanup` | `cleanup` | `phase/27-cleanup` | `phase-27-complete` | Active | Preserve P27/tag; historical branch name: `phase/27-cleanup`; CR-221 task `task/cleanup-app-size-runtime-audit`, #761/#762 complete; #762 merged to `develop` at `1b38a2a`; CR-239 #865 on `task/cleanup-cr239-temporary-artifact-retention`. |
 | `qa-and-release` | `qa-and-release` | `phase/28-qa-and-release` | `phase-28-complete` | Active | Preserve P28/tag; historical branch name: `phase/28-qa-and-release`; QA `fd67d12` after #807; develop `c87d3fa` after #810. |
 | `schema-migration` | `schema-migration` | `phase/07-schema-migration` | `phase-07-complete` | Active | Preserve P7, `phase-07-complete` and historical branch name: `phase/07-schema-migration`; `origin/schema-migration` verified at tip `487759ebe7bc0d423631ed16572afddc19f65ad0`. |
 | `documentation` | `documentation` | — | — | Active | Standalone docs lifecycle; PR #778 restored the branch at `9719fc5`; PR #779 promoted O117 evidence to develop at `be8d9a8`; CR-231/#825 complete; CR-234/#838 PR #839 -> `f607c11`, #840 -> `f34fb74`; CR-234-R1/#843 task branch `task/docs-cr234-r1-planned-pr-milestone-audit`, PR #841 -> `2a788b70`, #842 -> `3ac98012`; CR-234-R2/#846 PR #847 -> `fdbab02`, #848 -> `d44b91a`; CR-235/#849 PR #850 -> `7308fd9`, #851 -> `766e523`; CR-236/#852 PR #853 -> `4886fee`, #854 -> `cd8be820`; CR-237/#855 on `task/docs-cr237-release-milestone-temp-artifacts`. |
@@ -2139,6 +2141,7 @@ Ongoing dead-code removal, dependency maintenance, bundle size audits and reposi
 | cleanup: SDK 57 patch alignment | — | Done | Upgraded expo (~57.0.32 -> ~57.0.33), expo-constants (~57.0.21 -> ~57.0.24), expo-linking (~57.0.13 -> ~57.0.14), expo-router (~57.0.30 -> ~57.0.31), expo-sharing (~57.0.25 -> ~57.0.26), expo-sqlite (~57.0.4 -> ~57.0.5). All six ordered gates pass; Gate 4 exits 0 (21/21). Six protected-file hashes match. Dependency commit `fac699e`. Placement: rule 1; searched dashboard, register, memory; related cleanup lifecycle; reason: dependency maintenance is ongoing cleanup lifecycle work. | 2026-11-22 |
 | P27-A | — | Done | Dead-code/dependency cleanup, bundle audit and bounded schedule benchmark; 91 suites and all six ordered gates passed. Previously: P27-A. Placement: rule 1; searched dashboard, register, memory; related cleanup lifecycle; reason: dead-code and bundle cleanup are ongoing repository lifecycle work. | 2026-11-07 |
 | CR-221 | — | Done | See CR register. | Placement: rule 1; searched ledger/history/memory; related cleanup; reason: lifecycle. | 2026-12-03 |
+| CR-239 | — | In progress | See CR register; issue #865; task branch `task/cleanup-cr239-temporary-artifact-retention`; six gates exit 0 and classified cleanup complete. Task/promotion PRs pending. | Placement: rule 1; searched dashboard/register/history/roadmap/memory/branch index/temp inventory; related cleanup and CR-237; reason: standalone cleanup-policy work. | 2026-12-07 |
 
 ### qa-and-release
 
