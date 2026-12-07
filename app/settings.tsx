@@ -74,7 +74,7 @@ export default function SettingsScreen() {
       <View testID="settings-profile-card">
         <Card style={styles.sectionCard}>
           {editingProfile ? (
-            <View style={styles.profileSummary}>
+            <View testID="settings-profile-summary" style={styles.profileSummary}>
               <View style={styles.profileFields}>
                 <Controller
                   control={control}
@@ -101,7 +101,7 @@ export default function SettingsScreen() {
               />
             </View>
           ) : (
-            <View style={styles.profileSummary}>
+            <View testID="settings-profile-summary" style={styles.profileSummary}>
               <View style={styles.profileFields}>
                 <AppText testID="settings-profile-name" weight="semibold" style={{ color: colors.text1 }}>
                   {profileSettings.name.trim() || 'Enter name'}
@@ -199,7 +199,7 @@ function SettingsRow({
 
 const styles = StyleSheet.create({
   sectionCard: { gap: 10 },
-  profileSummary: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
+  profileSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   profileFields: { flex: 1, minWidth: 0, gap: 8 },
   menuCard: { paddingVertical: 4 },
   row: {

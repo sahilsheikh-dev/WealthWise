@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import HomeScreen from '../../../app/(tabs)';
 import SettingsScreen from '../../../app/settings';
@@ -288,5 +290,21 @@ describe('Settings screen and Home gear entry point', () => {
     });
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Automatically detect transactions' })).toHaveLength(0);
     supportedSpy.mockRestore();
+  });
+
+  it('keeps Settings profile and Settings screen controls vertically spaced', () => {
+    const settings = readFileSync(join(process.cwd(), 'app/settings.tsx'), 'utf8');
+    const security = readFileSync(join(process.cwd(), 'app/security.tsx'), 'utf8');
+    const backup = readFileSync(join(process.cwd(), 'app/backup.tsx'), 'utf8');
+    const switchRow = readFileSync(join(process.cwd(), 'src/components/form/SwitchRow.tsx'), 'utf8');
+
+    expect(settings).toContain('testID="settings-profile-summary"');
+    expect(settings).toContain('alignItems: \'center\'');
+    expect(security).toContain('testID="security-lock-delay"');
+    expect(security).toContain('marginVertical: 12');
+    expect(backup).toContain('testID="backup-export-button"');
+    expect(backup).toContain('testID="backup-import-button"');
+    expect(backup).toContain('marginTop: 12');
+    expect(switchRow).toContain('alignItems: \'center\'');
   });
 });

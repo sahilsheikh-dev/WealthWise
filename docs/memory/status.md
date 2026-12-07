@@ -2,6 +2,12 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P35-C-R13 / CR-240 (`#871`, 2026-12-07) — In progress on `phase/35-transaction-auto-detect`: Settings layout spacing.**
+  Vertically center the profile name/edit icon, add Security and Backup button spacing,
+  and align shared toggle rows. Placement: rule 2; searched dashboard, register,
+  phase history, roadmap, memory and touched Settings/Security/Backup/switch source;
+  related P35-C-R12 and P35-C-R2/R6/R7/R8/R9. Focused layout/ledger suites pass
+  169 tests. Gates G1–G6 exit `0,0,0,0,0,0` (G3 34 warnings). O122 is `Not run`.
 - **CR-239 (`#865`, 2026-12-07) — Complete in develop: temporary-artifact cleanup lifecycle.**
   Issue assigned to `sahilsheikh-dev`; task branch
   `task/cleanup-cr239-temporary-artifact-retention`. Updated `AGENTS.md` and
