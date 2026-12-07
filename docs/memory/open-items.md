@@ -2,6 +2,15 @@
 
 # Open items
 
+## O122 P35-C-R13 Settings layout verification (`Not run`)
+
+- Verify profile name/edit icon alignment, Security lock-delay dropdown spacing,
+  Backup and Restore button spacing, and switch rows with labels/supporting text.
+- Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`, 2026-12-07.
+- Issue `#871`; P35-C-R13 in progress on `phase/35-transaction-auto-detect`.
+  Focused layout/ledger tests pass 169/169; G1–G6 exit `0,0,0,0,0,0`.
+
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 
 - Placement: rule 1 standalone cleanup lifecycle; searched dashboard,
