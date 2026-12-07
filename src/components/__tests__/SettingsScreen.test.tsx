@@ -306,5 +306,7 @@ describe('Settings screen and Home gear entry point', () => {
     expect(backup).toContain('testID="backup-import-button"');
     expect(backup).toContain('marginTop: 12');
     expect(switchRow).toContain('alignItems: \'center\'');
+    expect(switchRow).toContain('testID="switch-row-control"');
+    expect(switchRow).toContain('textAlignVertical: \'center\'');
   });
 });

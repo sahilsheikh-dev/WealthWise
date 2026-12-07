@@ -2,6 +2,12 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P35-C-R14 / CR-241 (`#876`, 2026-12-08) — In progress on `phase/35-transaction-auto-detect`: inline toggle alignment.**
+  Shared `SwitchRow` text and native switch controls now share one vertical
+  centerline. The owner reported O121–O123 Pass (2026-12-08). Focused ledger
+  tests pass 142/142; G1–G6 exit `0,0,0,0,0,0` (G1 132 suites, 1,748 passed,
+  1 skipped; G3 35 warnings; G4 20/20). Task PR #877 merged into P35 at
+  `5a238ec`; PR #878 is open with Gates 1–4 and GitGuardian passing.
 - **P35-C-R13 / CR-240 (`#871`, 2026-12-07) — Complete in develop: Settings layout spacing.**
   Vertically center the profile name/edit icon, add Security and Backup button spacing,
   and align shared toggle rows. Placement: rule 2; searched dashboard, register,
@@ -9,7 +15,7 @@
   related P35-C-R12 and P35-C-R2/R6/R7/R8/R9. Focused layout/ledger suites pass
   169 tests. Gates G1–G6 exit `0,0,0,0,0,0` (G3 34 warnings). Task PR #872
   merged to P35 at `922fead`; promotion PR #873 merged to `develop` at
-  `ba1f5e5`. Issue #871 is closed. O122 is `Not run`.
+  `ba1f5e5`. Issue #871 is closed. O122 is owner-reported Pass (2026-12-08).
 - **CR-239 (`#865`, 2026-12-07) — Complete in develop: temporary-artifact cleanup lifecycle.**
   Issue assigned to `sahilsheikh-dev`; task branch
   `task/cleanup-cr239-temporary-artifact-retention`. Updated `AGENTS.md` and
@@ -22,7 +28,8 @@
   PR #867 merged into `cleanup` at `bae0122eefedca9f342838a1098c078e94b3f86f`;
   PR #868 promoted it to `develop` at
   `9496e6ef06d40b522d4b5597dbb33d86cea064af`. Issue #865 is closed with
-  `status:done`. No device check applies; O121 remains `Not run`.
+  `status:done`. No device check applies; O121–O123 are owner-reported Pass
+  (2026-12-08).
 - **CR-238 / P35-C-R12 (`#860`, 2026-12-06) — Complete in develop: refine transaction draft and Profile UI.**
   Task branch `task/P35-C-R12-transaction-profile-ui`, commit
   `16198cb847f360f3fa5e8c1bec662f144b1b2f0b`, based on develop
@@ -36,7 +43,8 @@
   phase PR #862 merged to develop at
   `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` (`2026-12-06T17:38:31Z`).
   Develop CI run 47679909425 passed Gates 1–4; GitGuardian passed; CM-2
-  completed on clean develop. O121 remains `Not run`.
+  completed on clean develop. O121 was `Not run` at that time and is now
+  owner-reported Pass (2026-12-08).
   Refreshed snapshot `2026-12-06T23:13:10+05:30`: develop and phase `d3e574a`,
   522 PRs (30 `Planned`) and 338 issues (26 `Planned`), none unassigned.
   PR #859
@@ -46,8 +54,8 @@
   entity-history map. The ledger records the discrepancy; `docs/history/` is
   unchanged.
   Device metadata for O121 was owner-confirmed: realme Narzo 60 Pro 5g,
-  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-06. No physical
-  device result is claimed.
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-06. The owner
+  reported O121 Pass on 2026-12-08; the agent did not perform a device check.
 - **CR-237 (`#855`, 2026-12-06) — Complete in develop: clarify candidate milestone finalization and organize WealthWise temporary artifacts (`documentation`).**
   Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`,
   518 PRs (26 `Planned`) and 337 issues (25 `Planned`), none unassigned.
