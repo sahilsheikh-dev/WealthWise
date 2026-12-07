@@ -2,6 +2,15 @@
 
 # Open items
 
+## O123 P35-C-R14 toggle alignment (`Not run`)
+
+- Verify switches are inline and vertically centered with labels/supporting text
+  across Security, Reminders, Backup and other shared toggle rows.
+- Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`, 2026-12-08.
+- Issue `#876`; P35-C-R14 in progress.
+  Focused tests pass 345/345; Gates G1–G6 exit `0,0,0,0,0,0`.
+
 ## O122 P35-C-R13 Settings layout verification (`Not run`)
 
 - Verify profile name/edit icon alignment, Security lock-delay dropdown spacing,
