@@ -61,12 +61,13 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
-Snapshot (`2026-12-08T01:37:15+05:30`): develop
+Snapshot (`2026-12-08T01:45:13+05:30`): develop
 `83e2b62e568c9e347ed15e1728e82e980836eab3`, P35
-`9bc6a046b67017a9d2146781c6741b2ac8464366`. Prior omissions #873/#875 remain
+`a805c7041e5844bfbf9401268e3702bb2ed6d04c`. Prior omissions #873/#875 remain
 recorded in Section 11; entity-history map unchanged. PR #877/#879 -> P35
 `5a238ec`/`9bc6a04`; #878 -> develop `83e2b62` (CI 47906227704 and
-GitGuardian passed). O121–O123 owner-reported Pass; no agent device checks.
+GitGuardian passed); #880 -> P35 `a805c70`. O121–O123 owner-reported Pass;
+no agent device checks.
 #860/#871/#876 closed; CR-241 complete.
 CR-230 complete; CR-231 (#825): done in `develop`; CR-234 (#838), CR-234-R1 (#843), CR-234-R2 (#846), CR-235 (#849), CR-236 (#852), CR-237–CR-238, and CR-217/#731, CR-218/#742 complete. CR-239 (`#865`) is complete in `develop`.
 
@@ -1809,9 +1810,10 @@ develop `2e28a2e88cb5b439c9cfb92ecf214116f0507332`
 (`2026-12-07T19:05:25Z`). Prior dashboard/map omitted both; recorded here,
 `docs/history/` unchanged.
 
-Closeout snapshot `2026-12-08T01:37:15+05:30`: #877/#879 -> P35
+Closeout snapshot `2026-12-08T01:45:13+05:30`: #877/#879 -> P35
 `5a238ec`/`9bc6a04`; #878 -> develop `83e2b62`; CI 47906227704 passed Gates
-1–4 and GitGuardian.
+1–4 and GitGuardian. PR #880 -> P35 at
+`a805c7041e5844bfbf9401268e3702bb2ed6d04c` (`2026-12-07T20:13:47Z`).
 
 ### CR-238 integration closeout (2026-12-06)
 
