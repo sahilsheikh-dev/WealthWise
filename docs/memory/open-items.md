@@ -1,16 +1,16 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-08 | Updates: owner and AI agents -->
 
 # Open items
 
-## O121–O123 physical-device checks (owner-reported Pass)
+## O121–O123 physical-device checks (owner-reported Pass; complete)
 
 - O121: owner-reported Pass on 2026-12-08; P35-C-R12 Android transaction
   draft and Profile verification.
 - O122: owner-reported Pass on 2026-12-08; P35-C-R13 Settings layout
   verification.
 - O123: owner-reported Pass on 2026-12-08; P35-C-R14 inline toggle
-  verification. Issue `#876` remains open pending phase promotion; device
-  verification itself is complete.
+  verification. P35-C-R14 is complete in develop via PR #878 at
+  `83e2b62e568c9e347ed15e1728e82e980836eab3`; issue #876 is closed.
 - Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`, 2026-12-08. These results were reported by the owner; no
   device check was performed or inferred by the agent.
@@ -34,6 +34,11 @@
 - Preserve all registered Git worktrees, required reports, remote snapshots,
   and logs. O121–O123 are owner-reported Pass (2026-12-08); no device
   verification remains outstanding.
+- Integration evidence: #877/#879 merged to P35 at
+  `5a238eccdc4fcffc41c9890357e7fa5a36f25cb6`/
+  `9bc6a046b67017a9d2146781c6741b2ac8464366`; #878 merged to develop at
+  `83e2b62e568c9e347ed15e1728e82e980836eab3`. Local G1–G6 exit
+  `0,0,0,0,0,0`; CI 47906227704 passed Gates 1–4 and GitGuardian.
 
 - P35-C-R12 transaction draft and Profile UI changes are complete in develop.
   Task PR #861 merged to P35 at
