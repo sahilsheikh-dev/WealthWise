@@ -8,7 +8,7 @@
   Backup and Restore button spacing, and switch rows with labels/supporting text.
 - Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`, 2026-12-07.
-- Issue `#871`; P35-C-R13 in progress on `phase/35-transaction-auto-detect`.
+- Issue `#871` is closed; P35-C-R13 is complete in `develop`.
   Focused layout/ledger tests pass 169/169; G1–G6 exit `0,0,0,0,0,0`.
 
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
