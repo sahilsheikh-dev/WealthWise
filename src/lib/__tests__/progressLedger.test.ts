@@ -4326,6 +4326,7 @@ describe('permanent progress ledger', () => {
     expect(r14).toContain('| Done |');
     expect(r14).toContain('#878');
     expect(status).toContain('83e2b62e568c9e347ed15e1728e82e980836eab3');
+    expect(ledger).toContain('a805c7041e5844bfbf9401268e3702bb2ed6d04c');
     expect(openItems).toContain('issue #876 is closed');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-241 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-241 |'))).toHaveLength(1);
