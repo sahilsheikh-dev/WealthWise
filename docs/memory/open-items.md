@@ -2,23 +2,18 @@
 
 # Open items
 
-## O123 P35-C-R14 toggle alignment (`Not run`)
+## O121–O123 physical-device checks (owner-reported Pass)
 
-- Verify switches are inline and vertically centered with labels/supporting text
-  across Security, Reminders, Backup and other shared toggle rows.
+- O121: owner-reported Pass on 2026-12-08; P35-C-R12 Android transaction
+  draft and Profile verification.
+- O122: owner-reported Pass on 2026-12-08; P35-C-R13 Settings layout
+  verification.
+- O123: owner-reported Pass on 2026-12-08; P35-C-R14 inline toggle
+  verification. Issue `#876` remains open pending phase promotion; device
+  verification itself is complete.
 - Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
-  `sahilsheikh-dev`, 2026-12-08.
-- Issue `#876`; P35-C-R14 in progress.
-  Focused tests pass 345/345; Gates G1–G6 exit `0,0,0,0,0,0`.
-
-## O122 P35-C-R13 Settings layout verification (`Not run`)
-
-- Verify profile name/edit icon alignment, Security lock-delay dropdown spacing,
-  Backup and Restore button spacing, and switch rows with labels/supporting text.
-- Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
-  `sahilsheikh-dev`, 2026-12-07.
-- Issue `#871` is closed; P35-C-R13 is complete in `develop`.
-  Focused layout/ledger tests pass 169/169; G1–G6 exit `0,0,0,0,0,0`.
+  `sahilsheikh-dev`, 2026-12-08. These results were reported by the owner; no
+  device check was performed or inferred by the agent.
 
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 
@@ -37,20 +32,17 @@
   GitHub assignment audit script because its owner/provenance is uncertain;
   it was not run. Review these items before any later cleanup.
 - Preserve all registered Git worktrees, required reports, remote snapshots,
-  and logs. O121 remains the only outstanding physical-device check; this
-  repository-process task adds no device check.
-
-## O121 P35-C-R12 physical-device verification (`Not run`)
+  and logs. O121–O123 are owner-reported Pass (2026-12-08); no device
+  verification remains outstanding.
 
 - P35-C-R12 transaction draft and Profile UI changes are complete in develop.
   Task PR #861 merged to P35 at
   `b4499b8848e10a2f21da8fc72db58f1059ade48f`; phase PR #862 merged to develop
   at `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9`. Issue #860 is closed with
   `status:done`; all six local gates and develop CI run 47679909425 passed.
-- O121 remains `Not run`; no physical-device verification is claimed. Owner
-  confirmed device metadata:
-  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`,
-  2026-12-06. Physical verification remains outstanding.
+- O121 owner-reported Pass on 2026-12-08; no physical-device verification is
+  claimed by the agent. Owner-confirmed metadata: realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
 - Remote reconciliation snapshot `2026-12-06T23:13:10+05:30` verifies develop
   `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9`, 522 PRs (30 `Planned`) and
   338 issues (26 `Planned`), with none unassigned.
