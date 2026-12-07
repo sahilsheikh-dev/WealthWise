@@ -61,14 +61,14 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
-Snapshot (`2026-12-08T01:07:07+05:30`): develop
-`2e28a2e88cb5b439c9cfb92ecf214116f0507332`, P35
-`5bb7efa9a994036b5365d5b9e6d800524666c268`. PR #873/#875 were absent from the
-prior dashboard and entity-history map; exact merges are in Section 11 (map
-unchanged). PR #877 -> P35 `5a238ec`; #878 is open, checks pass, merge state
-`CLEAN`, no required approval. O121–O123 are owner-reported Pass
-(2026-12-08); no agent device checks. #860 is closed, #871 complete, #876 in
-progress pending #878.
+Snapshot (`2026-12-08T01:45:13+05:30`): develop
+`83e2b62e568c9e347ed15e1728e82e980836eab3`, P35
+`a805c7041e5844bfbf9401268e3702bb2ed6d04c`. Prior omissions #873/#875 remain
+recorded in Section 11; entity-history map unchanged. PR #877/#879 -> P35
+`5a238ec`/`9bc6a04`; #878 -> develop `83e2b62` (CI 47906227704 and
+GitGuardian passed); #880 -> P35 `a805c70`. O121–O123 owner-reported Pass;
+no agent device checks.
+#860/#871/#876 closed; CR-241 complete.
 CR-230 complete; CR-231 (#825): done in `develop`; CR-234 (#838), CR-234-R1 (#843), CR-234-R2 (#846), CR-235 (#849), CR-236 (#852), CR-237–CR-238, and CR-217/#731, CR-218/#742 complete. CR-239 (`#865`) is complete in `develop`.
 
 Repository-backed `Done` requires a verified commit and test; app completion
@@ -84,7 +84,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 93% (233/251)
+Overall progress █████████░ 93% (234/251)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -116,7 +116,7 @@ P30         ██████████ 100% (3/3)
 P31         ██████████ 100% (4/4)
 P33         ░░░░░░░░░░ 0% (0/3)
 P34         ███░░░░░░░ 33% (1/3)
-P35         █████████░ 94% (16/17)
+P35         ██████████ 100% (17/17)
 P36         ░░░░░░░░░░ 0% (0/4)
 P37         ░░░░░░░░░░ 0% (0/3)
 P38         ██████████ 100% (3/3)
@@ -351,7 +351,7 @@ P45         ██████████ 100% (5/5)
 | P35-C-R11 | #794 | Done | Keep valid details; reject incomplete drafts; open editable review from whole card; preserve discard; collapse full-width settings. PR #795 -> P35 `3c78161`; #796 -> develop `5d3b62a`; #794 closed. Gates/CI passed; O120 owner-reported Pass under CR-225. Placement: rule 2; searched dashboard/register/history/roadmap/memory/GitHub/source/tests; related P35-C/R3/R6/R10 and CR-219; reason: sequential P35-C revision. | 2026-12-05 |
 | P35-C-R12 | #860 | Done; Revised by P35-C-R13 | Refine pending draft card content and Profile settings UI: show note first and a Credit/Debit line with formatted amount/date; remove source package ID and review hint; preserve review/discard. Make source-app search full-width; remove count/status copy; use one Automatically detect transactions preference row; simplify Profile headings/name and order options; keep Erase all data separate. Task PR #861 merged to P35 at `b4499b8`; phase PR #862 merged to develop at `d3e574a`; issue #860 closed/status:done. All six local gates and develop CI/GitGuardian pass; O121 owner-reported Pass (2026-12-08). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, branch index, P35 files and tests; related P35-C, P35-C-R11, CR-228, #860; reason: sequential revision of completed P35-C. | 2026-12-06 |
 | P35-C-R13 | #871 | Done; Revised by P35-C-R14 | Settings profile/edit, Security dropdown, Backup actions and toggle alignment corrected. Task PR #872 -> P35 `922fead`; phase PR #873 -> develop `ba1f5e5`; issue closed. G1–G6 0; O122 owner-reported Pass (2026-12-08). Placement: rule 2; searched dashboard/register/roadmap/memory/source/tests; related P35-C-R12. | 2026-12-07 |
-| P35-C-R14 | #876 | In progress | Inline toggle alignment; 345 focused tests; G1–G6 0; O123 owner Pass (2026-12-08). Placement: rule 2; related P35-C-R13. | 2026-12-08 |
+| P35-C-R14 | #876 | Done | Toggle inline; 345 tests; G1–G6 0; O123 owner Pass. #877/#879 -> P35; #878 -> develop `83e2b62`. Placement: rule 2; P35-C-R13. | 2026-12-08 |
 | P36-A | — | Planned | Design Notes and define storage, links, limits, backup/migration, and schema-v26 impact. Dependencies: none. Demo data/tests per DEC-DEMO. Placement: rule 3; searched dashboard, register, history, roadmap, memory and P36; related P20-V-R1; reason: approved schema v25 moves Notes to v26 without changing IDs/dependencies. | 2026-12-03 |
 | P36-B | — | Planned | Implement Notes schema, metadata and offline-safe domain/storage with v26 backup compatibility. Dependencies: P36-A. Demo data/tests per DEC-DEMO. Placement: rule 3; searched dashboard, register, history, roadmap, memory and P36; related P20-V-R1; reason: approved schema v25 moves Notes to v26 without changing IDs/dependencies. | 2026-12-03 |
 | P36-C | — | Planned | Implement Notes UI for writing, recording and attaching/viewing photos and videos. Dependencies: P36-B. Demo data and tests required per DEC-DEMO. | 2026-11-09 |
@@ -1045,7 +1045,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 
 | CR-239 | cleanup | — | complete | 2026-12-07 | Temporary-artifact cleanup (`#865`). | 540,924 KiB reclaimed; tests/gates pass; issue closed. | Issue #865; PR #867/#868. | Placement: rule 1; related CR-237; cleanup lifecycle. | current request |
 | CR-240 | P35 | P35-C-R13 | complete | 2026-12-07 | Settings layout (`#871`). | 169 tests; G1–G6 0; issue closed. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Placement: rule 2; related P35-C-R12. | current request |
-| CR-241 | P35 | P35-C-R14 | in progress | 2026-12-08 | Inline toggle alignment (`#876`). | 345 tests; G1–G6 0; O123 owner Pass (2026-12-08). | Issue #876; task branch `task/P35-C-R14-toggle-inline-alignment`. | Placement: rule 2; related P35-C-R13. | current request |
+| CR-241 | P35 | P35-C-R14 | complete | 2026-12-08 | Toggle alignment (`#876`). | 345 tests; G1–G6 0; O123 Pass. | #877/#879 -> P35; #878 -> develop `83e2b62`; issue done. | Rule 2; P35-C-R13. | current request |
 
 ## 7. Change-request register
 
@@ -1138,7 +1138,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 
 | CR-239 | Temporary cleanup (`#865`). | Complete; 540,924 KiB reclaimed. | Issue #865; PR #867/#868. | Rule 1; cleanup/CR-237. | 2026-12-07 |
 | CR-240 | P35-C-R13 layout (`#871`). | Complete; 169 tests/gates pass. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Rule 2; P35-C-R12. | 2026-12-07 |
-| CR-241 | P35-C-R14 toggle alignment (`#876`). | In progress; 345 tests, G1–G6 0; O123 owner Pass (2026-12-08). | Issue #876; #877 merged to P35; #878 open. | Placement: rule 2; related P35-C-R13. | 2026-12-08 |
+| CR-241 | P35-C-R14 toggle alignment (#876). | Complete in develop via #878 `83e2b62`; issue done; O123 owner Pass. | #877/#879 -> P35; six gates pass. | Rule 2; P35-C-R13. | 2026-12-08 |
 
 ## 8. Known issues and risks
 
@@ -1721,9 +1721,10 @@ merged to develop as `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` at
 
 ### CR-241 validation (2026-12-08)
 
-Focused `progressLedger.test.ts`: 142 passed. Ordered G1–G6 exited
+345 focused Settings/ledger tests passed (ledger 142). G1–G6 exited
 `0,0,0,0,0,0`; G1 132 suites/1,748 passed/1 skipped, G3 35 warnings,
-G4 20/20. O121–O123 owner-reported Pass; no agent device checks.
+G4 20/20. CI 47906227704 passed Gates 1–4 and GitGuardian. O121–O123
+owner-reported Pass; no agent device checks.
 
 ### CR-231 release documentation and milestone verification (in progress)
 
@@ -1808,6 +1809,11 @@ Snapshot `2026-12-08T01:07:07+05:30`: #873 -> develop
 develop `2e28a2e88cb5b439c9cfb92ecf214116f0507332`
 (`2026-12-07T19:05:25Z`). Prior dashboard/map omitted both; recorded here,
 `docs/history/` unchanged.
+
+Closeout snapshot `2026-12-08T01:45:13+05:30`: #877/#879 -> P35
+`5a238ec`/`9bc6a04`; #878 -> develop `83e2b62`; CI 47906227704 passed Gates
+1–4 and GitGuardian. PR #880 -> P35 at
+`a805c7041e5844bfbf9401268e3702bb2ed6d04c` (`2026-12-07T20:13:47Z`).
 
 ### CR-238 integration closeout (2026-12-06)
 

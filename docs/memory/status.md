@@ -1,13 +1,16 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-08 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P35-C-R14 / CR-241 (`#876`, 2026-12-08) — In progress on `phase/35-transaction-auto-detect`: inline toggle alignment.**
-  Shared `SwitchRow` text and native switch controls now share one vertical
-  centerline. The owner reported O121–O123 Pass (2026-12-08). Focused ledger
-  tests pass 142/142; G1–G6 exit `0,0,0,0,0,0` (G1 132 suites, 1,748 passed,
-  1 skipped; G3 35 warnings; G4 20/20). Task PR #877 merged into P35 at
-  `5a238ec`; PR #878 is open with Gates 1–4 and GitGuardian passing.
+- **P35-C-R14 / CR-241 (`#876`, 2026-12-08) — Complete in develop: inline toggle alignment.**
+  Shared `SwitchRow` text and native switch controls share one vertical
+  centerline. Owner-reported O121–O123 Pass (2026-12-08); no agent device
+  checks. Focused Settings/ledger regressions pass 345/345 (ledger 142/142).
+  G1–G6 exit `0,0,0,0,0,0` (G1 132 suites, 1,748 passed, 1 skipped; G3 35
+  warnings; G4 20/20). PR #877/#879 merged to P35 at
+  `5a238eccdc4fcffc41c9890357e7fa5a36f25cb6`/`9bc6a046b67017a9d2146781c6741b2ac8464366`;
+  PR #878 merged to develop at `83e2b62e568c9e347ed15e1728e82e980836eab3`.
+  CI run 47906227704 passed Gates 1–4 and GitGuardian; issue #876 is closed.
 - **P35-C-R13 / CR-240 (`#871`, 2026-12-07) — Complete in develop: Settings layout spacing.**
   Vertically center the profile name/edit icon, add Security and Backup button spacing,
   and align shared toggle rows. Placement: rule 2; searched dashboard, register,
