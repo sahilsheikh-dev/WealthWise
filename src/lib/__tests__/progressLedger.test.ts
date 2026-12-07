@@ -191,8 +191,9 @@ describe('permanent progress ledger', () => {
     expect(nextRelease).toContain('| Tester | sahilsheikh-dev |');
     expect(nextRelease).toContain('| Date | 2026-12-08 |');
     expect(nextRelease).toContain('| ID | Test | Result | Notes |');
-    expect(nextRelease).toMatch(/^\| O121 \|.*\| Not run \|/m);
-    expect(nextRelease).toMatch(/^\| O122 \|.*\| Not run \|/m);
+    expect(nextRelease).toMatch(/^\| O121 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O122 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O123 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
 
     for (const heading of expectedSections) {
       const start = checklist.indexOf(`## ${heading}`);
@@ -208,11 +209,11 @@ describe('permanent progress ledger', () => {
       if (heading === 'Next release device checks') {
         expect(results).toHaveLength(3);
         expect(results[0]?.[1]).toBe('O121');
-        expect(results[0]?.[2]).toBe('Not run');
+        expect(results[0]?.[2]).toBe('Pass');
         expect(results[1]?.[1]).toBe('O122');
-        expect(results[1]?.[2]).toBe('Not run');
+        expect(results[1]?.[2]).toBe('Pass');
         expect(results[2]?.[1]).toBe('O123');
-        expect(results[2]?.[2]).toBe('Not run');
+        expect(results[2]?.[2]).toBe('Pass');
         continue;
       }
 
@@ -4240,7 +4241,7 @@ describe('permanent progress ledger', () => {
     expect(sessionLog).toContain('tmp-artifact-move-manifest-2026-12-06.tsv');
   });
 
-  it('records P35-C-R12 transaction and Profile UI work with O121 pending', () => {
+  it('records owner-reported Pass for P35-C-R12 device verification', () => {
     const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
     const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
     const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
@@ -4259,14 +4260,14 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-238 |'))).toHaveLength(1);
     expect(roadmap).toContain('P35-C-R12 — Done (`#860` closed)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 17 |');
-    expect(deviceCheck).toContain('| Not run |');
+    expect(deviceCheck).toContain('| Pass | Owner-reported by user, 2026-12-08. |');
     expect(dashboard).toContain('Overall progress █████████░ 93% (233/251)');
     expect(dashboard).toContain('P35         █████████░ 94% (16/17)');
     expect(status).toContain('CR-238 / P35-C-R12 (`#860`, 2026-12-06)');
     expect(status).toContain('Complete in develop');
     expect(status).toMatch(/PR #861 merged into\s+`phase\/35-transaction-auto-detect`/);
     expect(status).toContain('d3e574aac02c4a16b4efb3f1a8bb9048c56159c9');
-    expect(openItems).toContain('## O121 P35-C-R12 physical-device verification (`Not run`)');
+    expect(openItems).toContain('O121: owner-reported Pass on 2026-12-08');
     expect(openItems).toContain('Issue #860 is closed with');
     expect(sessionLog).toContain('Phase-promotion validation (2026-12-06), in required order');
     expect(sessionLog).toContain('d3e574aac02c4a16b4efb3f1a8bb9048c56159c9');
@@ -4289,7 +4290,7 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('CR-239 (`#865`, 2026-12-07)');
     expect(openItems).toContain('cr224-gates.patch');
     expect(openItems).toContain('owner/provenance is uncertain');
-    expect(openItems).toContain('O121 remains the only outstanding physical-device check');
+    expect(openItems).toContain('O121–O123 are owner-reported Pass (2026-12-08)');
   });
 
   it('records P35-C-R13 Settings layout spacing and O122', () => {
@@ -4324,9 +4325,9 @@ describe('permanent progress ledger', () => {
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-241 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-241 |'))).toHaveLength(1);
     expect(status).toContain('P35-C-R14');
-    expect(openItems).toContain('O123');
+    expect(openItems).toContain('O123: owner-reported Pass on 2026-12-08');
     expect(checklist).toContain('| O123 |');
     expect(checklist).toContain('| O122 |');
-    expect(checklist).toContain('| Not run |');
+    expect(checklist).toContain('| Pass | Owner-reported by user, 2026-12-08. |');
   });
 });
