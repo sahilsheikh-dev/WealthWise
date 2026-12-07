@@ -1,6 +1,35 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
 
 # Open items
+
+## O122 P35-C-R13 Settings layout verification (`Not run`)
+
+- Verify profile name/edit icon alignment, Security lock-delay dropdown spacing,
+  Backup and Restore button spacing, and switch rows with labels/supporting text.
+- Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  `sahilsheikh-dev`, 2026-12-07.
+- Issue `#871`; P35-C-R13 in progress on `phase/35-transaction-auto-detect`.
+  Focused layout/ledger tests pass 169/169; G1–G6 exit `0,0,0,0,0,0`.
+
+## CR-239 temporary-artifact cleanup (`#865`; complete)
+
+- Placement: rule 1 standalone cleanup lifecycle; searched dashboard,
+  register, phase history, roadmap, memory, branch index, shared rules, and
+  temporary-data inventory; related cleanup lifecycle and CR-237.
+- The task branch is `task/cleanup-cr239-temporary-artifact-retention`.
+  Focused policy regressions pass (2 suites, 145 tests); all six ordered gates
+  exit 0. Classified cleanup removed 540,924 KiB allocated; see
+  `/tmp/wealthwise/reports/cr239-cleanup-summary-2026-12-07.md`. Task and
+  PR #867 merged into `cleanup` at `bae0122`; PR #868 promoted it to
+  `develop` at `9496e6e`. Issue #865 is closed with `status:done`.
+- Preserve `cr224-gates.patch`, `cr231-develop-doc-sync.patch`, and
+  `o117-develop-sync.patch`: reverse-application checks do not prove their
+  changes are fully represented in the current tree. Preserve the one-off
+  GitHub assignment audit script because its owner/provenance is uncertain;
+  it was not run. Review these items before any later cleanup.
+- Preserve all registered Git worktrees, required reports, remote snapshots,
+  and logs. O121 remains the only outstanding physical-device check; this
+  repository-process task adds no device check.
 
 ## O121 P35-C-R12 physical-device verification (`Not run`)
 

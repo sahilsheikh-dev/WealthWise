@@ -26,4 +26,12 @@ export function SwitchRow({ label, value, onValueChange, disabled = false }: {
   );
 }
 
-const styles = StyleSheet.create({ row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, label: { flex: 1 } });
+const styles = StyleSheet.create({
+  row: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  label: { flex: 1, alignSelf: 'center' },
+});

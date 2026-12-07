@@ -9,6 +9,10 @@ WealthWise reports, audits, generated output, scripts, snapshots, logs, exports
 and build artifacts belong only under `/tmp/wealthwise/` in an appropriate
 subfolder; never create them directly under `/tmp` or the `/tmp/wealthwise/`
 root. Release content must remain in Git and never be placed under `/tmp`.
+Do not copy or store the full codebase in `/tmp/wealthwise/` or elsewhere as a
+backup. GitHub is the source for recovering committed code. If a full-codebase
+backup is genuinely necessary, stop and ask the owner first with a specific
+justification.
 Routine documentation changes in Git are limited to `docs/memory/*`,
 `docs/PROGRESS.md`, and `docs/releases/**`, including release drafts. Change
 other documentation only when the owner explicitly requests those files.
@@ -54,18 +58,27 @@ apply only that exception and preserve all other rules.
   `/tmp/wealthwise/`, organized in `remote-snapshot/`, `reports/`, `logs/`,
   `build-artifacts/`, or `scripts/` (create `scripts/` when helper scripts need
   a home). Do not create WealthWise files directly under `/tmp` or the
-  `/tmp/wealthwise/` root. For cleanup, inspect both `/tmp` and
-  `/tmp/wealthwise/` with `ll` when available, otherwise `ls -la`; inspect
-  contents when provenance or purpose is unclear. Move only confirmed,
-  inactive WealthWise files. Leave unrelated projects, system files, sockets,
-  active files and registered worktrees untouched. Search the repository and
-  relevant scripts for old-path references; update only references that should
-  remain valid. Check every destination for collisions and use no-clobber
-  moves; preserve file contents and timestamps. Before moving, write a
-  source-to-destination manifest with byte sizes and SHA-256 checksums under
-  `/tmp/wealthwise/reports/`; keep secrets and private financial data out of
-  the manifest. Do not delete files. Keep reports and generated output out of
-  Git. Release content remains in Git, never `/tmp`.
+  `/tmp/wealthwise/` root. Classify every candidate before cleanup. After its
+  task is complete, remove generated app exports, APKs, bundles, coverage
+  output, temporary patches, and other files that are no longer useful. Keep an
+  artifact only while it is needed for an active task, release workflow, or
+  required audit evidence; remove it when that need ends. Keep required reports,
+  snapshots, and logs in their designated subfolders; keep release content in
+  Git, never `/tmp`.
+  Before cleanup, inspect both `/tmp` and `/tmp/wealthwise/` with `ll` when
+  available, otherwise `ls -la`; inspect contents when provenance or purpose is
+  unclear and check references and active use. Do not delete active files,
+  registered Git worktrees or their contents, owner changes, unrelated/system
+  files, or evidence repository rules require retaining. Never discard
+  uncommitted work; report it for review. Search the repository and relevant
+  scripts for old-path references; update only references that should remain
+  valid. Do not overwrite files or move them without checking for destination
+  collisions; use no-clobber moves and preserve contents and timestamps. Before
+  moving, write a source-to-destination manifest with byte sizes and SHA-256
+  checksums under `/tmp/wealthwise/reports/`; keep secrets and private
+  financial data out of the manifest. Record cleanup actions and measured
+  space reclaimed without secrets or private financial data. Keep reports and
+  generated output out of Git.
 - **R5 — Preserve owner edits:** when the owner edits a file after agent
   changes, ask whether they want those owner edits reverted before changing
   the affected file further. Revert or overwrite owner edits only when the

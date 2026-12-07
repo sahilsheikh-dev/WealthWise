@@ -316,13 +316,15 @@ export default function BackupScreen() {
         {busy ? (
           <SkeletonGroup testID="backup-busy-skeleton" label={busyMessage} message={busyMessage} />
         ) : null}
-        <Button
-          label={encryptExport ? 'Export encrypted backup' : 'Export plain backup'}
-          icon="download"
-          variant="primary"
-          disabled={busy}
-          onPress={handleExportPress}
-        />
+        <View testID="backup-export-button" style={styles.actionButton}>
+          <Button
+            label={encryptExport ? 'Export encrypted backup' : 'Export plain backup'}
+            icon="download"
+            variant="primary"
+            disabled={busy}
+            onPress={handleExportPress}
+          />
+        </View>
       </Card>
 
       <SectionTitle>Import</SectionTitle>
@@ -330,7 +332,9 @@ export default function BackupScreen() {
         <AppText style={[typography.meta, { color: colors.text3, lineHeight: 19 }]}>
           Picked files use a temporary cache copy for reading, then it is removed. Encrypted backups are decrypted only in memory.
         </AppText>
-        <Button label="Import from file" icon="upload" disabled={busy} onPress={importFromFile} />
+        <View testID="backup-import-button" style={styles.actionButton}>
+          <Button label="Import from file" icon="upload" disabled={busy} onPress={importFromFile} />
+        </View>
         {encryptedImportText ? (
           <View style={styles.passphraseFields}>
             <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
@@ -457,6 +461,7 @@ function ImportPreview({
 }
 
 const styles = StyleSheet.create({
+  actionButton: { marginTop: 12 },
   preview: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 12, gap: 8, marginTop: 12 },
   passphraseFields: { gap: 10 },
   passphraseField: { gap: 6 },
