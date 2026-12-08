@@ -94,13 +94,13 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 93% (238/256)
+Overall progress █████████░ 93% (239/256)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
 P4          ██████████ 100% (1/1)
 P5          ██████████ 100% (1/1)
-P6          █████░░░░░ 50% (1/2)
+P6          ██████████ 100% (2/2)
 P7          ░░░░░░░░░░ 0% (0/4)
 P8          ██████████ 100% (1/1)
 P9          ██████████ 100% (1/1)
@@ -147,7 +147,7 @@ P45         ██████████ 100% (5/5)
 | P4 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; current implementation exists, original phase evidence unavailable. | 2026-10-15 |
 | P5 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; exact original phase commit/test mapping unavailable. | 2026-10-15 |
 | P6 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; current plain backup/security features do not prove all original acceptance criteria. | 2026-10-15 |
-| P6-A | P6 | In progress | Import Undo snapshot expires at the exact 24-hour boundary, including after restart, while preserving restored data. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory and backup snapshot code; related P6; reason: revise backup Undo behavior. | 2026-12-08 |
+| P6-A | P6 | Done | Import Undo snapshot expires at the exact 24-hour boundary, including after restart, while preserving restored data. Task PR #898 merged to P6 at `fc948883`; promotion PR #899 merged to develop at `a6b1ba68`; issue #889 closed. Placement: rule 4. | 2026-12-08 |
 | P7-A | — | Planned | Research Google Drive REST API (v3) appDataFolder scope, Expo SDK 57 Google OAuth2/Sign-In integration, and background scheduling (expo-background-fetch / Android WorkManager) with Wi-Fi gating. Placement: rule 4; searched dashboard, register, memory; related P6 backup; reason: automated cloud backup extends P6 Backup & Security under Rule R7 empty slot. Dependencies: none. Evidence: not started. | 2026-11-22 |
 | P7-B | — | Planned | Pure domain model for cloud backup scheduling (frequency: daily / weekly / monthly / manual, retention policy, zero-knowledge local passphrase encryption before upload). Placement: rule 4; searched dashboard, register, memory; related P7-A; reason: pure domain scheduling and encryption logic. Dependencies: P7-A. Evidence: not started. | 2026-11-22 |
 | P7-C | — | Planned | UI & settings in Backup / Security screen (Connect/Disconnect Google Drive, last backup status/timestamp, frequency picker, Wi-Fi only toggle, "Back up now", and "Restore from Google Drive" flow). Placement: rule 4; searched dashboard, register, memory; related P7-B; reason: user interface and interaction for cloud backup. Dependencies: P7-B. Evidence: not started. | 2026-11-22 |
@@ -1062,11 +1062,11 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-240 | P35 | P35-C-R13 | complete | 2026-12-07 | Settings layout (`#871`). | 169 tests; G1–G6 0; issue closed. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Placement: rule 2; related P35-C-R12. | current request |
 | CR-241 | P35 | P35-C-R14 | complete | 2026-12-08 | Toggle alignment (`#876`). | 345 tests; G1–G6 0; O123 Pass. | #877/#879 -> P35; #878 -> develop `83e2b62`; issue done. | Rule 2; P35-C-R13. | current request |
 | P29-U-R3 | P29 | P29-U | complete | 2026-12-08 | Fix Android backup export rejection of optional holding `unitCount` (`#883`). | Root cause confirmed; 230 focused tests pass, all six local gates exit 0, and O124 remains Not run. Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 -> P29 `20be35f975a78c51b4d2558f9b72731d964be7ac`; PR #886 -> develop `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`; issue closed/status:done. | Task branch `task/P29-U-R3-backup-unitcount-validation`; PRs #885/#886. | Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, backup schema/export flow and tests; related P29-U/R1/R2; schema v27 unchanged. | current request |
-| P6-A | P6 | P6 | in progress | 2026-12-08 | Expire import Undo snapshots after 24 hours (`#889`). | Domain/store/ledger regressions pass (260 focused tests); G1–G6 exit `0,0,0,0,0,0`; O127 Not run; task/phase/develop PR workflow pending. | P6 phase synchronization PR #897. | Placement: rule 4; searched dashboard, register, phase history, roadmap, memory and backup snapshot code; no schema bump. | current request |
+| P6-A | P6 | P6 | complete | 2026-12-08 | Expire import Undo snapshots after 24 hours (`#889`). | Domain/store/ledger regressions pass (260 focused tests); G1–G6 exit `0,0,0,0,0,0`; O127 Not run. Task PR #898 merged to P6 at `fc948883`; promotion PR #899 merged to develop at `a6b1ba68`; issue #889 closed. | P6 phase synchronization PR #897; task/phase PRs #898/#899. | Placement: rule 4; searched dashboard, register, phase history, roadmap, memory and backup snapshot code; no schema bump. | current request |
 | P20-J-R1 | P20 | P20-J | Done | 2026-12-08 | Replace Home due-action labels with accessible ticks (`#891`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 merged to P20 at `86d6cf1b`; promotion PR #896 merged to develop at `75eb6f9e`; O125 Not run. | — | Placement: rule 2; revision of completed P20-J. | current request |
 | P20-L-R2 | P20 | P20-L-R1 | Done | 2026-12-08 | Replace Transactions due-action labels with accessible ticks (`#893`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O125 Not run. | — | Placement: rule 2; revision of completed P20-L-R1. | current request |
 | P20-T-R1 | P20 | P20-T | Done | 2026-12-08 | Add guarded discard controls to data-entry forms (`#894`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O126 Not run. | — | Placement: rule 2; revision of completed P20-T. | current request |
-| CR-243 | P20/P6 | P20-J-R1, P20-L-R2, P20-T-R1, P6-A | in progress | 2026-12-08 | Replace Home/Transactions due-action text with accessible ticks; add guarded top-right discard controls to data-entry forms; expire import Undo after 24 hours (`#889`, `#891`, `#893`, `#894`). | P20 focused regressions pass; P6 114 expiry tests pass; O125/O126/O127 Not run. P20 merged; P6 gates and PRs remain pending. | P20 PR #895/#896; P6 issue #889 and task branch `task/P6-A-R1-import-undo-expiry`. | Old: visible due action labels, no explicit form discard icon, and Undo import snapshots persist indefinitely. New: P20 uses centered accessible ticks and guarded discard; P6-A uses an injected-time exact 24-hour expiry window. Placement: rule 2 for P20 revisions; rule 4 for P6-A. | current request |
+| CR-243 | P20/P6 | P20-J-R1, P20-L-R2, P20-T-R1, P6-A | complete | 2026-12-08 | Replace Home/Transactions due-action text with accessible ticks; add guarded top-right discard controls to data-entry forms; expire import Undo after 24 hours (`#889`, `#891`, `#893`, `#894`). | P20 and P6 focused regressions pass; all six ordered gates pass. P20 PR #895/#896 and P6 PR #898/#899 merged to develop; O125/O126/O127 remain Not run. | P20/P6 issues #891/#893/#894/#889. | Old: visible due action labels, no explicit form discard icon, and Undo import snapshots persist indefinitely. New: P20 uses centered accessible ticks and guarded discard; P6-A uses an injected-time exact 24-hour expiry window. Placement: rule 2 for P20 revisions; rule 4 for P6-A. | current request |
 
 ## 7. Change-request register
 

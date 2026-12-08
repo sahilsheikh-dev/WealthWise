@@ -531,7 +531,7 @@ describe('permanent progress ledger', () => {
     expect(p20uR1).toContain('start month, frequency, due day');
     expect(p20uR1).toContain('both scopes');
     expect(p20uR1).toContain('H1–H5 findings are recorded in CONT3');
-    expect(ledger).toContain('Overall progress █████████░ 93% (238/256)');
+    expect(ledger).toContain('Overall progress █████████░ 93% (239/256)');
     expect(ledger).toContain('P20         ██████████ 98% (64/65)');
     const o73 = checklist.split('\n').find((line) => line.startsWith('| O73 |'));
     expect(o73).toContain('one-time and recurring');
@@ -971,7 +971,7 @@ describe('permanent progress ledger', () => {
         expect(count?.done).toBe(0);
         expect(count?.total).toBe(4);
       } else if (phase === 6) {
-        expect(count?.done).toBe(1);
+        expect(count?.done).toBe(2);
         expect(count?.total).toBe(2);
       } else if (phase === 20) {
         expect(count?.done).toBe(64);
@@ -1476,7 +1476,7 @@ describe('permanent progress ledger', () => {
     expect(registerRow).toContain('185a5ea125f64ac104344f00ad013d68cdb7a946');
     expect(registerRow).toContain('6b50a1d');
     expect(phaseRow).toContain('| 65 |');
-    expect(ledger).toContain('Overall progress █████████░ 93% (238/256)');
+    expect(ledger).toContain('Overall progress █████████░ 93% (239/256)');
     expect(ledger).toContain('P20         ██████████ 98% (64/65)');
     expect(status).toContain('P20-S-R2-R1 records the verified');
   });
@@ -1509,7 +1509,7 @@ describe('permanent progress ledger', () => {
     expect(registerRow).toContain('CM-2 synchronized local `develop`');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-W-R1 |'))).toHaveLength(1);
     expect(phaseRow).toContain('| 65 |');
-    expect(ledger).toContain('Overall progress █████████░ 93% (238/256)');
+    expect(ledger).toContain('Overall progress █████████░ 93% (239/256)');
     expect(ledger).toContain('P20         ██████████ 98% (64/65)');
     expect(status).toContain('P20-W-R1 records task PR #174 and phase PR #175');
     expect(openItems).toContain('STOP GATE RESOLVED (DEC-P20W-D3-SCHEMA24');
@@ -3595,7 +3595,7 @@ describe('permanent progress ledger', () => {
     expect(openItems).toContain('O118–O120 are owner-reported `Pass`');
     expect(historyMap).toContain('| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795');
     expect(historyMap).toContain('| `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796');
-    expect(ledger).toContain('Overall progress █████████░ 93% (238/256)');
+    expect(ledger).toContain('Overall progress █████████░ 93% (239/256)');
   });
 
   it('records owner-reported physical-device Pass for O101 under CR-197', () => {
@@ -4290,7 +4290,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P35-C-R12 — Done (`#860` closed)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 17 |');
     expect(deviceCheck).toContain('| Pass | Owner-reported by user, 2026-12-08. |');
-    expect(dashboard).toContain('Overall progress █████████░ 93% (238/256)');
+    expect(dashboard).toContain('Overall progress █████████░ 93% (239/256)');
     expect(dashboard).toContain('P35         ██████████ 100% (17/17)');
     expect(status).toContain('CR-238 / P35-C-R12 (`#860`, 2026-12-06)');
     expect(status).toContain('Complete in develop');
