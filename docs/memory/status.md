@@ -2,6 +2,14 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P6-A / CR-243 — In progress: import Undo expires after 24 hours.**
+  A pure injected-timestamp expiry helper now defines the exact boundary.
+  `replaceAllData` persists `restoredAt`, restart hydration removes expired or
+  legacy snapshots, and the store expires the control without reverting data.
+  Domain/store/ledger regressions pass (260 focused tests). Ordered gates pass
+  `0,0,0,0,0,0` (Gate 1 133 suites / 1,762 passed / 1 skipped; Gate 3 36
+  warnings / zero errors; Gate 4 20/20). O127 is Not run; P6 task/phase/develop
+  integration remains pending.
 - **CR-243 / P20-J-R1, P20-L-R2, P20-T-R1 — In progress: due-action icons and form discard controls.**
   Home and Transactions due actions now use accessible tick controls with the
   existing type-specific choices; data-entry forms use a top-right discard
