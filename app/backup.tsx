@@ -14,6 +14,7 @@ import { SwitchRow } from '../src/components/form/SwitchRow';
 import { createMetaStore, type BackupMeta } from '../src/data/metaStore';
 import { useAppStore } from '../src/data/store';
 import { BackupExportError, backupFileName, createBackup, encryptedBackupFileName, parseBackup, type ParseBackupResult } from '../src/domain/backup';
+import { IMPORT_UNDO_WINDOW_MS, isImportUndoActive } from '../src/domain/importUndo';
 import {
   DEFAULT_SCRYPT_PARAMS,
   InvalidEnvelope,
@@ -48,7 +49,21 @@ export default function BackupScreen() {
   const data = useAppStore((state) => state.data);
   const replaceAllData = useAppStore((state) => state.actions.replaceAllData);
   const undoImport = useAppStore((state) => state.actions.undoImport);
+  const expireUndoImport = useAppStore((state) => state.actions.expireUndoImport);
   const undoSnapshot = useAppStore((state) => state.undoImport);
+  useEffect(() => {
+    if (!undoSnapshot) return;
+    const now = Date.now();
+    if (!isImportUndoActive(undoSnapshot.restoredAt, now)) {
+      void expireUndoImport();
+      return;
+    }
+    const timeout = setTimeout(
+      () => void expireUndoImport(),
+      undoSnapshot.restoredAt + IMPORT_UNDO_WINDOW_MS - now,
+    );
+    return () => clearTimeout(timeout);
+  }, [expireUndoImport, undoSnapshot]);
   const [meta, setMeta] = useState<BackupMeta>({});
   const [preview, setPreview] = useState<Extract<ParseBackupResult, { ok: true }> | null>(null);
   const [message, setMessage] = useState<string | null>(null);

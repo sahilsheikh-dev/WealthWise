@@ -1,5 +1,6 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { isImportUndoActive } from '../domain/importUndo';
 
 import {
   addTransaction, completeOnboarding, deleteTransaction, emptyAppData, updateSettings, updateTransaction,
@@ -211,6 +212,7 @@ export type AppActions = {
   getCorruptBackup: () => Promise<string | null>;
   replaceAllData: (data: AppData) => Promise<{ ok: true } | { ok: false; message: string }>;
   undoImport: () => Promise<{ ok: true } | { ok: false; message: string }>;
+  expireUndoImport: () => Promise<void>;
   eraseAllData: () => Promise<{ ok: true } | { ok: false; message: string }>;
 };
 
@@ -231,7 +233,7 @@ export type AppStoreState = {
   storageError: string | null;
   storageWarning: string | null;
   lastError: string | null;
-  undoImport: { savedAt: ISODate } | null;
+  undoImport: { savedAt: ISODate; restoredAt: number } | null;
   actions: AppActions;
   devActions?: DevActions;
 };
@@ -330,8 +332,9 @@ export function createAppStore(
           return { ok: false as const, message: 'Data can only be replaced after the app has loaded.' };
         }
         const today = deps.today();
+        const restoredAt = deps.now?.() ?? Date.now();
         try {
-          await storage.setItem(PREIMPORT_KEY, JSON.stringify({ savedAt: today, data: get().data }));
+          await storage.setItem(PREIMPORT_KEY, JSON.stringify({ savedAt: today, restoredAt, data: get().data }));
         } catch {
           return { ok: false as const, message: 'Your current data could not be saved for undo. Nothing was replaced.' };
         }
@@ -343,7 +346,7 @@ export function createAppStore(
             goals: ensureEfGoal(importedData.goals, { expenseBaseline, asOf: today }),
           };
         const reconciled = reconcileBudgetItemTransactions(data);
-        set({ data: reconciled, undoImport: { savedAt: today }, lastError: null });
+        set({ data: reconciled, undoImport: { savedAt: today, restoredAt }, lastError: null });
         return { ok: true as const };
       };
       const actions: AppActions = {
@@ -746,6 +749,14 @@ export function createAppStore(
           if (typeof snapshot !== 'object' || snapshot === null || !('data' in snapshot)) {
             return { ok: false, message: 'The saved undo copy is invalid.' };
           }
+          const snapshotRestoredAt = 'restoredAt' in snapshot ? snapshot.restoredAt : undefined;
+          if (typeof snapshotRestoredAt === 'number') {
+            if (!isImportUndoActive(snapshotRestoredAt, deps.now?.() ?? Date.now())) {
+              await Promise.resolve(storage.removeItem(PREIMPORT_KEY)).catch(() => undefined);
+              set({ undoImport: null });
+              return { ok: false, message: 'The saved import is no longer available to undo.' };
+            }
+          }
           const validated = validateImportData(snapshot.data);
           if (!validated.ok) return { ok: false, message: 'The saved undo copy is invalid and cannot be restored.' };
           set({ data: validated.data, undoImport: null, lastError: null });
@@ -755,6 +766,17 @@ export function createAppStore(
             return { ok: false, message: 'The previous data was restored, but the undo copy could not be removed.' };
           }
           return { ok: true };
+        },
+        async expireUndoImport() {
+          const undo = get().undoImport;
+          if (undo && !isImportUndoActive(undo.restoredAt, deps.now?.() ?? Date.now())) {
+            set({ undoImport: null });
+            try {
+              await storage.removeItem(PREIMPORT_KEY);
+            } catch {
+              // The restored data remains unchanged; a later hydration will retry expiry.
+            }
+          }
         },
         async eraseAllData() {
           try {
@@ -917,16 +939,24 @@ export function createAppStore(
         const today = deps.today();
         data = ensureCurrentMonthBudget(data, today, deps.newId);
         data = reconcileBudgetItemTransactions(data);
-        let undoImport: { savedAt: ISODate } | null = null;
+        let undoImport: { savedAt: ISODate; restoredAt: number } | null = null;
         try {
           const rawSnapshot = await storage.getItem(PREIMPORT_KEY);
           if (rawSnapshot !== null) {
             const snapshot: unknown = JSON.parse(rawSnapshot);
             if (
               typeof snapshot === 'object' && snapshot !== null && 'savedAt' in snapshot &&
-              typeof snapshot.savedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(snapshot.savedAt)
+              typeof snapshot.savedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(snapshot.savedAt) &&
+              'restoredAt' in snapshot && typeof snapshot.restoredAt === 'number'
             ) {
-              undoImport = { savedAt: snapshot.savedAt };
+              const now = deps.now?.() ?? Date.now();
+              if (isImportUndoActive(snapshot.restoredAt, now)) {
+                undoImport = { savedAt: snapshot.savedAt, restoredAt: snapshot.restoredAt };
+              } else {
+                await storage.removeItem(PREIMPORT_KEY);
+              }
+            } else {
+              await storage.removeItem(PREIMPORT_KEY);
             }
           }
         } catch {

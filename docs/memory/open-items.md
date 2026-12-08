@@ -57,7 +57,7 @@
   metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 - Automated P20 verification passed all six ordered gates
-  (`0,0,0,0,0,0`); task/phase/develop merge evidence remains pending.
+  (`0,0,0,0,0,0`). Task PR #895 and promotion PR #896 are merged to phase/develop.
 
 ## P20-T-R1 form discard controls (O126 Not run)
 
@@ -69,6 +69,16 @@
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 - Automated P20 verification passed all six ordered gates
   (`0,0,0,0,0,0`); task/phase/develop merge evidence remains pending.
+
+## P6-A import Undo expiry (O127 Not run)
+
+- Show `Undo import` for up to 24 hours after a successful restore, hide it at
+  the exact boundary, preserve restored data after expiry, and enforce expiry
+  across app restarts. Domain/store/ledger regressions pass (260 focused tests).
+- All six ordered gates pass: G1–G6 exit `0,0,0,0,0,0`.
+- O127 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 

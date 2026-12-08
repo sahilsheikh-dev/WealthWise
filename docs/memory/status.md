@@ -2,7 +2,16 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-243 / P20-J-R1, P20-L-R2, P20-T-R1 — In progress: due-action icons and form discard controls.**
+- **P6-A / CR-243 — Complete in develop: import Undo expires after 24 hours.**
+  A pure injected-timestamp expiry helper now defines the exact boundary.
+  `replaceAllData` persists `restoredAt`, restart hydration removes expired or
+  legacy snapshots, and the store expires the control without reverting data.
+  Domain/store/ledger regressions pass (260 focused tests). Ordered gates pass
+  `0,0,0,0,0,0` (Gate 1 133 suites / 1,762 passed / 1 skipped; Gate 3 36
+  warnings / zero errors; Gate 4 20/20). O127 is Not run; P6 task PR #898 merged
+  to P6 at `fc948883`; promotion PR #899 merged to develop at `a6b1ba68`; issue
+  #889 is closed.
+- **CR-243 / P20-J-R1, P20-L-R2, P20-T-R1 — Complete in develop: due-action icons and form discard controls.**
   Home and Transactions due actions now use accessible tick controls with the
   existing type-specific choices; data-entry forms use a top-right discard
   action that shares the existing dirty-form confirmation. Focused action and
@@ -10,8 +19,9 @@
   (7 tests). O125 and O126 are Not run, with checklist metadata confirmed by
   the owner. The ordered P20 gates pass:
   G1 132 suites / 1,754 passed / 1 skipped; G2 typecheck; G3 lint (35 warnings);
-  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. Task/phase PR
-  integration is pending.
+  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. Task PR #895 merged
+  to P20 at `86d6cf1b`; promotion PR #896 merged to develop at `75eb6f9e`;
+  issues #891, #893, and #894 are closed.
 - **P29-U-R3 / CR-242 (`#883`, 2026-12-08) — Complete in develop: Android backup export validation.**
   Confirmed that strict backup-only holding schemas omitted the optional
   nonnegative `unitCount` accepted by the current holding schema. Added matching
