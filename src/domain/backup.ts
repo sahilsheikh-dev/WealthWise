@@ -67,6 +67,7 @@ const valuationFields = {
   maturityDate: dateSchema.optional(),
   latestPrice: positiveMoney.optional(),
   priceAsOf: dateSchema.optional(),
+  unitCount: money.min(0).optional(),
 };
 const manualHoldingSchema = z.strictObject({
   id: idSchema, kind: z.literal('manual'), name, type: holdingType,

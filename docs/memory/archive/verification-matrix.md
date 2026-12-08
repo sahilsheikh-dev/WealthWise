@@ -7336,3 +7336,31 @@ completed on verified merge; no behavior assertion was weakened.
 - PR #821 -> QA `08674c52e204ca4de7025149f52d010daafd68c0`; #822 -> develop
   `8fe1ae4f25d034d3324e49d6bfc7659a06372e73`. Gates 1–4 (CI run 47551720702)
   and GitGuardian passed; CM-2 clean on develop; #820 closed. No device check.
+
+### CR-237 validation (2026-12-06)
+
+Focused `npm test -- --runTestsByPath src/lib/__tests__/progressLedger.test.ts --runInBand`: 0 (138 tests). Ordered gates: G1 `npm test -- --coverage` 0 (132 suites; 1,740 passed, 1 skipped); G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (34 warnings); G4 `npx expo-doctor` 0 (20/20); G5 `npx expo export --platform android` 0; G6 `npx expo export --platform ios` 0. Documentation-only; no device check.
+
+### CR-238 validation (complete in develop)
+
+Focused command
+`npm test -- --runTestsByPath src/lib/__tests__/progressLedger.test.ts src/components/__tests__/SettingsScreen.test.tsx src/components/__tests__/TransactionDetectionEntryPoints.test.tsx src/components/__tests__/TransactionDetectionScreen.test.tsx --runInBand`
+passed (4 suites, 152 tests). Its first two attempts exited 1 on stale ledger
+assertions; these now require the owner-confirmed 2026-12-06 metadata, exactly
+one O121 `Not run` row, the completed 15/15 and 232/249 progress, and the R12
+revision. The archive size guard is 520,000 bytes (previously 510,000) to
+accommodate required evidence while remaining below the reviewed ceiling.
+Ordered gates: G1 `npm test -- --coverage` exited 0 (132 suites; 1,743 passed,
+1 skipped; 95.80/91.75/98.15/97.44% statements/branches/functions/lines);
+G2 `npx tsc --noEmit` exited 0; G3 `npx expo lint` exited 0 (34 warnings,
+0 errors); G4 `npx expo-doctor` exited 0 (20/20); G5
+`npx expo export --platform android --output-dir /tmp/wealthwise/build-artifacts/cr238-expo-export-android-2026-12-06`
+exited 0; G6
+`npx expo export --platform ios --output-dir /tmp/wealthwise/build-artifacts/cr238-expo-export-ios-2026-12-06`
+exited 0. The output directories remain outside the repository.
+Physical-device check O121 is `Not run`; its metadata was confirmed by the owner
+(realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`,
+2026-12-06). The device result remains unverified.
+Develop CI run 47679909425 passed Gates 1–4, GitGuardian passed, and PR #862
+merged to develop as `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` at
+`2026-12-06T17:38:31Z`. Issue #860 is closed with `status:done`.

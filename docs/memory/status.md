@@ -2,6 +2,23 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-U-R3 / CR-242 (`#883`, 2026-12-08) — In progress: Android backup export validation.**
+  Confirmed that strict backup-only holding schemas omitted the optional
+  nonnegative `unitCount` accepted by the current holding schema. Added matching
+  strict validation without changing schema v27. Synthetic `holdings[9]`
+  export/import/preservation, negative-value, legacy-import, and failed-export
+  no-file regressions pass (2 suites, 230 tests); the ledger suite passes 143
+  tests. Ordered gates G1–G6 all exit 0: G1 132 suites / 1,752 passed /
+  1 skipped / 95.82% statements; G2 typecheck; G3 lint (35 warnings);
+  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. O124 is Not run;
+  generated exports and coverage were removed after all three validation runs
+  (78,840 KiB measured allocated space reclaimed). Task PR #885 merged to P29 at
+  `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase-to-develop promotion is
+  pending. Task branch `task/P29-U-R3-backup-unitcount-validation`; task commit
+  `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; P29 phase-sync PR #884 merged at
+  `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`.
+  CM-2 passed. Issue #883 is assigned to
+  `sahilsheikh-dev`, milestone `Planned`.
 - **P35-C-R14 / CR-241 (`#876`, 2026-12-08) — Complete in develop: inline toggle alignment.**
   Shared `SwitchRow` text and native switch controls share one vertical
   centerline. Owner-reported O121–O123 Pass (2026-12-08); no agent device

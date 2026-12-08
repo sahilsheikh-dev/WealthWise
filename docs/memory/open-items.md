@@ -15,6 +15,37 @@
   `sahilsheikh-dev`, 2026-12-08. These results were reported by the owner; no
   device check was performed or inferred by the agent.
 
+## O124 Android backup export device check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-08.
+- With synthetic data, export a holding at `holdings[9]` with nonnegative
+  `unitCount`; verify export, import validation, and value preservation. Confirm
+  malformed strict data is rejected before a temporary file is created/shared.
+- This check is not physically verified. Only an owner-observed result may
+  change its `Not run` status.
+
+## P29-U-R3 / CR-242 backup export validation (`#883`; in progress)
+
+- Placement: Rule 2 revision of completed P29-U; searched dashboard, register,
+  phase history, roadmap, memory, backup schemas, export flow, and tests; related
+  P29-U, P29-U-R1, and P29-U-R2.
+- Root cause: backup-only strict schemas omitted the optional nonnegative
+  `unitCount` accepted by the current holding schema. The backup schema now uses
+  matching validation; strict rejection remains intact and schema stays v27.
+- Synthetic backup/route regressions pass (2 suites, 230 tests), including
+  legacy import compatibility and no file creation/write/share on failed export.
+  The ledger suite passes 143 tests. Ordered local gates G1–G6 all exit 0;
+  generated exports and coverage were removed after all three validation runs
+  (78,840 KiB measured allocated space reclaimed); task PR #885 merged to P29 at
+  `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase-to-develop promotion
+  remains pending.
+- Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9` on branch
+  `task/P29-U-R3-backup-unitcount-validation`; P29 phase-sync PR
+  #884 merged at `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is
+  assigned to `sahilsheikh-dev`, with `bug`, `type:fix`, `status:planned`,
+  `phase:p29`, and milestone `Planned`.
+
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 
 - Placement: rule 1 standalone cleanup lifecycle; searched dashboard,
