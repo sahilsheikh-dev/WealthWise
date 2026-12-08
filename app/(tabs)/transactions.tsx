@@ -241,9 +241,6 @@ export default function TransactionsScreen() {
             style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <AppText>
               Automatically detect transactions ({detectionStatus.label}).{' '}
-              {detectionStatus.pendingDraftCount > 0
-                ? `${detectionStatus.pendingDraftCount} draft${detectionStatus.pendingDraftCount === 1 ? '' : 's'} ready. `
-                : ''}
               <AppText weight="semibold" style={{ color: colors.primary }}>
                 {detectionStatus.actionLabel}
               </AppText>
@@ -268,19 +265,8 @@ export default function TransactionsScreen() {
                           {draft.suggestedNote}
                         </AppText>
                         <AppText style={[typography.meta, styles.draftDetails, { color: colors.text3 }]}>
-                          {draft.type === 'income' ? 'Credit' : 'Debit'} · {formatDate(draft.date)} · {draft.sourcePackage}
+                          {draft.type === 'income' ? 'Credit' : 'Debit'}: {formatAmount(draft.amount, 'exact', 1)} · {formatDate(draft.date)}
                         </AppText>
-                      </View>
-                      <View style={styles.draftFooter}>
-                        <AppText style={[typography.meta, { color: colors.primary }]}>
-                          Tap to review and edit
-                        </AppText>
-                        <AmountText
-                          value={draft.amount}
-                          tier="exact"
-                          tone={draft.type === 'income' ? 'ok' : 'err'}
-                          style={typography.amount}
-                        />
                       </View>
                     </Card>
                   </Pressable>
@@ -418,6 +404,7 @@ export default function TransactionsScreen() {
                         item={item}
                         today={today}
                         compact
+                        iconOnly
                       />
                     )}
                   />
@@ -505,7 +492,6 @@ const styles = StyleSheet.create({
   draftInfo: { flex: 1, gap: 2 },
   draftTitle: { paddingRight: 4 },
   draftDetails: { paddingRight: 4 },
-  draftFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   draftDiscardButton: { position: 'absolute', top: 14, right: 12, zIndex: 1 },
   draftPressed: { opacity: 0.8 },
   unlinkedNotice: { minHeight: 44, marginHorizontal: 20, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },

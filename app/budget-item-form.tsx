@@ -275,6 +275,7 @@ export default function BudgetItemFormScreen() {
       title={item ? 'Edit item' : 'Add item'}
       onClose={() => router.back()}
       isDirty={isDirty}
+      showDiscardAction={!editing}
       headerAction={item ? { label: 'Delete item', onPress: () => { void remove(); } } : undefined}
       footer={
         <Button

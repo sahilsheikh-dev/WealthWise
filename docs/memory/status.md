@@ -1,7 +1,127 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-08 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-T-R2 / CR-244 (`#902`) — In progress: due-dialog dismissal and edit-form close controls.**
+  Added an accessible close action to the due confirmation dialog and suppressed
+  the redundant discard cross on edit forms with a top-left Back action.
+  Focused `PaidAmountDialog`, `FormScreen`, and Home/Transactions route tests
+  and the 144-test progress-ledger suite pass. Final G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped
+  (95.81/91.76/98.09/97.47% statement/branch/function/line coverage); G3 35
+  warnings; G4 20/20. An initial G1 attempt exited 1 while `FormScreen` was
+  experimentally changed; the frozen source was restored before the passing
+  sequence. O126 and O128 remain Not run. The owner-reported authorized
+  false-positive disposition was followed by a passing GitGuardian check on
+  phase-sync PR #903, which merged to P20 at `3e096f9289051edf0afc094bd16f5fd44c768005`;
+  CM-2 synchronized the local phase branch to that SHA. The flagged source was
+  passphrase normalization code, not an embedded credential. Task commit
+  `21876f835400a67298a1206cfae61eaa3090a494` is merged through PR #904 to P20
+  at `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized phase.
+  Phase promotion is pending. A later G1 attempt hit two backupCrypto timeouts and the ledger-size
+  guard; after compaction and focused test passes, the full ordered G1–G6 rerun
+  passed. Gate-generated `coverage/` and `dist/` were removed after both
+  validation runs; measured reclamation was 16,056 KiB initially and 15,400 KiB
+  after the final rerun (31,456 KiB total).
+- **P6-A / CR-243 — Complete in develop: import Undo expires after 24 hours.**
+  A pure injected-timestamp expiry helper now defines the exact boundary.
+  `replaceAllData` persists `restoredAt`, restart hydration removes expired or
+  legacy snapshots, and the store expires the control without reverting data.
+  Domain/store/ledger regressions pass (260 focused tests). Ordered gates pass
+  `0,0,0,0,0,0` (Gate 1 133 suites / 1,762 passed / 1 skipped; Gate 3 36
+  warnings / zero errors; Gate 4 20/20). O127 is Not run; P6 task PR #898 merged
+  to P6 at `fc948883`; promotion PR #899 merged to develop at `a6b1ba68`; issue
+  #889 is closed.
+- **CR-243 / P20-J-R1, P20-L-R2, P20-T-R1 — Complete in develop: due-action icons and form discard controls.**
+  Home and Transactions due actions now use accessible tick controls with the
+  existing type-specific choices; data-entry forms use a top-right discard
+  action that shares the existing dirty-form confirmation. Focused action and
+  route tests pass (201 tests), and the shared form confirmation tests pass
+  (7 tests). O125 and O126 are Not run, with checklist metadata confirmed by
+  the owner. The ordered P20 gates pass:
+  G1 132 suites / 1,754 passed / 1 skipped; G2 typecheck; G3 lint (35 warnings);
+  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. Task PR #895 merged
+  to P20 at `86d6cf1b`; promotion PR #896 merged to develop at `75eb6f9e`;
+  issues #891, #893, and #894 are closed.
+- **P29-U-R3 / CR-242 (`#883`, 2026-12-08) — Complete in develop: Android backup export validation.**
+  Confirmed that strict backup-only holding schemas omitted the optional
+  nonnegative `unitCount` accepted by the current holding schema. Added matching
+  strict validation without changing schema v27. Synthetic `holdings[9]`
+  export/import/preservation, negative-value, legacy-import, and failed-export
+  no-file regressions pass (2 suites, 230 tests); the ledger suite passes 143
+  tests. Ordered gates G1–G6 all exit 0: G1 132 suites / 1,752 passed /
+  1 skipped / 95.82% statements; G2 typecheck; G3 lint (35 warnings);
+  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. O124 is Not run;
+  generated exports and coverage were removed after all four validation runs
+  (105,120 KiB measured allocated space reclaimed). Task PR #885 merged to P29 at
+  `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase PR #886 merged to develop at
+  `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`. Local G1–G6, GitHub Gates 1–4,
+  and GitGuardian passed; CM-2 passed. Task branch
+  `task/P29-U-R3-backup-unitcount-validation`; task commit
+  `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; P29 phase-sync PR #884 merged at
+  `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is closed/status:done,
+  assigned to `sahilsheikh-dev`, milestone `Planned`. O124 remains Not run.
+  Task-start reconciliation verified PR #888 merged from
+  `phase/29-income-recurrence` to `develop` at
+  `7c2ac36fcdf88ca959263b45ed4d86408eefc711`; this was omitted from the prior
+  ledger and entity-history map and is recorded in Section 11 of `PROGRESS.md`.
+- **P35-C-R14 / CR-241 (`#876`, 2026-12-08) — Complete in develop: inline toggle alignment.**
+  Shared `SwitchRow` text and native switch controls share one vertical
+  centerline. Owner-reported O121–O123 Pass (2026-12-08); no agent device
+  checks. Focused Settings/ledger regressions pass 345/345 (ledger 142/142).
+  G1–G6 exit `0,0,0,0,0,0` (G1 132 suites, 1,748 passed, 1 skipped; G3 35
+  warnings; G4 20/20). PR #877/#879 merged to P35 at
+  `5a238eccdc4fcffc41c9890357e7fa5a36f25cb6`/`9bc6a046b67017a9d2146781c6741b2ac8464366`;
+  PR #878 merged to develop at `83e2b62e568c9e347ed15e1728e82e980836eab3`.
+  CI run 47906227704 passed Gates 1–4 and GitGuardian; issue #876 is closed.
+- **P35-C-R13 / CR-240 (`#871`, 2026-12-07) — Complete in develop: Settings layout spacing.**
+  Vertically center the profile name/edit icon, add Security and Backup button spacing,
+  and align shared toggle rows. Placement: rule 2; searched dashboard, register,
+  phase history, roadmap, memory and touched Settings/Security/Backup/switch source;
+  related P35-C-R12 and P35-C-R2/R6/R7/R8/R9. Focused layout/ledger suites pass
+  169 tests. Gates G1–G6 exit `0,0,0,0,0,0` (G3 34 warnings). Task PR #872
+  merged to P35 at `922fead`; promotion PR #873 merged to `develop` at
+  `ba1f5e5`. Issue #871 is closed. O122 is owner-reported Pass (2026-12-08).
+- **CR-239 (`#865`, 2026-12-07) — Complete in develop: temporary-artifact cleanup lifecycle.**
+  Issue assigned to `sahilsheikh-dev`; task branch
+  `task/cleanup-cr239-temporary-artifact-retention`. Updated `AGENTS.md` and
+  shared memory to classify artifacts, remove obsolete generated outputs after
+  task completion, preserve active/required/owner work, and prohibit full-
+  codebase backups. Focused policy regressions pass (2 suites, 145 tests);
+  all six ordered gates exit 0. Removed 540,924 KiB allocated from classified
+  completed-task artifacts and generated output; details are in
+  `/tmp/wealthwise/reports/cr239-cleanup-summary-2026-12-07.md`. Task and
+  PR #867 merged into `cleanup` at `bae0122eefedca9f342838a1098c078e94b3f86f`;
+  PR #868 promoted it to `develop` at
+  `9496e6ef06d40b522d4b5597dbb33d86cea064af`. Issue #865 is closed with
+  `status:done`. No device check applies; O121–O123 are owner-reported Pass
+  (2026-12-08).
+- **CR-238 / P35-C-R12 (`#860`, 2026-12-06) — Complete in develop: refine transaction draft and Profile UI.**
+  Task branch `task/P35-C-R12-transaction-profile-ui`, commit
+  `16198cb847f360f3fa5e8c1bec662f144b1b2f0b`, based on develop
+  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`. Issue #860 is closed with
+  `status:done`, assigned to `sahilsheikh-dev`, milestone `Planned`.
+  Focused regressions pass (4 suites,
+  152 tests); G1–G6 exit `0, 0, 0, 0, 0, 0` (G1 132 suites, 1,743 passed,
+  1 skipped; G3 34 warnings; G4 20/20). Task PR #861 merged into
+  `phase/35-transaction-auto-detect` at
+  `b4499b8848e10a2f21da8fc72db58f1059ade48f` (`2026-12-06T17:27:01Z`);
+  phase PR #862 merged to develop at
+  `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` (`2026-12-06T17:38:31Z`).
+  Develop CI run 47679909425 passed Gates 1–4; GitGuardian passed; CM-2
+  completed on clean develop. O121 was `Not run` at that time and is now
+  owner-reported Pass (2026-12-08).
+  Refreshed snapshot `2026-12-06T23:13:10+05:30`: develop and phase `d3e574a`,
+  522 PRs (30 `Planned`) and 338 issues (26 `Planned`), none unassigned.
+  PR #859
+  (`docs(cr-237): promote integration closeout ledger`) merged at
+  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb` on
+  `2026-12-06T15:04:02Z`; this was missing from the prior ledger snapshot and
+  entity-history map. The ledger records the discrepancy; `docs/history/` is
+  unchanged.
+  Device metadata for O121 was owner-confirmed: realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-06. The owner
+  reported O121 Pass on 2026-12-08; the agent did not perform a device check.
 - **CR-237 (`#855`, 2026-12-06) — Complete in develop: clarify candidate milestone finalization and organize WealthWise temporary artifacts (`documentation`).**
   Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`,
   518 PRs (26 `Planned`) and 337 issues (25 `Planned`), none unassigned.

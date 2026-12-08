@@ -14,6 +14,7 @@ import { SwitchRow } from '../src/components/form/SwitchRow';
 import { createMetaStore, type BackupMeta } from '../src/data/metaStore';
 import { useAppStore } from '../src/data/store';
 import { BackupExportError, backupFileName, createBackup, encryptedBackupFileName, parseBackup, type ParseBackupResult } from '../src/domain/backup';
+import { IMPORT_UNDO_WINDOW_MS, isImportUndoActive } from '../src/domain/importUndo';
 import {
   DEFAULT_SCRYPT_PARAMS,
   InvalidEnvelope,
@@ -48,7 +49,21 @@ export default function BackupScreen() {
   const data = useAppStore((state) => state.data);
   const replaceAllData = useAppStore((state) => state.actions.replaceAllData);
   const undoImport = useAppStore((state) => state.actions.undoImport);
+  const expireUndoImport = useAppStore((state) => state.actions.expireUndoImport);
   const undoSnapshot = useAppStore((state) => state.undoImport);
+  useEffect(() => {
+    if (!undoSnapshot) return;
+    const now = Date.now();
+    if (!isImportUndoActive(undoSnapshot.restoredAt, now)) {
+      void expireUndoImport();
+      return;
+    }
+    const timeout = setTimeout(
+      () => void expireUndoImport(),
+      undoSnapshot.restoredAt + IMPORT_UNDO_WINDOW_MS - now,
+    );
+    return () => clearTimeout(timeout);
+  }, [expireUndoImport, undoSnapshot]);
   const [meta, setMeta] = useState<BackupMeta>({});
   const [preview, setPreview] = useState<Extract<ParseBackupResult, { ok: true }> | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -316,13 +331,15 @@ export default function BackupScreen() {
         {busy ? (
           <SkeletonGroup testID="backup-busy-skeleton" label={busyMessage} message={busyMessage} />
         ) : null}
-        <Button
-          label={encryptExport ? 'Export encrypted backup' : 'Export plain backup'}
-          icon="download"
-          variant="primary"
-          disabled={busy}
-          onPress={handleExportPress}
-        />
+        <View testID="backup-export-button" style={styles.actionButton}>
+          <Button
+            label={encryptExport ? 'Export encrypted backup' : 'Export plain backup'}
+            icon="download"
+            variant="primary"
+            disabled={busy}
+            onPress={handleExportPress}
+          />
+        </View>
       </Card>
 
       <SectionTitle>Import</SectionTitle>
@@ -330,7 +347,9 @@ export default function BackupScreen() {
         <AppText style={[typography.meta, { color: colors.text3, lineHeight: 19 }]}>
           Picked files use a temporary cache copy for reading, then it is removed. Encrypted backups are decrypted only in memory.
         </AppText>
-        <Button label="Import from file" icon="upload" disabled={busy} onPress={importFromFile} />
+        <View testID="backup-import-button" style={styles.actionButton}>
+          <Button label="Import from file" icon="upload" disabled={busy} onPress={importFromFile} />
+        </View>
         {encryptedImportText ? (
           <View style={styles.passphraseFields}>
             <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
@@ -457,6 +476,7 @@ function ImportPreview({
 }
 
 const styles = StyleSheet.create({
+  actionButton: { marginTop: 12 },
   preview: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 12, gap: 8, marginTop: 12 },
   passphraseFields: { gap: 10 },
   passphraseField: { gap: 6 },

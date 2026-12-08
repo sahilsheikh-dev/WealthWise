@@ -160,6 +160,7 @@ export default function EfBucketFormScreen() {
       title="Allocation item"
       onClose={() => router.back()}
       isDirty={isDirty}
+      showDiscardAction={!editing}
       headerAction={editing ? { label: 'Remove allocation item', onPress: () => { void remove(); } } : undefined}
       footer={(
         <Button

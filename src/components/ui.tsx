@@ -395,16 +395,22 @@ export function SearchField({
   placeholder,
   accessibilityLabel,
   onClear,
+  style,
+  testID,
 }: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
   accessibilityLabel: string;
   onClear?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View
+      testID={testID}
+      style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
       <Feather name="search" size={16} color={colors.text3} />
       <TextInput
         accessibilityLabel={accessibilityLabel}

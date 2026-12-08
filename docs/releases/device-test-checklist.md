@@ -10,7 +10,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | — |
+| Date | 2026-12-08 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -18,6 +18,14 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 
 | ID | Test | Result | Notes |
 |---|---|---|---|
+| O121 | Verify Android pending transaction drafts show the note first and the correct Credit/Debit direction, formatted amount, and date together without the source package ID or review hint; confirm the card still opens the editable transaction form and confirmed discard works. In Settings, verify the name or “Enter name” appears without section/name headings, options appear in the required order, Automatically detect transactions opens its settings, the enable/source-app controls remain available, search spans the card width, and Erase all data remains separate. | Pass | Owner-reported by user, 2026-12-08. |
+| O122 | In Settings, verify the profile name and edit icon are vertically aligned; Security shows clear spacing above and below the 30-second/5-minute lock-delay dropdown; Backup and Restore shows clear spacing above Export and Import buttons; every label and supporting text remains vertically aligned with its switch. | Pass | Owner-reported by user, 2026-12-08. |
+| O123 | Verify every toggle in Settings and shared Settings-style screens has the switch inline with and vertically centered against its label and supporting text, including Security, Reminders, Backup, and transaction-detection rows. | Pass | Owner-reported by user, 2026-12-08. |
+| O124 | With synthetic data on Android, export a backup containing a holding at `holdings[9]` with a nonnegative `unitCount`; verify export succeeds, import validation succeeds, and the imported value is preserved. Confirm malformed strict holding data is rejected before a temporary file is created or shared. | Not run | P29-U-R3 / CR-242; physical-device verification pending. |
+| O125 | On Home and Transactions, verify pending/due rows show a vertically centered, accessible tick control instead of Paid/Received/Invested text. Confirm each type opens its matching Paid/Not paid, Received/Not received, or Invested/Not invested choices, and payment, cancellation, and Undo behavior remain unchanged. | Not run | P20-J-R1 / P20-L-R2, CR-243; device model, Android version, tester, and date confirmed for this checklist. |
+| O126 | In add/edit forms, verify the top-right accessible cross closes a clean form directly, asks before discarding unsaved edits, keeps the form open on Cancel, and closes without saving on confirmation; verify Save remains unchanged. | Not run | P20-T-R1, CR-243; device model, Android version, tester, and date confirmed for this checklist. |
+| O127 | After a successful backup restore, verify “Undo import” remains available for less than 24 hours and disappears at the 24-hour boundary, including after an app restart. Confirm the restored data remains unchanged after expiry and no restored data is reverted. | Not run | P6-A / CR-243; device model, Android version, tester, and date confirmed for this checklist. |
+| O128 | On Home and Transactions, open a due confirmation with the tick and verify its accessible top-right close icon dismisses without recording payment while Paid/Not paid choices remain. On add forms, verify the discard cross remains; on edit forms with a top-left Back action, verify the redundant cross is hidden. | Not run | P20-T-R2 / CR-244; device model, Android version, tester, and date confirmed for this checklist. |
 
 ## v1.0.0 device checks
 

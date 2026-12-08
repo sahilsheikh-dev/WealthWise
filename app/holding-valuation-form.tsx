@@ -97,7 +97,7 @@ export default function HoldingValuationFormScreen() {
 
   return (
     <FormScreen title={screenTitle}
-      onClose={() => router.back()} isDirty={form.formState.isDirty}
+      onClose={() => router.back()} isDirty={form.formState.isDirty} showDiscardAction={!Boolean(holding)}
       footer={<View style={{ flexDirection: 'row' }}>
         <Button
           label="Save"
