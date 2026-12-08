@@ -7,6 +7,7 @@ import { THEME_IDS, type ThemeId, type Transaction } from '../../domain/types';
 import { shiftMonth } from '../../domain/dates';
 import { formatINR } from '../../lib/format';
 import { todayISO } from '../../lib/clock';
+import { monthBudgetFromLines } from '../../testFixtures/budget';
 import { assertNoVerbText } from '../testUtils/assertNoVerbText';
 
 const mockData: { transactions: Transaction[]; [key: string]: unknown } = {
@@ -170,6 +171,37 @@ function renderedText(root: TestRenderer.ReactTestInstance): string {
 }
 
 describe('Transactions available-balance card', () => {
+  it('shows undated one-time income as planned with a Received action', () => {
+    const previousMonthBudgets = mockData.monthBudgets;
+    const previousMonth = mockTxMonth;
+    const month = todayISO().slice(0, 7);
+    mockTxMonth = month;
+    mockData.monthBudgets = [monthBudgetFromLines(month, [], {
+      incomes: [{
+        id: 'undated-once',
+        name: 'Undated one-time income',
+        category: 'Freelance',
+        amount: 750,
+        frequency: 'once',
+        firstDueMonth: month,
+      }],
+    })];
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      act(() => { renderer = TestRenderer.create(<TransactionsScreen />); });
+      if (!renderer) throw new Error('Transactions renderer was not created.');
+      const row = renderer.root.findByProps({ testID: `pending-item-income:${month}:undated-once` });
+      expect(renderedText(row)).toContain('Undated one-time income');
+      expect(renderedText(row)).toContain('Planned');
+      expect(row.findAll((node) => String(node.type) === 'button')
+        .map((node) => node.props.label)).toContain('Received');
+    } finally {
+      if (previousMonthBudgets === undefined) delete mockData.monthBudgets;
+      else mockData.monthBudgets = previousMonthBudgets;
+      mockTxMonth = previousMonth;
+    }
+  });
+
   it('shows the normalized investment category label on transaction rows', () => {
     const previousTransactions = mockData.transactions;
     mockData.transactions = [{
@@ -268,6 +300,14 @@ describe('Transactions available-balance card', () => {
 
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
     expect(renderer.root.findAllByProps({ accessibilityLabel: 'Record money movement' })).toHaveLength(0);
+    expect(renderer.root.findAll((node) => String(node.type) === 'button')
+      .map((node) => node.props.accessibilityLabel))
+      .toEqual(expect.arrayContaining(['Filter', 'Spending heat map', 'Add transaction']));
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Filter' }).props.onPress());
+    expect(renderer.root.findByProps({ testID: 'transaction-filter-panel' })).toBeDefined();
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Spending heat map' }).props.onPress());
+    expect(router.push).toHaveBeenCalledWith('/spending-heatmap');
+    router.push.mockClear();
     act(() => renderer?.root.findByProps({ accessibilityLabel: 'Add transaction' }).props.onPress());
     expect(router.push).toHaveBeenCalledWith('/transaction-form');
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);

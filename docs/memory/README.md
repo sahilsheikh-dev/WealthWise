@@ -1,4 +1,4 @@
-<!-- Purpose: Index and protocol for shared repository AI memory. | Last updated: 2026-11-25 | Updates: owner and AI agents -->
+<!-- Purpose: Index and protocol for shared repository AI memory. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
 
 # Shared AI memory
 
@@ -50,15 +50,41 @@ personal financial data, credentials, tokens or private account information here
 ## Remote snapshot export and terminal evidence
 
 Before repository work, the owner should provide a fresh remote snapshot and
-terminal evidence. Keep both under `/tmp/wealthwise/remote-snapshot/` (other
-WealthWise temporary outputs belong under `/tmp/wealthwise/reports/`,
-`/tmp/wealthwise/logs/`, and `/tmp/wealthwise/build-artifacts/`); agents
-must not run the export script when the task prohibits network access.
+terminal evidence. Keep every WealthWise temporary file under
+`/tmp/wealthwise/`, never directly under `/tmp` or the `/tmp/wealthwise/` root.
+Use `remote-snapshot/`, `reports/`, `logs/`, `build-artifacts/`, and
+`scripts/` when helper scripts need a temporary home. Agents must not run the
+export script when the task prohibits network access.
 After every manual merge, refresh the snapshot before the next agent task—and
 refresh the snapshot with `scripts/export-remote-snapshot.sh` whenever remote state
 changes (PR/issue updates or tag/release changes) or at task start if the latest
 snapshot is older than current remote changes—so refs, PR records, issues, and
 merge state describe the same point in time.
+
+For artifact cleanup, inspect both `/tmp` and `/tmp/wealthwise/` with `ll` when
+available, otherwise `ls -la`. Inspect contents when a filename does not prove
+WealthWise provenance or purpose. Classify every candidate before cleanup by
+purpose, task, active use, and required evidence. After its task is complete,
+remove generated app exports, APKs, bundles, coverage output, temporary
+patches, and other files that are no longer useful. Keep each artifact only
+while an active task, release workflow, or required audit evidence needs it;
+remove it when that need ends. Keep required reports, snapshots, and logs in
+their designated subfolders, and keep release content in Git, never `/tmp`.
+Do not copy or store the full codebase in `/tmp/wealthwise/` or elsewhere as a
+backup. GitHub is the source for recovering committed code; if a full-codebase
+backup is genuinely necessary, stop and ask the owner first with a specific
+justification.
+
+Do not delete active files, registered Git worktrees or their contents, owner
+changes, unrelated/system files, or evidence repository rules require
+retaining. Never discard uncommitted work; report it for review. Search the
+repository and relevant scripts for old-path references; update only
+references that should remain valid. Do not overwrite files or move them
+without checking for destination collisions; use no-clobber moves and preserve
+contents and timestamps. Before moving files, record source and destination,
+byte size, and SHA-256 in a manifest under `/tmp/wealthwise/reports/`. Keep
+secrets and private financial data out of the manifest. Record cleanup actions
+and measured space reclaimed without secrets or private financial data.
 
 For manual authenticated terminal work, start a recording session and finish it
 with `exit`:
@@ -80,8 +106,10 @@ root to export into `/tmp/wealthwise/remote-snapshot/`. The export includes
 `prs.json` fields `number`, `title`, `state`, `base` (`baseRefName`),
 `head` (`headRefName`), `headRefOid`,
 `createdAt`, `updatedAt`, `mergedAt`, `closedAt`, `mergeCommit`, `mergedBy`,
-`url`, `author`, `labels`, and `body`; detail files for the latest 60 PRs;
-releases, tags, issues, remote branches, refs, first-parent logs, all merge
-records, and an export timestamp. Use the supplied snapshot as evidence and
+`url`, `author`, `labels`, `assignees`, `milestone`, and `body`; detail files
+for the latest 60 PRs including assignees and milestone; issue records include
+labels, assignees, and milestone. The export also contains releases, tags,
+remote branches, refs, first-parent logs, all merge records, and an export
+timestamp. Use the supplied snapshot as evidence and
 record its timestamp in the ledger; never infer remote facts from local commit
 subjects alone.

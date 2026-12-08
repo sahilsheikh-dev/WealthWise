@@ -2,6 +2,102 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `3ac9801` | CR-234 / PR #842 | develop | Yes (documentation) | Merge pull request #842 from sahilsheikh-dev/documentation |
+| `2a788b7` | CR-234 / PR #841 | documentation | Yes (documentation) | Merge pull request #841 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit |
+| `47e91da` | CR-234 / PR #841 | documentation | Yes (documentation) | docs(cr-234): record verified audit integration closeout |
+| `f34fb74` | CR-234 / PR #840 | develop | Yes (documentation) | Merge pull request #840 from sahilsheikh-dev/documentation |
+| `f607c11` | CR-234 / PR #839 | documentation | Yes (documentation) | Merge pull request #839 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit |
+| `bf5d451` | CR-234 / PR #839 | documentation | Yes (documentation) | docs(cr-234): record reassessment and gate evidence |
+| `3fec9be` | CR-233 / PR #837 | develop | Yes (documentation) | Merge pull request #837 from sahilsheikh-dev/documentation |
+| `106582f` | CR-233 / PR #836 | documentation | Yes (documentation) | Merge pull request #836 from sahilsheikh-dev/task/docs-cr-233-closeout |
+| `e77a378` | CR-233 / PR #836 | documentation | Yes (documentation) | docs(cr-233): record final snapshot and issue closeout |
+| `f790c4d` | CR-231 / PR #827 | develop | Yes (documentation) | Merge pull request #827 from sahilsheikh-dev/task/CR-231-main-to-develop-sync |
+| `f8e3b9d` | CR-231 / PR #827 | develop | Yes (documentation) | docs(release): sync v1.5.0 closeout to develop |
+| `6807156` | CR-231 / PR #826 | main | Yes (documentation) | Merge pull request #826 from sahilsheikh-dev/task/docs-cr-231-post-release-docs-hygiene |
+| `87ed7d3` | CR-231 | develop | Yes (documentation) | docs(release): close out v1.5.0 publication records |
+| `8fe1ae4` | CR-230 | develop | Yes (documentation) | Merge pull request #822 from sahilsheikh-dev/qa-and-release |
+| `08674c5` | CR-230 | qa-and-release | Yes (documentation) | Merge pull request #821 from sahilsheikh-dev/task/qa-CR-230-prune-v1-5-closeout-refs |
+| `a169f05` | CR-230 | qa-and-release | Yes (documentation) | docs(qa): reconcile v1.5.0 closeout ref cleanup |
+| `320a6d7` | CR-225 | develop | Yes (documentation) | Merge pull request #812 from sahilsheikh-dev/task/CR-225-v1.5.0-final-closeout-promotion |
+| `dedb80a` | CR-225 | develop | Yes (documentation) | docs(release): record final v1.5.0 closeout PR evidence |
+| `a31f537` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #811 from sahilsheikh-dev/task/release-CR-225-v1.5.0-closeout-records |
+| `c87d3fa` | CR-225 | develop | No | Merge pull request #810 from sahilsheikh-dev/task/CR-225-v1.5.0-main-to-develop-sync |
+| `f2c5ae8` | CR-225 | develop | No | chore(release): synchronize v1.5.0 main history to develop |
+| `3ac36d9` | CR-225 | develop | Yes (documentation) | Merge pull request #808 from sahilsheikh-dev/qa-and-release |
+| `fd67d12` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #807 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-to-develop-evidence |
+| `4aa8dee` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #806 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-promotion-evidence |
+| `66719f1` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #805 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-merge-evidence |
+| `0dbc2e3` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #804 from sahilsheikh-dev/task/CR-225-v1.5.0-post-publication-closeout |
+| `849ab76` | CR-225 | main | No | Merge pull request #803 from sahilsheikh-dev/release/v1.5.0 |
+| `a088f38` | CR-225 | develop | No | Merge pull request #802 from sahilsheikh-dev/qa-and-release |
+| `683022b` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #801 from sahilsheikh-dev/task/CR-225-v1.5.0-final-evidence |
+| `2141d6a` | CR-225 | qa-and-release | Yes (documentation) | Merge pull request #800 from sahilsheikh-dev/task/CR-225-v1.5.0-merge-evidence |
+| `ab7fa95` | CR-225 | qa-and-release | Yes (documentation) | docs(release): record v1.5.0 task merge evidence |
+| `de7dcd1` | CR-225 | qa-and-release | No | Merge pull request #799 from sahilsheikh-dev/task/CR-225-v1.5.0-release-finalization |
+| `f420c58` | CR-225 | qa-and-release | No | chore(release): prepare WealthWise v1.5.0 candidate |
+| `057c249` | CR-225 | qa-and-release | No | chore(release): sync develop into v1.5.0 finalization |
+| `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `ee8c894` | P20-V-R2 / CR-227 | develop | No | Merge pull request #791 from sahilsheikh-dev/phase/20-budget |
+| `e03307b` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | Merge pull request #790 from sahilsheikh-dev/task/P20-V-R2-phase-evidence |
+| `c9deab2` | P20-V-R2 / CR-227 | P20 | Yes (documentation) | docs(P20-V-R2): record task integration evidence |
+| `4d014d4` | P20-V-R2 / CR-227 | P20 | No | Merge pull request #789 from sahilsheikh-dev/task/P20-V-R2-budget-form-options |
+| `28d83ef` | P20-V-R2 / CR-227 | P20 | No | feat(budget): align recurrence and start-month options |
+| `09b6b85` | P20-A-R5 / CR-226 | develop | No | Merge pull request #785 from sahilsheikh-dev/phase/20-budget |
+| `25837c7` | P20-A-R5 / CR-226 | P20 | No | Merge pull request #784 from sahilsheikh-dev/task/P20-A-R5-undated-one-time-income |
+| `e4b01ea` | P20-A-R5 / CR-226 | P20 | Yes (documentation) | Merge pull request #783 from sahilsheikh-dev/develop |
+| `b928696` | CR-225 | qa-and-release | No | Merge pull request #781 from sahilsheikh-dev/task/CR-225-v1.5.0-qa-sync |
+| `6f4c81b` | CR-225 | qa-and-release | No | chore(release): synchronize qa-and-release with develop for v1.5.0 |
+| `be8d9a8` | CR-224 | develop | Yes (documentation) | Merge pull request #779 from sahilsheikh-dev/documentation |
+| `9719fc5` | CR-224 | documentation | Yes (documentation) | Merge pull request #778 from sahilsheikh-dev/task/docs-o117-develop-evidence |
+| `dff072b` | CR-224 | documentation | Yes (documentation) | docs: record O117 develop promotion evidence |
+| `20a55e1` | CR-224 | develop | Yes (documentation) | Merge pull request #777 from sahilsheikh-dev/documentation |
+| `8e09721` | CR-224 | documentation | Yes (documentation) | Merge pull request #776 from sahilsheikh-dev/task/docs-o117-develop-sync |
+| `b0f9250` | CR-224 | documentation | Yes (documentation) | chore(docs): sync documentation task with develop |
+| `10f47fd` | CR-224 | documentation | Yes (documentation) | Merge pull request #775 from sahilsheikh-dev/task/docs-o117-device-pass |
+| `3211068` | CR-224 | documentation | Yes (documentation) | docs(device-checks): record O117 owner-reported pass |
+| `59ce9dc` | CR-221 | cleanup | No | perf(assets): bundle only used Montserrat weights |
+| `fca95e7` | CR-221 | cleanup | No | Merge pull request #761 from sahilsheikh-dev/task/cleanup-app-size-runtime-audit |
+| `1b38a2a` | CR-221 | develop | No | chore(cleanup): integrate app-size optimization and audit records |
+| `b5098a6` | P20-V-R1 / CR-220 | P20-V-R1 | Yes (documentation) | docs(P20-V-R1): record verified develop integration |
+| `84fc734` | P20-V-R1 / CR-220 | P20 | Yes (documentation) | Merge pull request #758 from sahilsheikh-dev/task/P20-V-R1-develop-closeout |
+| `d0350d7` | P20-V-R1 / CR-220 | develop | Yes (documentation) | Merge pull request #759 from sahilsheikh-dev/phase/20-budget |
+| `3ad408f` | P20-A-R4-R1 | P20 | No | fix(budget): attribute monthly linked holding deposits |
+| `9955138` | P20-A-R4-R1 | P20 | No | Merge pull request #747 from sahilsheikh-dev/task/P20-A-R4-R1-monthly-linked-manual-investments |
+| `6aa0749` | P20-A-R4-R1 | P20 | No | Merge pull request #748 from sahilsheikh-dev/phase/20-budget |
+| `efcaa70` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20-A-R4-R1): record task integration evidence |
+| `6611926` | P20-A-R4-R1 | P20 | Yes (documentation) | docs(P20): record investment fix integration evidence |
+| `e4c807b` | P20-A-R4-R1 | P20 | Yes (documentation) | Merge pull request #749 from sahilsheikh-dev/phase/20-budget |
+| `d0e28b2` | P35-C-R10 | P35 | No | fix(P35-C-R10): filter invalid transaction drafts |
+| `d7a5dc2` | P35-C-R10 | P35 | Yes (documentation) | docs(P35-C-R10): record gate and commit evidence |
+| `33e60e3` | P35-C-R10 | P35 | No | Merge pull request #751 from sahilsheikh-dev/task/P35-C-R10-transaction-draft-review |
+| `9fe3b5f` | P35-C-R10 | P35 | No | chore(P35): synchronize phase with develop |
+| `ad3215f` | P35-C-R10 | P35 | No | Merge pull request #752 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `aa4e41b` | P35-C-R11 / CR-228 | P35 | No | fix(P35-C-R11): improve Android transaction draft review |
+| `7d1d743` | P35-C-R11 / CR-228 | P35 | Yes (documentation) | docs(P35-C-R11): record verified task PR progress |
+| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795 from sahilsheikh-dev/task/P35-C-R11-notification-review-flow |
+| `7eb25ea` | P35-C-R11 / CR-228 | P35 | Yes (documentation) | docs(P35-C-R11): record task merge evidence |
+| `d39d252` | P35-C-R10 | documentation | Yes (documentation) | docs(P35): record transaction draft integration evidence |
+| `c1ea0cc` | P35-C-R10 | documentation | Yes (documentation) | Merge pull request #753 from sahilsheikh-dev/task/docs-p35-c-r10-develop-evidence |
+| `6b6276e` | P35-C-R10 | develop | Yes (documentation) | Merge pull request #754 from sahilsheikh-dev/documentation |
+| `c3513b7` | P20-V-R1 | P20 | No | chore(sync): merge develop into P20 recurrence task |
+| `5675493` | P20-V-R1 | P20 | No | feat(budget): support configurable item recurrence intervals |
+| `676d156` | P20-V-R1 | P20 | No | Merge pull request #756 from sahilsheikh-dev/task/P20-V-R1-budget-interval-recurrence |
+| `f24495b` | P20-V-R1 | P20 | Yes (documentation) | docs(P20-V-R1): record verified task integration |
+| `a565b31` | P20-V-R1 | develop | No | Merge pull request #757 from sahilsheikh-dev/phase/20-budget |
+| `979ffbd` | P20-AC / CR-223 | P20-AC | No | feat(budget): add opt-in carry-forward for recurring expenses |
+| `253043d` | P20-AC / CR-223 | P20 | No | Merge pull request #769 from sahilsheikh-dev/task/P20-AC-budget-carry-forward |
+| `bb25b91` | P20-AC / CR-223 | P20 | Yes (documentation) | Merge pull request #770 from sahilsheikh-dev/task/P20-AC-phase-integration-evidence |
+| `65d44ca` | P20-AC / CR-223 | develop | No | Merge pull request #771 from sahilsheikh-dev/phase/20-budget |
+| `d3a7190` | P43-E | documentation | Yes (documentation) | Merge pull request #258 from sahilsheikh-dev/task/docs-p43-e-issue-inventory-plan |
+| `8f1a193` | P43-E | documentation | Yes (documentation) | Merge pull request #259 from sahilsheikh-dev/documentation |
+| `e62573b` | P39-A | P39 | Yes (documentation) | Merge pull request #260 from sahilsheikh-dev/task/P39-A-master-audit |
+| `adae582` | P39-B | P39 | No | Merge pull request #261 from sahilsheikh-dev/task/P39-B-security-debug-audit |
+| `dbd4224` | P39-D | P39 | Yes (documentation) | Merge pull request #262 from sahilsheikh-dev/task/P39-D-recovery-audit |
+| `1bd63f4` | P39-E | P39 | Yes (documentation) | Merge pull request #263 from sahilsheikh-dev/task/P39-E-dependency-risk-audit |
+| `8cfebf7` | P39-F | P39 | Yes (documentation) | Merge pull request #264 from sahilsheikh-dev/task/P39-F-test-debt-audit |
+| `9744a6d` | P39-G | P39 | Yes (documentation) | Merge pull request #265 from sahilsheikh-dev/task/P39-G-clean-install-walkthrough |
+| `a730832` | P39-H | P39 | Yes (documentation) | Merge pull request #266 from sahilsheikh-dev/task/P39-H-remediation-plan |
+| `4b2726f` | P39 | P39 | Yes (documentation) | Merge pull request #267 from sahilsheikh-dev/phase/39-release-audit-and-hardening |
 | `ef4f263` | CR-118 | documentation | Yes (documentation) | docs(ledger): record documentation task commits |
 | `8b059db` | CR-118 | documentation | Yes (documentation) | docs(history): map current reconciliation commits |
 | `1c27944` | CR-118 | documentation | Yes (documentation) | docs(memory): record final gate and status updates |
@@ -376,6 +472,28 @@
 | `5451692` | main | documentation | Yes (documentation) | Merge pull request #10 from sahilsheikh-dev/main |
 | `da11170` | qa-and-release | qa-and-release | Yes (documentation) | Merge pull request #9 from sahilsheikh-dev/release/v1.1.0 |
 | `1fce4dd` | qa-and-release | qa-and-release | Yes (documentation) | Merge pull request #8 from sahilsheikh-dev/release/v1.1.0 |
+| `2350d8e` | CR-214 | documentation | No | docs: reconcile verified integrations and ledger evidence |
+| `9fb24ff` | CR-214 | documentation | No | docs: record CR-214 pull request evidence |
+| `19f1704` | CR-214 | documentation | Yes (documentation) | docs: reconcile verified integrations and ledger evidence |
+| `b5c82b1` | CR-217 | documentation | No | docs(CR-217): leave primary workspace on develop |
+| `03ead33` | CR-217 | documentation | Yes (documentation) | docs(CR-217): record task PR evidence |
+| `115d6fe` | CR-217 | documentation | Yes (documentation) | docs(CR-217): record documentation merge evidence |
+| `2d04ea9` | CR-217 | documentation | Yes (documentation) | Merge pull request #732 from sahilsheikh-dev/task/docs-cr-217-final-develop-workspace |
+| `c55a1d7` | CR-217 | documentation | Yes (documentation) | Merge pull request #733 from sahilsheikh-dev/task/docs-cr-217-task-merge-evidence |
+| `9070e72` | CR-217 | develop | Yes (documentation) | Merge pull request #734 from sahilsheikh-dev/documentation
+| `fd225b5` | CR-217 | documentation | No | docs(CR-217): map verified remote history |
+| `17dae09` | CR-217 | documentation | Yes (documentation) | Merge pull request #737 from sahilsheikh-dev/task/docs-cr-217-history-map |
+| `4de4aff` | CR-217 | documentation | No | docs(CR-217): record verified history integration |
+| `ae76847` | CR-217 | documentation | Yes (documentation) | Merge pull request #738 from sahilsheikh-dev/task/docs-cr-217-history-closeout |
+| `a85e770` | CR-217 | develop | Yes (documentation) | Merge pull request #739 from sahilsheikh-dev/documentation
+| `f07acb3` | CR-217 | documentation | Yes (documentation) | Merge pull request #740 from sahilsheikh-dev/task/docs-cr-217-final-history-status |
+| `2ad8627` | CR-217 | develop | Yes (documentation) | Merge pull request #741 from sahilsheikh-dev/documentation
+| `6596ce1` | CR-218 | documentation | Yes (documentation) | Merge pull request #744 from sahilsheikh-dev/task/docs-cr-218-device-results-history
+| `0bdc668` | CR-218 | develop | Yes (documentation) | Merge pull request #745 from sahilsheikh-dev/documentation
+| `71a65da` | P20-A-R4-R1 | phase/20-budget | No | Merge pull request #746 from sahilsheikh-dev/develop
+| `3ad408f` | P20-A-R4-R1 | P20 | No | fix(budget): attribute monthly linked holding deposits |
+| `9955138` | P20-A-R4-R1 | phase/20-budget | No | Merge pull request #747 from sahilsheikh-dev/task/P20-A-R4-R1-monthly-linked-manual-investments |
+| `6aa0749` | P20-A-R4-R1 | develop | No | Merge pull request #748 from sahilsheikh-dev/phase/20-budget |
 
 ## PR Mapping
 
@@ -556,13 +674,163 @@
 | #181 | P20 |
 | #182 | P20-W |
 | #183 | P20 |
+| #747 | P20-A-R4-R1 |
+| #748 | P20-A-R4-R1 |
+| #777 | CR-224 |
+| #778 | CR-224 |
+| #779 | CR-224 |
+| #781 | CR-225 |
+| #800 | CR-225 |
+| #799 | CR-225 |
+| #801 | CR-225 |
+| #802 | CR-225 |
+| #803 | CR-225 |
+| #804 | CR-225 |
+| #805 | CR-225 |
+| #806 | CR-225 |
+| #807 | CR-225 |
+| #808 | CR-225 |
+| #810 | CR-225 |
+| #811 | CR-225 |
+| #812 | CR-225 |
+| #783 | P20-A-R5 / CR-226 |
+| #769 | P20-AC / CR-223 |
+| #770 | P20-AC / CR-223 |
+| #771 | P20-AC / CR-223 |
+| #749 | P20-A-R4-R1 |
+| #751 | P35-C-R10 |
+| #752 | P35-C-R10 |
+| #753 | P35-C-R10 |
+| #754 | P35-C-R10 |
+| #795 | P35-C-R11 / CR-228 |
+| #796 | P35-C-R11 / CR-228 |
 | #686 | P45-C-R1 |
+| #711 | P45-C-R1-R1 |
+| #712 | P45-C-R1-R1 |
 | #687 | P20-AA-R1 |
 | #688 | P29-U-R2 |
 | #689 | P29-O1-R3 |
 | #690 | P20-A-R4 |
+| #696 | P20 |
+| #697 | P29 |
+| #698 | P44 |
+| #709 | P43-H |
+| #710 | P43-H |
+| #715 | P20-AB-R2 |
+| #716 | P45-C-R1-R2 |
+| #717 | CR-214 |
+| #718 | P20-AB-R2 |
+| #719 | P20-AB-R2 |
+| #720 | P20-AB-R2 |
+| #721 | P45-C-R1-R2 |
+| #722 | P45-C-R1-R2 |
+| #723 | P45-C-R1-R2 |
+| #724 | CR-214 |
+| #726 | CR-214 |
+| #727 | CR-214 |
+| #728 | CR-214 |
+| #732 | CR-217 |
+| #733 | CR-217 |
+| #734 | CR-217 |
+| #735 | CR-217 |
+| #736 | CR-217 |
+| #737 | CR-217 |
+| #738 | CR-217 |
+| #739 | CR-217 |
+| #740 | CR-217 |
+| #741 | CR-217 |
+| #744 | CR-218 |
+| #745 | CR-218 |
+| #746 | P20-A-R4-R1 |
+| #747 | P20-A-R4-R1 |
+| #748 | P20-A-R4-R1 |
 
 ### Review notes for previously map-only PRs
+
+The owner snapshot exported at `2026-12-03T08:58:33+05:30` and live GitHub
+metadata verify the following merges to `develop`: PR #696 (`190d47f12fd9445d4a36ecc708853aa92ee2c53f`), #697 (`f2754bde7ad55212ec93dcba0e8568a92df85814`), #698 (`b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`), #710 (`810863b021ac34ff7a0968893fe5c974740d0e2d`), #720 (`0ccfbabd188982a375d1d2cea873889ec0b423e8`), and #723 (`24f74e3ed136051c11c4aee8ac24a0328fc30fee`). PR #709 merged to `documentation` at `814a43dd44a3ce31376150d30090722c71506f3f`; #718 to `phase/20-budget` at `053860e0da2ec65b4e6474ee63b6e199b53877bb`; #719 to P20 at `a12ea74012dacbf8d66605a1d348af18889c0493`; #721 to P45 at `6eb16035c26b95b13d3f29294e17fa8e7a47a166`; #722 to P45 at `eb774911d808d2934e54f8298234fa6b3f45d220`. Live PR checks show Gates 1–4 and GitGuardian succeeded for PRs #696–#698, #710, #720, and #723. The snapshot time, local refs, and live API were reconciled; these records supersede earlier open/unmerged observations below without rewriting them.
+The post-merge snapshot exported at `2026-12-03T19:22:27+05:30` verifies PR #752 merged `phase/35-transaction-auto-detect` to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4` (2026-12-03T13:50:27Z). The phase head was `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d`; CI run 47119460822 passed Gates 1–4 and GitGuardian passed. Issue #750 is closed; O115 remains `Not run`.
+PR #724 merged to `documentation` at `19f17040199cca24a9760dad01ae82eb17db3ba9`; push-triggered CI run #714 passed Gates 1–4 on that head.
+The owner snapshot exported at `2026-12-05T17:58:15+05:30` verifies PR #796
+merged `phase/35-transaction-auto-detect` into `develop` at
+`5d3b62a4a01a80ea1b41b4852c20ce9dcbba4604` (2026-12-05T12:25:02Z). The phase
+head was `b052b5f303e21de3c9f9c9e74ab12bdfcb0b9966`; CI run 47519210848 passed
+Gates 1–4, GitGuardian passed, and issue #794 is closed. O120 is owner-reported
+`Pass` under CR-225 (2026-12-05); no physical check was performed by the agent.
+The owner snapshot exported at `2026-12-05T19:13:34+05:30` and live GitHub
+metadata verify PR #799 merged the v1.5.0 candidate task into `qa-and-release`
+at `de7dcd1ceb358e00c607ef8b8bce20f00aa3899c` (2026-12-05T19:10:50+05:30).
+Task commits are `057c249` and `f420c58`; CM-2 synchronization completed.
+GitGuardian passed and no other GitHub checks were reported. Issue #780 remains
+open pending promotion to `develop` and release publication.
+The owner snapshot exported at `2026-12-05T19:17:52+05:30` verifies evidence
+PR #800 merged to `qa-and-release` at `2141d6aa9487775583da839494190e72bf79b3ca`
+(2026-12-05T19:16:33+05:30). Its task commit is `ab7fa95`; the focused
+documentation tests passed 2 suites/142 tests, and CM-2 synchronization
+completed. Issue #780 remains open pending promotion to `develop`.
+The owner snapshot exported at `2026-12-05T20:58:45+05:30` and live GitHub
+metadata verify PR #807 merged to `qa-and-release` at
+`fd67d1274d801b6506843d9f4b795f51c4ed5770`, PR #808 promoted QA to `develop`
+at `3ac36d9d73d5fd592293d50e6765f7204e937805`, and PR #810 merged the
+ancestry-only bridge into `develop` at
+`c87d3fad9b5850da7f596e8a94bb36259320a654` (bridge commit
+`f2c5ae8c67b2d1329121ef81ac87953e3d6e86e5`). PR #809 was closed unmerged
+because `main` was behind `develop`; `origin/main` is now an ancestor of
+`develop`. Gates 1–4 Actions run #47536061743 and GitGuardian passed; all six
+ordered local gates exited 0 on the promoted closeout tree. Issue #780 was
+closed after verified synchronization; O118–O120 remain owner-reported Pass.
+Fetched first-parent refs and live PR metadata verify the CR-217 chain: PR #732
+merged to `documentation` at `2d04ea9f2a5a0846d0740342b1e0e2bc575523a2`; PR #733
+merged to `documentation` at `c55a1d78a7e1f6997664e9804d4a23734f4b2591`; PR #734
+merged to `develop` at `9070e72d37b612fb53f203606dd0e4d6809b03c4`; PR #735
+merged to `documentation` at `684e80874b23b5eb8f971ef061ad0af0c4d20f7c`; and
+PR #736 merged to `develop` at `5fd79e4d004769f0052e065f2885544f9adbff81`.
+Issue #731 is closed. Required Gates 1–4 runs #47040799933/#47040834011 and
+#47041534499/#47041556964 passed; GitGuardian passed for each applicable PR.
+PR #737 merged to `documentation` at `17dae09a67e0de5ec455e1cd0e2a07933e293035`;
+its GitGuardian check passed.
+PR #738 merged to `documentation` at `ae76847ae65aac6808e2ae3349515fea56a47c8f`;
+PR #739 promoted that history reconciliation to `develop` at
+`a85e770e4a69fce89dc09d938a9c40b3dd23259d`. Required Gates 1–4 runs
+#47043739284/#47043764287 passed; GitGuardian passed on applicable PRs.
+The refreshed remote snapshot `2026-12-03T09:31:04+05:30` confirms that merge;
+`develop` remains at `24f74e3ed136051c11c4aee8ac24a0328fc30fee`.
+
+The refreshed owner snapshot `2026-12-03T14:44:35+05:30` and live GitHub API
+verify PR #740 merged to `documentation` at
+`f07acb3db3932950b2a89df6d550cf7ed006dcb7` from head
+`77d7f464242dc0efa4930fe9b9e6348374444144`; PR #741 promoted that record to
+`develop` at `2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`. These are CR-217
+follow-up history integrations; no gate or check result is inferred by this
+mapping update.
+
+The refreshed owner snapshot `2026-12-03T15:18:46+05:30` verifies PR #744
+merged to `documentation` at `6596ce19ee7b76af4fc180c23f74c78ff5a81b3e`;
+PR #745 promoted the records to `develop` at
+`0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`, and issue #742 is closed.
+Required Gates 1–4 and GitGuardian passed for #745. PR #746 synchronized
+`develop` into `phase/20-budget` at
+`71a65dac5d08cb963d471bf74f73792e6504753d`; the phase target was unprotected
+and no checks were reported for #746.
+
+The refreshed owner snapshot `2026-12-03T15:41:39+05:30` and live GitHub API
+verify task commit `3ad408fa21498151b556caea64ad6990c3ce4a13` merged to
+`phase/20-budget` by PR #747 at
+`99551381499458715717004a00f3bab00ee9287d`. The PR was assigned to
+`sahilsheikh-dev`, carried the `Planned` milestone and required labels, and its
+GitGuardian check passed. Issue #743 remains open and assigned; the protected
+phase-to-develop promotion is pending. The snapshot reports `develop` at
+`0bdc668a1bc6bd4c61d246ef5cf826bdf978d891` and the phase branch at the PR #747
+merge commit.
+
+The refreshed owner snapshot `2026-12-03T15:53:43+05:30` verifies PR #748
+merged `phase/20-budget` into `develop` at
+`6aa07496493c2c3a672e826d4ea520a048bb1c7c` from head
+`efcaa701b304c5d23fb7418ce5a629a5e70a0d4c`. Gates 1–4 workflow run
+#47084471312 and GitGuardian passed; the six ordered local gates exited 0.
+Issue #743 is closed with `status:done`. O110/O114 remain Not run pending the
+owner post-fix device retest; no device check was performed by the agent.
+These mappings record verified remote facts only.
 
 The 2026-12-02T00:36:04+05:30 remote snapshot records PRs #686, #688, and #690
 merged into their phase branches; PRs #687 and #689 remain open. Their verified
@@ -588,5 +856,45 @@ them. The mapping rows above are preserved.
 
 The snapshot lists PRs #1–#183 and issue numbers separately. Every number from
 #1 through #183 is a merged PR except #39, which is a closed, unmerged PR. No
-number in this interval is an issue or an absent PR/issue. The snapshot reports
-no open PRs and no issues.
+number in this interval is an issue or an absent PR/issue. This is the inventory
+from the 2026-11-22 snapshot, not a current full inventory.
+
+The 2026-12-03 reconciliation verified issue #743 (`P20-A-R4-R1`) and its
+integration chain: task PR #747 merged to `phase/20-budget` at
+`99551381499458715717004a00f3bab00ee9287d`, phase PR #748 merged to `develop`
+at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`, and documentation evidence PR
+#749 merged to `develop` at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
+Source commits and check results are recorded in the ledger's
+`REMOTE-RECONCILIATION-2026-12-03` entry.
+
+The latest owner snapshot exported at `2026-12-03T19:35:18+05:30` verifies
+`develop=6b6276eca5a25a5a837a23976c084f79460b7f2a`, including PR #754's
+promotion of PR #753's transaction-draft integration evidence. PR #753 merged
+to `documentation` at `c1ea0cc31f0e05b70cf9818d6ae9df7d48751c6a`; PR #754
+merged to `develop` at the current tip. PR #751 merged to P35 at
+`33e60e3fde3c5694646c853cfe7db6eabbe66d54`, and PR #752 merged P35 to
+`develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4`. The snapshot also
+verifies PR #749's merge at `e4c807ba5ebbd6970ebc35b7cb0dffd2b0f23b56`.
+PR #753's GitGuardian check passed; PR #754's Gates 1–4 runs
+`47121656043` and `47121776360` and GitGuardian passed.
+
+The owner snapshot exported at `2026-12-04T20:11:38+05:30` verifies
+issue #768 remains open and assigned to `sahilsheikh-dev`, with task PR #769
+merged into `phase/20-budget` at
+`253043d71369bff8f132ddb4c5d1e7ddb2b3c29e`. The task commit is
+`979ffbd95048ec4854022ed32f6fcf45ab3e1d7a`; the task branch was deleted after
+merge. PR #769's GitGuardian check passed; no GitHub Actions checks are
+configured for the phase target. The snapshot verifies the phase tip at the
+merge SHA and `develop` remains at
+`b07d6f1c588041686b71295b5c09963e68156a40`; phase-to-develop promotion and
+issue closure remain pending.
+
+The latest owner snapshot exported at `2026-12-04T20:25:42+05:30` verifies
+issue #768 closed with `status:done`; PR #770 merged to `phase/20-budget` at
+`bb25b919834a41aa92fd2380d8c6594bccfca7ef`; and PR #771 merged to `develop`
+at `65d44caad5f3acd22c8b674cc1adf896cc3f8d59`. The snapshot records
+`develop=65d44caad5f3acd22c8b674cc1adf896cc3f8d59` and
+`phase/20-budget=bb25b919834a41aa92fd2380d8c6594bccfca7ef`. Required Gates
+1–4 Actions run `47357880929` and GitGuardian passed; all six ordered local
+gates exited 0. O117 remains `Not run`.
+These reconciled records supersede earlier snapshot observations.

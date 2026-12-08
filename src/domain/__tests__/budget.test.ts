@@ -494,6 +494,87 @@ describe('budget plans and monthly views', () => {
   });
 
   describe('budget linked and unlinked investment mix', () => {
+    it('attributes a monthly manual-holding deposit to its linked Budget item', () => {
+      const month = '2026-09';
+      const today = '2026-09-10';
+      const amount = 5_000;
+      const item: BudgetItem = {
+        id: 'monthly-savings',
+        sectionId: 'savings-investments',
+        name: 'Monthly savings',
+        mode: 'amount',
+        value: amount,
+        frequency: 'monthly',
+        firstDueMonth: month,
+        dueDay: 10,
+        holdingId: 'manual-savings',
+      };
+      const sections: BudgetSection[] = [{
+        id: 'savings-investments',
+        name: 'Savings and Investments',
+        type: 'invest',
+      }];
+      const snapshot = monthBudgetFromLines(month, [{
+        category: item.name,
+        planned: item.value,
+        dueDay: item.dueDay,
+        frequency: item.frequency,
+        firstDueMonth: item.firstDueMonth,
+      }], { incomes: [], sections });
+      snapshot.items = [item];
+      const data: AppData = {
+        ...emptyAppData(today),
+        holdings: [{
+          id: 'manual-savings',
+          kind: 'manual',
+          name: 'Savings reserve',
+          type: 'Savings account',
+          invested: amount,
+          value: amount,
+          valueAsOf: today,
+          logs: [{
+            id: 'monthly-deposit',
+            date: today,
+            amount,
+            note: item.name,
+            kind: 'Deposit',
+          }],
+        }],
+        budgetPlan: {
+          sections,
+          items: [item],
+          incomes: [],
+          repeatMonthly: true,
+          repeatFrom: month,
+        },
+        monthBudgets: [snapshot],
+        transactions: [{
+          id: 'monthly-investment',
+          type: 'invest',
+          amount,
+          category: 'Other investments',
+          note: item.name,
+          date: today,
+          source: { kind: 'holding-entry', parentId: 'manual-savings', entryId: 'monthly-deposit' },
+        }],
+      };
+
+      const items = budgetOverview(data, month, today).sections
+        .find((section) => section.id === 'savings-investments')?.items ?? [];
+
+      expect(items).toContainEqual(expect.objectContaining({
+        title: item.name,
+        planned: amount,
+        actual: amount,
+      }));
+      expect(items).not.toContainEqual(expect.objectContaining({
+        title: 'Other investments',
+        planned: 0,
+        actual: amount,
+      }));
+      expect(items.reduce((sum, row) => sum + row.actual, 0)).toBe(amount);
+    });
+
     it('never counts linked plans twice across linked and unlinked item mixes', () => {
       for (let seed = 0; seed < 200; seed += 1) {
         const linkedCount = seed % 4;
@@ -915,7 +996,7 @@ describe('budget plans and monthly views', () => {
       expect(edited.budgetPlan).toEqual(before.budgetPlan);
       const editedSnapshot = edited.monthBudgets?.find((row) => row.month === '2026-03');
       expect(editedSnapshot?.source).toBe('custom');
-      expect(monthBudgetLines(editedSnapshot)).toContainEqual({ category: 'Food', planned: 1_500 });
+      expect(monthBudgetLines(editedSnapshot)).toContainEqual({ category: 'Food', planned: 1_500, dueDay: 5 });
     });
 
     it('updates the current snapshot and plan together for following months', () => {
@@ -966,7 +1047,7 @@ describe('budget plans and monthly views', () => {
       expect(edited.monthBudgets?.find((row) => row.month === '2026-04')).toBeUndefined();
       expect(edited.monthBudgets?.find((row) => row.month === '2026-05')).toEqual(customLater);
       expect(monthBudgetLines(effectiveMonthBudget(edited, '2026-04', today).budget))
-        .toContainEqual({ category: 'Food', planned: 2_000 });
+        .toContainEqual({ category: 'Food', planned: 2_000, dueDay: 5 });
     });
 
     it('adds absent lines to both scopes and leaves other stored months unchanged', () => {
@@ -2106,6 +2187,44 @@ describe('budget plans and monthly views', () => {
       }
       expect(after.monthBudgets?.find((budget) => budget.month === '2026-06')).toEqual(laterCustom);
       expect(after.transactions).toEqual(transactions);
+    });
+
+    it('creates only the missing monthly budget when adding income during first setup', () => {
+      const priorMonth = monthBudgetFromLines('2026-02', [{ category: 'Food', planned: 250 }], {
+        incomes: [{ id: 'existing-income', name: 'Existing', category: 'Salary', amount: 2_500 }],
+      });
+      const before = { ...emptyAppData(today), monthBudgets: [priorMonth] };
+      const added = addIncomeItem(before, '2026-03', {
+        id: 'setup-income',
+        name: 'Salary',
+        category: 'Salary',
+        amount: 5_000,
+      }, 'following', today);
+
+      expect(added.monthBudgets).toHaveLength(2);
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-03')).toMatchObject({
+        month: '2026-03',
+        source: 'custom',
+        incomes: [{ id: 'setup-income', name: 'Salary', category: 'Salary', amount: 5_000 }],
+        items: [],
+      });
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-03')?.sections)
+        .toEqual(expect.arrayContaining([
+          expect.objectContaining({ id: 'income', system: 'income' }),
+        ]));
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-02')).toEqual(priorMonth);
+      expect(added.transactions).toBe(before.transactions);
+      expect(added.goals).toBe(before.goals);
+      expect(added.budgetPlan?.incomes).toEqual(
+        added.monthBudgets?.find((budget) => budget.month === '2026-03')?.incomes,
+      );
+      expect(() => addIncomeItem(added, '2026-03', {
+        id: 'setup-income',
+        name: 'Salary',
+        category: 'Salary',
+        amount: 5_000,
+      }, 'following', today)).toThrow('Income item IDs must be unique');
+      expect(added.monthBudgets).toHaveLength(2);
     });
 
     it.each<BudgetItemScope>(['month', 'following'])('edits income details and category for %s scope', (scope) => {

@@ -102,14 +102,14 @@ it('hydrates v12 item recurrence defaults and archives the original bytes once',
   expect(storage.values.has(archiveKey)).toBe(false);
 });
 
-it('hydrates v22 data through v24, archives the original bytes once and erases the archive', async () => {
+it('hydrates v22 data through v26, archives the original bytes once and erases the archive', async () => {
   const storage = new MemoryStorage();
   const originalBytes = JSON.stringify({ state: { data: mockAppData }, version: 22 });
   storage.values.set('wealthwise.app.v1', originalBytes);
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(24);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v22';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);
@@ -124,14 +124,14 @@ it('hydrates v22 data through v24, archives the original bytes once and erases t
   expect(storage.values.has(archiveKey)).toBe(false);
 });
 
-it('hydrates v23 data through v24, archives its exact original bytes once and erases the archive', async () => {
+it('hydrates v23 data through v26, archives its exact original bytes once and erases the archive', async () => {
   const storage = new MemoryStorage();
   const originalBytes = JSON.stringify({ state: { data: mockAppData }, version: 23 });
   storage.values.set('wealthwise.app.v1', originalBytes);
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(24);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v23';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);
@@ -342,6 +342,99 @@ async function waitForHydration(store: ReturnType<typeof makeStore>) {
 }
 
 describe('createAppStore persistence', () => {
+  it('persists and rehydrates a first-login goal after its valid setup save', async () => {
+    const storage = new MemoryStorage();
+    let sequence = 0;
+    const store = makeStore(storage, {
+      newId: () => `first-login-goal-${++sequence}`,
+      today: () => '2026-12-02',
+      isDev: false,
+    });
+    await waitForHydration(store);
+
+    store.getState().actions.addGoal({
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    });
+
+    expect(store.getState().lastError).toBeNull();
+    expect(store.getState().data.goals).toContainEqual(expect.objectContaining({
+      id: 'first-login-goal-1',
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    }));
+
+    const restarted = makeStore(storage, {
+      newId: () => 'unexpected-new-id',
+      today: () => '2026-12-02',
+      isDev: false,
+    });
+    await waitForHydration(restarted);
+    expect(restarted.getState().data.goals).toContainEqual(expect.objectContaining({
+      id: 'first-login-goal-1',
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    }));
+  });
+
+  it('persists and rehydrates a first-login goal with its linked asset', async () => {
+    const storage = new MemoryStorage();
+    let sequence = 0;
+    const store = makeStore(storage, {
+      newId: () => `linked-first-login-${++sequence}`,
+      today: () => '2026-12-03',
+      isDev: false,
+    });
+    await waitForHydration(store);
+    store.getState().actions.addHolding({
+      name: 'First-login asset',
+      type: 'Savings account',
+      invested: 500,
+      value: 1_000,
+    });
+    const asset = store.getState().data.holdings.find((holding) => holding.name === 'First-login asset');
+    if (!asset) throw new Error('The Goal link asset fixture was not created.');
+    const writesBefore = storage.setItemCalls;
+
+    store.getState().actions.addGoal({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    });
+
+    expect(storage.setItemCalls - writesBefore).toBe(1);
+    expect(store.getState().lastError).toBeNull();
+    expect(store.getState().data.goals).toContainEqual(expect.objectContaining({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    }));
+
+    const restarted = makeStore(storage, {
+      newId: () => 'unexpected-linked-goal-id',
+      today: () => '2026-12-03',
+      isDev: false,
+    });
+    await waitForHydration(restarted);
+    expect(restarted.getState().data.goals).toContainEqual(expect.objectContaining({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    }));
+  });
+
   it('records an early premium against its selected due date in one write and undoes both records', async () => {
     let sequence = 0;
     const storage = new MemoryStorage();

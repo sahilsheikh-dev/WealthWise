@@ -5,13 +5,19 @@ This `AGENTS.md` is the repository's single instruction entry point for every
 AI tool. Keep tool-specific instruction files out of the repository; update
 these shared instructions instead.
 
-Reports, audits and generated output belong in chat or `/tmp`; release content
-must remain in Git and never be placed under `/tmp`. Routine documentation
-changes in Git are limited to `docs/memory/*`, `docs/PROGRESS.md`, and
-`docs/releases/**`, including release drafts. Change other documentation only
-when the owner explicitly requests those files.
+WealthWise reports, audits, generated output, scripts, snapshots, logs, exports
+and build artifacts belong only under `/tmp/wealthwise/` in an appropriate
+subfolder; never create them directly under `/tmp` or the `/tmp/wealthwise/`
+root. Release content must remain in Git and never be placed under `/tmp`.
+Do not copy or store the full codebase in `/tmp/wealthwise/` or elsewhere as a
+backup. GitHub is the source for recovering committed code. If a full-codebase
+backup is genuinely necessary, stop and ask the owner first with a specific
+justification.
+Routine documentation changes in Git are limited to `docs/memory/*`,
+`docs/PROGRESS.md`, and `docs/releases/**`, including release drafts. Change
+other documentation only when the owner explicitly requests those files.
 
-WealthWise is an offline-first Expo SDK 57 / React Native application. Use npm
+WealthWise is an offline-first Expo SDK 58 / React Native 0.88 application. Use npm
 (`package-lock.json` is present) and Node.js 26 LTS (`.nvmrc` pins 26.13.0;
 `engines` allows `>=26.0.0 <27`); routes are in `app/`, not `src/app/`.
 
@@ -42,12 +48,37 @@ apply only that exception and preserve all other rules.
   explicit owner approval. Only `vX.Y.Z` release tags are maintained in the
   repository; non-release, phase, and intermediate tags are prohibited and
   must not be created. Legacy non-release tags were deleted under approved
-  task P43-B.
+  task P43-B. Published release tags are immutable. With explicit owner
+  authorization, correct post-publication documentation through a docs-only PR
+  to `main`, then integrate the correction into `develop` through a PR.
 - **R4 — Documentation scope:** routine Git documentation is limited to
   `docs/memory/*`, `docs/PROGRESS.md`, `docs/releases/**`, `CONTRIBUTING.md`,
   `SECURITY.md`, and `.github/**`. Change other documentation only when
-  explicitly authorized. Reports and generated output belong in chat or
-  `/tmp`; release content must remain in Git, never `/tmp`.
+  explicitly authorized. Keep every WealthWise temporary file under
+  `/tmp/wealthwise/`, organized in `remote-snapshot/`, `reports/`, `logs/`,
+  `build-artifacts/`, or `scripts/` (create `scripts/` when helper scripts need
+  a home). Do not create WealthWise files directly under `/tmp` or the
+  `/tmp/wealthwise/` root. Classify every candidate before cleanup. After its
+  task is complete, remove generated app exports, APKs, bundles, coverage
+  output, temporary patches, and other files that are no longer useful. Keep an
+  artifact only while it is needed for an active task, release workflow, or
+  required audit evidence; remove it when that need ends. Keep required reports,
+  snapshots, and logs in their designated subfolders; keep release content in
+  Git, never `/tmp`.
+  Before cleanup, inspect both `/tmp` and `/tmp/wealthwise/` with `ll` when
+  available, otherwise `ls -la`; inspect contents when provenance or purpose is
+  unclear and check references and active use. Do not delete active files,
+  registered Git worktrees or their contents, owner changes, unrelated/system
+  files, or evidence repository rules require retaining. Never discard
+  uncommitted work; report it for review. Search the repository and relevant
+  scripts for old-path references; update only references that should remain
+  valid. Do not overwrite files or move them without checking for destination
+  collisions; use no-clobber moves and preserve contents and timestamps. Before
+  moving, write a source-to-destination manifest with byte sizes and SHA-256
+  checksums under `/tmp/wealthwise/reports/`; keep secrets and private
+  financial data out of the manifest. Record cleanup actions and measured
+  space reclaimed without secrets or private financial data. Keep reports and
+  generated output out of Git.
 - **R5 — Preserve owner edits:** when the owner edits a file after agent
   changes, ask whether they want those owner edits reverted before changing
   the affected file further. Revert or overwrite owner edits only when the
@@ -160,6 +191,12 @@ Work-placement quick start:
   merged task branches and keep phase branches. Do not push unless asked;
   report merge commands in chat.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
+  After all approved changes have reached `develop` and CM-2 synchronization is
+  complete, finish with the primary repository workspace on clean, up-to-date
+  `develop`. If `develop` is checked out in another worktree, detach or move
+  that worktree only if it is clean and agent-managed; never disturb a dirty or
+  owner-controlled worktree. If a safe switch is not possible, stop and report
+  the blocker.
 
 Device checklist policy: see [the release gate](docs/releases/device-test-checklist.md#release-gate) and maintenance rules in `docs/memory/rules.md`.
 
@@ -260,6 +297,12 @@ local Gradle builds still require explicit authorization.
   that alternative.
   The README Download block and latest published release Download block must
   be identical.
+  Release closeout must verify that `main` and `develop` both contain the
+  current published release's README Download/What's new/screenshots,
+  published note, release-history entry, and `CHANGELOG.md` entry. If a
+  post-publication correction is needed, obtain owner authorization, make a
+  docs-only PR to `main`, then a PR back to `develop`; never retarget the
+  published tag. Do not mark closeout complete until both branches agree.
   Every release updates the README Download and What's new sections and its
   releases-page link. During release preparation of an approved candidate,
   update `README.md` (Download block, What's new, and Screenshots gallery),
@@ -292,13 +335,46 @@ local Gradle builds still require explicit authorization.
   currently offered.
 - **GitHub issue tracking:** Every approved ledger subtask and standalone Change
   Request maps 1:1 to a GitHub issue under Model A. Every pull request must carry
+  the verified contributor as assignee. Determine the active contributor from
+  Git `user.name`/`user.email`, verify it against `gh api user`, and never
+  infer or ask silently when Git identity is reliable. Assign the issue before
+  implementation begins and assign the PR as soon as it exists. Preserve
+  existing assignees when auditing completed closed issues and merged PRs.
+  At batch boundaries, post concise progress; record no guessed ownership.
   matching phase/lifecycle, type, and semantic standard labels. When work is approved
   into the ledger—or if any approved work starts or completes without a
   corresponding GitHub issue—create or link its issue immediately with
   phase/lifecycle (`phase:pNN` or `lifecycle:*`), type (`type:*`), status
   (`status:planned`), semantic standard
-  label (`enhancement`, `bug`, `documentation`), and milestone (`v1.0.0`–`v1.3.1`,
-  `Planned`). Update issue and PR bodies with verified task commits, PR links, and
+  label (`enhancement`, `bug`, `documentation`), and milestone (the exact
+  published version, an owner-authorized candidate version, or `Planned`).
+  `Planned` is exclusively the backlog for
+  the next release while its version is undecided or its candidate is not
+  finalized; it is not a parking place for completed historical work. Do not
+  create or assign an unpublished version milestone until the owner authorizes
+  candidate preparation and finalizes the candidate version.
+
+  **Candidate-finalization milestone procedure (issues and PRs):** when the
+  owner finalizes the next candidate and its version, export and preserve a
+  timestamped, itemized snapshot of the complete live set of issues and PRs
+  currently in `Planned`. Treat that captured set as the only eligible set for
+  this candidate; work added afterward stays in `Planned` for the next
+  candidate. Classify each captured issue and PR as intended for this
+  candidate or not, using verified release scope and owner evidence. Create or
+  reuse the exact version milestone only after that approval. Update only the
+  milestone of captured items intended for the candidate, using
+  `gh issue edit <issue> --milestone "$version"` for issues and
+  `gh pr edit <PR> --milestone "$version"` for PRs; preserve all other fields.
+  Refresh the snapshot and verify each changed item and the batch counts live.
+  After publication, verify the captured assignments against the finalized
+  release and correct any mismatch using verified evidence. Move completed
+  historical work out of `Planned` when its published-release association is
+  established; keep only future or genuinely ambiguous work there and record
+  unresolved mappings for owner follow-up. Tag ancestry alone is insufficient
+  to establish release scope; do not infer scope from dates or merge order.
+  Create/reuse a version milestone only when candidate preparation is
+  authorized. Update issue and PR bodies
+  with verified task commits, PR links, and
   merge evidence as work proceeds. Once merged to `develop` via PR and verified by all six ordered gates,
   update the issue status label to `status:done`, post a retrospective completion
   comment with verified commits, PRs, merge SHAs, and gate evidence, and close
@@ -316,9 +392,33 @@ local Gradle builds still require explicit authorization.
   (`status:superseded`, `wontfix`); its commit `b779c21` was connected as ancestry-only
   in P28-E-R3 and released in `v1.1.1`.
 
+- **Branch protection and quality gates:** Configure `develop` and `main` protection
+  only after verifying admin permission. Require pull requests and successful
+  applicable `Gates 1-4` GitHub Actions checks; prevent direct pushes, force pushes,
+  and branch deletion. Before commit/PR creation, satisfy all task acceptance criteria
+  and run all six local gates in order. No commit, push, merge-ready PR, or merge
+  may proceed while required local gates or GitHub checks are failing or blocked.
+  Report exact exit codes and network-only blockers rather than marking them passed.
+
+## App-size optimization
+
+Before optimizing, identify which artifact the reported size describes (APK,
+AAB, installed app, JavaScript bundle, or Expo export) and record its source
+commit, toolchain, build profile, byte count, and measurement method. Capture a
+baseline and compare equivalent production outputs from the same source tree
+and environment. Inspect export metadata, Hermes bundle bytes, and asset/font
+counts; an Expo export is not an APK or installed-size measurement. Prefer
+measured, reachable contributors over speculative targets, and preserve
+behavior, accessibility, offline operation, privacy, financial validation,
+and consequential-action confirmations. Do not remove distinct safeguards to
+reduce steps. Record before/after totals and component sizes, file and asset
+counts, deltas, and any unmeasured artifact explicitly. Verify relevant tests,
+the six gates below, and regressions; do not run EAS or Gradle builds outside
+the authorized release workflow.
+
 ## Schema and verification
 
-Current persisted schema version: **24**. Preserve migration and backup-import
+Current persisted schema version: **27**. Preserve migration and backup-import
 compatibility.
 
 Run the gates in this order, recording each exit code:

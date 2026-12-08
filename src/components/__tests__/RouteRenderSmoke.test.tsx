@@ -50,6 +50,7 @@ import { clearDue as clearDueDomain, duesThroughPreview, undoClearDue as undoCle
 import { liabilitySchedule, planSchedule } from '../../domain/schedule';
 import { suggestedValuationMethod } from '../../domain/valuation';
 import { emptyAppData } from '../../domain/actions';
+import { addGoal as addGoalDomain } from '../../domain/goalActions';
 import { createBackup } from '../../domain/backup';
 import { encryptBackup, isEncryptedBackup } from '../../domain/backupCrypto';
 import type { AppData, Goal, ManualHolding, OneTimeLiability, PlanHolding, RecurringLiability } from '../../domain/types';
@@ -798,7 +799,7 @@ describe('route render smoke audit', () => {
       const frequency = renderer.root.findAllByType(Dropdown)
         .find((node) => node.props.label === 'Frequency');
       expect(frequency?.props.value).toBe('yearly');
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.value)
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Income start month' }).props.value)
         .toBe(updatedFirstDueMonth);
     } finally {
       if (renderer) act(() => renderer?.unmount());
@@ -1220,6 +1221,202 @@ describe('route render smoke audit', () => {
     }
   });
 
+  it('saves a valid first-login goal after correcting validation errors', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const storeState = useAppStore((state) => state);
+    const actions = jest.requireMock('../../data/useAppData').useAppActions() as {
+      addGoal: jest.Mock;
+    };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousRouteData = { ...routeData };
+    const previousStoreData = storeState.data;
+    const previousParams = routeParams();
+    const data = emptyAppData(todayISO());
+    Object.assign(routeData, data);
+    storeState.data = data;
+    storeState.lastError = null;
+    routeParams.mockReturnValue({});
+    actions.addGoal.mockClear();
+    actions.addGoal.mockImplementationOnce((input) => {
+      const saved = addGoalDomain(storeState.data, input, () => 'first-login-goal');
+      storeState.data = saved;
+      Object.assign(routeData, saved);
+    });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(GoalFormScreen));
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Save' }).props.disabled).toBe(false);
+
+      await act(async () => {
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal name' }).props.onChangeText('First home');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target' }).props.onChangeText('25000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal saved amount' }).props.onChangeText('0');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target year' }).props.onChangeText('2030');
+      });
+
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Save' }).props.disabled).toBe(false);
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+
+      expect(actions.addGoal).toHaveBeenCalledTimes(1);
+      expect(storeState.data.goals).toContainEqual(expect.objectContaining({
+        id: 'first-login-goal',
+        name: 'First home',
+        target: 25_000,
+        saved: 0,
+        year: 2030,
+      }));
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+      Object.assign(routeData, previousRouteData);
+      storeState.data = previousStoreData;
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
+  it('saves a first-login goal with a linked asset and keeps the link on the saved goal', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const storeState = useAppStore((state) => state);
+    const actions = jest.requireMock('../../data/useAppData').useAppActions() as {
+      addGoal: jest.Mock;
+    };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousRouteData = { ...routeData };
+    const previousStoreData = storeState.data;
+    const previousParams = routeParams();
+    const today = todayISO();
+    const asset: ManualHolding = {
+      id: 'first-login-linked-asset',
+      kind: 'manual',
+      name: 'First-login asset',
+      type: 'Savings account',
+      invested: 500,
+      value: 1_000,
+      valueAsOf: today,
+      logs: [],
+    };
+    const data = { ...emptyAppData(today), holdings: [asset] };
+    Object.assign(routeData, data);
+    storeState.data = data;
+    storeState.lastError = null;
+    routeParams.mockReturnValue({});
+    actions.addGoal.mockClear();
+    actions.addGoal.mockImplementationOnce((input) => {
+      const saved = addGoalDomain(storeState.data, input, () => 'first-login-linked-goal');
+      storeState.data = saved;
+      Object.assign(routeData, saved);
+    });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(GoalFormScreen));
+      await act(async () => {
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal name' }).props.onChangeText('Asset goal');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target' }).props.onChangeText('25000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Goal target year' }).props.onChangeText('2030');
+      });
+      act(() => renderer?.root.findByProps({ accessibilityLabel: 'Link an asset' }).props.onPress());
+      const assetOption = renderer.root.findAll((node) =>
+        String(node.type) === 'pressable'
+        && typeof node.props.accessibilityLabel === 'string'
+        && node.props.accessibilityLabel.startsWith('Link First-login asset, current value '),
+      )[0];
+      if (!assetOption) throw new Error('The first-login asset was not available to link.');
+      act(() => assetOption.props.onPress());
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Goal saved amount' })).toHaveLength(0);
+
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+
+      expect(actions.addGoal).toHaveBeenCalledWith({
+        name: 'Asset goal',
+        target: 25_000,
+        saved: 0,
+        year: 2030,
+        links: [{ instrumentId: asset.id }],
+      });
+      expect(storeState.data.goals).toContainEqual(expect.objectContaining({
+        id: 'first-login-linked-goal',
+        name: 'Asset goal',
+        target: 25_000,
+        saved: 0,
+        year: 2030,
+        links: [{ instrumentId: asset.id }],
+      }));
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+      Object.assign(routeData, previousRouteData);
+      storeState.data = previousStoreData;
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
+  it('creates a monthly budget when saving first-login income into empty data', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const storeState = useAppStore((state) => state);
+    const actions = jest.requireMock('../../data/useAppData').useAppActions() as {
+      addBudgetIncome: jest.Mock;
+    };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousRouteData = { ...routeData };
+    const previousStoreData = storeState.data;
+    const previousParams = routeParams();
+    const month = monthKey(todayISO());
+    const data = emptyAppData(todayISO());
+    Object.assign(routeData, data);
+    storeState.data = data;
+    storeState.lastError = null;
+    routeParams.mockReturnValue({ month, scope: 'following' });
+    actions.addBudgetIncome.mockClear();
+    actions.addBudgetIncome.mockImplementationOnce((actionMonth, input, scope, today) => {
+      try {
+        const next = addIncomeItem(storeState.data, actionMonth, {
+          ...input,
+          id: 'first-login-income',
+        }, scope, today);
+        storeState.data = next;
+        Object.assign(routeData, next);
+        storeState.lastError = null;
+      } catch (error) {
+        storeState.lastError = error instanceof Error ? error.message : 'Unexpected income error';
+      }
+    });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(BudgetIncomeFormScreen));
+      await act(async () => {
+        renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Salary');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('5000');
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      });
+      await act(async () => {
+        const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
+        if (!scopeDialog) throw new Error('First-login income scope dialog missing.');
+        scopeDialog.findAllByProps({ children: 'This and following months' })[0].props.onPress();
+        await Promise.resolve();
+      });
+
+      expect(actions.addBudgetIncome).toHaveBeenCalledTimes(1);
+      expect(storeState.lastError).toBeNull();
+      expect(storeState.data.monthBudgets?.find((budget) => budget.month === month)?.incomes)
+        .toEqual([expect.objectContaining({ id: 'first-login-income', name: 'Salary', amount: 5_000 })]);
+      expect(storeState.data.budgetPlan?.incomes)
+        .toEqual(storeState.data.monthBudgets?.find((budget) => budget.month === month)?.incomes);
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+      Object.assign(routeData, previousRouteData);
+      storeState.data = previousStoreData;
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
   it.each([1.3, 2])('renders Budget route forms in the shared shell at font scale %s', (fontScale) => {
     const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
     const storeState = useAppStore((state) => state);
@@ -1380,6 +1577,7 @@ describe('route render smoke audit', () => {
           { value: 'half-yearly', title: 'Half-yearly' },
           { value: 'yearly', title: 'Yearly' },
           { value: 'once', title: 'Once only' },
+          { value: 'custom', title: 'Custom interval' },
         ]);
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Pet sitting');
@@ -1401,7 +1599,7 @@ describe('route render smoke audit', () => {
       });
       expect(actions.addBudgetItem).toHaveBeenCalledWith(month, {
         sectionId: 'pets', name: 'Pet sitting', mode: 'amount', value: 500, frequency: 'monthly',
-        firstDueMonth: month,
+        firstDueMonth: month, carryForward: false,
       }, 'month', todayISO());
       const itemSaveToast = useUIStore.getState().actionToast;
       expect(itemSaveToast?.actionLabel).toBe('Undo');
@@ -1470,6 +1668,7 @@ describe('route render smoke audit', () => {
         value: 700,
         frequency: 'quarterly',
         firstDueMonth: shiftMonth(month, 3),
+        carryForward: false,
       }, 'following', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -1492,6 +1691,7 @@ describe('route render smoke audit', () => {
       expect(actions.editBudgetStructureItem).toHaveBeenCalledWith(month, 'pet-care', {
         name: 'Pet boarding', mode: 'amount', value: 300, dueDay: 12,
         frequency: 'monthly', firstDueMonth: month, holdingId: null,
+        customInterval: null, carryForward: false,
       }, 'month', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -1607,7 +1807,8 @@ describe('route render smoke audit', () => {
         await Promise.resolve();
       });
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
-        name: 'Consulting', amount: 1500, category: 'Freelance', day: 15, frequency: 'monthly',
+        name: 'Consulting', amount: 1500, category: 'Freelance', day: 15,
+        frequency: 'monthly', firstDueMonth: month,
       }, 'following', todayISO());
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -1713,6 +1914,7 @@ describe('route render smoke audit', () => {
             { value: 'half-yearly', title: 'Half-yearly' },
             { value: 'yearly', title: 'Yearly' },
             { value: 'once', title: 'Once only' },
+            { value: 'custom', title: 'Custom interval' },
           ]);
         await act(async () => {
           renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Quarterly contract');
@@ -1722,7 +1924,7 @@ describe('route render smoke audit', () => {
         });
         selectDropdownOption(renderer, 'Income frequency', 'Quarterly');
         await act(async () => {
-          renderer?.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.onChangeText(firstDueMonth);
+          selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
           await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
         });
         await act(async () => {
@@ -1771,7 +1973,7 @@ describe('route render smoke audit', () => {
           renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Adjusted contract');
           renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('13000');
           selectDropdownOption(renderer, 'Income frequency', 'Half-yearly');
-          renderer?.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.onChangeText(updatedFirstDueMonth);
+          selectDropdownOption(renderer, 'Income start month', formatMonth(updatedFirstDueMonth));
           await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
         });
         await act(async () => {
@@ -1884,7 +2086,8 @@ describe('route render smoke audit', () => {
         await Promise.resolve();
       });
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
-        name: 'Consulting', amount: 750, category: 'Consulting', frequency: 'monthly',
+        name: 'Consulting', amount: 750, category: 'Consulting',
+        frequency: 'monthly', firstDueMonth: month,
       }, 'following', todayISO());
     } finally {
       if (renderer) act(() => renderer?.unmount());
@@ -1967,7 +2170,7 @@ describe('route render smoke audit', () => {
             ? 'Quarterly'
             : item.frequency === 'half-yearly' ? 'Half-yearly' : 'Yearly');
           await act(async () => {
-            renderer?.root.findByProps({ accessibilityLabel: 'Income first due month' }).props.onChangeText(firstDueMonth);
+            selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
             await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
           });
           await act(async () => {
