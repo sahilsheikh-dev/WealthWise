@@ -61,14 +61,16 @@ commit subjects, commit hashes, branch and tag names, URLs, release notes,
 
 ## 2. Status dashboard
 
-Snapshot (`2026-12-08T13:50:55+05:30`): develop
+Snapshot (`2026-12-08T14:03:40+05:30`): develop
 `17e474c215140663844eca80669010edcc5ed106`, P29
-`178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. PR #881 -> P35
+`20be35f975a78c51b4d2558f9b72731d964be7ac`. PR #881 -> P35
 `204e4181fbd83dc346671fb114e55679bcb9c431`; #882 -> develop
 `17e474c215140663844eca80669010edcc5ed106`; both were omitted from the
 previous entity-history map and ledger snapshot and are reconciled in Section
 11; the map remains unchanged. PR #884 synchronized P29 with develop at
-`178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. PR #877/#879 -> P35
+`178ab144c6c4b04c6c04927783bb6428d6fdf5b1`; task commit
+`48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9` merged via PR #885 into P29 at
+`20be35f975a78c51b4d2558f9b72731d964be7ac`. PR #877/#879 -> P35
 `5a238ec`/`9bc6a04`; #878 -> develop `83e2b62`; #880 -> P35 `a805c70`.
 O121–O123 owner-reported Pass; O124 Not run. No agent device checks.
 #860/#871/#876 closed; CR-241 complete; CR-242 / P29-U-R3 (`#883`) in
@@ -325,7 +327,7 @@ P45         ██████████ 100% (5/5)
 | P29-AB-R2-R1 | — | Done | Make the recurrence-route diagnostic safe when monthBudgets is absent; Gate 2 type-checks the route test. | 2026-11-08 |
 | P29-U-R1 | — | Done | Dynamic asset valuation inputs and calculations depending on selected valuation type (manual value input, interest-based rate calculation with compounding and maturity, unit-based 2-way auto-calculation between units, unit price, and purchase amount, balance-based current balance calculation) across recurring and one-time assets; type-specific valuation update route; unitCount support on holding valuation; regression tests pass; physical-device check O81 added (Not run). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, valuation.ts, holding-valuation-form.tsx, investment-form.tsx; related P29-U, P8, P29-S; reason: adjusts valuation method mechanics and dynamic form inputs established by completed subtask P29-U. | 2026-11-23 |
 | P29-U-R2 | — | Done | Asset cards clearly separate gain/loss amount and signed absolute-return percentage, hide unavailable percentages, and preserve portfolio calculations. Task PR #688 merged to P29 at `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`; promotion PR #697 merged to `develop` at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. O108 remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and affected asset-card code/tests; related P29-U and P29-U-R1; reason: corrects the asset-card presentation of valuation metrics established by completed subtask P29-U. | 2026-12-03 |
-| P29-U-R3 | #883 | In progress | Strict backup validation now accepts the current optional nonnegative holding `unitCount`; a synthetic tenth-holding export/import regression and failed-export no-file regression pass (230 tests across the focused backup and route suites). Legacy import tests pass; schema remains v27. Task branch `task/P29-U-R3-backup-unitcount-validation`; P29 phase sync PR #884 merged at `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. O124 is Not run; six gates and product PR merges pending. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, backup schemas, export flow, and tests; related P29-U, P29-U-R1 and P29-U-R2; reason: corrects strict backup validation for a field introduced by P29-U-R1 without changing schema or compatibility. | 2026-12-08 |
+| P29-U-R3 | #883 | In progress | Strict backup validation accepts optional nonnegative holding `unitCount`; synthetic tenth-holding export/import and failed-export no-file regressions pass (230 tests); legacy import tests pass, schema v27 unchanged. Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 merged to P29 at `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase promotion pending. O124 Not run; G1–G6 exit 0. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, backup schemas, export flow and tests; related P29-U/R1/R2; reason: correct strict validation for a field introduced by P29-U-R1. | 2026-12-08 |
 | P30-A | — | Done | Real-store action persistence/hydration and eight screen refresh checks pass; three SQLite fallback/restart tests reproduce stale-value restoration. Source scan finds no module-level Map caches; the prior-state mutation harness passes. | 2026-11-08 |
 | P30-B | — | Done | Durable legacy authority markers win over stale SQLite after failed writes, read-back mismatch and fallback; deletion tombstones prevent removed values returning. Restart regressions now pass, and a mounted banner test verifies persistence failures are visible. | 2026-11-08 |
 | P30-C | — | Done | TypeScript source scan guards hook closure inputs, explicit memo dependencies and module-level Map caches; a dev-only diagnostic reports hydration source and last-write verification. | 2026-11-08 |
@@ -1051,7 +1053,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-239 | cleanup | — | complete | 2026-12-07 | Temporary-artifact cleanup (`#865`). | 540,924 KiB reclaimed; tests/gates pass; issue closed. | Issue #865; PR #867/#868. | Placement: rule 1; related CR-237; cleanup lifecycle. | current request |
 | CR-240 | P35 | P35-C-R13 | complete | 2026-12-07 | Settings layout (`#871`). | 169 tests; G1–G6 0; issue closed. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Placement: rule 2; related P35-C-R12. | current request |
 | CR-241 | P35 | P35-C-R14 | complete | 2026-12-08 | Toggle alignment (`#876`). | 345 tests; G1–G6 0; O123 Pass. | #877/#879 -> P35; #878 -> develop `83e2b62`; issue done. | Rule 2; P35-C-R13. | current request |
-| P29-U-R3 | P29 | P29-U | in progress | 2026-12-08 | Fix Android backup export rejection of optional holding `unitCount` (`#883`). | Root cause confirmed; focused synthetic export/import and route regressions pass (2 suites, 230 tests). O124 Not run; ordered gates and product PRs pending. | Task branch `task/P29-U-R3-backup-unitcount-validation`; P29 sync PR #884 -> `178ab144`. | Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, backup schema/export flow and tests; related P29-U/R1/R2; reason: support the current optional holding field in strict backup validation. | current request |
+| P29-U-R3 | P29 | P29-U | in progress | 2026-12-08 | Fix Android backup export rejection of optional holding `unitCount` (`#883`). | Root cause confirmed; 230 focused tests pass, all six local gates exit 0, and O124 remains Not run. Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 -> P29 `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase promotion pending. | Task branch `task/P29-U-R3-backup-unitcount-validation`; PR #885 -> P29. | Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, backup schema/export flow and tests; related P29-U/R1/R2; schema v27 unchanged. | current request |
 
 ## 7. Change-request register
 
@@ -1145,7 +1147,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-239 | Temporary cleanup (`#865`). | Complete; 540,924 KiB reclaimed. | Issue #865; PR #867/#868. | Rule 1; cleanup/CR-237. | 2026-12-07 |
 | CR-240 | P35-C-R13 layout (`#871`). | Complete; 169 tests/gates pass. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Rule 2; P35-C-R12. | 2026-12-07 |
 | CR-241 | P35-C-R14 toggle alignment (#876). | Complete in develop via #878 `83e2b62`; issue done; O123 owner Pass. | #877/#879 -> P35; six gates pass. | Rule 2; P35-C-R13. | 2026-12-08 |
-| CR-242 | P29-U-R3 backup validation (`#883`). | In progress; strict schema accepts optional nonnegative `unitCount`; focused synthetic export/import and route tests pass (2 suites, 230 tests); O124 Not run; gates and product PRs pending. | Issue #883 assigned to `sahilsheikh-dev`, milestone `Planned`; task branch `task/P29-U-R3-backup-unitcount-validation`; phase-sync PR #884 merged at `178ab144`. | Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, backup schema/export flow and tests; related P29-U/R1/R2; reason: fix the strict backup schema without changing schema v27 or import compatibility. | 2026-12-08 |
+| CR-242 | P29-U-R3 backup validation (`#883`). | In progress; focused synthetic export/import and route tests pass (230 tests), G1–G6 exit 0, O124 Not run; phase promotion pending. | Issue #883; task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 merged to P29 at `20be35f975a78c51b4d2558f9b72731d964be7ac`; branch `task/P29-U-R3-backup-unitcount-validation`. | Placement: rule 2; related P29-U/R1/R2; strict schema; v27 unchanged. | 2026-12-08 |
 
 ## 8. Known issues and risks
 
@@ -1801,7 +1803,11 @@ P35 at `204e4181fbd83dc346671fb114e55679bcb9c431` and PR #882 merged to
 `develop` at `17e474c215140663844eca80669010edcc5ed106`. The prior ledger and
 entity-history map omitted both; recorded here without changing `docs/history/`.
 The phase-sync PR #884 merged `develop` into `phase/29-income-recurrence` at
-`178ab144c6c4b04c6c04927783bb6428d6fdf5b1`; no product source changed.
+`178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Task commit
+`48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9` merged through PR #885 into P29 at
+`20be35f975a78c51b4d2558f9b72731d964be7ac` on
+`2026-12-08T08:32:00Z`; CM-2 fetched, switched to P29, and fast-forwarded the
+clean worktree. Phase-to-develop promotion remains pending.
 Issue #883 is assigned to `sahilsheikh-dev`, labeled for P29/type:fix/status:planned,
 and remains in the `Planned` milestone.
 
@@ -1818,11 +1824,12 @@ remains v27. Ordered gates G1–G6 all exited 0: G1 `npm test -- --coverage`
 (132 suites, 1,752 passed, 1 skipped; 95.82/91.78/98.15/97.46%
 statements/branches/functions/lines); G2 `npx tsc --noEmit`; G3 `npx expo lint`
 (35 warnings, 0 errors); G4 `npx expo-doctor` (20/20); G5
-`npx expo export --platform android --output-dir /tmp/wealthwise/build-artifacts/p29-u-r3-export-android-2026-12-08`;
-G6 `npx expo export --platform ios --output-dir /tmp/wealthwise/build-artifacts/p29-u-r3-export-ios-2026-12-08`.
-After validation, removed both generated export directories and the coverage
-directory, which did not exist before G1. Their measured allocated space was
-26,280 KiB (`du -sk`: 10,900 KiB Android, 10,880 KiB iOS, 4,500 KiB coverage).
+`npx expo export --platform android --output-dir /tmp/wealthwise/build-artifacts/p29-u-r3-final-android-2026-12-08`;
+G6 `npx expo export --platform ios --output-dir /tmp/wealthwise/build-artifacts/p29-u-r3-final-ios-2026-12-08`.
+After all three validation runs, removed each run's generated exports and coverage
+directory, which did not exist before G1. Each reclaimed 26,280 KiB; total
+measured allocated space reclaimed was 78,840 KiB (`du -sk`: 10,900 KiB Android,
+10,880 KiB iOS, 4,500 KiB coverage per run).
 Existing reports, snapshots, logs, older artifacts, and registered worktrees
 were retained. O124 is Not run; task/phase promotion is pending.
 
@@ -1985,7 +1992,8 @@ P20-V-R2: `task/P20-V-R2-budget-form-options`, PRs #789–#791.
 P29-U-R3 task branch `task/P29-U-R3-backup-unitcount-validation` was created
 from synchronized P29 tip `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`; PR #884
 merged the current `develop` ancestry into P29 without rewriting history.
-Product task and phase promotion evidence is pending.
+Task PR #885 merged to P29 at `20be35f975a78c51b4d2558f9b72731d964be7ac`;
+phase-to-develop promotion remains pending.
 CR-234 (`#838`) task branch `task/docs-cr234-planned-pr-milestone-audit` was
 merged to `documentation` by PR #839 at `f607c11`; PR #840 promoted it to
 `develop` at `f34fb74`.

@@ -4355,6 +4355,8 @@ describe('permanent progress ledger', () => {
     expect(revision).toContain('| In progress |');
     expect(revision).toContain('`unitCount`');
     expect(revision).toContain('#883');
+    expect(revision).toContain('#885');
+    expect(revision).toContain('20be35f975a78c51b4d2558f9b72731d964be7ac');
     expect(revision).toMatch(/Placement: rule 2; searched .+; related .+; reason: .+/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-U-R3 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-242 |'))).toHaveLength(1);

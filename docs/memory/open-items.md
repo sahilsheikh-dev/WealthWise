@@ -36,10 +36,13 @@
 - Synthetic backup/route regressions pass (2 suites, 230 tests), including
   legacy import compatibility and no file creation/write/share on failed export.
   The ledger suite passes 143 tests. Ordered local gates G1–G6 all exit 0;
-  generated exports and coverage were removed after validation (26,280 KiB
-  measured allocated space reclaimed); task/phase promotion remains pending.
-- Task branch `task/P29-U-R3-backup-unitcount-validation`; P29 phase-sync PR
-  #884 merged at `178ab144c6c04c6c04927783bb6428d6fdf5b1`. Issue #883 is
+  generated exports and coverage were removed after all three validation runs
+  (78,840 KiB measured allocated space reclaimed); task PR #885 merged to P29 at
+  `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase-to-develop promotion
+  remains pending.
+- Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9` on branch
+  `task/P29-U-R3-backup-unitcount-validation`; P29 phase-sync PR
+  #884 merged at `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is
   assigned to `sahilsheikh-dev`, with `bug`, `type:fix`, `status:planned`,
   `phase:p29`, and milestone `Planned`.
 
