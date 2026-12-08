@@ -245,7 +245,7 @@ function PlanEditor({
     });
   };
   return (
-    <FormScreen title="Investment plan" onClose={() => router.back()} isDirty={isDirty}
+    <FormScreen title="Investment plan" onClose={() => router.back()} isDirty={isDirty} showDiscardAction
       headerAction={plan ? { label: 'Delete investment plan', onPress: remove } : undefined}
       footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || (submitCount > 0 && Object.keys(errors).length > 0)} onPress={() => void handleSubmit(save)()} />
@@ -371,7 +371,7 @@ function ManualEditor({
     });
   };
   return (
-    <FormScreen title="Investment holding" onClose={() => router.back()} isDirty={isDirty}
+    <FormScreen title="Investment holding" onClose={() => router.back()} isDirty={isDirty} showDiscardAction
       headerAction={holding ? { label: 'Delete investment', onPress: remove } : undefined}
       footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => void handleSubmit(save)()} />

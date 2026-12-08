@@ -114,7 +114,7 @@ export default function InvestmentEntryFormScreen() {
     return <FormScreen title="Investment entry" onClose={() => closeRouteSafely('/assets')} isDirty={false} footer={null}><EmptyState title="Fixed deposits do not accept new deposits. Record a maturity withdrawal instead." /></FormScreen>;
   }
   return (
-    <FormScreen title="Investment entry" onClose={() => router.back()} isDirty={isDirty}
+    <FormScreen title="Investment entry" onClose={() => router.back()} isDirty={isDirty} showDiscardAction
       headerAction={entry ? { label: 'Delete investment entry', onPress: remove } : undefined}
       footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {

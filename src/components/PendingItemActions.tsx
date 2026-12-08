@@ -24,6 +24,7 @@ export function PendingItemActions({
   compact = false,
   comfortable = false,
   actionLabel,
+  iconOnly = false,
 }: {
   item: PendingItem;
   today: string;
@@ -31,6 +32,7 @@ export function PendingItemActions({
   compact?: boolean;
   comfortable?: boolean;
   actionLabel?: string;
+  iconOnly?: boolean;
 }) {
   const actions = useAppActions();
   const setActionToast = useUIStore((state) => state.setActionToast);
@@ -275,6 +277,7 @@ export function PendingItemActions({
   };
 
   if (compact) {
+    const resolvedActionLabel = actionLabel ?? pendingActionLabel(pendingTransactionType(item));
     return (
       <>
         <PaidAmountDialog
@@ -294,12 +297,19 @@ export function PendingItemActions({
         />
         <View style={styles.actions}>
         <Button
-          label={actionLabel ?? pendingActionLabel(pendingTransactionType(item))}
-          icon={actionLabel ? undefined : 'check'}
+          label={iconOnly ? '' : resolvedActionLabel}
+          accessibilityLabel={iconOnly ? `Mark ${item.title} as ${resolvedActionLabel}` : undefined}
+          accessibilityHint={iconOnly
+            ? `Choose ${resolvedActionLabel} or ${pendingNotActionLabel(pendingTransactionType(item))}.`
+            : undefined}
+          icon={iconOnly || !actionLabel ? 'check' : undefined}
           onPress={() => {
             setPaidDialogVisible(true);
           }}
-          style={comfortable ? styles.comfortableCompactButton : styles.compactButton}
+          style={[
+            comfortable ? styles.comfortableCompactButton : styles.compactButton,
+            iconOnly ? styles.compactIconButton : null,
+          ]}
         />
         </View>
       </>
@@ -350,4 +360,5 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   compactButton: { minHeight: 44, paddingHorizontal: 10, paddingVertical: 6 },
   comfortableCompactButton: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
+  compactIconButton: { width: 44, minWidth: 44, paddingHorizontal: 0, justifyContent: 'center' },
 });
