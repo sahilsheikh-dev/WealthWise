@@ -382,12 +382,10 @@ export default function HomeScreen() {
                 <View
                   testID={`home-due-actions-${item.id}`}
                   style={[styles.dueActions, fontScale >= 1.3 && styles.dueActionsStacked]}>
-                  <Button
-                  label=""
-                  accessibilityLabel={`Mark ${item.title} as ${pendingActionLabel(pendingTransactionType(item))}`}
-                  accessibilityHint={`Choose ${pendingActionLabel(pendingTransactionType(item))} or ${pendingNotActionLabel(pendingTransactionType(item))}.`}
+                  <IconButton
                   icon="check"
-                    style={styles.markPaidButton}
+                    label={`Mark ${item.title} as ${pendingActionLabel(pendingTransactionType(item))}`}
+                    hint={`Choose ${pendingActionLabel(pendingTransactionType(item))} or ${pendingNotActionLabel(pendingTransactionType(item))}.`}
                     onPress={() => { void handleDuePress(item); }}
                   />
                 </View>
@@ -538,10 +536,6 @@ const styles = StyleSheet.create({
   dueTitle: { flex: 1, minWidth: 0, gap: 3 },
   dueActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dueActionsStacked: { justifyContent: 'flex-end' },
-  markPaidButton: {
-    width: 44, minWidth: 44, minHeight: 44, paddingHorizontal: 0, justifyContent: 'center',
-    backgroundColor: 'transparent', borderWidth: 1,
-  },
   quickAction: { minHeight: 56, flex: 1, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   goalsCard: { paddingVertical: 4 },
   goalRow: { paddingVertical: 14 },

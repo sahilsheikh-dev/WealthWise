@@ -2,12 +2,27 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P35-C-R15 / #913 — In progress: stable Settings name input.**
-  The name remains in one input; it starts non-editable, pencil enables editing,
-  and tick validates/saves and returns to non-editable. Focused Settings
-  regressions pass (7 tests). G1–G6 exit `0,0,0,0,0,0` (G1 133 suites /
-  1,767 passed / 1 skipped; G3 35 warnings / 0 errors; G4 20/20). O131 remains
-  `Not run`; task PR/merge remains pending.
+- **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#911`–`#913`) — In progress.**
+  P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
+  focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits
+  are `0,0,0,0,0,0`: G1 133 suites / 1,767 passed / 1 skipped
+  (95.81/91.76/98.09/97.47% coverage); G3 35 warnings/0 errors; G4 20/20.
+  Initial G1 exit 1 (missing Feather mock) and G2 exit 2 (host matcher typing)
+  were fixed before rerunning gates in order. Removed its Android/iOS exports
+  and coverage: 26,960 KiB reclaimed. Task PR #916 merged to P20 at
+  `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed; phase
+  promotion remains pending. P20-T-R3 removes the route-derived app-header
+  Close while retaining FormScreen discard and edit Back controls; the
+  route-header regression reproduced before the fix and the focused 3-suite /
+  26-test run passes. P20-T-R3 G1–G6 all exit `0,0,0,0,0,0`: G1 133 suites /
+  1,768 passed / 1 skipped; G3 35 warnings / 0 errors; G4 20/20. Task PR remains
+  pending. P35-C-R15 is in progress: the name remains in one input, pencil
+  enables editing, and tick validates/saves and returns to non-editable.
+  Focused Settings tests pass (7); G1–G6 exit `0,0,0,0,0,0`. Task PR #919
+  merged to P35 at `9bf7c021d7635084641013b152e5c34e8765ad34`; phase promotion
+  is pending. O129–O131 are Not run. The device metadata was confirmed by the owner:
+  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`,
+  2026-12-08.
 - **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
   Added an accessible close action to the due confirmation dialog and suppressed
   the redundant discard cross on edit forms with a top-left Back action.

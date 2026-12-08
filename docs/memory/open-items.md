@@ -119,6 +119,37 @@
   metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 
+## CR-245 Settings and due-action revisions (O129–O131 Not run)
+
+- Placement: rule 2 revisions of completed P20-J, P20-T and P35-C; searched
+  dashboard, register, phase history, roadmap, memory, and affected UI/tests.
+  Issues #911–#913 are assigned to `sahilsheikh-dev` with phase/type/status and
+  semantic labels, and milestone `Planned`.
+- P20-J-R2 / #911: Home and Transactions due/upcoming tick controls now share
+  the circular grey `IconButton`, size, alignment and accessible behavior.
+  Focused regressions pass (5 suites/382 tests); G1–G6 final exit
+  `0,0,0,0,0,0` (G1 133 suites, 1,767 passed, 1 skipped; G3 35 warnings;
+  G4 20/20). Initial G1=1 and G2=2 were fixed before ordered reruns. Generated
+  exports and coverage were removed (26,960 KiB reclaimed). Task PR #916 merged
+  to P20 at `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed;
+  phase-to-develop promotion remains pending.
+- P20-T-R3 / #912: complete in develop through phase promotion PR #920.
+  Removed the route-derived app-header Close while preserving FormScreen's
+  guarded discard and edit-form Back. The new route regression failed before
+  the fix; focused AppHeader/FormScreen/route-kind tests pass (3 suites/26).
+  G1–G6 exit `0,0,0,0,0,0` (G1 133 suites, 1,768 passed, 1 skipped;
+  G3 35 warnings/0 errors; G4 20/20). Task PR #917 merged at
+  `1d2eba8ed00d12f6a6d021dbc77d103bbec475a4`; P20 phase promoted by PR #920.
+- P35-C-R15 / #913: in progress on `task/P35-C-R15-settings-name-input`;
+  keep the Settings name in one input, initially non-editable, with
+  pencil-to-edit and tick-to-validate/save states. 7 focused tests pass;
+  G1–G6 exit `0,0,0,0,0,0`. Task PR #919 merged to P35 at
+  `9bf7c021d7635084641013b152e5c34e8765ad34`; phase promotion is pending.
+- O129, O130 and O131 are in the Next release checklist as Not run. Metadata
+  is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-08. Automated tests are not device
+  results.
+
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 
 - Placement: rule 1 standalone cleanup lifecycle; searched dashboard,
