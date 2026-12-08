@@ -201,7 +201,9 @@ describe('Settings screen and Home gear entry point', () => {
     expect(rendered).not.toContain('Monthly income');
     expect(rendered).not.toContain('Monthly take-home income');
     expect(tree.root.findAllByProps({ testID: 'settings-profile-income' })).toHaveLength(0);
-    expect(tree.root.findByProps({ testID: 'settings-profile-name' }).props.children).toBe('Asha');
+    const nameInput = tree.root.findByProps({ testID: 'settings-profile-name' });
+    expect(nameInput.props.value).toBe('Asha');
+    expect(nameInput.props.editable).toBe(false);
 
     const optionPositions = [
       'Asha',
@@ -230,6 +232,9 @@ describe('Settings screen and Home gear entry point', () => {
     await act(async () => {
       editProfileIcon.props.onPress();
     });
+    const editingNameInput = tree.root.findByProps({ testID: 'settings-profile-name' });
+    expect(editingNameInput.props.editable).toBe(true);
+    expect(editingNameInput.props.accessibilityLabel).toBe('Your name');
     expect(JSON.stringify(tree.toJSON())).not.toContain('"children":["Name"]');
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Monthly take-home income' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Cancel profile edit' })).toHaveLength(0);
@@ -253,7 +258,31 @@ describe('Settings screen and Home gear entry point', () => {
     await act(async () => {
       tree = TestRenderer.create(<SettingsScreen />);
     });
-    expect(tree.root.findByProps({ testID: 'settings-profile-name' }).props.children).toBe('Enter name');
+    const nameInput = tree.root.findByProps({ testID: 'settings-profile-name' });
+    expect(nameInput.props.value).toBe('  ');
+    expect(nameInput.props.placeholder).toBe('Enter name');
+    expect(nameInput.props.editable).toBe(false);
+  });
+
+  it('keeps the name input editable and preserves validation when saving an empty name', async () => {
+    mockData.settings = { ...mockData.settings, name: 'Asha' };
+    mockActions.updateSettings.mockClear();
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Edit profile' }).props.onPress();
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Your name' }).props.onChangeText(' ');
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Save profile' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mockActions.updateSettings).not.toHaveBeenCalled();
+    expect(tree.root.findByProps({ accessibilityLabel: 'Your name' }).props.editable).toBe(true);
   });
 
   it('keeps transaction detection as a navigation-only Profile option without status/count hints', async () => {

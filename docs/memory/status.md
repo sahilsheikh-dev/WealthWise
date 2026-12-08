@@ -2,6 +2,12 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P35-C-R15 / #913 — In progress: stable Settings name input.**
+  The name remains in one input; it starts non-editable, pencil enables editing,
+  and tick validates/saves and returns to non-editable. Focused Settings
+  regressions pass (7 tests). G1–G6 exit `0,0,0,0,0,0` (G1 133 suites /
+  1,767 passed / 1 skipped; G3 35 warnings / 0 errors; G4 20/20). O131 remains
+  `Not run`; task PR/merge remains pending.
 - **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
   Added an accessible close action to the due confirmation dialog and suppressed
   the redundant discard cross on edit forms with a top-left Back action.
