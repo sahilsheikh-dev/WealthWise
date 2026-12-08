@@ -94,7 +94,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 92% (240/260)
+Overall progress █████████░ 93% (241/260)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -126,7 +126,7 @@ P30         ██████████ 100% (3/3)
 P31         ██████████ 100% (4/4)
 P33         ░░░░░░░░░░ 0% (0/3)
 P34         ███░░░░░░░ 33% (1/3)
-P35         █████████░ 94% (17/18)
+P35         ██████████ 100% (18/18)
 P36         ░░░░░░░░░░ 0% (0/4)
 P37         ░░░░░░░░░░ 0% (0/3)
 P38         ██████████ 100% (3/3)
@@ -370,7 +370,7 @@ P45         ██████████ 100% (5/5)
 | P35-C-R12 | #860 | Done; Revised by P35-C-R13 | Refine pending draft card content and Profile settings UI: show note first and a Credit/Debit line with formatted amount/date; remove source package ID and review hint; preserve review/discard. Make source-app search full-width; remove count/status copy; use one Automatically detect transactions preference row; simplify Profile headings/name and order options; keep Erase all data separate. Task PR #861 merged to P35 at `b4499b8`; phase PR #862 merged to develop at `d3e574a`; issue #860 closed/status:done. All six local gates and develop CI/GitGuardian pass; O121 owner-reported Pass (2026-12-08). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, branch index, P35 files and tests; related P35-C, P35-C-R11, CR-228, #860; reason: sequential revision of completed P35-C. | 2026-12-06 |
 | P35-C-R13 | #871 | Done; Revised by P35-C-R14 and P35-C-R15 | Settings profile/edit, Security dropdown, Backup actions and toggle alignment corrected. Task PR #872 -> P35 `922fead`; phase PR #873 -> develop `ba1f5e5`; issue closed. G1–G6 0; O122 owner-reported Pass (2026-12-08). Placement: rule 2; searched dashboard/register/roadmap/memory/source/tests; related P35-C-R12. | 2026-12-07 |
 | P35-C-R14 | #876 | Done; Revised by P35-C-R15 | Toggle inline; 345 tests; G1–G6 0; O123 owner Pass. #877/#879 -> P35; #878 -> develop `83e2b62`. Placement: rule 2; P35-C-R13. | 2026-12-08 |
-| P35-C-R15 | #913 | In progress | Stable Settings name input: pencil edits; tick validates/saves. 7 focused tests; G1–G6 exit 0; O131 Not run. PR #919 -> P35 `9bf7c021`; promotion pending. Placement: rule 2; related P35-C-R13/R14. | 2026-12-08 |
+| P35-C-R15 | #913 | Done | Stable Settings name input: pencil edits; tick validates/saves. 7 focused tests; G1–G6 exit 0; O131 Not run. PR #919 -> P35 `9bf7c021`; PR #921 -> develop `fcd4fcf652f126597de104d77249375327c7bc1b`; issue closed. Placement: rule 2; related P35-C-R13/R14. | 2026-12-08 |
 | P36-A | — | Planned | Design Notes and define storage, links, limits, backup/migration, and schema-v26 impact. Dependencies: none. Demo data/tests per DEC-DEMO. Placement: rule 3; searched dashboard, register, history, roadmap, memory and P36; related P20-V-R1; reason: approved schema v25 moves Notes to v26 without changing IDs/dependencies. | 2026-12-03 |
 | P36-B | — | Planned | Implement Notes schema, metadata and offline-safe domain/storage with v26 backup compatibility. Dependencies: P36-A. Demo data/tests per DEC-DEMO. Placement: rule 3; searched dashboard, register, history, roadmap, memory and P36; related P20-V-R1; reason: approved schema v25 moves Notes to v26 without changing IDs/dependencies. | 2026-12-03 |
 | P36-C | — | Planned | Implement Notes UI for writing, recording and attaching/viewing photos and videos. Dependencies: P36-B. Demo data and tests required per DEC-DEMO. | 2026-11-09 |
