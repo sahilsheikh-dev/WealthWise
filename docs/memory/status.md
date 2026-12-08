@@ -2,7 +2,7 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P20-T-R2 / CR-244 (`#902`) — In progress: due-dialog dismissal and edit-form close controls.**
+- **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
   Added an accessible close action to the due confirmation dialog and suppressed
   the redundant discard cross on edit forms with a top-left Back action.
   Focused `PaidAmountDialog`, `FormScreen`, and Home/Transactions route tests
@@ -18,7 +18,10 @@
   passphrase normalization code, not an embedded credential. Task commit
   `21876f835400a67298a1206cfae61eaa3090a494` is merged through PR #904 to P20
   at `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized phase.
-  Phase promotion is pending. A later G1 attempt hit two backupCrypto timeouts and the ledger-size
+  Promotion PR #906 merged to develop at
+  `f447838f348c463d0590ea014250090a597d6855`; Gates 1–4 CI run
+  `48095941463` and GitGuardian passed. Issue #902 is closed/status:done;
+  O126 and O128 remain Not run. A later G1 attempt hit two backupCrypto timeouts and the ledger-size
   guard; after compaction and focused test passes, the full ordered G1–G6 rerun
   passed. Gate-generated `coverage/` and `dist/` were removed after both
   validation runs; measured reclamation was 16,056 KiB initially and 15,400 KiB

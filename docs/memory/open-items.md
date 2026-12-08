@@ -89,7 +89,9 @@
   normalization code, not an embedded credential. Task commit
   `21876f835400a67298a1206cfae61eaa3090a494` merged via PR #904 to P20 at
   `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized the phase.
-  Phase promotion is pending. Final G1–G6 exit
+  Promotion PR #906 merged to `develop` at
+  `f447838f348c463d0590ea014250090a597d6855`; Gates 1–4 CI run `48095941463`
+  and GitGuardian passed. Issue #902 is closed/status:done. Final G1–G6 exit
   `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped; G2 typecheck; G3
   lint with 35 warnings and zero errors; G4 20/20; G5 Android export; G6 iOS
   export. An initial Gate 1 attempt exited 1 after an experimental `FormScreen`

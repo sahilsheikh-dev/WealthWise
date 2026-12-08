@@ -94,7 +94,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 93% (239/257)
+Overall progress █████████░ 93% (240/257)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -114,7 +114,7 @@ P16         ██████████ 100% (3/3)
 P17         ██████████ 100% (4/4)
 P18         ██████████ 100% (9/9)
 P19         ██████████ 100% (3/3)
-P20         ██████████ 97% (64/66)
+P20         ██████████ 98% (65/66)
 P21         ██████████ 100% (8/8)
 P22         ██████████ 100% (2/2)
 P23         ██████████ 100% (4/4)
@@ -219,7 +219,7 @@ P45         ██████████ 100% (5/5)
 | P20-S-R1-R1 | — | Done | Add the owner-requested rule to ask before reverting or overwriting owner edits made after agent changes. Documented in root `AGENTS.md` as R5; task-to-phase PR #44 merged, phase-to-develop PR #45. | 2026-11-09 |
 | P20-T | `e432034` | Done; Revised by P20-T-R1 and P20-T-R2 | CR-76–CR-77: one shared FormShell header/body/footer core for full-screen and sheet forms; all data-entry forms converted with route-param coverage. Six gates pass; native keyboard/font-scale behavior remains unverified. | 2026-10-19 |
 | P20-T-R1 | P20-T | Done; Revised by P20-T-R2 | Add an accessible top-right discard cross to data-entry forms; clean forms close directly and dirty forms use the existing confirmation (`#894`); O126 Not run. Task PR #895 and promotion PR #896 merged. Placement: rule 2. | 2026-12-08 |
-| P20-T-R2 | P20-T | In progress | Add an accessible close icon to due confirmation dialogs and hide the redundant discard cross on edit forms with a top-left Back action (`#902`). Focused regressions pass; final G1–G6 exit `0,0,0,0,0,0` (G1 133 suites, 1,765 passed, 1 skipped; G3 35 warnings; G4 20/20); O128 Not run. The initial frozen-FormScreen experiment was reverted before the passing run. PR #903 GitGuardian passed and merged to P20 at `3e096f92`; CM-2 complete. PR #904 merged to P20 at `17938761`; task commit `21876f8`; promotion pending. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, and affected due-dialog/form code and tests; related P20-T-R1, P20-J-R1, and #902; reason: revise completed P20-T to correct due-confirmation dismissal and duplicate edit controls. | 2026-12-08 |
+| P20-T-R2 | P20-T | Done | Add an accessible close icon to due confirmation dialogs and hide the redundant discard cross on edit forms with a top-left Back action (`#902`). Focused regressions pass; G1–G6 exit `0,0,0,0,0,0`; O126/O128 Not run. PR #903 GitGuardian passed; PR #904 merged to P20 at `17938761`; PR #906 merged to develop at `f447838f`; issue #902 closed/status:done. Placement: rule 2; revision of completed P20-T-R1. | 2026-12-08 |
 | P20-U | `02bfbb1` | Done; Revised by P20-U-R1 | CR-86–CR-87: replace BudgetManagementSheet with section, item and income FormScreen routes; scoped save/delete Undo and route coverage. Focused suites pass; final gates and device limitations recorded below. | 2026-10-21 |
 | P20-U-R1 | P20-U | Done | Owner authorization on 2026-11-21 superseded CR-115’s earlier hold. CONT3 completed the real-form/store/persistence matrix across Spend, Invest and Income, recurring and one-time kinds where applicable, edit fields and both scopes; delete coverage passes for both scopes across each section/kind. The original store matrix reproduced four following-scope Income schedule snapshot defects (one-time/recurring × frequency/start-month), fixed by `2dc72b5`. Real-form edit reproduced amount loss when optional fields were cleared, fixed by `a292f33`; the legacy category-line action also dropped `holdingId` in both scopes, fixed by `e4accf5`. Name, amount/value, start month, frequency, due day and other tested cells pass. Backup restore, demo origin, non-current viewed month, and H1–H5 findings are recorded in CONT3. Tests: `936ff8f`, `3866bf3`, `10a8f6f`, `8ceecb5`, `4f02446`, `88693ab`, `51a907c`, `7074b25`, `c3d0cc7`, `421d080`, `a5ea806`; harness typing `cc0b3c6`; fixes: `2dc72b5`, `a292f33`, `e4accf5`. Six-gate results below. Schema v23; no migration, dependency or protected-file change. O73 physical-device check remains Not run. Placement: initial work rule 2; continuations rule 3; searched dashboard, register, phase history, roadmap, memory and touched Budget forms/domain/store; related P20-U-R1; reason: complete the widened owner-report scope in place. | 2026-11-21 |
 | P20-U-R1-R1 | P20-U | Done | Record task PR #180 and phase PR #181 as merged in local Git refs. PR #181 body correction/comment remain owner-reported but not verifiable from supplied files; O73 remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and local refs; related P20-U-R1 and CM-2; reason: record verified integration as its next revision. | 2026-11-22 |
@@ -1067,7 +1067,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P20-J-R1 | P20 | P20-J | Done | 2026-12-08 | Replace Home due-action labels with accessible ticks (`#891`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 merged to P20 at `86d6cf1b`; promotion PR #896 merged to develop at `75eb6f9e`; O125 Not run. | — | Placement: rule 2; revision of completed P20-J. | current request |
 | P20-L-R2 | P20 | P20-L-R1 | Done | 2026-12-08 | Replace Transactions due-action labels with accessible ticks (`#893`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O125 Not run. | — | Placement: rule 2; revision of completed P20-L-R1. | current request |
 | P20-T-R1 | P20 | P20-T | Done; Revised by P20-T-R2 | 2026-12-08 | Add guarded discard controls to data-entry forms (`#894`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O126 Not run. | — | Placement: rule 2; revision of completed P20-T. | current request |
-| P20-T-R2 | P20 | P20-T | In progress | 2026-12-08 | Add accessible due-confirmation dismissal and hide redundant edit-form close controls (`#902`). | Final G1–G6 exit `0,0,0,0,0,0`; G1 133 suites / 1,765 passed / 1 skipped; G3 35 warnings; G4 20/20. The initial frozen FormScreen experiment was reverted before the passing sequence. O128 Not run. PR #903 GitGuardian passed and merged to P20 at `3e096f92`; PR #904 merged to P20 at `17938761`; CM-2 complete. | Issue #902; task commit `21876f8`; phase promotion pending. | Placement: rule 2; revises completed P20-T-R1; implementation and focused regressions passed before phase-sync merge. | current request |
+| P20-T-R2 | P20 | P20-T | Done | 2026-12-08 | Add accessible due-confirmation dismissal and hide redundant edit-form close controls (`#902`). | G1–G6 exit `0,0,0,0,0,0`; O126/O128 Not run. PR #903 GitGuardian passed; PR #904 merged to P20 at `17938761`; PR #906 merged to develop at `f447838f`; issue #902 closed/status:done. | Issue #902; task commit `21876f835400a67298a1206cfae61eaa3090a494`; CI run `48095941463` and GitGuardian passed. | Placement: rule 2; revision of P20-T-R1. | current request |
 | CR-243 | P20/P6 | P20-J-R1, P20-L-R2, P20-T-R1, P6-A | complete | 2026-12-08 | Replace Home/Transactions due-action text with accessible ticks; add guarded top-right discard controls to data-entry forms; expire import Undo after 24 hours (`#889`, `#891`, `#893`, `#894`). | P20 and P6 focused regressions pass; all six ordered gates pass. P20 PR #895/#896 and P6 PR #898/#899 merged to develop; O125/O126/O127 remain Not run. | P20/P6 issues #891/#893/#894/#889. | Old: visible due action labels, no explicit form discard icon, and Undo import snapshots persist indefinitely. New: P20 uses centered accessible ticks and guarded discard; P6-A uses an injected-time exact 24-hour expiry window. Placement: rule 2 for P20 revisions; rule 4 for P6-A. | current request |
 
 ## 7. Change-request register
@@ -1164,7 +1164,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-241 | P35-C-R14 toggle alignment (#876). | Complete in develop via #878 `83e2b62`; issue done; O123 owner Pass. | #877/#879 -> P35; six gates pass. | Rule 2; P35-C-R13. | 2026-12-08 |
 | CR-242 | P29-U-R3 backup validation (`#883`). | Complete; 230 focused tests, G1–G6 exit 0; O124 Not run. Issue closed/status:done. | Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 -> P29 `20be35f975a78c51b4d2558f9b72731d964be7ac`; PR #886 -> develop `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`; CI Gates 1–4 and GitGuardian passed. | Placement: rule 2; related P29-U/R1/R2; strict schema; v27 unchanged. | 2026-12-08 |
 | CR-243 | Implement Home/Transactions due ticks, guarded form discard controls, and 24-hour import Undo expiry (`#889`, `#891`, `#893`, `#894`). | In progress; P20 focused tests pass (208); O125/O126 Not run. P6-A and O127 pending. | P20 task branch `task/P20-J-R1-home-due-tick-icon`; PR workflow and P6 phase sync pending. | Placement: rule 2 for P20-J-R1/P20-L-R2/P20-T-R1; rule 4 for related P6-A; searched dashboard, register, history, roadmap, memory, affected code/tests; separate phases remain separate. | 2026-12-08 |
-| CR-244 | P20-T-R2 due-confirmation dismissal and edit-form close controls (`#902`). | In progress; focused dialog, form, route, and ledger tests pass. Final G1–G6 exit `0,0,0,0,0,0` (G1 133 suites, 1,765 passed, 1 skipped; G3 35 warnings; G4 20/20). O128 Not run. PR #903 GitGuardian passed and merged to P20 at `3e096f92`; PR #904 merged to P20 at `17938761`; CM-2 complete. | Issue #902; task commit `21876f835400a67298a1206cfae61eaa3090a494`; promotion pending. | Placement: rule 2; revision of completed P20-T-R1; searched dashboard, register, phase history, roadmap, memory, due-dialog/form code and tests; related P20-J-R1 and #902; reason: finish the due-confirmation close and avoid duplicate edit-form close controls. | 2026-12-08 |
+| CR-244 | P20-T-R2 due-confirmation dismissal and edit-form close controls (`#902`). | Complete in develop; PR #906 merged to develop at `f447838f`; local G1–G6 exit `0,0,0,0,0,0`; CI run `48095941463` and GitGuardian passed. Issue #902 closed/status:done. O126/O128 remain Not run. | Task commit `21876f835400a67298a1206cfae61eaa3090a494`; PR #903/#904/#905/#906. | Placement: rule 2; revision of completed P20-T-R1; related P20-J-R1 and #902. | 2026-12-08 |
 
 ## 8. Known issues and risks
 
@@ -1846,8 +1846,15 @@ Snapshot `2026-12-08T21:00:00+05:30`: PR #903 merged to `phase/20-budget` at
 Task PR #904 merged to P20 at `17938761b9bdaedd83970711499e4bad716883f3`
 (`2026-12-08T15:29:18Z`); its GitGuardian check passed at `15:24:39Z`. CM-2
 fast-forwarded the local phase branch. Task commit
-`21876f835400a67298a1206cfae61eaa3090a494`; phase promotion pending. The ordered
-G1–G6 rerun passed `0,0,0,0,0,0` after focused crypto (22/22) and ledger
+`21876f835400a67298a1206cfae61eaa3090a494`; promotion PR #906 merged to
+develop at `f447838f348c463d0590ea014250090a597d6855`
+(`2026-12-08T15:43:04Z`); issue #902 closed/status:done. Gates 1–4 CI run
+`48095941463` and GitGuardian passed. Snapshot
+`2026-12-08T21:20:53+05:30` verified the merge; PR #906 was absent from the
+prior entity-history map and is now reconciled in this ledger. Documentation
+sync PR #907 merged to `documentation` at
+`fd9b977f8480a34f4377f5b671868ba5119cd988` (`2026-12-08T15:50:49Z`).
+The ordered G1–G6 rerun passed `0,0,0,0,0,0` after focused crypto (22/22) and ledger
 (144/144) tests resolved an earlier timeout and ledger-size failure.
 Ledger test: old `| Done |` now asserts `| Done; Revised by P20-T-R2 |`; 144/144 pass.
 
