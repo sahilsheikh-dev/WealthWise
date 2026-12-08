@@ -66,6 +66,7 @@ let mockFontScale = 1;
 let mockSafeAreaInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const mockKeyboardListeners: Record<string, (event: { endCoordinates: { height: number } }) => void> = {};
 const mockFileWrites: string[] = [];
+let mockFileCreates = 0;
 let mockPickedFileText = '';
 let mockDocumentPickerResult: { canceled: boolean; assets?: { uri: string }[] | null } = { canceled: true };
 const mockGetRandomBytesAsync = jest.fn(async (length: number) => new Uint8Array(length).fill(7));
@@ -102,7 +103,7 @@ jest.mock('expo-file-system', () => ({
     uri: string;
     exists: boolean;
     constructor(uri = '', name = '') { this.uri = name ? `${uri}/${name}` : uri; this.exists = false; }
-    create() { this.exists = true; }
+    create() { mockFileCreates += 1; this.exists = true; }
     write(contents: string) { mockFileWrites.push(contents); return undefined; }
     delete() { this.exists = false; }
     async text() { return mockPickedFileText; }
@@ -962,6 +963,67 @@ describe('route render smoke audit', () => {
     } finally {
       mockFontScale = 1;
       if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('does not create or write a file when strict backup export validation fails', async () => {
+    const storeState = useAppStore.getState();
+    const previousData = storeState.data;
+    const invalidData = emptyAppData(todayISO());
+    while (invalidData.holdings.length < 9) {
+      const index = invalidData.holdings.length;
+      invalidData.holdings.push({
+        id: `synthetic-padding-${index}`,
+        kind: 'manual',
+        name: `Synthetic padding ${index}`,
+        type: 'Cash',
+        invested: 0,
+        value: 0,
+        logs: [],
+      });
+    }
+    invalidData.holdings.push({
+      id: 'synthetic-invalid-unit-count-holding',
+      kind: 'manual',
+      name: 'Synthetic invalid unit-count holding',
+      type: 'Stocks / ETF',
+      invested: 100,
+      value: 100,
+      valuationMethod: 'unitsPrice',
+      unitCount: 4,
+      latestPrice: 25,
+      priceAsOf: '2026-10-10',
+      logs: [],
+    });
+    const invalidHolding = invalidData.holdings[9];
+    if (!invalidHolding) throw new Error('The synthetic tenth holding is missing.');
+    Object.assign(invalidHolding, { unexpectedBackupKey: true });
+    storeState.data = invalidData;
+    mockFileCreates = 0;
+    mockFileWrites.length = 0;
+    mockConfirmAsync.mockClear();
+    mockConfirmAsync.mockResolvedValue(true);
+    jest.mocked(Sharing.isAvailableAsync).mockResolvedValue(true);
+    jest.mocked(Sharing.shareAsync).mockClear();
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(BackupScreen));
+      const passphrase = renderer.root.findByProps({ accessibilityLabel: 'Passphrase' });
+      const confirmation = renderer.root.findByProps({ accessibilityLabel: 'Confirm passphrase' });
+      act(() => {
+        passphrase.props.onChangeText('a sufficiently long passphrase');
+        confirmation.props.onChangeText('a sufficiently long passphrase');
+      });
+      await pressControlAndWait(renderer, 'Export encrypted backup');
+
+      expect(visibleText(renderer)).toContain('cannot be imported as a backup');
+      expect(mockFileCreates).toBe(0);
+      expect(mockFileWrites).toHaveLength(0);
+      expect(Sharing.shareAsync).not.toHaveBeenCalled();
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+      storeState.data = previousData;
     }
   });
 

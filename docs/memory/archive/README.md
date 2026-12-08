@@ -14,8 +14,8 @@ This directory holds completed-phase historical narrative moved out of [docs/PRO
 | [phase-history.md](phase-history.md) | Completed-phase narrative summaries (`P1`–`P30`, `P41`–`P43`) | Section 5 |
 | [prompt-and-session-log.md](prompt-and-session-log.md) | Prompt and session log rows (`CR-139` and earlier), plus selected closed records including CR-214 | Section 6 |
 | [change-request-register.md](change-request-register.md) | Closed change-request register rows (`CR-1` through `CR-139`) and selected older entries including CR-214 | Section 7 |
-| [verification-matrix.md](verification-matrix.md) | Completed verification records through `CR-230` | Section 10 |
-| [session-and-release-log.md](session-and-release-log.md) | Historical session/release entries through `2026-12-05`, including completed CR-229 | Section 11 |
+| [verification-matrix.md](verification-matrix.md) | Completed verification records through `CR-238` | Section 10 |
+| [session-and-release-log.md](session-and-release-log.md) | Historical session/release entries through `2026-12-06`, including completed CR-237/CR-238 | Section 11 |
 
 ## Maintenance Rules
 
