@@ -404,6 +404,7 @@ export default function TransactionsScreen() {
                         item={item}
                         today={today}
                         compact
+                        iconOnly
                       />
                     )}
                   />

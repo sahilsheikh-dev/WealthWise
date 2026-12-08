@@ -15,6 +15,105 @@
   `sahilsheikh-dev`, 2026-12-08. These results were reported by the owner; no
   device check was performed or inferred by the agent.
 
+## O124 Android backup export device check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-08.
+- With synthetic data, export a holding at `holdings[9]` with nonnegative
+  `unitCount`; verify export, import validation, and value preservation. Confirm
+  malformed strict data is rejected before a temporary file is created/shared.
+- This check is not physically verified. Only an owner-observed result may
+  change its `Not run` status.
+
+## P29-U-R3 / CR-242 backup export validation (`#883`; complete, O124 pending)
+
+- Placement: Rule 2 revision of completed P29-U; searched dashboard, register,
+  phase history, roadmap, memory, backup schemas, export flow, and tests; related
+  P29-U, P29-U-R1, and P29-U-R2.
+- Root cause: backup-only strict schemas omitted the optional nonnegative
+  `unitCount` accepted by the current holding schema. The backup schema now uses
+  matching validation; strict rejection remains intact and schema stays v27.
+- Synthetic backup/route regressions pass (2 suites, 230 tests), including
+  legacy import compatibility and no file creation/write/share on failed export.
+  The ledger suite passes 143 tests. Ordered local gates G1–G6 all exit 0;
+  generated exports and coverage were removed after all four validation runs
+  (105,120 KiB measured allocated space reclaimed); task PR #885 merged to P29 at
+  `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase PR #886 merged to develop
+  at `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`. Local G1–G6, GitHub Gates 1–4,
+  and GitGuardian passed; CM-2 synchronized develop.
+- Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9` on branch
+  `task/P29-U-R3-backup-unitcount-validation`; P29 phase-sync PR
+  #884 merged at `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is
+  closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
+  `phase:p29`, and milestone `Planned`.
+
+## P20-J-R1 / P20-L-R2 due-action icons (O125 Not run)
+
+- Replace Home and Transactions due-row Paid/Received/Invested action text with
+  centered, accessible tick controls while preserving the type-specific
+  confirmation choices and payment/Undo behavior. Focused action and route
+  regressions pass (201 tests).
+- O125 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- Automated P20 verification passed all six ordered gates
+  (`0,0,0,0,0,0`). Task PR #895 and promotion PR #896 are merged to phase/develop.
+
+## P20-T-R1 form discard controls (O126 Not run)
+
+- Add an accessible top-right cross to add/edit and other data-entry forms.
+  Clean forms close immediately; dirty forms use the existing confirmation.
+  Focused `FormScreen.test.tsx` passes (7 tests).
+- O126 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- Automated P20 verification passed all six ordered gates
+  (`0,0,0,0,0,0`); task PR #895 and promotion PR #896 are merged. O126 remains
+  Not run.
+
+## P20-T-R2 / #902 due-dialog dismissal and edit-form close controls
+
+- Placement: rule 2 revision of completed P20-T-R1; searched dashboard,
+  register, phase history, roadmap, memory, due-dialog/form code and tests;
+  related P20-J-R1, P20-T-R1, and #902.
+- The due confirmation now has an accessible top-right close action that
+  dismisses without recording payment. Add forms keep the discard cross; edit
+  forms with a top-left Back action suppress the duplicate cross.
+- Focused `PaidAmountDialog`, `FormScreen`, and Home/Transactions route tests
+  pass. O126 remains Not run; O128 is added as Not run with owner-confirmed
+  checklist metadata.
+- The owner-reported false-positive disposition was followed by a passing
+  GitGuardian check on phase-sync PR #903, merged to P20 at
+  `3e096f9289051edf0afc094bd16f5fd44c768005`; CM-2 synchronized the phase
+  branch to that SHA. Inspection of the referenced source found passphrase
+  normalization code, not an embedded credential. Task commit
+  `21876f835400a67298a1206cfae61eaa3090a494` merged via PR #904 to P20 at
+  `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized the phase.
+  Promotion PR #906 merged to `develop` at
+  `f447838f348c463d0590ea014250090a597d6855`; Gates 1–4 CI run `48095941463`
+  and GitGuardian passed. Issue #902 is closed/status:done. Final G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped; G2 typecheck; G3
+  lint with 35 warnings and zero errors; G4 20/20; G5 Android export; G6 iOS
+  export. An initial Gate 1 attempt exited 1 after an experimental `FormScreen`
+  edit changed the frozen hash; the protected file was restored before the
+  passing sequence. A later G1 attempt timed out two crypto tests and hit the
+  ledger-size guard; the ledger was compacted and the ordered retry passed.
+  O126 and O128 remain Not run.
+- Generated `coverage/` (5,172 KiB) and `dist/` (10,884 KiB) were removed after
+  initial verification. The final ordered gate rerun regenerated `coverage/`
+  (4,516 KiB) and `dist/` (10,884 KiB), which were also removed. Total measured
+  space reclaimed across both runs: 31,456 KiB.
+
+## P6-A import Undo expiry (O127 Not run)
+
+- Show `Undo import` for up to 24 hours after a successful restore, hide it at
+  the exact boundary, preserve restored data after expiry, and enforce expiry
+  across app restarts. Domain/store/ledger regressions pass (260 focused tests).
+- All six ordered gates pass: G1–G6 exit `0,0,0,0,0,0`.
+- O127 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 
 - Placement: rule 1 standalone cleanup lifecycle; searched dashboard,

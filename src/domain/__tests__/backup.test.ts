@@ -24,6 +24,7 @@ import { decryptBackup, encryptBackup } from '../backupCrypto';
 import { goalSavedFor } from '../goalLinks';
 import { holdingValue } from '../portfolio';
 import { netWorth } from '../summary';
+import type { ManualHolding } from '../types';
 
 const { createHash } = jest.requireActual<{
   createHash: (algorithm: string) => { update: (text: string) => { digest: (encoding: 'hex') => string } };
@@ -35,6 +36,15 @@ const migrationOptions = {
   today: '2026-10-10',
   newId: () => `backup-migrated-${++migratedId}`,
 };
+const syntheticManualHolding = (id: string, name: string): ManualHolding => ({
+  id,
+  kind: 'manual',
+  name,
+  type: 'Cash',
+  invested: 0,
+  value: 0,
+  logs: [],
+});
 const reChecksum = async (raw: string, change: (envelope: Record<string, unknown>) => void) => {
   const envelope = JSON.parse(raw) as Record<string, unknown>;
   change(envelope);
@@ -83,6 +93,45 @@ describe('backup validation and serialization', () => {
       .toMatchObject({ type: 'Custom', customTypeName: 'Collectibles' });
     expect(imported.data.liabilities.find((item) => item.id === liability.id))
       .toMatchObject({ type: 'Custom', customTypeName: 'Family loan' });
+  });
+
+  it('exports, validates, and imports unitCount on the tenth holding', async () => {
+    const data = structuredClone(mockAppData);
+    while (data.holdings.length < 9) {
+      const index = data.holdings.length;
+      data.holdings.push(syntheticManualHolding(`synthetic-padding-${index}`, `Synthetic padding ${index}`));
+    }
+    const unitHolding: ManualHolding = {
+      id: 'synthetic-unit-count-holding',
+      kind: 'manual',
+      name: 'Synthetic unit-count holding',
+      type: 'Stocks / ETF',
+      invested: 100,
+      value: 100,
+      valuationMethod: 'unitsPrice',
+      unitCount: 4,
+      latestPrice: 25,
+      priceAsOf: '2026-10-10',
+      logs: [],
+    };
+    data.holdings.splice(9, 0, unitHolding);
+
+    expect(data.holdings[9]).toMatchObject({ id: unitHolding.id, unitCount: 4 });
+    expect(validateImportData(data)).toMatchObject({ ok: true });
+
+    const text = await createBackup(data, { exportedAt: '2026-10-10T10:00:00.000Z', digest });
+    const imported = await parseBackup(text, { digest });
+    if (!imported.ok) throw new Error(`${imported.reason}: ${imported.message}`);
+    expect(imported.data.holdings[9]).toMatchObject({ id: unitHolding.id, unitCount: 4 });
+  });
+
+  it('rejects a negative unitCount in strict backup validation', () => {
+    const data = structuredClone(mockAppData);
+    const holding = data.holdings[0];
+    if (!holding) throw new Error('The synthetic holding fixture is missing.');
+    holding.unitCount = -1;
+
+    expect(validateImportData(data)).toMatchObject({ ok: false, reason: 'invalid-data' });
   });
 
   it('imports a v22 backup through the additive v23 migration', async () => {

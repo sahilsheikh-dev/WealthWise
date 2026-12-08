@@ -194,7 +194,9 @@ describe('Transactions available-balance card', () => {
       expect(renderedText(row)).toContain('Undated one-time income');
       expect(renderedText(row)).toContain('Planned');
       expect(row.findAll((node) => String(node.type) === 'button')
-        .map((node) => node.props.label)).toContain('Received');
+        .map((node) => node.props.accessibilityLabel)).toContain(
+          'Mark Undated one-time income as Received',
+        );
     } finally {
       if (previousMonthBudgets === undefined) delete mockData.monthBudgets;
       else mockData.monthBudgets = previousMonthBudgets;

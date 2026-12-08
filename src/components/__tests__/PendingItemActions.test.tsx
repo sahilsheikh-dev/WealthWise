@@ -370,7 +370,7 @@ describe('later due and planned item actions', () => {
     });
   });
 
-  it('uses the Transactions Paid label for a direct oldest-due clear and offers Undo', () => {
+  it('uses an accessible tick action for a direct oldest-due clear and offers Undo', () => {
     mockActions.clearDue.mockImplementation(() => {
       mockStoreState.data.transactions = [{
         id: 'cleared-entry',
@@ -384,13 +384,16 @@ describe('later due and planned item actions', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(
-        <PendingItemActions item={due} today="2026-10-12" compact actionLabel="Invested" />,
+        <PendingItemActions item={due} today="2026-10-12" compact iconOnly />,
       );
     });
     if (!renderer) throw new Error('Compact due action did not render.');
-    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
-      .toEqual(['Invested']);
-    act(() => renderer?.root.findByType('button').props.onPress());
+    const action = renderer.root.findAllByType('button').find((button) =>
+      button.props.accessibilityLabel === 'Mark Scheduled item as Invested');
+    if (!action) throw new Error('The plan due has no accessible tick action.');
+    expect(action.props.icon).toBe('check');
+    expect(action.children).toHaveLength(0);
+    act(() => action.props.onPress());
     expect(mockActions.clearDue).toHaveBeenCalledWith({ kind: 'plan', id: 'sip-1' }, 'slot-1', 125);
     expect(mockConfirmAsync).not.toHaveBeenCalled();
     expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
@@ -446,26 +449,55 @@ describe('later due and planned item actions', () => {
     expect(mockActions.undoClearDue).toHaveBeenCalledWith({ kind: 'liability', id: 'loan-1' }, 'cleared-emi');
   });
 
-  it('supports the Received label for income dues', () => {
+  it('uses a tick action for income dues and preserves Received/Not received choices', () => {
+    mockAutoPayDialog = false;
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(
-        <PendingItemActions item={item({ kind: 'income', incomeId: 'income-1' }, 'Salary')} today="2026-10-12" compact />,
+        <PendingItemActions
+          item={item({ kind: 'income', incomeId: 'income-1' }, 'Salary')}
+          today="2026-10-12"
+          compact
+          iconOnly
+        />,
       );
     });
     if (!renderer) throw new Error('Compact income action did not render.');
-    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
-      .toEqual(['Received']);
+    const action = renderer.root.findAllByType('button').find((button) =>
+      button.props.accessibilityLabel === 'Mark Scheduled item as Received');
+    if (!action) throw new Error('The income due has no accessible tick action.');
+    expect(action.props.icon).toBe('check');
+    expect(action.children).toHaveLength(0);
+    act(() => action.props.onPress());
+    expect(renderer.root.findAllByType('button')
+      .map((button) => button.children.join(''))
+      .filter(Boolean))
+      .toEqual(['Received', 'Not received']);
+    act(() => renderer?.root.findByProps({ children: 'Not received' }).props.onPress());
+    expect(mockActions.addTransaction).not.toHaveBeenCalled();
   });
 
   it('clears a compact expense budget row as Paid and offers undo', () => {
+    mockAutoPayDialog = false;
     const planned = item({ kind: 'budget', category: 'Food', type: 'expense' });
     let renderer: TestRenderer.ReactTestRenderer | undefined;
-    act(() => { renderer = TestRenderer.create(<PendingItemActions item={planned} today="2026-10-12" compact />); });
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions item={planned} today="2026-10-12" compact iconOnly />,
+      );
+    });
     if (!renderer) throw new Error('Compact budget actions did not render.');
-    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
-      .toEqual(['Paid']);
-    act(() => renderer?.root.findByType('button').props.onPress());
+    const action = renderer.root.findAllByType('button').find((button) =>
+      button.props.accessibilityLabel === 'Mark Scheduled item as Paid');
+    if (!action) throw new Error('The budget due has no accessible tick action.');
+    expect(action.props.icon).toBe('check');
+    expect(action.children).toHaveLength(0);
+    act(() => action.props.onPress());
+    expect(renderer.root.findAllByType('button')
+      .map((button) => button.children.join(''))
+      .filter(Boolean))
+      .toEqual(['Paid', 'Not paid']);
+    act(() => renderer?.root.findByProps({ children: 'Paid' }).props.onPress());
     expect(mockActions.addTransaction).toHaveBeenCalledWith({
       type: 'expense',
       amount: 125,

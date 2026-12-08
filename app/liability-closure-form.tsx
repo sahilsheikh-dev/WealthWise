@@ -111,6 +111,7 @@ export default function LiabilityClosureFormScreen() {
       title="Foreclosure"
       onClose={() => router.back()}
       isDirty={isDirty}
+      showDiscardAction
       footer={(
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Button
