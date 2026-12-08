@@ -51,7 +51,6 @@ export function AppHeader({
   const globalMenu = useAppMenu();
   const [menuVisible, setMenuVisible] = useState(false);
   const showBackControl = showBack || routeKind === 'stack';
-  const showCloseControl = routeKind === 'form';
   const hasExplicitRightContent = rightActions.length > 0 || menu !== undefined;
   const normalizedPathname = pathname.split('?')[0]?.replace(/^\/+|\/+$/g, '') ?? '';
   const isHomeRoute = normalizedPathname === '' || normalizedPathname === '(tabs)' || normalizedPathname === '(tabs)/index';
@@ -79,25 +78,25 @@ export function AppHeader({
   }
 
   useEffect(() => {
-    if (!showBackControl && !showCloseControl) return undefined;
+    if (!showBackControl) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (router.canGoBack()) router.back();
       else router.replace(fallbackHref);
       return true;
     });
     return () => subscription.remove();
-  }, [fallbackHref, showBackControl, showCloseControl]);
+  }, [fallbackHref, showBackControl]);
 
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        {showBackControl || showCloseControl ? (
+        {showBackControl ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={showCloseControl ? 'Close' : backLabel}
+            accessibilityLabel={backLabel}
             onPress={goBack}
             style={[styles.iconButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Feather name={showCloseControl ? 'x' : 'chevron-left'} size={showCloseControl ? 20 : 24} color={colors.text1} />
+            <Feather name="chevron-left" size={24} color={colors.text1} />
           </Pressable>
         ) : null}
         <View style={styles.titleBlock}>
