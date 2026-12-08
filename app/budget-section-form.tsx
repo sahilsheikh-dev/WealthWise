@@ -141,7 +141,7 @@ export default function BudgetSectionFormScreen() {
       title={section ? 'Rename category' : 'Add category'}
       onClose={() => router.back()}
       isDirty={isDirty}
-      showDiscardAction
+      showDiscardAction={!editing}
       headerAction={section ? { label: 'Delete category', onPress: remove } : undefined}
       footer={
         <Button

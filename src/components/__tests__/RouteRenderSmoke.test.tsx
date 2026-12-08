@@ -430,13 +430,14 @@ jest.mock('../../components/ui', () => {
 jest.mock('../../components/form/FormScreen', () => {
   const ReactModule = jest.requireActual('react') as typeof import('react');
   return {
-    FormScreen: ({ title, children, footer, bottomNavigation, onClose, isDirty, leftAction, headerAction }: {
+    FormScreen: ({ title, children, footer, bottomNavigation, onClose, isDirty, leftAction, headerAction, showDiscardAction }: {
       title: string;
       children?: React.ReactNode;
       footer?: React.ReactNode;
       bottomNavigation?: React.ReactNode;
       onClose: () => void;
       isDirty?: boolean;
+      showDiscardAction?: boolean;
       leftAction?: { label: string; onPress: () => void } | null;
       headerAction?: { label: string; onPress: () => void };
     }) =>
@@ -445,7 +446,7 @@ jest.mock('../../components/form/FormScreen', () => {
         null,
         ReactModule.createElement(
           'view',
-          { testID: 'form-shell' },
+          { testID: 'form-shell', showDiscardAction },
           ReactModule.createElement('view', { testID: 'form-shell-header' },
             leftAction === null ? null : ReactModule.createElement('button', {
               accessibilityRole: 'button',
@@ -587,7 +588,11 @@ jest.mock('../../components/PaidAmountDialog', () => {
     ReactModule.createElement('button', {
       accessibilityLabel: notActionLabel,
       onPress: onNotPaid,
-    }, notActionLabel)) : null,
+    }, notActionLabel),
+    ReactModule.createElement('button', {
+      accessibilityLabel: 'Close payment confirmation',
+      onPress: onNotPaid,
+    }, 'Close')) : null,
   };
 });
 jest.mock('../../components/ApplyScopeDialog', () => {
@@ -1263,6 +1268,33 @@ describe('route render smoke audit', () => {
       ['Emergency fund allocation item edit', { id: demoData.efCustomBuckets[0]?.id ?? '' },
         React.createElement(EfBucketFormScreen)],
     ];
+    const keepDiscardAction = new Set([
+      'Goal create',
+      'Transaction create from Budget',
+      'Investment plan create from Transaction',
+      'Liability create from Home/list',
+      'Liability payment add from due/list',
+      'Policy create',
+      'Budget section create',
+      'Budget item add',
+      'Budget income add',
+      'Investment entry add',
+      'Emergency fund allocation item create',
+    ]);
+    const hideDiscardAction = new Set([
+      'Goal edit',
+      'Transaction edit from list/detail',
+      'Investment plan edit',
+      'Liability edit',
+      'Liability payment edit',
+      'Policy edit',
+      'Budget section rename',
+      'Budget item edit',
+      'Budget income edit',
+      'Investment entry edit',
+      'Emergency fund allocation',
+      'Emergency fund allocation item edit',
+    ]);
     let renderer: TestRenderer.ReactTestRenderer | undefined;
 
     try {
@@ -1274,6 +1306,20 @@ describe('route render smoke audit', () => {
         if (renderer.root.findAll((node) => String(node.type) === 'screen').length === 0
           || renderer.root.findAll((node) => String(node.type) === 'text').length === 0) {
           throw new Error(`${name} did not render a form screen and title.`);
+        }
+        if (keepDiscardAction.has(name)) {
+          const formProps = renderer.root.findByProps({ testID: 'form-shell' }).props;
+          expect({ name, showDiscardAction: formProps.showDiscardAction }).toEqual({
+            name,
+            showDiscardAction: true,
+          });
+        }
+        if (hideDiscardAction.has(name)) {
+          const formProps = renderer.root.findByProps({ testID: 'form-shell' }).props;
+          expect({ name, showDiscardAction: formProps.showDiscardAction }).toEqual({
+            name,
+            showDiscardAction: false,
+          });
         }
         act(() => renderer?.unmount());
         renderer = undefined;
@@ -3037,6 +3083,9 @@ describe('route render smoke audit', () => {
       expect(paidDialog.props.dueAmount).toBe(1_000);
       expect(paidDialog.props.actionLabel).toBe('Invested');
       expect(paidDialog.props.notActionLabel).toBe('Not invested');
+      expect(paidDialog.findByProps({
+        accessibilityLabel: 'Close payment confirmation',
+      }).type).toBe('button');
       expect(textOf(dueHome)).toContain('Test plan');
       expect(dueHome.root.findAll((node) =>
         node.type === 'button' && ['Pay', 'Clear due', 'View schedule'].includes(String(node.children[0])),
@@ -3130,6 +3179,9 @@ describe('route render smoke audit', () => {
       expect(dialog.props.dueDate).toBe(due.dueDate);
       expect(dialog.props.actionLabel).toBe('Invested');
       expect(dialog.props.notActionLabel).toBe('Not invested');
+      expect(dialog.findByProps({
+        accessibilityLabel: 'Close payment confirmation',
+      }).type).toBe('button');
       await act(async () => {
         dialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
         await Promise.resolve();
