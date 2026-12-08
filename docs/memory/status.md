@@ -2,6 +2,25 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-T-R2 / CR-244 (`#902`) — In progress: due-dialog dismissal and edit-form close controls.**
+  Added an accessible close action to the due confirmation dialog and suppressed
+  the redundant discard cross on edit forms with a top-left Back action.
+  Focused `PaidAmountDialog`, `FormScreen`, and Home/Transactions route tests
+  and the 144-test progress-ledger suite pass. Final G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped
+  (95.81/91.76/98.09/97.47% statement/branch/function/line coverage); G3 35
+  warnings; G4 20/20. An initial G1 attempt exited 1 while `FormScreen` was
+  experimentally changed; the frozen source was restored before the passing
+  sequence. O126 and O128 remain Not run. The task is local-only; phase-sync PR
+  #903's latest GitGuardian rerun now passes after the owner-reported authorized
+  false-positive resolution. Phase-sync merge and CM-2 synchronization remain
+  pending. Inspection of the flagged source location found passphrase
+  normalization code, not an embedded credential. No merge or dependent task
+  PR has yet been attempted. A later G1 attempt hit two backupCrypto timeouts
+  and the ledger-size guard; after compaction and focused test passes, the full
+  ordered G1–G6 rerun passed. Generated
+  `coverage/` and `dist/` outputs were removed after gates; measured reclaimed
+  space was 16,056 KiB.
 - **P6-A / CR-243 — Complete in develop: import Undo expires after 24 hours.**
   A pure injected-timestamp expiry helper now defines the exact boundary.
   `replaceAllData` persists `restoredAt`, restart hydration removes expired or

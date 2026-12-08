@@ -449,7 +449,7 @@ export default function TransactionFormScreen() {
       title="Transaction"
       onClose={() => (draftId ? closeRouteSafely('/(tabs)') : router.back())}
       isDirty={isDirty}
-      showDiscardAction
+      showDiscardAction={!editing}
       headerAction={transactionId && (!transaction?.source || linkedEditable)
         ? { label: 'Delete transaction', onPress: remove }
         : draftId && !editing
