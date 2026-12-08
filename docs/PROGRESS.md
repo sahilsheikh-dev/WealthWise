@@ -201,7 +201,7 @@ P45         ██████████ 100% (5/5)
 | P20-I | — | Done | `e396059`; initial CR-35/CR-36 delivery; the tick control is corrected by CR-43 and status wording is superseded by CR-40. | 2026-10-17 |
 | P20-J | — | Done; Revised by P20-J-R1 and P20-J-R2 | CR-40–CR-43; Home action (revised by P20-J-R1/R2), details-first goal cards, equal-split shared assets, and Feather `edit-2` standardization. | 2026-10-17 |
 | P20-J-R1 | P20-J | Done; Revised by P20-J-R2 | Replace Home due-row Paid/Received/Invested text with a centered accessible tick, preserving choices and payment/Undo behavior (`#891`); O125 Not run. Task PR #895 and promotion PR #896 merged; task/phase/develop evidence verified. Placement: rule 2. | 2026-12-08 |
-| P20-J-R2 | P20-J | In progress | Match due icons via shared grey `IconButton` (`#911`); focused tests pass (4 suites/237); G1–G6 exit 0 (G1 133 suites/1,767 passed/1 skipped; G3 35 warnings; G4 20/20); O129 Not run. Branch `task/P20-J-R2-home-transaction-tick-style`. Placement: rule 2; searched dashboard/register/history/roadmap/memory; related P20-J-R1/P20-L-R2; reason: visual parity. | 2026-12-08 |
+| P20-J-R2 | P20-J | In progress | Match due icons via shared grey `IconButton` (`#911`); focused 5 suites/382; G1–G6 `0,0,0,0,0,0` (G1 133 suites/1,767 pass/1 skip); O129 Not run. #916 merged to P20 at `379ac0eef09afaa9c34747ed995229957b24512b`; develop promotion pending. Branch `task/P20-J-R2-home-transaction-tick-style`. Placement: rule 2; searched dashboard/register/history/roadmap/memory; related P20-J-R1/P20-L-R2; reason: visual parity. | 2026-12-08 |
 | P20-K | — | Done | `026e671`; CR-44–CR-46; one Home goals card, tap-to-edit asset/liability cards with independent buttons, and liability data-before-progress order. | 2026-10-17 |
 | P20-L | — | Done; Revised by P20-L-R1 | CR-47–CR-50; due section, inline header filters, liability-kind chips and search. Full tests/coverage and all required gates pass. | 2026-10-18 |
 | P20-L-R1 | — | Done; Revised by P20-L-R2 | Consistent filter panels across screens with header filter icon (Goals, Assets, Liabilities, Transactions, Budget); added Goals filter controls (All, In progress, Achieved status and dynamic target year chips) alongside SortChip; removed filter icon dot indicator everywhere; verified sort and filter independence; regression tests pass; physical device check O82 added in Not run status. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and touched files; related P20-L, P20-Z, P20-Z-R1, P17-C-R1; reason: revision of completed subtask P20-L. | 2026-11-24 |
@@ -221,7 +221,7 @@ P45         ██████████ 100% (5/5)
 | P20-T | `e432034` | Done; Revised by P20-T-R1, P20-T-R2 and P20-T-R3 | CR-76–CR-77: one shared FormShell header/body/footer core for full-screen and sheet forms; all data-entry forms converted with route-param coverage. Six gates pass; native keyboard/font-scale behavior remains unverified. | 2026-10-19 |
 | P20-T-R1 | P20-T | Done; Revised by P20-T-R2 and P20-T-R3 | Add an accessible top-right discard cross to data-entry forms; clean forms close directly and dirty forms use the existing confirmation (`#894`); O126 Not run. Task PR #895 and promotion PR #896 merged. Placement: rule 2. | 2026-12-08 |
 | P20-T-R2 | P20-T | Done; Revised by P20-T-R3 | Add an accessible close icon to due confirmation dialogs and hide the redundant discard cross on edit forms with a top-left Back action (`#902`). Focused regressions pass; G1–G6 exit `0,0,0,0,0,0`; O126/O128 Not run. PR #903 GitGuardian passed; PR #904 merged to P20 at `17938761`; PR #906 merged to develop at `f447838f`; issue #902 closed/status:done. Placement: rule 2; revision of completed P20-T-R1. | 2026-12-08 |
-| P20-T-R3 | P20-T | Planned | Remove duplicate add-form header close (`#912`); keep guarded discard and edit Back; O130 Not run. Branch `task/P20-T-R3-hide-redundant-add-form-close`. Placement: rule 2; searched dashboard/register/history/roadmap; related P20-T-R1/R2; reason: remove duplicate control. | 2026-12-08 |
+| P20-T-R3 | P20-T | In progress | Remove route-derived `AppHeader` Close (`#912`); keep FormScreen discard/edit Back. Close regression failed before the fix; 3 focused suites/26 pass. G1–G6 exit `0,0,0,0,0,0` (G1 133 suites/1768 pass/1 skip; G3 35 warnings/0 errors; G4 20/20). O130 Not run. Branch `task/P20-T-R3-hide-redundant-add-form-close` from P20 `379ac0e`. Placement: rule 2; searched dashboard/register/history/roadmap/memory/AppHeader/FormScreen/tests; related P20-T-R1/R2; reason: avoid duplicate Close. | 2026-12-08 |
 | P20-U | `02bfbb1` | Done; Revised by P20-U-R1 | CR-86–CR-87: replace BudgetManagementSheet with section, item and income FormScreen routes; scoped save/delete Undo and route coverage. Focused suites pass; final gates and device limitations recorded below. | 2026-10-21 |
 | P20-U-R1 | P20-U | Done | Owner authorization on 2026-11-21 superseded CR-115’s earlier hold. CONT3 completed the real-form/store/persistence matrix across Spend, Invest and Income, recurring and one-time kinds where applicable, edit fields and both scopes; delete coverage passes for both scopes across each section/kind. The original store matrix reproduced four following-scope Income schedule snapshot defects (one-time/recurring × frequency/start-month), fixed by `2dc72b5`. Real-form edit reproduced amount loss when optional fields were cleared, fixed by `a292f33`; the legacy category-line action also dropped `holdingId` in both scopes, fixed by `e4accf5`. Name, amount/value, start month, frequency, due day and other tested cells pass. Backup restore, demo origin, non-current viewed month, and H1–H5 findings are recorded in CONT3. Tests: `936ff8f`, `3866bf3`, `10a8f6f`, `8ceecb5`, `4f02446`, `88693ab`, `51a907c`, `7074b25`, `c3d0cc7`, `421d080`, `a5ea806`; harness typing `cc0b3c6`; fixes: `2dc72b5`, `a292f33`, `e4accf5`. Six-gate results below. Schema v23; no migration, dependency or protected-file change. O73 physical-device check remains Not run. Placement: initial work rule 2; continuations rule 3; searched dashboard, register, phase history, roadmap, memory and touched Budget forms/domain/store; related P20-U-R1; reason: complete the widened owner-report scope in place. | 2026-11-21 |
 | P20-U-R1-R1 | P20-U | Done | Record task PR #180 and phase PR #181 as merged in local Git refs. PR #181 body correction/comment remain owner-reported but not verifiable from supplied files; O73 remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and local refs; related P20-U-R1 and CM-2; reason: record verified integration as its next revision. | 2026-11-22 |
@@ -1071,10 +1071,10 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P20-L-R2 | P20 | P20-L-R1 | Done | 2026-12-08 | Replace Transactions due-action labels with accessible ticks (`#893`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O125 Not run. | — | Placement: rule 2; revision of completed P20-L-R1. | current request |
 | P20-T-R1 | P20 | P20-T | Done; Revised by P20-T-R2 | 2026-12-08 | Add guarded discard controls to data-entry forms (`#894`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O126 Not run. | — | Placement: rule 2; revision of completed P20-T. | current request |
 | P20-T-R2 | P20 | P20-T | Done | 2026-12-08 | Add accessible due-confirmation dismissal and hide redundant edit-form close controls (`#902`). | G1–G6 exit `0,0,0,0,0,0`; O126/O128 Not run. PR #903 GitGuardian passed; PR #904 merged to P20 at `17938761`; PR #906 merged to develop at `f447838f`; issue #902 closed/status:done. | Issue #902; task commit `21876f835400a67298a1206cfae61eaa3090a494`; CI run `48095941463` and GitGuardian passed. | Placement: rule 2; revision of P20-T-R1. | current request |
-| P20-J-R2 | P20 | P20-J | current | 2026-12-08 | Due-icon styling (`#911`). | Focused tests pass; final G1–G6 exit 0; O129 Not run. | #911; task branch `task/P20-J-R2-home-transaction-tick-style`; phase-sync PR #915 -> P20 `a913b041`. | Placement: rule 2; searched dashboard/register/history/roadmap; related P20-J-R1/P20-L-R2; reason: visual parity. | current request |
-| P20-T-R3 | P20 | P20-T | current | 2026-12-08 | Remove duplicate add-form header close (`#912`); O130 Not run. | Tests pending. | #912; planned branch `task/P20-T-R3-hide-redundant-add-form-close`. | Placement: rule 2; searched dashboard/register/history/roadmap; related P20-T-R1/R2; reason: remove duplicate control. | current request |
+| P20-J-R2 | P20 | P20-J | current | 2026-12-08 | Due-icon styling (`#911`). | G1–G6 pass; O129 Not run. | #911; task branch `task/P20-J-R2-home-transaction-tick-style`; #916 -> P20 `379ac0e`; promotion pending. | Rule 2; related P20-J-R1/P20-L-R2. | current request |
+| P20-T-R3 | P20 | P20-T | current | 2026-12-08 | Remove duplicate form-route Close (`#912`); O130 Not run. | 3 suites/26 focused tests pass; G1–G6 exit `0,0,0,0,0,0`. | #912; task branch `task/P20-T-R3-hide-redundant-add-form-close` from P20 `379ac0e`; task PR pending. | Rule 2; searched dashboard/register/history/roadmap/memory/AppHeader/FormScreen/tests; related P20-T-R1/R2. | current request |
 | P35-C-R15 | P35 | P35-C | current | 2026-12-08 | Keep Settings name in one input (`#913`); O131 Not run. | Tests pending. | #913; planned branch `task/P35-C-R15-settings-name-input`. | Placement: rule 2; searched dashboard/register/history/roadmap; related P35-C-R13/R14; reason: revise profile editing. | current request |
-| CR-245 | P20/P35 | P20-J-R2, P20-T-R3, P35-C-R15 | current | 2026-12-08 | UI revisions (`#911`–`#913`). | P20-J tests pass; other work pending; O129–O131 Not run. | Issues #911–#913; P20 phase-sync PR #915 merged; promotions pending. | Placement: rule 2; revisions P20-J/P20-T/P35-C; separate phases. | current request |
+| CR-245 | P20/P35 | P20-J-R2, P20-T-R3, P35-C-R15 | current | 2026-12-08 | UI revisions (`#911`–`#913`). | #916 merged to P20; T focused tests pass; C pending; O129–O131 Not run. | #915/#916 merged to P20; promotions pending. | Rule 2; separate P20/P35 revisions. | current request |
 | CR-243 | P20/P6 | P20-J-R1, P20-L-R2, P20-T-R1, P6-A | complete | 2026-12-08 | Replace Home/Transactions due-action text with accessible ticks; add guarded top-right discard controls to data-entry forms; expire import Undo after 24 hours (`#889`, `#891`, `#893`, `#894`). | P20 and P6 focused regressions pass; all six ordered gates pass. P20 PR #895/#896 and P6 PR #898/#899 merged to develop; O125/O126/O127 remain Not run. | P20/P6 issues #891/#893/#894/#889. | Old: visible due action labels, no explicit form discard icon, and Undo import snapshots persist indefinitely. New: P20 uses centered accessible ticks and guarded discard; P6-A uses an injected-time exact 24-hour expiry window. Placement: rule 2 for P20 revisions; rule 4 for P6-A. | current request |
 
 ## 7. Change-request register
@@ -1172,7 +1172,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-242 | P29-U-R3 backup validation (`#883`). | Complete; 230 focused tests, G1–G6 exit 0; O124 Not run. Issue closed/status:done. | Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 -> P29 `20be35f975a78c51b4d2558f9b72731d964be7ac`; PR #886 -> develop `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`; CI Gates 1–4 and GitGuardian passed. | Placement: rule 2; related P29-U/R1/R2; strict schema; v27 unchanged. | 2026-12-08 |
 | CR-243 | Implement Home/Transactions due ticks, guarded form discard controls, and 24-hour import Undo expiry (`#889`, `#891`, `#893`, `#894`). | In progress; P20 focused tests pass (208); O125/O126 Not run. P6-A and O127 pending. | P20 task branch `task/P20-J-R1-home-due-tick-icon`; PR workflow and P6 phase sync pending. | Placement: rule 2 for P20-J-R1/P20-L-R2/P20-T-R1; rule 4 for related P6-A; searched dashboard, register, history, roadmap, memory, affected code/tests; separate phases remain separate. | 2026-12-08 |
 | CR-244 | P20-T-R2 due-confirmation dismissal and edit-form close controls (`#902`). | Complete in develop; PR #906 merged to develop at `f447838f`; local G1–G6 exit `0,0,0,0,0,0`; CI run `48095941463` and GitGuardian passed. Issue #902 closed/status:done. O126/O128 remain Not run. | Task commit `21876f835400a67298a1206cfae61eaa3090a494`; PR #903/#904/#905/#906. | Placement: rule 2; revision of completed P20-T-R1; related P20-J-R1 and #902. | 2026-12-08 |
-| CR-245 | P20/P35 UI revisions (`#911`–`#913`). | In progress; J tests pass; T/C pending; O129–O131 Not run. | Issues #911–#913; P20 phase-sync PR #915; promotion pending. | Rule 2; revisions P20-J/T and P35-C. | 2026-12-08 |
+| CR-245 | P20/P35 UI revisions (`#911`–`#913`). | In progress; #916 merged to P20; T underway; C pending; O129–O131 Not run. | #915/#916 -> P20; phase promotions pending. | Rule 2; separate P20/P35 revisions. | 2026-12-08 |
 
 ## 8. Known issues and risks
 
@@ -1407,8 +1407,8 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
    P20-AC — Opt-in carry-forward for recurring Budget expenses (Done; #768 closed; O117 owner-reported Pass under CR-224/#774, 2026-12-05): keep the recurring base unchanged; derive monthly availability from base plus prior positive unused amount less expense actuals, and reflect it in Budget/Transactions. Exclude one-time items, income, and Insurance; preserve missing-month, frozen-snapshot, scoped edit/delete, refund/correction, restart, and backup behavior. Owner-approved schema v26 moves P36-A/B Notes to v27. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, branch index, Budget forms/domain/store and recurrence tests; related P20 Budget work; reason: add a related Budget capability to Phase P20.
    P20-V-R2 — Align recurrence and start-month choices across Income, Investments, and Expenses, add custom Income intervals, and apply Only once solely to the selected month without a scope prompt (`#788`). Schema v27 adds optional income interval data and preserves v26 migration/backup compatibility; P36-A/B Notes move to v28. O119 is owner-reported Pass under CR-225. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, work-placement rules, Budget forms/domain/schema/migration and tests; related P20-V-R1 and P29-AB; reason: sequential revision of completed P20-V.
    P20-Z — Dynamic budget category filter (Done; Revised by P20-Z-R1; CR-144; O78 physical-device check Pass based on owner report on 2026-11-23): dynamic category filter alongside existing Budget sorting option, defaulting to "All", listing available categories (Income, Expenses, Needs, Wants, Debt, Assets, Liabilities), and dynamically including newly created categories following Transactions section behavior. Added categoryOptions computing base and custom section categories, ChipRow category chips in budget-filter-panel, categoryOverride with routeCategory fallback, and matchesCategory filtering sortedSections with EmptyState fallback. Revised by P20-Z-R1 (Done; CR-145; O79 physical-device check Pass based on owner report on 2026-11-23) to refine filterActive indicator to selectedCategory !== 'All' so filter icon is clean without dot on default view matching Assets, Liabilities, and Transactions, and to preserve owner margin changes in filterPanel. Physical-device checks O78 and O79 verified Pass by owner. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory and budget.tsx; related P20, P20-X, P17-C; reason: dynamic category filtering extends existing Phase P20 Budget feature area.
-   P20-J-R2 — Match due-icon styling/actions (`#911`); 4 suites/237 tests pass; O129 Not run. Placement: rule 2; related P20-J-R1/P20-L-R2.
-   P20-T-R3 — Planned (`#912`): remove duplicate add-form header close; O130 Not run. Placement: rule 2; related P20-T-R1/R2.
+   P20-J-R2 — Match due-icon styling/actions (`#911`); 5 suites/382 tests pass; task PR #916 merged to P20 at `379ac0e`; O129 Not run. Placement: rule 2; related P20-J-R1/P20-L-R2.
+   P20-T-R3 — In progress (`#912`): remove duplicate form-route Close; 3 focused suites/26 tests pass; O130 Not run. The prior route-derived Close expectation was replaced because FormScreen already owns add discard and edit Back controls.
 3. **P21 — Emergency fund as a goal-linked model** (P21-A–F Done; P21-F-R1 Done): P21-A links,
    entries and net-worth/schema v7 changes (CR-8, CR-13); P21-B cover and
        allocation table (CR-14, CR-15); P21-C normal-mode presentation and
@@ -1477,7 +1477,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
     - P34-C — Evaluate an opt-in foreground shake gesture after P34-A research.
       Background gestures remain out of scope unless research proves a
       policy-safe route. Dependencies: P34-A.
-15. **P35 — Transaction auto-detect** (`phase/35-transaction-auto-detect`, P35-C-R14 complete in develop; P35-C-R15 in progress):
+15. **P35 — Transaction auto-detect** (`phase/35-transaction-auto-detect`, P35-C-R14 complete in develop; P35-C-R15 planned):
     - P35-A — Done (`CR-176`, `#440`, 2026-11-25): Researched Android `NotificationListenerService` vs `READ_SMS`/`RECEIVE_SMS`, iOS `ILMessageFilterExtension` limits, Google Play Prominent Disclosure & Restricted Settings, local-only parsing without raw-message storage, and reviewable draft queue (`/tmp/wealthwise/reports/p35-a-transaction-detection-research.md`). Dependencies: none.
     - P35-B — Done (`CR-177`, `#441`, 2026-11-25): Validated P35-A findings and finalized Android-only `NotificationListenerService` design, `metaStore` draft queue (schema v24), dynamic credit/debit/Investment categorization, and acceptance criteria (`/tmp/wealthwise/reports/p35-b-implementation-design.md`). Dependencies: P35-A.
     - P35-C — Done (`CR-178`, `#442`, 2026-11-25): Implemented opt-in Android notification-based transaction detection (`plugins/withNotificationListener.js`, `transactionDetection.ts`, `metaStore.ts`, `app/transaction-detection.tsx`, `transaction-form.tsx`, `TransactionDetectionRuntime`, `PRIVACY.md`, `CHANGELOG.md`); physical-device check `O86` (`Not run`). Dependencies: P35-B and completed P35-A research.
@@ -1936,21 +1936,18 @@ were updated without weakening them.
 
 ### CR-245 task-start remote reconciliation (2026-12-08)
 
-CR-245 snapshot `2026-12-08T21:58:47+05:30`: develop
-`374b512e8ceef8bbec7f8a4ce78341f48af6244a`.
-CR-245 phases: P20 `a913b041cad5600956ea3ddd1dc11ce2305d8252`, P35
-`204e4181fbd83dc346671fb114e55679bcb9c431`; #915 synced P20.
-PRs #906–#909 are absent from the history map; Git/snapshot verify them, so no map change.
-Issues #911–#913 and closeout #914 exist. Active branch
-`task/P20-J-R2-home-transaction-tick-style`; tests 4/237 pass.
-CR-245 replaces the full-file 530,000-byte assertion with that same cap for
-historical rows plus an 8,000-byte bound for these required active revision
-records; this preserves the archive budget while accounting for the new entries.
-CR-245 P20-J-R2 final G1–G6 exit 0: G1 133 suites/1,767 passed/1 skipped
-(95.81/91.76/98.09/97.47%); G2 typecheck; G3 lint (35 warnings, 0 errors);
-G4 20/20; G5/6 Android/iOS exports. Initial G1=1 (missing Feather mock) and
-G2=2 (host matcher typing) were fixed before rerunning in order. Removed this
-task's exports and coverage; `du -sk` measured 26,960 KiB reclaimed.
+CR-245 snapshot `2026-12-08T22:28:40+05:30`: develop
+`374b512e8ceef8bbec7f8a4ce78341f48af6244a`; P20
+`379ac0eef09afaa9c34747ed995229957b24512b`; P35
+`204e4181fbd83dc346671fb114e55679bcb9c431`. #915 synced P20.
+#916 merged to P20 at `379ac0eef09afaa9c34747ed995229957b24512b` (GitGuardian passed).
+PRs #906–#909 are absent from the history map; Git/snapshot verify them. Issues
+#911–#913 and closeout #914 exist. Active task `task/P20-T-R3-hide-redundant-add-form-close`;
+focused tests 3/26 pass. Ledger limits remain 530,000 bytes for history and
+8,000 for scoped active rows. P20-J-R2 gates `0,0,0,0,0,0`: G1 133 suites,
+1,767 passed/1 skipped; G3 35 warnings/0 errors; G4 20/20. Initial G1=1 and
+G2=2 were corrected before final reruns. Removed exports/coverage; reclaimed
+26,960 KiB.
 
 ### P35-C-R11 develop promotion (2026-12-05)
 
@@ -2107,9 +2104,10 @@ Issue #865; `cleanup`; 540,924 KiB reclaimed; gates 0. PR #867 -> `cleanup`
 
 ## 12. Phase branch index
 
-P20-J-R2 `task/P20-J-R2-home-transaction-tick-style` was created from P20
-`a913b041`. P20-T-R3 and P35-C-R15 remain planned on separate branches pending
-P20 integration and P35 phase synchronization, respectively.
+P20-J-R2 task PR #916 merged from `task/P20-J-R2-home-transaction-tick-style`
+to P20 at `379ac0eef09afaa9c34747ed995229957b24512b`.
+P20-T-R3 `task/P20-T-R3-hide-redundant-add-form-close` starts from synchronized
+P20 `379ac0e`; P35-C-R15 awaits P35 phase synchronization.
 P20-V-R2: `task/P20-V-R2-budget-form-options`, PRs #789–#791.
 P29-U-R3 task branch `task/P29-U-R3-backup-unitcount-validation` was created
 from synchronized P29 tip `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`; PR #884
