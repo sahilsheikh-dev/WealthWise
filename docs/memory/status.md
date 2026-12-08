@@ -16,8 +16,9 @@
   phase-sync PR #903, which merged to P20 at `3e096f9289051edf0afc094bd16f5fd44c768005`;
   CM-2 synchronized the local phase branch to that SHA. The flagged source was
   passphrase normalization code, not an embedded credential. Task commit
-  `21876f835400a67298a1206cfae61eaa3090a494` is ready; task PR creation is
-  pending. A later G1 attempt hit two backupCrypto timeouts and the ledger-size
+  `21876f835400a67298a1206cfae61eaa3090a494` is merged through PR #904 to P20
+  at `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized phase.
+  Phase promotion is pending. A later G1 attempt hit two backupCrypto timeouts and the ledger-size
   guard; after compaction and focused test passes, the full ordered G1–G6 rerun
   passed. Gate-generated `coverage/` and `dist/` were removed after both
   validation runs; measured reclamation was 16,056 KiB initially and 15,400 KiB

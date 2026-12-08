@@ -87,8 +87,9 @@
   `3e096f9289051edf0afc094bd16f5fd44c768005`; CM-2 synchronized the phase
   branch to that SHA. Inspection of the referenced source found passphrase
   normalization code, not an embedded credential. Task commit
-  `21876f835400a67298a1206cfae61eaa3090a494` is ready on
-  `task/P20-T-R2-due-dialog-dismissal`; task PR creation remains pending. Final G1–G6 exit
+  `21876f835400a67298a1206cfae61eaa3090a494` merged via PR #904 to P20 at
+  `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized the phase.
+  Phase promotion is pending. Final G1–G6 exit
   `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped; G2 typecheck; G3
   lint with 35 warnings and zero errors; G4 20/20; G5 Android export; G6 iOS
   export. An initial Gate 1 attempt exited 1 after an experimental `FormScreen`
