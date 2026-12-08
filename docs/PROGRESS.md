@@ -74,6 +74,9 @@ previous entity-history map and ledger snapshot and are reconciled in Section
 at `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`; CI Gates 1–4 and GitGuardian
 passed, then CM-2 synchronized develop. PR #877/#879 -> P35
 `5a238ec`/`9bc6a04`; #878 -> develop `83e2b62`; #880 -> P35 `a805c70`.
+PR #888 -> develop at `7c2ac36fcdf88ca959263b45ed4d86408eefc711` was omitted
+from the prior ledger and entity-history map; reconciled in Section 11 without
+changing `docs/history/`.
 O121–O123 owner-reported Pass; O124 Not run. No agent device checks.
 #860/#871/#876/#883 closed; CR-241 and CR-242 / P29-U-R3 complete.
 CR-230 complete; CR-231 (#825): done in `develop`; CR-234 (#838), CR-234-R1 (#843), CR-234-R2 (#846), CR-235 (#849), CR-236 (#852), CR-237–CR-238, and CR-217/#731, CR-218/#742 complete. CR-239 (`#865`) is complete in `develop`.
@@ -91,7 +94,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 93% (235/252)
+Overall progress █████████░ 92% (235/255)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -111,7 +114,7 @@ P16         ██████████ 100% (3/3)
 P17         ██████████ 100% (4/4)
 P18         ██████████ 100% (9/9)
 P19         ██████████ 100% (3/3)
-P20         ██████████ 98% (61/62)
+P20         █████████░ 94% (61/65)
 P21         ██████████ 100% (8/8)
 P22         ██████████ 100% (2/2)
 P23         ██████████ 100% (4/4)
@@ -195,10 +198,12 @@ P45         ██████████ 100% (5/5)
 | P20-G | — | Done | Schema-v8 single budget plan, current-month apply/repeat, linked rows, setup screen and CR-30 no-menu behavior. | 2026-10-17 |
 | P20-H | — | Done | CR-32–CR-34; cash flow and plan summary, single grouped cards, paid/partial/linked rows, Month review screen/route removal and Transactions Review-to-Budget navigation. | 2026-10-17 |
 | P20-I | — | Done | `e396059`; initial CR-35/CR-36 delivery; the tick control is corrected by CR-43 and status wording is superseded by CR-40. | 2026-10-17 |
-| P20-J | — | Done | CR-40–CR-43; Home text action, details-first goal cards, equal-split shared assets, and Feather `edit-2` standardization. | 2026-10-17 |
+| P20-J | — | Done; Revised by P20-J-R1 | CR-40–CR-43; Home action (revised by P20-J-R1), details-first goal cards, equal-split shared assets, and Feather `edit-2` standardization. | 2026-10-17 |
+| P20-J-R1 | P20-J | In progress | Replace Home due-row Paid/Received/Invested text with a centered accessible tick, preserving choices and payment/Undo behavior (`#891`); O125 Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, Home due code and tests; related P20-J and P20-L-R1; reason: revise the completed Home due-action presentation with the requested accessible icon. | 2026-12-08 |
 | P20-K | — | Done | `026e671`; CR-44–CR-46; one Home goals card, tap-to-edit asset/liability cards with independent buttons, and liability data-before-progress order. | 2026-10-17 |
 | P20-L | — | Done; Revised by P20-L-R1 | CR-47–CR-50; due section, inline header filters, liability-kind chips and search. Full tests/coverage and all required gates pass. | 2026-10-18 |
-| P20-L-R1 | — | Done | Consistent filter panels across screens with header filter icon (Goals, Assets, Liabilities, Transactions, Budget); added Goals filter controls (All, In progress, Achieved status and dynamic target year chips) alongside SortChip; removed filter icon dot indicator everywhere; verified sort and filter independence; regression tests pass; physical device check O82 added in Not run status. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and touched files; related P20-L, P20-Z, P20-Z-R1, P17-C-R1; reason: revision of completed subtask P20-L. | 2026-11-24 |
+| P20-L-R1 | — | Done; Revised by P20-L-R2 | Consistent filter panels across screens with header filter icon (Goals, Assets, Liabilities, Transactions, Budget); added Goals filter controls (All, In progress, Achieved status and dynamic target year chips) alongside SortChip; removed filter icon dot indicator everywhere; verified sort and filter independence; regression tests pass; physical device check O82 added in Not run status. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and touched files; related P20-L, P20-Z, P20-Z-R1, P17-C-R1; reason: revision of completed subtask P20-L. | 2026-11-24 |
+| P20-L-R2 | P20-L | In progress | Replace Transactions due-row Paid/Received/Invested text with centered accessible tick controls, preserving each type's choices and payment/Undo behavior (`#893`); O125 Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, pending-item code and tests; related P20-L-R1 and P20-J-R1; reason: revise completed Transactions due-row actions with the requested icon affordance. | 2026-12-08 |
 | P20-M | — | Done | CR-52–CR-55; categories, schema-v9 migration, future virtual budgets, income dues, projected cash flow and setup income items. 71 suites/820 tests; all six final gates pass. | 2026-10-18 |
 | P20-N | — | Done; Revised by P20-N-R1 and P20-N-R3 | CR-56/CR-57 overview model, charts, screen, demo, cleanup, and all automated gates complete; device checks remain unverified. | 2026-10-18 |
 | P20-N-R1 | — | Done; Revised by P20-N-R2 | Replaced the stacked planned-allocation bar and global pace line with per-section actual/plan comparisons, toggles, markers, axes and accessible summaries. | 2026-11-08 |
@@ -211,7 +216,8 @@ P45         ██████████ 100% (5/5)
 | P20-S | — | Done; Revised by P20-S-R1, P20-S-R1-R1, P20-S-R2, P20-S-R2-R1 and P20-S-R2-R2 | CR-70–CR-75: accessible dropdowns, shared sheet shell, actual-first values, custom budget item categories and manageable transaction-derived rows; Insurance manual items reconcile separately from linked policies. All six final gates pass; physical-device checks remain unverified. | 2026-10-19 |
 | P20-S-R1 | — | Done; Revised by P20-S-R1-R1 | Convert all non-filter app-form ChoiceField uses to Dropdown and add persistent single-line titles to eligible editable controls. SegmentedControl titles are intentionally absent per owner direction. All six final-tree gates pass; physical-device rendering remains unverified. Implementation commit `d36103e`; task-to-phase PR #42; phase-to-develop PR #43. | 2026-11-09 |
 | P20-S-R1-R1 | — | Done | Add the owner-requested rule to ask before reverting or overwriting owner edits made after agent changes. Documented in root `AGENTS.md` as R5; task-to-phase PR #44 merged, phase-to-develop PR #45. | 2026-11-09 |
-| P20-T | `e432034` | Done | CR-76–CR-77: one shared FormShell header/body/footer core for full-screen and sheet forms; all data-entry forms converted with route-param coverage. Six gates pass; native keyboard/font-scale behavior remains unverified. | 2026-10-19 |
+| P20-T | `e432034` | Done; Revised by P20-T-R1 | CR-76–CR-77: one shared FormShell header/body/footer core for full-screen and sheet forms; all data-entry forms converted with route-param coverage. Six gates pass; native keyboard/font-scale behavior remains unverified. | 2026-10-19 |
+| P20-T-R1 | P20-T | In progress | Add an accessible top-right discard cross to data-entry forms; clean forms close directly and dirty forms use the existing confirmation (`#894`); O126 Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, FormScreen, FormShell, all form routes and tests; related P20-T; reason: revise the completed shared form shell to offer an explicit guarded discard control. | 2026-12-08 |
 | P20-U | `02bfbb1` | Done; Revised by P20-U-R1 | CR-86–CR-87: replace BudgetManagementSheet with section, item and income FormScreen routes; scoped save/delete Undo and route coverage. Focused suites pass; final gates and device limitations recorded below. | 2026-10-21 |
 | P20-U-R1 | P20-U | Done | Owner authorization on 2026-11-21 superseded CR-115’s earlier hold. CONT3 completed the real-form/store/persistence matrix across Spend, Invest and Income, recurring and one-time kinds where applicable, edit fields and both scopes; delete coverage passes for both scopes across each section/kind. The original store matrix reproduced four following-scope Income schedule snapshot defects (one-time/recurring × frequency/start-month), fixed by `2dc72b5`. Real-form edit reproduced amount loss when optional fields were cleared, fixed by `a292f33`; the legacy category-line action also dropped `holdingId` in both scopes, fixed by `e4accf5`. Name, amount/value, start month, frequency, due day and other tested cells pass. Backup restore, demo origin, non-current viewed month, and H1–H5 findings are recorded in CONT3. Tests: `936ff8f`, `3866bf3`, `10a8f6f`, `8ceecb5`, `4f02446`, `88693ab`, `51a907c`, `7074b25`, `c3d0cc7`, `421d080`, `a5ea806`; harness typing `cc0b3c6`; fixes: `2dc72b5`, `a292f33`, `e4accf5`. Six-gate results below. Schema v23; no migration, dependency or protected-file change. O73 physical-device check remains Not run. Placement: initial work rule 2; continuations rule 3; searched dashboard, register, phase history, roadmap, memory and touched Budget forms/domain/store; related P20-U-R1; reason: complete the widened owner-report scope in place. | 2026-11-21 |
 | P20-U-R1-R1 | P20-U | Done | Record task PR #180 and phase PR #181 as merged in local Git refs. PR #181 body correction/comment remain owner-reported but not verifiable from supplied files; O73 remains Not run. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and local refs; related P20-U-R1 and CM-2; reason: record verified integration as its next revision. | 2026-11-22 |
@@ -1055,6 +1061,10 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-240 | P35 | P35-C-R13 | complete | 2026-12-07 | Settings layout (`#871`). | 169 tests; G1–G6 0; issue closed. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Placement: rule 2; related P35-C-R12. | current request |
 | CR-241 | P35 | P35-C-R14 | complete | 2026-12-08 | Toggle alignment (`#876`). | 345 tests; G1–G6 0; O123 Pass. | #877/#879 -> P35; #878 -> develop `83e2b62`; issue done. | Rule 2; P35-C-R13. | current request |
 | P29-U-R3 | P29 | P29-U | complete | 2026-12-08 | Fix Android backup export rejection of optional holding `unitCount` (`#883`). | Root cause confirmed; 230 focused tests pass, all six local gates exit 0, and O124 remains Not run. Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 -> P29 `20be35f975a78c51b4d2558f9b72731d964be7ac`; PR #886 -> develop `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`; issue closed/status:done. | Task branch `task/P29-U-R3-backup-unitcount-validation`; PRs #885/#886. | Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, backup schema/export flow and tests; related P29-U/R1/R2; schema v27 unchanged. | current request |
+| P20-J-R1 | P20 | P20-J | in progress | 2026-12-08 | Replace Home due-action labels with accessible ticks (`#891`). | Focused implementation tests pass; G1–G6 exit `0,0,0,0,0,0`; task/phase/develop integration pending; O125 Not run. | — | Placement: rule 2; revision of completed P20-J. | current request |
+| P20-L-R2 | P20 | P20-L-R1 | in progress | 2026-12-08 | Replace Transactions due-action labels with accessible ticks (`#893`). | Focused implementation tests pass; G1–G6 exit `0,0,0,0,0,0`; task/phase/develop integration pending; O125 Not run. | — | Placement: rule 2; revision of completed P20-L-R1. | current request |
+| P20-T-R1 | P20 | P20-T | in progress | 2026-12-08 | Add guarded discard controls to data-entry forms (`#894`). | Focused implementation tests pass; G1–G6 exit `0,0,0,0,0,0`; task/phase/develop integration pending; O126 Not run. | — | Placement: rule 2; revision of completed P20-T. | current request |
+| CR-243 | P20/P6 | P20-J-R1, P20-L-R2, P20-T-R1, P6-A | in progress | 2026-12-08 | Replace Home/Transactions due-action text with accessible ticks; add guarded top-right discard controls to data-entry forms; expire import Undo after 24 hours (`#889`, `#891`, `#893`, `#894`). | P20 focused regressions pass (208 tests); O125/O126 Not run. P6-A implementation, ordered gates, PRs and O127 remain pending. | P20 task branch `task/P20-J-R1-home-due-tick-icon`; issues #891/#893/#894; P6 issue #889 awaits P6 phase synchronization. | Old: visible due action labels and no explicit form discard icon; Undo import snapshot persists without a time limit. New: centered accessible tick controls preserve type-specific choices, form discard uses the existing dirty guard, and P6-A will enforce the exact 24-hour Undo window. Placement: rule 2 for P20 revisions; rule 4 for P6-A; searched dashboard, register, phase history, roadmap, memory, due/forms/backup code and tests; related P20-J/P20-L/P20-T/P6; reason: implement related UI refinements in P20 and backup Undo expiry in adjacent backup/security phase P6. | current request |
 
 ## 7. Change-request register
 
@@ -1149,6 +1159,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-240 | P35-C-R13 layout (`#871`). | Complete; 169 tests/gates pass. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Rule 2; P35-C-R12. | 2026-12-07 |
 | CR-241 | P35-C-R14 toggle alignment (#876). | Complete in develop via #878 `83e2b62`; issue done; O123 owner Pass. | #877/#879 -> P35; six gates pass. | Rule 2; P35-C-R13. | 2026-12-08 |
 | CR-242 | P29-U-R3 backup validation (`#883`). | Complete; 230 focused tests, G1–G6 exit 0; O124 Not run. Issue closed/status:done. | Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 -> P29 `20be35f975a78c51b4d2558f9b72731d964be7ac`; PR #886 -> develop `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`; CI Gates 1–4 and GitGuardian passed. | Placement: rule 2; related P29-U/R1/R2; strict schema; v27 unchanged. | 2026-12-08 |
+| CR-243 | Implement Home/Transactions due ticks, guarded form discard controls, and 24-hour import Undo expiry (`#889`, `#891`, `#893`, `#894`). | In progress; P20 focused tests pass (208); O125/O126 Not run. P6-A and O127 pending. | P20 task branch `task/P20-J-R1-home-due-tick-icon`; PR workflow and P6 phase sync pending. | Placement: rule 2 for P20-J-R1/P20-L-R2/P20-T-R1; rule 4 for related P6-A; searched dashboard, register, history, roadmap, memory, affected code/tests; separate phases remain separate. | 2026-12-08 |
 
 ## 8. Known issues and risks
 
@@ -1814,6 +1825,15 @@ on `2026-12-08T08:41:45Z`; CI Gates 1–4 and GitGuardian passed, and CM-2
 synchronized clean develop. Issue #883 is closed/status:done, assigned to
 `sahilsheikh-dev`, and remains in the `Planned` milestone.
 
+### P29-U-R3 closeout snapshot reconciliation (2026-12-08)
+
+Live GitHub evidence confirms PR #888, “fix(backup): promote optional
+unitCount validation,” merged from `phase/29-income-recurrence` to `develop`
+at `7c2ac36fcdf88ca959263b45ed4d86408eefc711` on
+`2026-12-08T08:56:18Z`, merged by `sahilsheikh-dev`. The merge was omitted
+from the previous ledger and entity-history map; it is recorded here, and
+`docs/history/` remains unchanged.
+
 ### P29-U-R3 validation (complete; 2026-12-08)
 
 The test-first synthetic holding at index 9 reproduced backup validation
@@ -2029,7 +2049,7 @@ from `documentation` `4886fee`; #856 -> docs `f1f5966`; #857 -> develop
 | P17 | `phase/17-cash-flow-budgets-sorting` | `phase-17-complete` | `1e206ad754e95cd53f7cc06e9cba4d2d9b151a68` | 4 |
 | P18 | `phase/18-ui-fix-rounds` | `phase-18-complete` | `3e28f763502fa09b32c00fce1bae95c71285f556` | 9 |
 | P19 | `phase/19-budget-model-and-sync` | `phase-19-complete` | `d3477f2e1266e686b611aa819be90dba113a7a5f` | 3 |
-| P20 | `phase/20-budget` | `phase-20-complete` | `567549354ac145032eafe518e20c874ed08d9e1d` | 62 |
+| P20 | `phase/20-budget` | `phase-20-complete` | `567549354ac145032eafe518e20c874ed08d9e1d` | 65 |
 | P21 | `phase/21-emergency-fund` | `phase-21-complete` | `abad2be714e3574f42f2c744a2d75e253ddd5a65` | 8 |
 | P22 | `phase/22-demo-data` | `phase-22-complete` | `6cb4fa0a42be2c60ee3d4bf162bb41d6a2f0ea58` | 2 |
 | P23 | `phase/23-insurance` | `phase-23-complete` | `04988e8366949c0cde04912ca1f472c4b31c227f` | 4 |

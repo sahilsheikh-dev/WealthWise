@@ -15,6 +15,7 @@ export function FormScreen({
   footer,
   headerAction,
   isDirty = false,
+  showDiscardAction = false,
   leftAction,
   rightActions: additionalRightActions = [],
   onHardwareBack,
@@ -33,6 +34,7 @@ export function FormScreen({
     hint?: string;
   };
   isDirty?: boolean;
+  showDiscardAction?: boolean;
   leftAction?: FormShellAction | null;
   rightActions?: readonly FormShellAction[];
   onHardwareBack?: () => boolean;
@@ -78,6 +80,14 @@ export function FormScreen({
       onPress: headerAction.onPress,
       variant: headerAction.variant ?? 'destructive',
       disabled: headerAction.disabled,
+      filled: true,
+    }] : []),
+    ...(showDiscardAction ? [{
+      icon: 'x' as const,
+      label: 'Discard form',
+      hint: 'Discard this form. Unsaved changes will require confirmation.',
+      onPress: () => { void close(); },
+      variant: 'default' as const,
       filled: true,
     }] : []),
     ...additionalRightActions,

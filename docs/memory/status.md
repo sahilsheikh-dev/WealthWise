@@ -2,6 +2,16 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-243 / P20-J-R1, P20-L-R2, P20-T-R1 — In progress: due-action icons and form discard controls.**
+  Home and Transactions due actions now use accessible tick controls with the
+  existing type-specific choices; data-entry forms use a top-right discard
+  action that shares the existing dirty-form confirmation. Focused action and
+  route tests pass (201 tests), and the shared form confirmation tests pass
+  (7 tests). O125 and O126 are Not run, with checklist metadata confirmed by
+  the owner. The ordered P20 gates pass:
+  G1 132 suites / 1,754 passed / 1 skipped; G2 typecheck; G3 lint (35 warnings);
+  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. Task/phase PR
+  integration is pending.
 - **P29-U-R3 / CR-242 (`#883`, 2026-12-08) — Complete in develop: Android backup export validation.**
   Confirmed that strict backup-only holding schemas omitted the optional
   nonnegative `unitCount` accepted by the current holding schema. Added matching
@@ -20,6 +30,10 @@
   `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; P29 phase-sync PR #884 merged at
   `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is closed/status:done,
   assigned to `sahilsheikh-dev`, milestone `Planned`. O124 remains Not run.
+  Task-start reconciliation verified PR #888 merged from
+  `phase/29-income-recurrence` to `develop` at
+  `7c2ac36fcdf88ca959263b45ed4d86408eefc711`; this was omitted from the prior
+  ledger and entity-history map and is recorded in Section 11 of `PROGRESS.md`.
 - **P35-C-R14 / CR-241 (`#876`, 2026-12-08) — Complete in develop: inline toggle alignment.**
   Shared `SwitchRow` text and native switch controls share one vertical
   centerline. Owner-reported O121–O123 Pass (2026-12-08); no agent device
