@@ -2584,12 +2584,11 @@ describe('route render smoke audit', () => {
       Object.assign(routeData, dueData);
       storeState.data = dueData;
       renderer = renderScreen(React.createElement(HomeScreen));
-      expect(renderer.root.findAll((node) =>
-        node.type === 'button'
-        && typeof node.props.accessibilityLabel === 'string'
-        && node.props.accessibilityLabel.startsWith('Mark ')
-        && node.props.accessibilityLabel.endsWith(' as Paid')
-        && node.props.icon === 'check',
+      expect(renderer.root.findAllByType(IconButton).filter((button) =>
+        typeof button.props.label === 'string'
+        && button.props.label.startsWith('Mark ')
+        && button.props.label.endsWith(' as Paid')
+        && button.props.icon === 'check',
       ).length)
         .toBeGreaterThan(0);
       act(() => renderer?.unmount());
@@ -3067,11 +3066,10 @@ describe('route render smoke audit', () => {
       expect(textOf(dueHome)).toContain('Test plan');
       expect(textOf(dueHome)).toContain(formatAmount(1_000, 'exact', 1));
       expect(textOf(dueHome)).toContain(formatDate(today));
-      const markPaid = dueRow.findAllByType('button').find((button) =>
-        button.props.accessibilityLabel === 'Mark Test plan as Invested');
-      if (!markPaid) throw new Error('Home due row has no accessible tick action.');
+      const markPaid = dueRow.findByType(IconButton);
       expect(markPaid.props.icon).toBe('check');
-      expect(markPaid.children).toHaveLength(0);
+      expect(markPaid.props.label).toBe('Mark Test plan as Invested');
+      expect(markPaid.props.hint).toBe('Choose Invested or Not invested.');
       expect(mockConfirmAsync).not.toHaveBeenCalled();
       await act(async () => {
         markPaid.props.onPress();
@@ -3130,13 +3128,12 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-actions-'),
       );
       expect(actions?.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
         expect.objectContaining({ justifyContent: 'flex-end' }),
       ]));
-      const action = dueRow.findAllByType('button').find((button) =>
-        button.props.accessibilityLabel === 'Mark Test plan as Invested');
-      if (!action) throw new Error('Home due row has no accessible tick action.');
+      const action = dueRow.findByType(IconButton);
       expect(action.props.icon).toBe('check');
-      expect(action.children).toHaveLength(0);
+      expect(action.props.label).toBe('Mark Test plan as Invested');
     } finally {
       act(() => home?.unmount());
       Object.assign(routeData, previousData);
@@ -3554,6 +3551,15 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-row-due:plan:investment-plan-test'),
       )[0];
       if (!oldestRow) throw new Error('Oldest due row did not render.');
+      expect(oldestRow.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
+      ]));
+      const dueActions = oldestRow.find((node) =>
+        typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-actions-'),
+      );
+      expect(dueActions?.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
+      ]));
       const markPaid = oldestRow.findByProps({ accessibilityLabel: 'Mark Test plan as Invested' });
       await act(async () => {
         markPaid.props.onPress();
@@ -3592,8 +3598,7 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-row-due:plan:older-plan:'),
       )[0];
       if (!laterRow) throw new Error('Later due row did not render.');
-      const laterMarkPaid = laterRow.find((node) => node.type === 'button' && node.props.icon === 'check');
-      if (!laterMarkPaid) throw new Error('Later due row has no tick action.');
+      const laterMarkPaid = laterRow.findByType(IconButton);
       const preview = duesThroughPreview(routeData, { kind: 'plan', id: laterPlan.id }, currentMonth + '-01', today);
       expect(preview.count).toBeGreaterThan(1);
       await act(async () => {
@@ -3948,12 +3953,11 @@ describe('route render smoke audit', () => {
       expect(pendingList.findAll((node) =>
         node.type === 'view' && node.props.testID === `pending-item-budget:${month}:fixture-item-1`,
       )).toHaveLength(1);
-      const paidActions = pendingList.findAllByType('button').filter((button) =>
+      const paidActions = pendingList.findAllByType(IconButton).filter((button) =>
         button.props.icon === 'check'
-        &&
-        typeof button.props.accessibilityLabel === 'string'
-        && button.props.accessibilityLabel.startsWith('Mark ')
-        && button.props.accessibilityLabel.endsWith(' as Paid'));
+        && typeof button.props.label === 'string'
+        && button.props.label.startsWith('Mark ')
+        && button.props.label.endsWith(' as Paid'));
       expect(paidActions).toHaveLength(2);
       expect(pendingList.findAllByProps({ children: 'Pay' })).toHaveLength(0);
       const firstDueRow = pendingList.find((node) =>
@@ -4042,9 +4046,9 @@ describe('route render smoke audit', () => {
       expect(row.props.style).toEqual(expect.arrayContaining([
         expect.objectContaining({ alignItems: 'stretch', flexDirection: 'column' }),
       ]));
-      expect(row.findAllByType('button').filter((button) =>
+      expect(row.findAllByType(IconButton).filter((button) =>
         button.props.icon === 'check'
-        && button.props.accessibilityLabel === 'Mark Food as Paid',
+        && button.props.label === 'Mark Food as Paid',
       )).toHaveLength(1);
     } finally {
       act(() => renderer?.unmount());

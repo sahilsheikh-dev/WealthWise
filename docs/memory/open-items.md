@@ -114,6 +114,28 @@
   metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 
+## CR-245 Settings and due-action revisions (O129–O131 Not run)
+
+- Placement: rule 2 revisions of completed P20-J, P20-T and P35-C; searched
+  dashboard, register, phase history, roadmap, memory, and affected UI/tests.
+  Issues #911–#913 are assigned to `sahilsheikh-dev` with phase/type/status and
+  semantic labels, and milestone `Planned`.
+- P20-J-R2 / #911: Home and Transactions due/upcoming tick controls now share
+  the circular grey `IconButton`, size, alignment and accessible behavior.
+  Focused regressions pass (4 suites/237 tests); G1–G6 final exit
+  `0,0,0,0,0,0` (G1 133 suites, 1,767 passed, 1 skipped; G3 35 warnings;
+  G4 20/20). Initial G1=1 and G2=2 were fixed before ordered reruns. Generated
+  exports and coverage were removed (26,960 KiB reclaimed). Task PR workflow
+  remains pending.
+- P20-T-R3 / #912: planned to hide the redundant app-header cross on add forms
+  while preserving guarded form discard and edit-form Back navigation.
+- P35-C-R15 / #913: planned to keep the Settings name in one input, initially
+  non-editable, with pencil-to-edit and tick-to-validate/save states.
+- O129, O130 and O131 are in the Next release checklist as Not run. Metadata
+  is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-08. Automated tests are not device
+  results.
+
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 
 - Placement: rule 1 standalone cleanup lifecycle; searched dashboard,

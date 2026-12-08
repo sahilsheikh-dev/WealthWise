@@ -1,6 +1,7 @@
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 
+import { IconButton } from '../IconButton';
 import { PendingItemActions } from '../PendingItemActions';
 import type { PendingItem } from '../../domain/pending';
 
@@ -109,6 +110,10 @@ jest.mock('../../domain/pending', () => {
 jest.mock('../../lib/confirm', () => ({
   confirmAsync: (...args: unknown[]) => mockConfirmAsync(...args),
 }));
+jest.mock('@expo/vector-icons', () => {
+  const ReactModule = jest.requireActual('react') as typeof React;
+  return { Feather: (props: Record<string, unknown>) => ReactModule.createElement('feather', props) };
+});
 jest.mock('../../theme/useTheme', () => ({
   useTheme: () => ({ colors: { text2: '#222', text3: '#666' } }),
 }));
@@ -388,11 +393,10 @@ describe('later due and planned item actions', () => {
       );
     });
     if (!renderer) throw new Error('Compact due action did not render.');
-    const action = renderer.root.findAllByType('button').find((button) =>
-      button.props.accessibilityLabel === 'Mark Scheduled item as Invested');
-    if (!action) throw new Error('The plan due has no accessible tick action.');
+    const action = renderer.root.findByType(IconButton);
+    expect(action.props.label).toBe('Mark Scheduled item as Invested');
+    expect(action.props.hint).toBe('Choose Invested or Not invested.');
     expect(action.props.icon).toBe('check');
-    expect(action.children).toHaveLength(0);
     act(() => action.props.onPress());
     expect(mockActions.clearDue).toHaveBeenCalledWith({ kind: 'plan', id: 'sip-1' }, 'slot-1', 125);
     expect(mockConfirmAsync).not.toHaveBeenCalled();
@@ -463,11 +467,10 @@ describe('later due and planned item actions', () => {
       );
     });
     if (!renderer) throw new Error('Compact income action did not render.');
-    const action = renderer.root.findAllByType('button').find((button) =>
-      button.props.accessibilityLabel === 'Mark Scheduled item as Received');
-    if (!action) throw new Error('The income due has no accessible tick action.');
+    const action = renderer.root.findByType(IconButton);
+    expect(action.props.label).toBe('Mark Scheduled item as Received');
+    expect(action.props.hint).toBe('Choose Received or Not received.');
     expect(action.props.icon).toBe('check');
-    expect(action.children).toHaveLength(0);
     act(() => action.props.onPress());
     expect(renderer.root.findAllByType('button')
       .map((button) => button.children.join(''))
@@ -487,11 +490,10 @@ describe('later due and planned item actions', () => {
       );
     });
     if (!renderer) throw new Error('Compact budget actions did not render.');
-    const action = renderer.root.findAllByType('button').find((button) =>
-      button.props.accessibilityLabel === 'Mark Scheduled item as Paid');
-    if (!action) throw new Error('The budget due has no accessible tick action.');
+    const action = renderer.root.findByType(IconButton);
+    expect(action.props.label).toBe('Mark Scheduled item as Paid');
+    expect(action.props.hint).toBe('Choose Paid or Not paid.');
     expect(action.props.icon).toBe('check');
-    expect(action.children).toHaveLength(0);
     act(() => action.props.onPress());
     expect(renderer.root.findAllByType('button')
       .map((button) => button.children.join(''))
