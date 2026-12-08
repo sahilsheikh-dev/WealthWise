@@ -135,7 +135,7 @@ export default function LiabilityPaymentFormScreen() {
     note: '',
   };
   return (
-    <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={isDirty}
+    <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={isDirty} showDiscardAction={!Boolean(payment)}
       headerAction={payment ? { label: 'Delete payment', onPress: remove } : undefined}
       footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {

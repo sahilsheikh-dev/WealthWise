@@ -248,6 +248,7 @@ export default function BudgetIncomeFormScreen() {
       title={income ? 'Edit income' : 'Add income'}
       onClose={() => router.back()}
       isDirty={isDirty}
+      showDiscardAction={!editing}
       headerAction={income ? { label: 'Delete income', onPress: () => { void remove(); } } : undefined}
       footer={
         <Button
