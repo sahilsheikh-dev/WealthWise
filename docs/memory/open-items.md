@@ -57,7 +57,7 @@
   metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 - Automated P20 verification passed all six ordered gates
-  (`0,0,0,0,0,0`); task/phase/develop merge evidence remains pending.
+  (`0,0,0,0,0,0`). Task PR #895 and promotion PR #896 are merged to phase/develop.
 
 ## P20-T-R1 form discard controls (O126 Not run)
 
