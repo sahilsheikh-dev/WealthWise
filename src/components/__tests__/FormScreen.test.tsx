@@ -132,6 +132,32 @@ describe('FormScreen shared shell and close behavior', () => {
     expect(mockConfirmAsync).not.toHaveBeenCalled();
   });
 
+  it('keeps the discard cross on add forms and omits it when hidden for edit forms with Back', () => {
+    let addRenderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      addRenderer = TestRenderer.create(
+        <FormScreen title="Details" onClose={jest.fn()} footer={null} showDiscardAction />,
+      );
+    });
+    if (!addRenderer) throw new Error('Add form did not render.');
+    expect(addRenderer.root.findByProps({ accessibilityLabel: 'Discard form' })).toBeDefined();
+
+    let editRenderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      editRenderer = TestRenderer.create(
+        <FormScreen
+          title="Details"
+          onClose={jest.fn()}
+          footer={null}
+          showDiscardAction={false}
+        />,
+      );
+    });
+    if (!editRenderer) throw new Error('Edit form did not render.');
+    expect(editRenderer.root.findByProps({ accessibilityLabel: 'Back' })).toBeDefined();
+    expect(editRenderer.root.findAllByProps({ accessibilityLabel: 'Discard form' })).toHaveLength(0);
+  });
+
   it('confirms discarding dirty changes and remains open when discard is cancelled', async () => {
     const onClose = jest.fn();
     mockConfirmAsync.mockResolvedValue(false);

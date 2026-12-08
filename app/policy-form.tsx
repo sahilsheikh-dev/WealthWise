@@ -165,7 +165,7 @@ export default function PolicyFormScreen() {
       title={policy ? 'Edit policy' : 'Policy'}
       onClose={() => router.back()}
       isDirty={isDirty}
-      showDiscardAction
+      showDiscardAction={!editing}
       headerAction={policy ? { label: 'Delete policy', onPress: () => { void remove(); } } : undefined}
       footer={
         <View style={styles.footer}>

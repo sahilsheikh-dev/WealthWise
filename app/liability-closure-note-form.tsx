@@ -84,7 +84,7 @@ export default function LiabilityClosureNoteFormScreen() {
       title="Closed loan"
       onClose={() => router.back()}
       isDirty={isDirty}
-      showDiscardAction
+      showDiscardAction={false}
       headerAction={{ label: 'Delete loan', onPress: remove }}
       footer={(
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

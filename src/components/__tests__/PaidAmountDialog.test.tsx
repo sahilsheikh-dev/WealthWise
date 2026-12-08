@@ -21,6 +21,18 @@ jest.mock('../form/MoneyField', () => {
   };
 });
 
+jest.mock('../IconButton', () => {
+  const ReactModule = jest.requireActual('react') as typeof React;
+  return {
+    IconButton: (props: Record<string, unknown>) =>
+      ReactModule.createElement('iconbutton', {
+        ...props,
+        accessibilityLabel: props.label,
+        accessibilityHint: props.hint,
+      }),
+  };
+});
+
 jest.mock('../TopAnchoredSheet', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
@@ -177,6 +189,33 @@ describe('PaidAmountDialog', () => {
     });
 
     expect(onNotPaid).toHaveBeenCalled();
+    expect(onPaid).not.toHaveBeenCalled();
+  });
+
+  it('exposes an accessible close action that dismisses without recording a payment', () => {
+    const onPaid = jest.fn();
+    const onNotPaid = jest.fn();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      renderer = TestRenderer.create(
+        <PaidAmountDialog
+          visible={true}
+          title="Rent"
+          dueAmount={1000}
+          onPaid={onPaid}
+          onNotPaid={onNotPaid}
+        />,
+      );
+    });
+
+    if (!renderer) throw new Error('Renderer not initialized');
+    const close = renderer.root.findByProps({ accessibilityLabel: 'Close payment confirmation' });
+    expect(close.props.icon).toBe('x');
+    expect(close.props.accessibilityHint).toContain('without recording a payment');
+    act(() => close.props.onPress());
+
+    expect(onNotPaid).toHaveBeenCalledTimes(1);
     expect(onPaid).not.toHaveBeenCalled();
   });
 

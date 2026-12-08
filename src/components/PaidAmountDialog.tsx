@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { DateField } from './form/DateField';
 import { MoneyField } from './form/MoneyField';
+import { IconButton } from './IconButton';
 import { TopAnchoredSheet } from './TopAnchoredSheet';
 import { AppText, Button } from './ui';
 import { monthEndDate } from '../domain/cashFlow';
@@ -80,7 +81,17 @@ export function PaidAmountDialog({
       centered
       contentStyle={styles.card}>
       <View style={styles.content}>
-        <AppText weight="bold" style={typography.h1}>Was this {actionLabel.toLowerCase()}?</AppText>
+        <View style={styles.heading}>
+          <AppText weight="bold" style={[typography.h1, styles.headingTitle]}>
+            Was this {actionLabel.toLowerCase()}?
+          </AppText>
+          <IconButton
+            icon="x"
+            label="Close payment confirmation"
+            hint="Close without recording a payment."
+            onPress={onNotPaid}
+          />
+        </View>
         <AppText weight="semibold" style={[typography.name, styles.item]}>{title}</AppText>
         {dueDate ? <AppText style={[typography.meta, { color: colors.text2 }]}>Due {formatDate(dueDate)}</AppText> : null}
         <MoneyField
@@ -110,6 +121,8 @@ export function PaidAmountDialog({
 const styles = StyleSheet.create({
   card: { width: '88%', maxWidth: 420 },
   content: { paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headingTitle: { flex: 1 },
   item: { marginTop: 2 },
   actions: { gap: 8, marginTop: 4 },
 });
