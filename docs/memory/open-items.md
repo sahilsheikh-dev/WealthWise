@@ -47,6 +47,29 @@
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
 
+## P20-J-R1 / P20-L-R2 due-action icons (O125 Not run)
+
+- Replace Home and Transactions due-row Paid/Received/Invested action text with
+  centered, accessible tick controls while preserving the type-specific
+  confirmation choices and payment/Undo behavior. Focused action and route
+  regressions pass (201 tests).
+- O125 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- Automated P20 verification passed all six ordered gates
+  (`0,0,0,0,0,0`); task/phase/develop merge evidence remains pending.
+
+## P20-T-R1 form discard controls (O126 Not run)
+
+- Add an accessible top-right cross to add/edit and other data-entry forms.
+  Clean forms close immediately; dirty forms use the existing confirmation.
+  Focused `FormScreen.test.tsx` passes (7 tests).
+- O126 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- Automated P20 verification passed all six ordered gates
+  (`0,0,0,0,0,0`); task/phase/develop merge evidence remains pending.
+
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 
 - Placement: rule 1 standalone cleanup lifecycle; searched dashboard,

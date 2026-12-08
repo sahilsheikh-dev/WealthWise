@@ -64,6 +64,7 @@ export default function RecurringPlanStopFormScreen() {
       title="Stop investment"
       onClose={() => router.back()}
       isDirty={form.formState.isDirty}
+      showDiscardAction
       footer={<View style={{ flexDirection: 'row' }}>
         <Button
           label="Stop investment"

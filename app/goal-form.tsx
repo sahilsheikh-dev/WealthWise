@@ -110,7 +110,7 @@ export default function GoalFormScreen() {
     </FormScreen>
   );
   return (
-    <FormScreen title="Goal" onClose={() => router.back()} isDirty={isDirty}
+    <FormScreen title="Goal" onClose={() => router.back()} isDirty={isDirty} showDiscardAction
       headerAction={goal && !locked ? { label: 'Delete goal', onPress: remove } : undefined}
       footer={(
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
