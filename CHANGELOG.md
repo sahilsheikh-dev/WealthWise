@@ -5,6 +5,7 @@ Update this file for every release: add the new version heading and confirmed re
 
 ## [Unreleased]
 
+- Fixed strict backup validation rejecting the optional nonnegative holding `unitCount`; exported backups now preserve it without weakening validation or changing schema v27.
 - Consolidated the remaining date-based PR and issue milestone correction: PRs #230 and #231 moved to `v1.4.0` using exact UTC fallback timestamps; PRs and issues completed after v1.5.0, open items, and unmerged work remain in `Planned`.
 - Consolidated the remaining GitHub issue milestone audit: moved nine closed, implemented issues to their verified published release milestones and retained 22 open or post-release/unimplemented issues in `Planned`.
 - Consolidated the remaining GitHub PR milestone audit: 109 PRs were assigned to their verified published release milestones using PR/repository evidence or the owner-authorized merge-date fallback, and 21 merged-after-v1.5.0, closed-unmerged, or unresolved PRs remain in `Planned`.

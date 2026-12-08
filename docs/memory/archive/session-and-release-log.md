@@ -1,6 +1,6 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Session and Release Log (Through 2026-12-03)
+# Archived Session and Release Log (Through 2026-12-06)
 
 ### DOCS-REMOTE-SYNC-2026-12-01
 
@@ -1842,3 +1842,60 @@ and link remain in the canonical ledger.
 ### Section 13 lifecycle row
 
 | CR-229 | — | Complete | Pruned 17 local/12 remote refs; owner draft preserved; #817→develop `c13f626`; #814 closed; gates/CI/CM-2 pass. | PRs #815–#817; snapshot 22:47. Placement: rule 1; searched ledger/memory/snapshot/refs; related QA; reason: branch hygiene. | 2026-12-05 |
+
+### CR-238 integration closeout (2026-12-06)
+
+Issue #860 is assigned to `sahilsheikh-dev`, milestone `Planned`, and closed
+with `status:done`. Task branch `task/P35-C-R12-transaction-profile-ui` is
+based on develop `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`; task commit
+`16198cb847f360f3fa5e8c1bec662f144b1b2f0b`. Post-closeout snapshot
+`2026-12-06T23:13:10+05:30` records develop and P35 phase
+`d3e574aac02c4a16b4efb3f1a8bb9048c56159c9`, 522 PRs (30 `Planned`) and
+338 issues (26 `Planned`), no unassigned items. It verifies PR #859 merged to `develop`
+at `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb` at `2026-12-06T15:04:02Z`;
+the preceding ledger snapshot and entity-history map had no #859 record. This
+ledger omission is corrected here without changing `docs/history/`.
+Commit `16198cb847f360f3fa5e8c1bec662f144b1b2f0b` implements the UI changes.
+Task PR #861 merged into `phase/35-transaction-auto-detect` at
+`b4499b8848e10a2f21da8fc72db58f1059ade48f` on `2026-12-06T17:27:01Z`;
+GitGuardian passed and the ordered local Gates 1–6 exited `0, 0, 0, 0, 0, 0`.
+Phase ledger commit `f8bbb8f5564415b17db34b293b70e5932b59bd7c`. Phase PR #862
+merged to `develop` at `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` on
+`2026-12-06T17:38:31Z`; CI run 47679909425 passed Gates 1–4, and GitGuardian
+passed. CM-2 completed on clean `develop`. O121 physical-device verification
+remains pending (`Not run`).
+
+Phase-promotion validation (2026-12-06), in required order:
+G1 `npm test -- --coverage` 0 (132 suites; 1,743 passed, 1 skipped);
+G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (34 warnings);
+G4 `npx expo-doctor` 0 (20/20); G5
+`npx expo export --platform android --output-dir /tmp/wealthwise/build-artifacts/p35-c-r12-phase-promote-android-2026-12-06`
+0; G6
+`npx expo export --platform ios --output-dir /tmp/wealthwise/build-artifacts/p35-c-r12-phase-promote-ios-2026-12-06`
+0. Exports are outside the repository.
+
+### CR-237 temporary artifact cleanup and policy update (2026-12-06)
+
+Issue #855; Placement: rule 1; searched dashboard/register/history/roadmap/
+memory/branch index, prior CR-234 audits, policy and `/tmp`; related
+CR-234-R2–CR-236.
+
+Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`;
+518 PRs/337 issues (`Planned` 26/25), none unassigned. Missing history-map
+rows: #847 task `81036a5` -> documentation `fdbab02`; #848 develop `d44b91a`;
+#850 task `f48cbf2` -> documentation `7308fd9`; #851 develop `766e523`;
+#853 task `247bc7c` -> documentation `4886fee`; #854 develop `cd8be820`.
+`docs/history/` unchanged (outside authorized scope).
+
+Inspected 40 candidates; 39 inactive WealthWise files moved (4,787,124 bytes),
+preserving hashes/timestamps. Manifest:
+`/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`;
+P45 remains untouched (provenance unclear). No unrelated, system, socket,
+active/worktree files moved or files deleted. iOS export:
+`/tmp/wealthwise/build-artifacts/cr237-expo-export-ios-final-2026-12-06`.
+Regression replaces “Tag ancestry proves inclusion” because ancestry alone
+does not establish release scope. Task commit
+`ee6a0aa5ae8184d8851f73878537f89918deddc1`; #856 -> documentation
+`f1f59662da66387427f09052aecece1df80331ec`; #857 -> develop
+`70fca52ccc592a124d4e0d208830ac99b80fbb2d`. G1–G6 and PR checks passed;
+CM-2 completed on develop.
