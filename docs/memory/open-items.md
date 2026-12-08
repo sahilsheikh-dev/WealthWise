@@ -11,6 +11,11 @@
 - O123: owner-reported Pass on 2026-12-08; P35-C-R14 inline toggle
   verification. P35-C-R14 is complete in develop via PR #878 at
   `83e2b62e568c9e347ed15e1728e82e980836eab3`; issue #876 is closed.
+- O131: P35-C-R15 stable Settings name input is Not run; owner physical-device
+  verification is pending.
+- P35-C-R15 focused Settings tests pass (7); G1–G6 exit `0,0,0,0,0,0`;
+  G1 133 suites / 1,767 passed / 1 skipped, G3 35 warnings/0 errors,
+  G4 20/20. Task PR/merge remains pending.
 - Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`, 2026-12-08. These results were reported by the owner; no
   device check was performed or inferred by the agent.
@@ -128,14 +133,18 @@
   exports and coverage were removed (26,960 KiB reclaimed). Task PR #916 merged
   to P20 at `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed;
   phase-to-develop promotion remains pending.
-- P20-T-R3 / #912: in progress on `task/P20-T-R3-hide-redundant-add-form-close`.
+- P20-T-R3 / #912: complete in develop through phase promotion PR #920.
   Removed the route-derived app-header Close while preserving FormScreen's
   guarded discard and edit-form Back. The new route regression failed before
   the fix; focused AppHeader/FormScreen/route-kind tests pass (3 suites/26).
   G1–G6 exit `0,0,0,0,0,0` (G1 133 suites, 1,768 passed, 1 skipped;
-  G3 35 warnings/0 errors; G4 20/20). Task PR remains pending.
-- P35-C-R15 / #913: planned to keep the Settings name in one input, initially
-  non-editable, with pencil-to-edit and tick-to-validate/save states.
+  G3 35 warnings/0 errors; G4 20/20). Task PR #917 merged at
+  `1d2eba8ed00d12f6a6d021dbc77d103bbec475a4`; P20 phase promoted by PR #920.
+- P35-C-R15 / #913: in progress on `task/P35-C-R15-settings-name-input`;
+  keep the Settings name in one input, initially non-editable, with
+  pencil-to-edit and tick-to-validate/save states. 7 focused tests pass;
+  G1–G6 exit `0,0,0,0,0,0`. Task PR #919 merged to P35 at
+  `9bf7c021d7635084641013b152e5c34e8765ad34`; phase promotion is pending.
 - O129, O130 and O131 are in the Next release checklist as Not run. Metadata
   is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   tester `sahilsheikh-dev`, date 2026-12-08. Automated tests are not device

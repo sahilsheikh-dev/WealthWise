@@ -16,8 +16,11 @@
   route-header regression reproduced before the fix and the focused 3-suite /
   26-test run passes. P20-T-R3 G1–G6 all exit `0,0,0,0,0,0`: G1 133 suites /
   1,768 passed / 1 skipped; G3 35 warnings / 0 errors; G4 20/20. Task PR remains
-  pending. P35-C-R15 remains planned for the
-  Settings name input. O129–O131 are Not run. The device metadata was confirmed by the owner:
+  pending. P35-C-R15 is in progress: the name remains in one input, pencil
+  enables editing, and tick validates/saves and returns to non-editable.
+  Focused Settings tests pass (7); G1–G6 exit `0,0,0,0,0,0`. Task PR #919
+  merged to P35 at `9bf7c021d7635084641013b152e5c34e8765ad34`; phase promotion
+  is pending. O129–O131 are Not run. The device metadata was confirmed by the owner:
   realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`,
   2026-12-08.
 - **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
