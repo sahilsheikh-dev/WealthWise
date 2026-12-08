@@ -4,16 +4,20 @@
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
 - **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#911`–`#913`) — In progress.**
   P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
-  focused action regressions pass (4 suites/237 tests). Its final G1–G6 exits
+  focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits
   are `0,0,0,0,0,0`: G1 133 suites / 1,767 passed / 1 skipped
   (95.81/91.76/98.09/97.47% coverage); G3 35 warnings/0 errors; G4 20/20.
   Initial G1 exit 1 (missing Feather mock) and G2 exit 2 (host matcher typing)
   were fixed before rerunning gates in order. Removed its Android/iOS exports
-  and coverage: 26,960 KiB reclaimed. P20-T-R3 will remove only the duplicate
-  app-header close on add forms; P35-C-R15 will keep the Settings name in one
-  input while toggling editability. O129–O131 are Not run. P20 phase-sync PR
-  #915 merged at `a913b041cad5600956ea3ddd1dc11ce2305d8252`; task PRs remain
-  pending. The device metadata was confirmed by the owner:
+  and coverage: 26,960 KiB reclaimed. Task PR #916 merged to P20 at
+  `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed; phase
+  promotion remains pending. P20-T-R3 removes the route-derived app-header
+  Close while retaining FormScreen discard and edit Back controls; the
+  route-header regression reproduced before the fix and the focused 3-suite /
+  26-test run passes. P20-T-R3 G1–G6 all exit `0,0,0,0,0,0`: G1 133 suites /
+  1,768 passed / 1 skipped; G3 35 warnings / 0 errors; G4 20/20. Task PR remains
+  pending. P35-C-R15 remains planned for the
+  Settings name input. O129–O131 are Not run. The device metadata was confirmed by the owner:
   realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`,
   2026-12-08.
 - **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**

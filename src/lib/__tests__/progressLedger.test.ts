@@ -501,10 +501,18 @@ describe('permanent progress ledger', () => {
     }
 
     expect(register.split('\n').filter((line) => line.startsWith('| CR-245 |'))).toHaveLength(1);
-    expect(register).toContain('P20 phase-sync PR #915');
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-J-R2 |')))
+      .toContain('#916 merged to P20 at `379ac0eef09afaa9c34747ed995229957b24512b`');
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-T-R3 |'))).toContain('| In progress |');
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-T-R3 |')))
+      .toContain('Close regression failed before the fix');
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-T-R3 |')))
+      .toContain('G1–G6 exit `0,0,0,0,0,0`');
+    expect(register).toContain('#915/#916 -> P20');
     expect(status).toContain('CR-245 / P20-J-R2, P20-T-R3, P35-C-R15');
     expect(openItems).toContain('## CR-245 Settings and due-action revisions (O129–O131 Not run)');
-    expect(history).toContain('2026-12-08T21:58:47+05:30');
+    expect(history).toContain('2026-12-08T22:28:40+05:30');
+    expect(history).toContain('#916 merged to P20 at');
     expect(history).toContain('PRs #906–#909 are absent from');
   });
 
