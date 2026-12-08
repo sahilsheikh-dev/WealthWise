@@ -11,16 +11,17 @@
   (95.81/91.76/98.09/97.47% statement/branch/function/line coverage); G3 35
   warnings; G4 20/20. An initial G1 attempt exited 1 while `FormScreen` was
   experimentally changed; the frozen source was restored before the passing
-  sequence. O126 and O128 remain Not run. The task is local-only; phase-sync PR
-  #903's latest GitGuardian rerun now passes after the owner-reported authorized
-  false-positive resolution. Phase-sync merge and CM-2 synchronization remain
-  pending. Inspection of the flagged source location found passphrase
-  normalization code, not an embedded credential. No merge or dependent task
-  PR has yet been attempted. A later G1 attempt hit two backupCrypto timeouts
-  and the ledger-size guard; after compaction and focused test passes, the full
-  ordered G1–G6 rerun passed. Generated
-  `coverage/` and `dist/` outputs were removed after gates; measured reclaimed
-  space was 16,056 KiB.
+  sequence. O126 and O128 remain Not run. The owner-reported authorized
+  false-positive disposition was followed by a passing GitGuardian check on
+  phase-sync PR #903, which merged to P20 at `3e096f9289051edf0afc094bd16f5fd44c768005`;
+  CM-2 synchronized the local phase branch to that SHA. The flagged source was
+  passphrase normalization code, not an embedded credential. Task commit
+  `21876f835400a67298a1206cfae61eaa3090a494` is ready; task PR creation is
+  pending. A later G1 attempt hit two backupCrypto timeouts and the ledger-size
+  guard; after compaction and focused test passes, the full ordered G1–G6 rerun
+  passed. Gate-generated `coverage/` and `dist/` were removed after both
+  validation runs; measured reclamation was 16,056 KiB initially and 15,400 KiB
+  after the final rerun (31,456 KiB total).
 - **P6-A / CR-243 — Complete in develop: import Undo expires after 24 hours.**
   A pure injected-timestamp expiry helper now defines the exact boundary.
   `replaceAllData` persists `restoredAt`, restart hydration removes expired or

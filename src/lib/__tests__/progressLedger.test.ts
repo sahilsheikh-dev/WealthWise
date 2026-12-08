@@ -1287,7 +1287,9 @@ describe('permanent progress ledger', () => {
       .toContain('| Done |');
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-T |')))
       .toContain('| Done; Revised by P20-T-R1 and P20-T-R2 |');
-    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-T-R1 |'))).toContain('| Done |');
+    expect(dashboard.split('\n').find((line) => line.startsWith('| P20-T-R1 |'))).toContain(
+      '| Done; Revised by P20-T-R2 |',
+    );
     expect(dashboard.split('\n').find((line) => line.startsWith('| P20-U |'))).toContain('Done; Revised by P20-U-R1');
     for (const id of ['CR-27', 'CR-28', 'CR-31']) {
       expect(statusFor(id)).toBe('Done');

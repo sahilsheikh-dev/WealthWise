@@ -82,13 +82,13 @@
 - Focused `PaidAmountDialog`, `FormScreen`, and Home/Transactions route tests
   pass. O126 remains Not run; O128 is added as Not run with owner-confirmed
   checklist metadata.
-- Phase-sync PR #903 is open from `develop` to `phase/20-budget`. The owner
-  reports resolving the GitGuardian finding through the false-positive
-  workflow, and the check-run output reflects that tag. Inspection of the
-  referenced source shows passphrase normalization code, not an embedded
-  credential. The latest GitGuardian check now passes; phase-sync merge and
-  CM-2 synchronization are the next steps. The local task branch is
-  `task/P20-T-R2-due-dialog-dismissal`. Final G1–G6 exit
+- The owner-reported false-positive disposition was followed by a passing
+  GitGuardian check on phase-sync PR #903, merged to P20 at
+  `3e096f9289051edf0afc094bd16f5fd44c768005`; CM-2 synchronized the phase
+  branch to that SHA. Inspection of the referenced source found passphrase
+  normalization code, not an embedded credential. Task commit
+  `21876f835400a67298a1206cfae61eaa3090a494` is ready on
+  `task/P20-T-R2-due-dialog-dismissal`; task PR creation remains pending. Final G1–G6 exit
   `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped; G2 typecheck; G3
   lint with 35 warnings and zero errors; G4 20/20; G5 Android export; G6 iOS
   export. An initial Gate 1 attempt exited 1 after an experimental `FormScreen`
@@ -97,7 +97,9 @@
   ledger-size guard; the ledger was compacted and the ordered retry passed.
   O126 and O128 remain Not run.
 - Generated `coverage/` (5,172 KiB) and `dist/` (10,884 KiB) were removed after
-  verification; measured total reclaimed: 16,056 KiB.
+  initial verification. The final ordered gate rerun regenerated `coverage/`
+  (4,516 KiB) and `dist/` (10,884 KiB), which were also removed. Total measured
+  space reclaimed across both runs: 31,456 KiB.
 
 ## P6-A import Undo expiry (O127 Not run)
 
