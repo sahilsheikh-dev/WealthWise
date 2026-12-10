@@ -200,7 +200,7 @@ describe('Transactions available-balance card', () => {
       const action = row.findByType(IconButton);
       expect(action.props.icon).toBe('check');
       expect(action.props.label).toBe('Mark Undated one-time income as Received');
-      expect(action.props.hint).toBe('Choose Received or Not received.');
+      expect(action.props.hint).toBe('Enter the amount and date to record received.');
     } finally {
       if (previousMonthBudgets === undefined) delete mockData.monthBudgets;
       else mockData.monthBudgets = previousMonthBudgets;

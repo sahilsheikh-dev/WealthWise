@@ -2,6 +2,17 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `3c1d145` | CR-245 / PR #924 | develop | No | Merge pull request #924 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `319e1f6` | P35-C-R15 / CR-245 / PR #923 | P35 | No | Merge pull request #923 from sahilsheikh-dev/task/P35-C-R15-closeout |
+| `268ab4c` | CR-245 / PR #922 | P35 | No | chore(P35): resolve develop synchronization |
+| `fcd4fcf` | P35-C-R15 / CR-245 / PR #921 | develop | No | Merge pull request #921 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `516eaf9` | P20-T-R3 / CR-245 / PR #920 | develop | No | Merge pull request #920 from sahilsheikh-dev/phase/20-budget |
+| `9bf7c02` | P35-C-R15 / CR-245 / PR #919 | P35 | No | Merge pull request #919 from sahilsheikh-dev/task/P35-C-R15-settings-name-input |
+| `0120304` | CR-245 / PR #918 | P35 | No | Merge pull request #918 from sahilsheikh-dev/develop |
+| `1d2eba8` | P20-T-R3 / CR-245 / PR #917 | P20 | No | Merge pull request #917 from sahilsheikh-dev/task/P20-T-R3-hide-redundant-add-form-close |
+| `379ac0e` | P20-J-R2 / CR-245 / PR #916 | P20 | No | Merge pull request #916 from sahilsheikh-dev/task/P20-J-R2-home-transaction-tick-style |
+| `a913b04` | CR-245 / PR #915 | P20 | No | Merge pull request #915 from sahilsheikh-dev/develop |
+| `374b512` | P20-T-R2 / CR-244 / PR #909 | develop | No | Merge pull request #909 from sahilsheikh-dev/documentation |
 | `3ac9801` | CR-234 / PR #842 | develop | Yes (documentation) | Merge pull request #842 from sahilsheikh-dev/documentation |
 | `2a788b7` | CR-234 / PR #841 | documentation | Yes (documentation) | Merge pull request #841 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit |
 | `47e91da` | CR-234 / PR #841 | documentation | Yes (documentation) | docs(cr-234): record verified audit integration closeout |

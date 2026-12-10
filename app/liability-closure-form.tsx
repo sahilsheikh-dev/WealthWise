@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { View } from 'react-native';
 
 import { DateField } from '../src/components/form/DateField';
 import { FieldTitle } from '../src/components/form/FieldTitle';
@@ -10,7 +9,7 @@ import { FormScreen } from '../src/components/form/FormScreen';
 import { MoneyField } from '../src/components/form/MoneyField';
 import { ReadOnlyRow } from '../src/components/form/ReadOnlyRow';
 import { TextField } from '../src/components/form/TextField';
-import { Button, EmptyState } from '../src/components/ui';
+import { EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { addMonths } from '../src/domain/dates';
@@ -111,21 +110,14 @@ export default function LiabilityClosureFormScreen() {
       title="Foreclosure"
       onClose={() => router.back()}
       isDirty={isDirty}
-      showDiscardAction
-      footer={(
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Button
-            label="Close loan"
-            icon="check"
-            variant="primary"
-            style={{ flex: 1 }}
-            disabled={isSubmitting || Object.keys(errors).length > 0}
-            onPress={() => {
-              if (!submitting.current) void handleSubmit(close)();
-            }}
-          />
-        </View>
-      )}
+      saveAction={{
+        label: 'Close loan',
+        disabled: isSubmitting || Object.keys(errors).length > 0,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(close)();
+        },
+      }}
+      footer={null}
     >
       <DateField
         label="Closure date"

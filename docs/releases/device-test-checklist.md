@@ -10,7 +10,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | 2026-12-08 |
+| Date | 2026-12-10 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -29,6 +29,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O129 | On Home and Transactions, verify due/upcoming tick controls match in circular shape, 44-point target, grey icon, and vertical alignment. Confirm Paid/Not paid, Received/Not received, and Invested/Not invested choices, payment, and Undo behavior remain unchanged. | Not run | P20-J-R2 / CR-245 / #911; device model, Android version, tester, and date confirmed for this checklist. |
 | O130 | Open add forms from add icons; verify the redundant app-header cross is absent when the form provides its own close/discard control, and that clean close and unsaved-change confirmation still work. Verify edit forms retain their top-left Back navigation without a duplicate cross. | Not run | P20-T-R3 / CR-245 / #912; device model, Android version, tester, and date confirmed for this checklist. |
 | O131 | In Settings, verify the name remains in the same input box in view and edit states; initially it is non-editable, the pencil enables editing, and the tick validates/saves and returns it to non-editable. Invalid input remains editable; layout and accessible labels are unchanged. | Not run | P35-C-R15 / CR-245 / #913; device model, Android version, tester, and date confirmed for this checklist. |
+| O132 | Verify add/new forms keep Back and use the top-right tick to save without a bottom Save button; edit forms keep Back and bottom Save, with existing delete controls unchanged. Verify paid/received/invested dialogs save from the top-right tick without bottom status/dismiss buttons, and the automatic-deduction review keeps top-right Discard and bottom Save only. | Not run | P20-T-R4 / #929; metadata confirmed by the owner on 2026-12-10. |
 
 ## v1.0.0 device checks
 

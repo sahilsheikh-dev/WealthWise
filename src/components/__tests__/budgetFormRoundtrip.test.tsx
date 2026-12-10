@@ -351,7 +351,7 @@ describe('Budget form persisted store roundtrip', () => {
     });
 
     await act(async () => {
-      form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      form.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
     });
     await act(async () => {
       form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
