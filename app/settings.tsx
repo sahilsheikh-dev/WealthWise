@@ -3,11 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { z } from 'zod';
 
 import { AppHeader } from '../src/components/AppHeader';
-import { TextField } from '../src/components/form/TextField';
 import { IconButton } from '../src/components/IconButton';
 import { AppText, Card, Screen } from '../src/components/ui';
 import { useAppMenu } from '../src/components/useAppMenu';
@@ -73,47 +72,53 @@ export default function SettingsScreen() {
 
       <View testID="settings-profile-card">
         <Card style={styles.sectionCard}>
-          {editingProfile ? (
-            <View testID="settings-profile-summary" style={styles.profileSummary}>
-              <View style={styles.profileFields}>
-                <Controller
-                  control={control}
-                  name="name"
-                  render={({ field }) => (
-                    <TextField
-                      label="Enter name"
-                      value={field.value}
-                      onChangeText={field.onChange}
-                      onBlur={field.onBlur}
-                      placeholder="Enter name"
-                      accessibilityLabel="Your name"
-                      maxLength={41}
-                      autoCapitalize="words"
-                      error={errors.name?.message}
-                    />
-                  )}
-                />
-              </View>
+          <View testID="settings-profile-summary" style={styles.profileSummary}>
+            <View style={styles.profileFields}>
+              <Controller
+                control={control}
+                name="name"
+                render={({ field }) => (
+                  <TextInput
+                    testID="settings-profile-name"
+                    accessibilityLabel="Your name"
+                    accessibilityHint={editingProfile ? 'Editable profile name' : 'Profile name'}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder="Enter name"
+                    placeholderTextColor={colors.text3}
+                    maxLength={41}
+                    autoCapitalize="words"
+                    editable={editingProfile}
+                    style={[
+                      styles.profileNameInput,
+                      {
+                        color: colors.text1,
+                        backgroundColor: colors.surface,
+                        borderColor: errors.name ? colors.err : colors.border,
+                      },
+                    ]}
+                  />
+                )}
+              />
+              {errors.name ? (
+                <AppText style={[typography.meta, { color: colors.err }]}>{errors.name.message}</AppText>
+              ) : null}
+            </View>
+            {editingProfile ? (
               <IconButton
                 icon="check"
                 label="Save profile"
                 onPress={() => void handleSubmit(saveProfile)()}
               />
-            </View>
-          ) : (
-            <View testID="settings-profile-summary" style={styles.profileSummary}>
-              <View style={styles.profileFields}>
-                <AppText testID="settings-profile-name" weight="semibold" style={{ color: colors.text1 }}>
-                  {profileSettings.name.trim() || 'Enter name'}
-                </AppText>
-              </View>
+            ) : (
               <IconButton
                 icon="edit-2"
                 label="Edit profile"
                 onPress={startProfileEdit}
               />
-            </View>
-          )}
+            )}
+          </View>
         </Card>
       </View>
 
@@ -201,6 +206,7 @@ const styles = StyleSheet.create({
   sectionCard: { gap: 10 },
   profileSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   profileFields: { flex: 1, minWidth: 0, gap: 8 },
+  profileNameInput: { minHeight: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Montserrat_500Medium', fontSize: 14 },
   menuCard: { paddingVertical: 4 },
   row: {
     minHeight: 50,

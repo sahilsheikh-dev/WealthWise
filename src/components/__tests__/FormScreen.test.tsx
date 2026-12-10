@@ -114,6 +114,87 @@ describe('FormScreen shared shell and close behavior', () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
+  it('closes a clean add/edit form directly from its accessible discard action', async () => {
+    const onClose = jest.fn();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <FormScreen title="Details" onClose={onClose} footer={null} showDiscardAction />,
+      );
+    });
+    if (!renderer) throw new Error('Form screen did not render.');
+    const discard = renderer.root.findByProps({ accessibilityLabel: 'Discard form' });
+    expect(discard.props.accessibilityHint).toContain('Unsaved changes');
+    expect(JSON.stringify(discard.props.style)).toContain('"width":44');
+    expect(JSON.stringify(discard.props.style)).toContain('"height":44');
+    await act(async () => discard.props.onPress());
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(mockConfirmAsync).not.toHaveBeenCalled();
+  });
+
+  it('uses the primary save action instead of the discard cross and keeps edit Back controls', () => {
+    const onSave = jest.fn();
+    let addRenderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      addRenderer = TestRenderer.create(
+        <FormScreen
+          title="Details"
+          onClose={jest.fn()}
+          footer={null}
+          showDiscardAction
+          saveAction={{ label: 'Save form', onPress: onSave }}
+        />,
+      );
+    });
+    if (!addRenderer) throw new Error('Add form did not render.');
+    const save = addRenderer.root.findByProps({ accessibilityLabel: 'Save form' });
+    expect(save).toBeDefined();
+    expect(addRenderer.root.findAllByProps({ accessibilityLabel: 'Discard form' })).toHaveLength(0);
+    expect(addRenderer.root.findAllByProps({ testID: 'form-shell-footer' })).toHaveLength(0);
+    act(() => save.props.onPress());
+    expect(onSave).toHaveBeenCalledTimes(1);
+
+    let editRenderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      editRenderer = TestRenderer.create(
+        <FormScreen
+          title="Details"
+          onClose={jest.fn()}
+          footer={null}
+          showDiscardAction={false}
+        />,
+      );
+    });
+    if (!editRenderer) throw new Error('Edit form did not render.');
+    expect(editRenderer.root.findByProps({ accessibilityLabel: 'Back' })).toBeDefined();
+    expect(editRenderer.root.findAllByProps({ accessibilityLabel: 'Discard form' })).toHaveLength(0);
+  });
+
+  it('confirms discarding dirty changes and remains open when discard is cancelled', async () => {
+    const onClose = jest.fn();
+    mockConfirmAsync.mockResolvedValue(false);
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <FormScreen title="Details" onClose={onClose} isDirty footer={null} showDiscardAction />,
+      );
+    });
+    if (!renderer) throw new Error('Form screen did not render.');
+    const discard = renderer.root.findByProps({ accessibilityLabel: 'Discard form' });
+    await act(async () => discard.props.onPress());
+    expect(mockConfirmAsync).toHaveBeenCalledWith({
+      title: 'Discard changes?',
+      message: 'Your unsaved changes will be lost.',
+      confirmLabel: 'Discard',
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    mockConfirmAsync.mockResolvedValue(true);
+    await act(async () => discard.props.onPress());
+    expect(mockConfirmAsync).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('supports an intentionally empty left slot and preserves custom hardware-back behavior', () => {
     const onClose = jest.fn();
     const onHardwareBack = jest.fn(() => true);

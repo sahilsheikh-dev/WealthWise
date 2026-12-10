@@ -112,13 +112,20 @@ export default function GoalFormScreen() {
   return (
     <FormScreen title="Goal" onClose={() => router.back()} isDirty={isDirty}
       headerAction={goal && !locked ? { label: 'Delete goal', onPress: remove } : undefined}
-      footer={(
+      saveAction={!goal ? {
+        label: 'Save goal',
+        disabled: isSubmitting,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={goal ? (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting} onPress={() => {
           if (!submitting.current) void handleSubmit(save)();
         }} />
       </View>
-    )}>
+    ) : null}>
       <FormErrorBanner message={lastError} />
       {locked ? (
         <>

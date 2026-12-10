@@ -113,15 +113,21 @@ export default function InvestmentEntryFormScreen() {
   if (!entry && requestedKind === 'Deposit' && capabilities && !capabilities.entries) {
     return <FormScreen title="Investment entry" onClose={() => closeRouteSafely('/assets')} isDirty={false} footer={null}><EmptyState title="Fixed deposits do not accept new deposits. Record a maturity withdrawal instead." /></FormScreen>;
   }
+  const submit = () => {
+    if (submitting.current) return;
+    void handleSubmit((values) => persist(values))();
+  };
   return (
     <FormScreen title="Investment entry" onClose={() => router.back()} isDirty={isDirty}
       headerAction={entry ? { label: 'Delete investment entry', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {
-        if (submitting.current) return;
-        void handleSubmit((values) => persist(values))();
-      }} />
-    </View>}>
+      saveAction={!entry ? {
+        label: 'Save investment entry',
+        disabled: isSubmitting || Object.keys(errors).length > 0,
+        onPress: submit,
+      } : undefined}
+      footer={entry ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={submit} />
+      </View> : null}>
       {entry ? <ReadOnlyRow label="Entry type" value={entry.kind} /> : (
         <Controller control={control} name="kind" render={({ field }) => (
           <SegmentedControl

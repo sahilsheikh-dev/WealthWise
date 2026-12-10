@@ -9,7 +9,6 @@ import { monthKey, isValidISO } from '../src/domain/dates';
 import {
   pendingActionLabel,
   pendingItems,
-  pendingNotActionLabel,
   pendingTransactionType,
 } from '../src/domain/pending';
 import { formatAmount } from '../src/lib/amountDisplay';
@@ -77,11 +76,6 @@ export default function PaymentConfirmScreen() {
               onClose={() => router.back()}
             />
           </Card>
-          <Button
-            label={pendingNotActionLabel(pendingTransactionType(item))}
-            onPress={() => router.back()}
-            style={styles.notPaid}
-          />
         </>
       )}
     </Screen>
@@ -90,5 +84,4 @@ export default function PaymentConfirmScreen() {
 
 const styles = {
   amount: { marginTop: 16, marginBottom: 18 },
-  notPaid: { marginHorizontal: 20, marginTop: 10 },
 };

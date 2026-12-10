@@ -11,6 +11,11 @@
 - O123: owner-reported Pass on 2026-12-08; P35-C-R14 inline toggle
   verification. P35-C-R14 is complete in develop via PR #878 at
   `83e2b62e568c9e347ed15e1728e82e980836eab3`; issue #876 is closed.
+- O131: P35-C-R15 stable Settings name input is Not run; owner physical-device
+  verification is pending.
+- P35-C-R15 focused Settings tests pass (7); G1–G6 exit `0,0,0,0,0,0`;
+  G1 133 suites / 1,767 passed / 1 skipped, G3 35 warnings/0 errors,
+  G4 20/20. Task PR/merge remains pending.
 - Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`, 2026-12-08. These results were reported by the owner; no
   device check was performed or inferred by the agent.
@@ -46,6 +51,132 @@
   #884 merged at `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
+
+## P20-J-R1 / P20-L-R2 due-action icons (O125 Not run)
+
+- Replace Home and Transactions due-row Paid/Received/Invested action text with
+  centered, accessible tick controls while preserving the type-specific
+  confirmation choices and payment/Undo behavior. Focused action and route
+  regressions pass (201 tests).
+- O125 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- Automated P20 verification passed all six ordered gates
+  (`0,0,0,0,0,0`). Task PR #895 and promotion PR #896 are merged to phase/develop.
+
+## P20-T-R1 form discard controls (O126 Not run)
+
+- Add an accessible top-right cross to add/edit and other data-entry forms.
+  Clean forms close immediately; dirty forms use the existing confirmation.
+  Focused `FormScreen.test.tsx` passes (7 tests).
+- O126 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- Automated P20 verification passed all six ordered gates
+  (`0,0,0,0,0,0`); task PR #895 and promotion PR #896 are merged. O126 remains
+  Not run.
+
+## P20-T-R2 / #902 due-dialog dismissal and edit-form close controls
+
+- Placement: rule 2 revision of completed P20-T-R1; searched dashboard,
+  register, phase history, roadmap, memory, due-dialog/form code and tests;
+  related P20-J-R1, P20-T-R1, and #902.
+- The due confirmation now has an accessible top-right close action that
+  dismisses without recording payment. Add forms keep the discard cross; edit
+  forms with a top-left Back action suppress the duplicate cross.
+- Focused `PaidAmountDialog`, `FormScreen`, and Home/Transactions route tests
+  pass. O126 remains Not run; O128 is added as Not run with owner-confirmed
+  checklist metadata.
+- The owner-reported false-positive disposition was followed by a passing
+  GitGuardian check on phase-sync PR #903, merged to P20 at
+  `3e096f9289051edf0afc094bd16f5fd44c768005`; CM-2 synchronized the phase
+  branch to that SHA. Inspection of the referenced source found passphrase
+  normalization code, not an embedded credential. Task commit
+  `21876f835400a67298a1206cfae61eaa3090a494` merged via PR #904 to P20 at
+  `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized the phase.
+  Promotion PR #906 merged to `develop` at
+  `f447838f348c463d0590ea014250090a597d6855`; Gates 1–4 CI run `48095941463`
+  and GitGuardian passed. Issue #902 is closed/status:done. Final G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped; G2 typecheck; G3
+  lint with 35 warnings and zero errors; G4 20/20; G5 Android export; G6 iOS
+  export. An initial Gate 1 attempt exited 1 after an experimental `FormScreen`
+  edit changed the frozen hash; the protected file was restored before the
+  passing sequence. A later G1 attempt timed out two crypto tests and hit the
+  ledger-size guard; the ledger was compacted and the ordered retry passed.
+  O126 and O128 remain Not run.
+- Generated `coverage/` (5,172 KiB) and `dist/` (10,884 KiB) were removed after
+  initial verification. The final ordered gate rerun regenerated `coverage/`
+  (4,516 KiB) and `dist/` (10,884 KiB), which were also removed. Total measured
+  space reclaimed across both runs: 31,456 KiB.
+
+## P6-A import Undo expiry (O127 Not run)
+
+- Show `Undo import` for up to 24 hours after a successful restore, hide it at
+  the exact boundary, preserve restored data after expiry, and enforce expiry
+  across app restarts. Domain/store/ledger regressions pass (260 focused tests).
+- All six ordered gates pass: G1–G6 exit `0,0,0,0,0,0`.
+- O127 is Not run pending owner-observed Android verification. Checklist
+  metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
+  Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+
+## CR-245 Settings and due-action revisions (#911 remains open; O129–O131 Not run)
+
+- Placement: rule 2 revisions of completed P20-J, P20-T and P35-C; searched
+  dashboard, register, phase history, roadmap, memory, and affected UI/tests.
+  Issues #911–#913 are assigned to `sahilsheikh-dev` with phase/type/status and
+  semantic labels, and milestone `Planned`.
+- P20-J-R2 / #911: Home and Transactions due/upcoming tick controls now share
+  the circular grey `IconButton`, size, alignment and accessible behavior.
+  Focused regressions pass (5 suites/382 tests); G1–G6 final exit
+  `0,0,0,0,0,0` (G1 133 suites, 1,767 passed, 1 skipped; G3 35 warnings;
+  G4 20/20). Initial G1=1 and G2=2 were fixed before ordered reruns. Generated
+  exports and coverage were removed (26,960 KiB reclaimed). Task PR #916 merged
+  to P20 at `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed;
+  PR #920 promoted P20 to develop at `516eaf9a699a08f702777474ca17edfc5499b8c9`.
+  Issue #911 remains open/status:planned; do not infer closure from the merge.
+- P20-T-R3 / #912: complete on `task/P20-T-R3-hide-redundant-add-form-close`.
+  Removed the route-derived app-header Close while preserving FormScreen's
+  guarded discard and edit-form Back. The new route regression failed before
+  the fix; focused AppHeader/FormScreen/route-kind tests pass (3 suites/26).
+  G1–G6 exit `0,0,0,0,0,0` (G1 133 suites, 1,768 passed, 1 skipped;
+  G3 35 warnings/0 errors; G4 20/20). Task PR #917 merged to P20 at
+  `1d2eba8ed00d12f6a6d021dbc77d103bbec475a`; P20 promotion #920 merged to
+  develop. Issue #912 is closed/status:done.
+- P35-C-R15 / #913: complete; kept the Settings name in one input, initially
+  non-editable, with pencil-to-edit and tick-to-validate/save states. Task PR
+  #919 merged to P35 at `9bf7c021d7635084641013b152e5c34e8765ad34`; phase PR
+  #921 merged to develop at `fcd4fcf652f126597de104d77249375327c7bc1b`.
+  Closeout #923/#924 merged at
+  `319e1f6073d91d026fc80636717c880e9a76d53a`/
+  `3c1d1459744ae7ced71ad3be391949e61cf49b3b`. Issue #913 is closed/status:done.
+- O129, O130 and O131 are in the Next release checklist as Not run. Metadata
+  is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-08. Automated tests are not device
+  results.
+
+## P20-T-R4 / #929 add and status form save ticks (task PR #932 merged to P20; O132 Not run)
+
+- Placement: rule 2 revision in P20-T; searched dashboard, register, phase
+  history, roadmap, memory, FormScreen, affected form routes, PaidAmountDialog,
+  PaymentConfirm and tests; related P20-T-R1/R2/R3. Issue #929 was created,
+  assigned to `sahilsheikh-dev`, and labeled before implementation.
+- Add/new forms keep Back and use a top-right save tick with no bottom Save.
+  Edit forms retain bottom Save and their existing applicable delete controls.
+  Paid/received/invested dialogs now save from their top-right tick and omit
+  bottom status/dismiss buttons; PaymentConfirm also omits its bottom
+  not-paid/not-received/not-invested button. Automatic-deduction review keeps
+  Back, top-right Discard and bottom Save without the cross or bottom Dismiss.
+- Focused FormScreen, PaidAmountDialog, PendingItemActions, route and detected
+  review-flow tests pass (5 suites/223 tests). The old assertion for an add-form discard cross and
+  paid-dialog close/status buttons was replaced with save-tick and dismissal
+  behavior assertions; existing edit-save/delete behavior remains tested.
+  Final ordered G1–G6 exits `0,0,0,0,0,0`; G1 133 suites/1,770 passed/1
+  skipped; G2 0; G3 35 warnings/0 errors; G4 20/20 after owner-authorized
+  alignment of seven Expo/RN package versions; G5 Android and G6 iOS exports
+  pass. All four generated export sets were removed after validation (87,272
+  KiB reclaimed). Task PR #932 merged to P20 at
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`; phase promotion and issue closure
+  are pending. O132 is Not run; checklist metadata was confirmed for 2026-12-10.
 
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 

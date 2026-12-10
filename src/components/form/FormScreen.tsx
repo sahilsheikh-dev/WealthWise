@@ -14,7 +14,9 @@ export function FormScreen({
   stickyHeader,
   footer,
   headerAction,
+  saveAction,
   isDirty = false,
+  showDiscardAction = false,
   leftAction,
   rightActions: additionalRightActions = [],
   onHardwareBack,
@@ -32,7 +34,14 @@ export function FormScreen({
     disabled?: boolean;
     hint?: string;
   };
+  saveAction?: {
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+    hint?: string;
+  };
   isDirty?: boolean;
+  showDiscardAction?: boolean;
   leftAction?: FormShellAction | null;
   rightActions?: readonly FormShellAction[];
   onHardwareBack?: () => boolean;
@@ -71,6 +80,15 @@ export function FormScreen({
     }
     : leftAction ?? undefined;
   const rightActions: FormShellAction[] = [
+    ...(saveAction ? [{
+      icon: 'check' as const,
+      label: saveAction.label,
+      hint: saveAction.hint ?? saveAction.label,
+      onPress: saveAction.onPress,
+      variant: 'primary' as const,
+      disabled: saveAction.disabled,
+      filled: true,
+    }] : []),
     ...(headerAction ? [{
       icon: headerAction.icon ?? 'trash-2',
       label: headerAction.label,
@@ -78,6 +96,14 @@ export function FormScreen({
       onPress: headerAction.onPress,
       variant: headerAction.variant ?? 'destructive',
       disabled: headerAction.disabled,
+      filled: true,
+    }] : []),
+    ...(showDiscardAction && !saveAction ? [{
+      icon: 'x' as const,
+      label: 'Discard form',
+      hint: 'Discard this form. Unsaved changes will require confirmation.',
+      onPress: () => { void close(); },
+      variant: 'default' as const,
       filled: true,
     }] : []),
     ...additionalRightActions,
