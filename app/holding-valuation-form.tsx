@@ -3,7 +3,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
-import { View } from 'react-native';
 
 import { DateField } from '../src/components/form/DateField';
 import { FormScreen } from '../src/components/form/FormScreen';
@@ -11,7 +10,7 @@ import { HelperText } from '../src/components/form/HelperText';
 import { MoneyField } from '../src/components/form/MoneyField';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FieldTitle } from '../src/components/form/FieldTitle';
-import { Button, EmptyState } from '../src/components/ui';
+import { EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { holdingValue } from '../src/domain/portfolio';
@@ -97,17 +96,13 @@ export default function HoldingValuationFormScreen() {
 
   return (
     <FormScreen title={screenTitle}
-      onClose={() => router.back()} isDirty={form.formState.isDirty} showDiscardAction={!Boolean(holding)}
-      footer={<View style={{ flexDirection: 'row' }}>
-        <Button
-          label="Save"
-          icon="save"
-          variant="primary"
-          style={{ flex: 1 }}
-          disabled={form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0}
-          onPress={() => void form.handleSubmit(save)()}
-        />
-      </View>}>
+      onClose={() => router.back()} isDirty={form.formState.isDirty}
+      saveAction={{
+        label: 'Save holding value',
+        disabled: form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0,
+        onPress: () => void form.handleSubmit(save)(),
+      }}
+      footer={null}>
       <FormErrorBanner message={error} />
       <Controller control={form.control} name="value" render={({ field }) => (
         <FieldTitle title={valueLabel}>

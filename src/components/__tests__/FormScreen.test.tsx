@@ -132,15 +132,27 @@ describe('FormScreen shared shell and close behavior', () => {
     expect(mockConfirmAsync).not.toHaveBeenCalled();
   });
 
-  it('keeps the discard cross on add forms and omits it when hidden for edit forms with Back', () => {
+  it('uses the primary save action instead of the discard cross and keeps edit Back controls', () => {
+    const onSave = jest.fn();
     let addRenderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       addRenderer = TestRenderer.create(
-        <FormScreen title="Details" onClose={jest.fn()} footer={null} showDiscardAction />,
+        <FormScreen
+          title="Details"
+          onClose={jest.fn()}
+          footer={null}
+          showDiscardAction
+          saveAction={{ label: 'Save form', onPress: onSave }}
+        />,
       );
     });
     if (!addRenderer) throw new Error('Add form did not render.');
-    expect(addRenderer.root.findByProps({ accessibilityLabel: 'Discard form' })).toBeDefined();
+    const save = addRenderer.root.findByProps({ accessibilityLabel: 'Save form' });
+    expect(save).toBeDefined();
+    expect(addRenderer.root.findAllByProps({ accessibilityLabel: 'Discard form' })).toHaveLength(0);
+    expect(addRenderer.root.findAllByProps({ testID: 'form-shell-footer' })).toHaveLength(0);
+    act(() => save.props.onPress());
+    expect(onSave).toHaveBeenCalledTimes(1);
 
     let editRenderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {

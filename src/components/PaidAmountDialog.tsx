@@ -21,6 +21,7 @@ export function PaidAmountDialog({
   defaultDate,
   actionLabel = 'Paid',
   notActionLabel = 'Not paid',
+  mode = 'choice',
   onPaid,
   onNotPaid,
 }: {
@@ -31,6 +32,7 @@ export function PaidAmountDialog({
   defaultDate?: string;
   actionLabel?: 'Paid' | 'Received' | 'Invested';
   notActionLabel?: 'Not paid' | 'Not received' | 'Not invested';
+  mode?: 'choice' | 'save';
   onPaid: (amount: number, date: string) => void;
   onNotPaid: () => void;
 }) {
@@ -86,10 +88,12 @@ export function PaidAmountDialog({
             Was this {actionLabel.toLowerCase()}?
           </AppText>
           <IconButton
-            icon="x"
-            label="Close payment confirmation"
-            hint="Close without recording a payment."
-            onPress={onNotPaid}
+            icon={mode === 'save' ? 'check' : 'x'}
+            label={mode === 'save' ? `Mark as ${actionLabel.toLowerCase()}` : 'Close payment confirmation'}
+            hint={mode === 'save'
+              ? `Save the ${actionLabel.toLowerCase()} amount and date.`
+              : 'Close without recording a payment.'}
+            onPress={mode === 'save' ? paid : onNotPaid}
           />
         </View>
         <AppText weight="semibold" style={[typography.name, styles.item]}>{title}</AppText>
@@ -109,10 +113,12 @@ export function PaidAmountDialog({
           maximumDate={maxDate}
           error={dateError}
         />
-        <View style={styles.actions}>
-          <Button label={actionLabel} onPress={paid} />
-          <Button label={notActionLabel} variant="soft" onPress={onNotPaid} />
-        </View>
+        {mode === 'choice' ? (
+          <View style={styles.actions}>
+            <Button label={actionLabel} onPress={paid} />
+            <Button label={notActionLabel} variant="soft" onPress={onNotPaid} />
+          </View>
+        ) : null}
       </View>
     </TopAnchoredSheet>
   );
