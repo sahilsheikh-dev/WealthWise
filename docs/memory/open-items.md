@@ -11,6 +11,11 @@
 - O123: owner-reported Pass on 2026-12-08; P35-C-R14 inline toggle
   verification. P35-C-R14 is complete in develop via PR #878 at
   `83e2b62e568c9e347ed15e1728e82e980836eab3`; issue #876 is closed.
+- O131: P35-C-R15 stable Settings name input is Not run; owner physical-device
+  verification is pending.
+- P35-C-R15 focused Settings tests pass (7); G1–G6 exit `0,0,0,0,0,0`;
+  G1 133 suites / 1,767 passed / 1 skipped, G3 35 warnings/0 errors,
+  G4 20/20. Task PR/merge remains pending.
 - Device metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   `sahilsheikh-dev`, 2026-12-08. These results were reported by the owner; no
   device check was performed or inferred by the agent.
@@ -168,7 +173,7 @@
   Final ordered G1–G6 exits `0,0,0,0,0,0`; G1 133 suites/1,770 passed/1
   skipped; G2 0; G3 35 warnings/0 errors; G4 20/20 after owner-authorized
   alignment of seven Expo/RN package versions; G5 Android and G6 iOS exports
-  pass. All three generated export sets were removed after validation (65,444
+  pass. All four generated export sets were removed after validation (87,272
   KiB reclaimed). Task PR #932 merged to P20 at
   `f046d087a1810d587a464ba3bef844eccb23b2cc`; phase promotion and issue closure
   are pending. O132 is Not run; checklist metadata was confirmed for 2026-12-10.
