@@ -135,13 +135,20 @@ export default function LiabilityPaymentFormScreen() {
     note: '',
   };
   return (
-    <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={isDirty} showDiscardAction={!Boolean(payment)}
+    <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={isDirty}
       headerAction={payment ? { label: 'Delete payment', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      saveAction={!payment ? {
+        label: 'Save liability payment',
+        disabled: isSubmitting || Object.keys(errors).length > 0,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={payment ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {
         if (!submitting.current) void handleSubmit(save)();
       }} />
-    </View>}>
+    </View> : null}>
       <Controller control={control} name="date" render={({ field }) => (
         <DateField label="Payment date" value={field.value} onChange={(next) => { field.onChange(next); void form.trigger('amount'); }} maximumDate={today} error={errors.date?.message} accessibilityLabel="Payment date" />
       )} />

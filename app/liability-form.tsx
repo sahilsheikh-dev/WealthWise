@@ -232,13 +232,20 @@ export default function LiabilityFormScreen() {
   );
   const errorsVisible = submitCount > 0 && Object.keys(errors).length > 0;
   return (
-    <FormScreen title="Liability" onClose={() => router.back()} isDirty={isDirty} showDiscardAction={!Boolean(liability)}
+    <FormScreen title="Liability" onClose={() => router.back()} isDirty={isDirty}
       headerAction={liability ? { label: 'Delete liability', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      saveAction={!liability ? {
+        label: 'Save liability',
+        disabled: isSubmitting || errorsVisible,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={liability ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || errorsVisible} onPress={() => {
         if (!submitting.current) void handleSubmit(save)();
       }} />
-    </View>}>
+    </View> : null}>
       {liability ? <ReadOnlyRow label="Liability kind" value={liability.kind === 'recurring' ? 'Recurring (EMI)' : 'One-time'} /> : (
         <Controller control={control} name="kind" render={({ field }) => (
           <SegmentedControl
