@@ -2,6 +2,7 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `f046d08` | P20-T-R4 / PR #932 | P20 | No | Merge pull request #932 from sahilsheikh-dev/task/P20-T-R4-use-save-ticks |
 | `3c1d145` | CR-245 / PR #924 | develop | No | Merge pull request #924 from sahilsheikh-dev/phase/35-transaction-auto-detect |
 | `319e1f6` | P35-C-R15 / CR-245 / PR #923 | P35 | No | Merge pull request #923 from sahilsheikh-dev/task/P35-C-R15-closeout |
 | `268ab4c` | CR-245 / PR #922 | P35 | No | chore(P35): resolve develop synchronization |

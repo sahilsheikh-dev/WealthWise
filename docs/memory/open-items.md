@@ -149,7 +149,7 @@
   tester `sahilsheikh-dev`, date 2026-12-08. Automated tests are not device
   results.
 
-## P20-T-R4 / #929 add and status form save ticks (O132 Not run)
+## P20-T-R4 / #929 add and status form save ticks (task PR #932 merged to P20; O132 Not run)
 
 - Placement: rule 2 revision in P20-T; searched dashboard, register, phase
   history, roadmap, memory, FormScreen, affected form routes, PaidAmountDialog,
@@ -168,9 +168,10 @@
   Final ordered G1–G6 exits `0,0,0,0,0,0`; G1 133 suites/1,770 passed/1
   skipped; G2 0; G3 35 warnings/0 errors; G4 20/20 after owner-authorized
   alignment of seven Expo/RN package versions; G5 Android and G6 iOS exports
-  pass. Both generated export sets were removed after validation (43,616 KiB
-  reclaimed). No commit or PR yet. O132 is Not run; checklist metadata was
-  confirmed for 2026-12-10.
+  pass. All three generated export sets were removed after validation (65,444
+  KiB reclaimed). Task PR #932 merged to P20 at
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`; phase promotion and issue closure
+  are pending. O132 is Not run; checklist metadata was confirmed for 2026-12-10.
 
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 

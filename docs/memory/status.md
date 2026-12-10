@@ -26,7 +26,7 @@
   Issue #913 is closed/status:done. O129–O131 remain Not run. The device
   metadata was confirmed by the owner: realme Narzo 60 Pro 5g, Android 15
   Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-08.
-- **P20-T-R4 / #929 — In progress on `task/P20-T-R4-use-save-ticks`.**
+- **P20-T-R4 / #929 — In progress; task PR #932 merged to P20.**
   Add/new forms now expose a top-right save tick and no bottom Save; edits
   retain their footer Save and applicable delete action. Paid/status dialogs
   use the tick to record the action and omit bottom status/dismiss buttons;
@@ -40,8 +40,10 @@
   without recording. Final ordered G1–G6 exits are `0,0,0,0,0,0`: G1 133
   suites, 1,770 passed, 1 skipped; G2 0; G3 35 warnings/0 errors; G4 20/20
   after owner-authorized alignment of the seven mismatched Expo/RN package
-  versions; G5 Android and G6 iOS exports pass. No commit or PR yet. O132 is
-  Not run. Checklist metadata was confirmed for this check on 2026-12-10:
+  versions; G5 Android and G6 iOS exports pass. Task commits `03284779` and
+  `b5070ab6` merged to P20 through PR #932 at
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`. Phase promotion is pending.
+  O132 is Not run. Checklist metadata was confirmed for this check on 2026-12-10:
   realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
 - **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
   Added an accessible close action to the due confirmation dialog and suppressed
