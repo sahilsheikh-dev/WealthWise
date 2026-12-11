@@ -60,6 +60,9 @@
       [
         "expo-build-properties",
         {
+          "android": {
+            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase {\n    <init>();\n}\n-keep class * extends androidx.work.InputMerger {\n    <init>();\n}\n-keep class * extends androidx.work.ListenableWorker {\n    public <init>(android.content.Context, androidx.work.WorkerParameters);\n}"
+          },
           "ios": {
             "enableSceneSupport": true
           }
