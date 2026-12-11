@@ -448,6 +448,16 @@ describe('portfolio selectors', () => {
       holdings: [{ ...manual, type: 'Fixed deposit', invested: 1_000, value: 2_000 }],
     }), asOf);
     expect(portfolioTotals(undatedManual, asOf).xirr).toBeNull();
+
+    const mixedWithUndated = buildPortfolioRows(baseData({
+      holdings: [firstPlan, secondPlan, { ...manual, id: 'undated-fd', type: 'Fixed deposit', invested: 1_000, value: 2_000 }],
+    }), asOf);
+    expect(portfolioTotals(mixedWithUndated, asOf).xirr).toBeCloseTo(0.111, 8);
+
+    const shortSpan = buildPortfolioRows(baseData({
+      holdings: [{ ...firstPlan, startDate: '2024-06-01', trackFrom: '2024-06-01', actualValue: 1_000 }],
+    }), asOf);
+    expect(portfolioTotals(shortSpan, asOf).xirr).toBeNull();
   });
 
   it('filters rows by every supported type and recurring schedule', () => {
