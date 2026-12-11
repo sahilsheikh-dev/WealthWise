@@ -1333,10 +1333,14 @@ describe('route render smoke audit', () => {
           throw new Error(`${name} did not render a form screen and title.`);
         }
         if (saveTickActions.has(name)) {
-          expect(renderer.root.findByProps({ testID: 'form-shell' }).props.hasFooter).toBe(false);
+          const formShell = renderer.root.findByProps({ testID: 'form-shell' });
+          expect(formShell.props.hasFooter).toBe(false);
           expect(renderer.root.findByProps({
             accessibilityLabel: saveTickActions.get(name),
           })).toBeDefined();
+          if (name === 'Goal create' || name === 'Emergency fund allocation item create') {
+            expect(renderer.root.findByProps({ accessibilityLabel: 'Close' })).toBeDefined();
+          }
         }
         if (keepDiscardAction.has(name)) {
           const formProps = renderer.root.findByProps({ testID: 'form-shell' }).props;
@@ -4155,14 +4159,15 @@ describe('route render smoke audit', () => {
     /form|money movement invalid|clear past dues|erase data/i.test(name),
   );
 
-  it.each(formScreens)('%s exposes the shared Back action and receives its dirty state', async (_name, screen) => {
+  it.each(formScreens)('%s exposes the shared Back action and receives its dirty state', async (name, screen) => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     await act(async () => {
       renderer = TestRenderer.create(screen);
       await Promise.resolve();
     });
     if (!renderer) throw new Error('Form route did not render.');
-    const close = renderer.root.findAllByProps({ accessibilityLabel: 'Back' })
+    const expectedLabel = /Emergency fund allocation item form|Goal form/.test(name) ? 'Close' : 'Back';
+    const close = renderer.root.findAllByProps({ accessibilityLabel: expectedLabel })
       .find((node) => typeof node.props.isDirty === 'boolean');
     if (!close) throw new Error('The full-screen form Close action was not rendered.');
     expect(close.props.accessibilityRole).toBe('button');

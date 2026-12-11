@@ -58,12 +58,12 @@ export function IconButton({
 }) {
   const { colors } = useTheme();
   const backgroundColor = variant === 'primary'
-    ? colors.primary
+    ? colors.primaryDim
     : variant === 'destructive'
       ? colors.errDim
       : colors.surface2;
   const iconColor = variant === 'primary'
-    ? colors.surface
+    ? colors.primary
     : variant === 'destructive'
       ? colors.err
       : colors.text2;

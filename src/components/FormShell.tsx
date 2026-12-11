@@ -109,11 +109,11 @@ function ActionButton({ action }: { action: FormShellAction }) {
   const variant = action.destructive ? 'destructive' : action.variant ?? 'default';
   const backgroundColor = action.filled
     ? variant === 'destructive' ? colors.errDim
-      : variant === 'primary' ? colors.primary
+      : variant === 'primary' ? colors.primaryDim
         : colors.surface2
     : 'transparent';
   const color = variant === 'destructive' ? colors.err
-    : variant === 'primary' ? colors.surface
+    : variant === 'primary' ? colors.primary
       : colors.text2;
   return (
     <Pressable

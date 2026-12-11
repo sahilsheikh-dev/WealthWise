@@ -103,6 +103,18 @@ export default function GoalFormScreen() {
     });
   };
 
+  const closeAddForm = async () => {
+    if (isDirty) {
+      const discard = await confirmAsync({
+        title: 'Discard changes?',
+        message: 'Your unsaved changes will be lost.',
+        confirmLabel: 'Discard',
+      });
+      if (!discard) return;
+    }
+    router.back();
+  };
+
   if (goalId && !goal) return (
     <FormScreen title="Goal" onClose={() => closeRouteSafely('/(tabs)/goals')} isDirty={false} footer={null}>
       <EmptyState title="Goal not found" />
@@ -110,6 +122,13 @@ export default function GoalFormScreen() {
   );
   return (
     <FormScreen title="Goal" onClose={() => router.back()} isDirty={isDirty}
+      leftAction={!goal ? {
+        icon: 'x',
+        label: 'Close',
+        hint: 'Close form. Unsaved changes will require confirmation.',
+        onPress: () => { void closeAddForm(); },
+        filled: true,
+      } : undefined}
       headerAction={goal && !locked ? { label: 'Delete goal', onPress: remove } : undefined}
       saveAction={!goal ? {
         label: 'Save goal',

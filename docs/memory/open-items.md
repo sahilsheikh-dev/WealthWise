@@ -2,6 +2,29 @@
 
 # Open items
 
+## O140 Android Goal and EF allocation item add-form controls check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- In add-mode Goal and Emergency Fund allocation item forms, verify a close
+  cross (`x`) appears at the top left, the styled save tick appears at the top
+  right, no bottom Save button is shown, and validation, save, clean close,
+  and dirty-form discard confirmation all work.
+- O140 is not physically verified. Only an owner-observed result may change its
+  `Not run` status.
+
+## O139 Android save-tick styling and due-popup controls check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- Verify add/new form top-right save ticks use the circular 44pt `primaryDim`
+  background + `primary` icon treatment, and Home/Transactions due/upcoming
+  payment popups show both the close cross (dismissing without recording) and
+  the styled top-right save tick (recording the action) while preserving
+  choices, payment semantics, and Undo.
+- O139 is not physically verified. Only an owner-observed result may change its
+  `Not run` status.
+
 ## O121–O123 physical-device checks (owner-reported Pass; complete)
 
 - O121: owner-reported Pass on 2026-12-08; P35-C-R12 Android transaction
