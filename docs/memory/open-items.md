@@ -2,6 +2,18 @@
 
 # Open items
 
+## O143 Android Goal and EF asset-link modal controls check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- In Goal and Emergency Fund allocation asset-link modals, verify a close cross
+  (`x`) appears at the top left (discarding unsaved link changes), the styled
+  save tick (`check`, `primaryDim`/`primary`) appears at the top right (applying
+  selected links), and no `Done linking investments` button appears at the
+  bottom.
+- O143 is not physically verified. Only an owner-observed result may change its
+  `Not run` status.
+
 ## O142 Android Backup passphrase eye icon check (Not run)
 
 - Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,

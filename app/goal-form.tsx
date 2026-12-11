@@ -51,6 +51,7 @@ export default function GoalFormScreen() {
   });
   const submitting = useRef(false);
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [draftLinks, setDraftLinks] = useState<NonNullable<GoalFormInput['links']>>([]);
   const { control, getValues, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting } } =
     useForm<GoalFormInput, undefined, GoalFormOutput>({
       resolver: zodResolver(schema),
@@ -68,6 +69,17 @@ export default function GoalFormScreen() {
     });
   const links = useWatch({ control, name: 'links' }) ?? [];
   const instruments = useMemo(() => linkableInstruments(data, today), [data, today]);
+  const openLinkPicker = () => {
+    setDraftLinks(links.map((link) => ({ ...link })));
+    setPickerVisible(true);
+  };
+  const saveLinkPicker = () => {
+    setValue('links', draftLinks, { shouldDirty: true, shouldValidate: true });
+    if (draftLinks.length > 0 && getValues('saved').trim() === '') {
+      setValue('saved', '0', { shouldDirty: true, shouldValidate: true });
+    }
+    setPickerVisible(false);
+  };
 
   const save = (values: GoalFormOutput) => {
     if (submitting.current) return;
@@ -200,7 +212,7 @@ export default function GoalFormScreen() {
               </View>
             );
           })}
-          <Button label="Link an asset" icon="plus" onPress={() => setPickerVisible(true)} />
+          <Button label="Link an asset" icon="plus" onPress={openLinkPicker} />
         </View>
       ) : null}
       {links.length === 0 && !locked ? (
@@ -210,11 +222,11 @@ export default function GoalFormScreen() {
               <MoneyField label="Saved amount" accessibilityLabel="Goal saved amount" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.saved?.message} />
             </FieldTitle>
           )} />
-          <Button label="Link an asset" icon="plus" onPress={() => setPickerVisible(true)} />
+          <Button label="Link an asset" icon="plus" onPress={openLinkPicker} />
         </>
       ) : null}
       {locked && links.length === 0 ? (
-        <Button label="Link an asset" icon="plus" onPress={() => setPickerVisible(true)} />
+        <Button label="Link an asset" icon="plus" onPress={openLinkPicker} />
       ) : null}
       <Controller control={control} name="year" render={({ field }) => (
         <FieldTitle title="Target year">
@@ -231,11 +243,26 @@ export default function GoalFormScreen() {
         <View style={styles.modalBackdrop} testID="goal-asset-picker-sheet-backdrop">
           <View style={styles.modalCard} testID="goal-asset-picker-sheet">
             <Card style={{ gap: 12 }}>
-            <AppText weight="bold">Link investments</AppText>
+            <View style={styles.modalHeader}>
+              <IconButton
+                icon="x"
+                label="Close link investments"
+                hint="Close without saving asset link changes."
+                onPress={() => setPickerVisible(false)}
+              />
+              <AppText weight="bold" style={styles.modalTitle}>Link investments</AppText>
+              <IconButton
+                icon="check"
+                variant="primary"
+                label="Save linked investments"
+                hint="Apply selected asset links."
+                onPress={saveLinkPicker}
+              />
+            </View>
             <AppText style={{ color: colors.text3 }}>Choose assets to link to this goal.</AppText>
             <ScrollView style={styles.holdingPickerList} testID="goal-asset-picker-list">
               {instruments.map((instrument) => {
-                const selected = links.some((link) => link.instrumentId === instrument.id);
+                const selected = draftLinks.some((link) => link.instrumentId === instrument.id);
                 return (
                   <Pressable
                     key={instrument.id}
@@ -244,12 +271,9 @@ export default function GoalFormScreen() {
                     accessibilityState={{ checked: selected }}
                     onPress={() => {
                       const next = selected
-                        ? links.filter((link) => link.instrumentId !== instrument.id)
-                        : [...links, { instrumentId: instrument.id }];
-                      setValue('links', next, { shouldDirty: true, shouldValidate: true });
-                      if (!selected && getValues('saved').trim() === '') {
-                        setValue('saved', '0', { shouldDirty: true, shouldValidate: true });
-                      }
+                        ? draftLinks.filter((link) => link.instrumentId !== instrument.id)
+                        : [...draftLinks, { instrumentId: instrument.id }];
+                      setDraftLinks(next);
                     }}
                     style={[styles.holdingPickerRow, { borderBottomColor: colors.border }]}
                   >
@@ -264,7 +288,6 @@ export default function GoalFormScreen() {
                 );
               })}
             </ScrollView>
-            <Button label="Done linking investments" icon="check" variant="primary" onPress={() => setPickerVisible(false)} />
             </Card>
           </View>
         </View>
@@ -279,6 +302,8 @@ const styles = StyleSheet.create({
   linkName: { flex: 1, gap: 2 },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.45)' },
   modalCard: { maxHeight: '90%', gap: 12 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  modalTitle: { flex: 1, textAlign: 'center' },
   holdingPickerList: { maxHeight: 360 },
   holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
