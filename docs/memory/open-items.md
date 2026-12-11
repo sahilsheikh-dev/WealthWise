@@ -2,6 +2,29 @@
 
 # Open items
 
+## O142 Android Backup passphrase eye icon check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- In Backup & Restore, verify the export Passphrase and Confirm passphrase
+  visibility controls render an eye icon when hidden, reveal text and change
+  to eye-with-slash (`eye-off`) when tapped, hide text again on re-tap, remain
+  independent across fields, and preserve accessible Show/Hide labels and
+  validation.
+- O142 is not physically verified. Only an owner-observed result may change its
+  `Not run` status.
+
+## O141 Android Assets Total XIRR unavailable check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- In Assets, when aggregate XIRR cannot be calculated (e.g., undated manual
+  holdings or < 365-day span), verify `Total XIRR` visibly displays
+  `Unavailable` with accessible label `Total XIRR, unavailable`, and undated
+  manual holdings do not distort aggregate XIRR alongside dated holdings.
+- O141 is not physically verified. Only an owner-observed result may change its
+  `Not run` status.
+
 ## O140 Android Goal and EF allocation item add-form controls check (Not run)
 
 - Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,

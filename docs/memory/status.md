@@ -2,7 +2,11 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P20-T-R6 (`#957`) / CR-249 — Complete on `task/P20-T-R6-goal-ef-add-controls`:**
+- **P25-B-R3 (`#959`) / CR-249 — Complete on `task/P25-B-R3-backup-eye-icon`:**
+  Replaced export passphrase Show/Hide text control in `app/backup.tsx` with Feather `eye` / `eye-off` icon while keeping export passphrase and confirmation visibility states independent and preserving accessible Show/Hide labels and validation. Focused 2 suites (7 tests) pass; `O142` added as `Not run`.
+- **P29-U-R5 (`#958`) / CR-249 — Complete in `develop` via PR #966 (`ad9ed11b`):**
+  Excluded undated holdings without dated inflows from `portfolioTotals` cashFlows, required >= 365-day span for aggregate XIRR, and ensured `Total XIRR` displays `Unavailable` visibly and accessibly when unavailable. Focused 4 suites (227 tests) pass; `O141` added as `Not run`.
+- **P20-T-R5 (`#956`) & P20-T-R6 (`#957`) / CR-249 — Complete in `develop` via PR #963 (`c0b8e594`):**
   Goal (`goal-form.tsx`) and Emergency Fund allocation item (`ef-bucket-form.tsx`) add forms now use a top-left close cross (`x`) with dirty-form confirmation, a styled top-right save tick, and no bottom Save button. Focused 3 suites (80 tests) pass; `O140` added as `Not run`.
 - **P20-T-R5 (`#956`) / CR-249 — Merged to `phase/20-budget` via PR #961 (`367b2a2a`):**
   Styled primary save tick (`primaryDim` background + `primary` icon in circular 44pt control) in `FormShell` and `IconButton`; added top-left close cross alongside top-right styled save tick on Home/Transactions `PaidAmountDialog` while preserving type-specific choices, payment semantics, and Undo. Focused 6 suites (228 tests) pass; `O139` added as `Not run`.
