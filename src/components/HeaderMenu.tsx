@@ -83,9 +83,25 @@ export function HeaderMenu({
         </View>
       ) : null}
     </Modal>
+    <HeaderMenuSelectionDialog selection={selection} onClose={closeSelection} />
+    </>
+  );
+}
+
+/** Shared centered selection sheet used by HeaderMenu and Settings dev actions. */
+export function HeaderMenuSelectionDialog({
+  selection,
+  onClose,
+}: {
+  selection: HeaderMenuSelection | null;
+  onClose: () => void;
+}) {
+  const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  return (
     <TopAnchoredSheet
       visible={selection !== null}
-      onClose={closeSelection}
+      onClose={onClose}
       sheetTestID="header-menu-selection"
       centered
       contentStyle={styles.selectionCard}>
@@ -101,7 +117,7 @@ export function HeaderMenu({
                 accessibilityLabel={choice.label}
                 onPress={() => {
                   const onSelect = selection.onSelect;
-                  closeSelection();
+                  onClose();
                   onSelect(choice.id);
                 }}
                 style={({ pressed }) => [
@@ -121,7 +137,7 @@ export function HeaderMenu({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Cancel"
-              onPress={closeSelection}
+              onPress={onClose}
               style={({ pressed }) => [
                 styles.selectionOption,
                 { minHeight: Math.max(52, 48 * fontScale), backgroundColor: colors.surface, borderColor: colors.border },
@@ -133,7 +149,6 @@ export function HeaderMenu({
         </View>
       ) : null}
     </TopAnchoredSheet>
-    </>
   );
 }
 
