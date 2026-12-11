@@ -504,6 +504,7 @@ export default function HomeScreen() {
         dueDate={homePayment?.dueDate}
         actionLabel={homeActionLabel}
         notActionLabel={homeNotActionLabel}
+        mode="save"
         onPaid={saveHomePayment}
         onNotPaid={() => setHomePayment(null)}
       />
