@@ -179,8 +179,12 @@
   `develop`, and GitHub Release draft creation; use the `android-apk` profile
   and upload/verify the result. Other EAS builds and local Gradle builds need
   explicit authorization.
-- No cloud/network runtime behavior. Keep `src/domain/` pure: no React/Expo,
-  ambient clock or randomness; inject dates, IDs and digests.
+- Offline-first financial runtime: `fetch` is permitted exclusively inside the
+  isolated Google Drive/OAuth adapter (`src/lib/googleDriveClient.ts`) for
+  explicitly opted-in P7 cloud backup/restore; all other `app/` and `src/`
+  modules remain strictly offline (`offlineRuntime.test.ts`). Keep `src/domain/`
+  pure: no React/Expo, ambient clock or randomness; inject dates, IDs and
+  digests.
 - React Compiler is enabled. Forms use React Hook Form `Controller` and
   `useWatch` only.
 - Multi-entity operations use one pure domain action, one Zustand `set()` and

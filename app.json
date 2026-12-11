@@ -21,7 +21,9 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT"
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
       ],
       "package": "com.begawo.WealthWise"
     },
@@ -64,7 +66,9 @@
       "expo-sqlite",
       "expo-font",
       "expo-status-bar",
-      "./plugins/withNotificationListener"
+      "./plugins/withNotificationListener",
+      "expo-web-browser",
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": true,
