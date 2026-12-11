@@ -1,4 +1,4 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-08 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-10 | Updates: owner and AI agents -->
 
 # Open items
 
@@ -51,6 +51,55 @@
   #884 merged at `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
+
+## O136 Android concurrent detected transaction review check (Not run)
+
+- Verify that when one detected transaction is pending review, a second
+  notification still queues in Transactions, tapping the newer notification
+  opens the newer transaction, and saving or discarding one affects only that
+  transaction.
+- O136 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
+## O135 Android EF and Goal asset-link popup check (Not run)
+
+- Verify in Emergency Fund allocation edit that Link investments scrolls
+  cleanly, and in Goal form that Link an asset opens a matching centered modal
+  with scrollable checkbox rows.
+- O135 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
+## O134 Android backup passphrase visibility check (Not run)
+
+- Verify in Backup & Restore that toggling Show/Hide on the export `Passphrase`
+  and `Confirm passphrase` fields affects only that field.
+- O134 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
+## O133 Android asset-summary and portfolio-total check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-10.
+- Verify Assets shows Total Invested, Total XIRR, Total Gain, and Total Overall.
+  Confirm aggregate XIRR reflects combined dated cash flows, not an average of
+  per-asset rates; user-supplied maturity/last contribution dates appear only
+  when present, align with Gain/Absolute Return, and no Goals count is shown.
+- O133 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
+## P29-U-R4 / CR-246 asset dates and portfolio totals (`#926`; in progress)
+
+- Placement: rule 2 revision of completed P29-U; searched dashboard, register,
+  phase history, roadmap, memory, asset-card and portfolio code/tests; related
+  P29-U, P29-U-R1, P29-U-R2, and P29-U-R3.
+- Owner approved aggregate Total XIRR using combined dated cash flows. Asset
+  summaries omit unsupplied completion dates and the Goals count; totals show
+  Total Invested, Total XIRR, Total Gain, and Total Overall. Completion dates
+  align with Gain/Absolute Return.
+- Focused regressions pass (3 suites/213 tests); TypeScript and diff check pass.
+  Ordered G1–G6 exit `0,0,0,0,0,0`: G1 133 suites/1,774 passed/1 skipped;
+  G2 typecheck; G3 lint (35 warnings/0 errors); G4 20/20; G5 Android export;
+  G6 iOS export. O133 remains Not run.
 
 ## P20-J-R1 / P20-L-R2 due-action icons (O125 Not run)
 
@@ -119,7 +168,7 @@
   metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 
-## CR-245 Settings and due-action revisions (O129–O131 Not run)
+## CR-245 Settings and due-action revisions (#911 remains open; O129–O131 Not run)
 
 - Placement: rule 2 revisions of completed P20-J, P20-T and P35-C; searched
   dashboard, register, phase history, roadmap, memory, and affected UI/tests.
@@ -132,25 +181,68 @@
   G4 20/20). Initial G1=1 and G2=2 were fixed before ordered reruns. Generated
   exports and coverage were removed (26,960 KiB reclaimed). Task PR #916 merged
   to P20 at `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed;
-  phase-to-develop promotion remains pending.
-- P20-T-R3 / #912: complete in develop through phase promotion PR #920.
+  PR #920 promoted P20 to develop at `516eaf9a699a08f702777474ca17edfc5499b8c9`.
+  Issue #911 remains open/status:planned; do not infer closure from the merge.
+- P20-T-R3 / #912: complete on `task/P20-T-R3-hide-redundant-add-form-close`.
   Removed the route-derived app-header Close while preserving FormScreen's
   guarded discard and edit-form Back. The new route regression failed before
   the fix; focused AppHeader/FormScreen/route-kind tests pass (3 suites/26).
   G1–G6 exit `0,0,0,0,0,0` (G1 133 suites, 1,768 passed, 1 skipped;
-  G3 35 warnings/0 errors; G4 20/20). Task PR #917 merged at
-  `1d2eba8ed00d12f6a6d021dbc77d103bbec475a4`; P20 phase promoted by PR #920.
-- P35-C-R15 / #913: complete in develop on `task/P35-C-R15-settings-name-input`;
-  keep the Settings name in one input, initially non-editable, with
-  pencil-to-edit and tick-to-validate/save states. 7 focused tests pass;
-  G1–G6 exit `0,0,0,0,0,0`. Task PR #919 merged to P35 at
-  `9bf7c021d7635084641013b152e5c34e8765ad34`; phase promotion PR #921 merged
-  to develop at `fcd4fcf652f126597de104d77249375327c7bc1b`; issue #913 is
-  closed/status:done.
+  G3 35 warnings/0 errors; G4 20/20). Task PR #917 merged to P20 at
+  `1d2eba8ed00d12f6a6d021dbc77d103bbec475a`; P20 promotion #920 merged to
+  develop. Issue #912 is closed/status:done.
+- P35-C-R15 / #913: complete; kept the Settings name in one input, initially
+  non-editable, with pencil-to-edit and tick-to-validate/save states. Task PR
+  #919 merged to P35 at `9bf7c021d7635084641013b152e5c34e8765ad34`; phase PR
+  #921 merged to develop at `fcd4fcf652f126597de104d77249375327c7bc1b`.
+  Closeout #923/#924 merged at
+  `319e1f6073d91d026fc80636717c880e9a76d53a`/
+  `3c1d1459744ae7ced71ad3be391949e61cf49b3b`. Issue #913 is closed/status:done.
 - O129, O130 and O131 are in the Next release checklist as Not run. Metadata
   is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
   tester `sahilsheikh-dev`, date 2026-12-08. Automated tests are not device
   results.
+
+## P20-T-R4 / #929 add and status form save ticks (complete in develop; O132 Not run)
+
+- Placement: rule 2 revision in P20-T; searched dashboard, register, phase
+  history, roadmap, memory, FormScreen, affected form routes, PaidAmountDialog,
+  PaymentConfirm and tests; related P20-T-R1/R2/R3. Issue #929 was created,
+  assigned to `sahilsheikh-dev`, and labeled before implementation.
+- Add/new forms keep Back and use a top-right save tick with no bottom Save.
+  Edit forms retain bottom Save and their existing applicable delete controls.
+  Paid/received/invested dialogs now save from their top-right tick and omit
+  bottom status/dismiss buttons; PaymentConfirm also omits its bottom
+  not-paid/not-received/not-invested button. Automatic-deduction review keeps
+  Back, top-right Discard and bottom Save without the cross or bottom Dismiss.
+- Focused FormScreen, PaidAmountDialog, PendingItemActions, route and detected
+  review-flow tests pass (5 suites/223 tests). The old assertion for an add-form discard cross and
+  paid-dialog close/status buttons was replaced with save-tick and dismissal
+  behavior assertions; existing edit-save/delete behavior remains tested.
+  Final ordered G1–G6 exits `0,0,0,0,0,0`; G1 133 suites/1,770 passed/1
+  skipped; G2 0; G3 35 warnings/0 errors; G4 20/20 after owner-authorized
+  alignment of seven Expo/RN package versions; G5 Android and G6 iOS exports
+  pass. All four generated export sets were removed after validation (87,272
+  KiB reclaimed). Task PR #932 merged to P20 at
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`; evidence PR #933 merged at
+  `24d5e7cb1246778ae496d12890af1549fa475346`, phase sync PR #935 at
+  `a46909bb13cc5899365384f9f117b12a14bad4d6`, and promotion PR #934 to develop
+  at `0def16630c37c196aa2af2f097aea1ac6e32a62e`. Issue #929 is closed/status:done.
+  O132 is Not run; checklist metadata was confirmed for 2026-12-10.
+
+## CR-246 remaining requested work
+
+- #925 / P9-A: align Goals and Emergency Fund linked-asset selectors; make the
+  Emergency Fund asset list scrollable and match the Goals popup behavior and
+  presentation. The issue remains open/status:planned.
+- #930 / P25-B-R2: make export change/confirm passphrase visibility controls
+  independent. The issue remains open/status:planned.
+- #931 / P35-C-R16: allow multiple detected transactions to await review,
+  route notifications to the matching pending transaction, and save/discard
+  each independently while preserving duplicate prevention. The issue remains
+  open/status:planned.
+- These tasks remain unimplemented here; use their existing issue/phase work
+  placements and do not infer completion from P20/P29 work.
 
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 

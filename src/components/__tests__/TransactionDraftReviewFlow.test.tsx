@@ -34,7 +34,6 @@ const sampleDraft = {
   createdAtMs: 1700000000000,
   expiresAtMs: 1700604800000,
 };
-
 let mockListenerCallback: ((event: { packageName: string; title: string; text: string; postedAtMs: number }) => void) | null = null;
 let mockResponseCallback: ((response: { identifier: string; data: unknown }) => void) | null = null;
 
@@ -245,7 +244,7 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
     expect(reminderNotificationAdapter.clearLastResponse).toHaveBeenCalled();
   });
 
-  it('Dismiss closes /transaction-form without saving and retains draft; Save removes draft only after save succeeds', async () => {
+  it('keeps Back and top-right Discard, removing only the confirmed draft', async () => {
     mockParams = {
       draftId: 'draft-1',
       type: 'expense',
@@ -260,14 +259,46 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
       tree = TestRenderer.create(<TransactionFormScreen />);
     });
 
-    const dismissBtn = tree.root.findByProps({ accessibilityLabel: 'Dismiss draft' });
+    expect(tree.root.findByProps({ accessibilityLabel: 'Back' })).toBeDefined();
+    expect(tree.root.findByProps({ accessibilityLabel: 'Discard draft' })).toBeDefined();
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Dismiss draft' })).toHaveLength(0);
+    expect(tree.root.findByProps({ accessibilityLabel: 'Save transaction' })).toBeDefined();
+    mockCanGoBack = false;
+    const discardBtn = tree.root.findByProps({ accessibilityLabel: 'Discard draft' });
     await act(async () => {
-      dismissBtn.props.onPress();
+      discardBtn.props.onPress();
+      await Promise.resolve();
     });
     expect(mockAddTransaction).not.toHaveBeenCalled();
     expect(removeTransactionDraft).not.toHaveBeenCalled();
-    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(mockConfirmAsync).toHaveBeenCalledWith(expect.objectContaining({
+      confirmLabel: 'Discard',
+      destructive: true,
+    }));
 
+    mockConfirmAsync.mockResolvedValueOnce(true);
+    await act(async () => {
+      discardBtn.props.onPress();
+      await Promise.resolve();
+    });
+    expect(removeTransactionDraft).toHaveBeenCalledWith('draft-1');
+    expect(router.replace).toHaveBeenCalledWith('/(tabs)');
+  });
+
+  it('removes only the reviewed draft after saving successfully', async () => {
+    mockParams = {
+      draftId: 'draft-1',
+      type: 'expense',
+      category: 'Food',
+      amount: '450',
+      date: '2026-11-28',
+      note: 'Coffee House',
+      sourcePackage: 'com.google.android.apps.nbu.paisa.user',
+    };
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<TransactionFormScreen />);
+    });
     jest.clearAllMocks();
     mockCanGoBack = false;
     const amountInput = tree.root.findByProps({ accessibilityLabel: 'Amount in rupees' });
@@ -364,6 +395,43 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
       expect(JSON.stringify(tree.toJSON())).not.toContain('Fix ');
       expect(mockAddTransaction).toHaveBeenCalledTimes(1);
       expect(removeTransactionDraft).toHaveBeenCalledWith('draft-1');
+    } finally {
+      mockData = prevData;
+    }
+  });
+
+  it('opens the matching newer pending draft when multiple detected transactions are pending', async () => {
+    const prevData = mockData;
+    const { buildDemoData } = jest.requireActual('../../mock/demoData') as typeof import('../../mock/demoData');
+    mockData = buildDemoData('2026-11-28');
+    mockParams = {
+      draftId: 'draft-2',
+      type: 'expense',
+      amount: '920',
+      date: '2026-11-28',
+      note: 'Metro Card',
+      sourcePackage: 'com.google.android.apps.nbu.paisa.user',
+    };
+    try {
+      let tree!: TestRenderer.ReactTestRenderer;
+      await act(async () => {
+        tree = TestRenderer.create(<TransactionFormScreen />);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      const treeText = JSON.stringify(tree.toJSON());
+      expect(treeText).toContain('920');
+      expect(treeText).toContain('Metro Card');
+      expect(treeText).not.toContain('Coffee House');
+
+      const saveBtn = tree.root.findByProps({ accessibilityLabel: 'Save transaction' });
+      await act(async () => {
+        saveBtn.props.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(removeTransactionDraft).toHaveBeenCalledWith('draft-2');
+      expect(removeTransactionDraft).not.toHaveBeenCalledWith('draft-1');
     } finally {
       mockData = prevData;
     }

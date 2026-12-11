@@ -128,11 +128,10 @@ jest.mock('../ui', () => {
 jest.mock('../PaidAmountDialog', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    PaidAmountDialog: ({ visible, dueAmount, actionLabel = 'Paid', notActionLabel = 'Not paid', onPaid, onNotPaid }: {
+    PaidAmountDialog: ({ visible, dueAmount, actionLabel = 'Paid', onPaid, onNotPaid }: {
       visible: boolean;
       dueAmount: number;
       actionLabel?: 'Paid' | 'Received' | 'Invested';
-      notActionLabel?: 'Not paid' | 'Not received' | 'Not invested';
       onPaid: (amount: number) => void;
       onNotPaid: () => void;
     }) => {
@@ -142,9 +141,11 @@ jest.mock('../PaidAmountDialog', () => {
         onPaid(dueAmount);
       }, [visible, dueAmount, onPaid]);
       if (!visible) return null;
-      return ReactModule.createElement('view', null,
-        ReactModule.createElement('button', { onPress: () => onPaid(dueAmount) }, actionLabel),
-        ReactModule.createElement('button', { onPress: onNotPaid }, notActionLabel),
+      return ReactModule.createElement('view', { testID: 'paid-amount-dialog', onNotPaid },
+        ReactModule.createElement('button', {
+          accessibilityLabel: `Mark as ${actionLabel.toLowerCase()}`,
+          onPress: () => onPaid(dueAmount),
+        }, `Mark as ${actionLabel}`),
       );
     },
   };
@@ -395,7 +396,7 @@ describe('later due and planned item actions', () => {
     if (!renderer) throw new Error('Compact due action did not render.');
     const action = renderer.root.findByType(IconButton);
     expect(action.props.label).toBe('Mark Scheduled item as Invested');
-    expect(action.props.hint).toBe('Choose Invested or Not invested.');
+    expect(action.props.hint).toBe('Enter the amount and date to record invested.');
     expect(action.props.icon).toBe('check');
     act(() => action.props.onPress());
     expect(mockActions.clearDue).toHaveBeenCalledWith({ kind: 'plan', id: 'sip-1' }, 'slot-1', 125);
@@ -453,7 +454,7 @@ describe('later due and planned item actions', () => {
     expect(mockActions.undoClearDue).toHaveBeenCalledWith({ kind: 'liability', id: 'loan-1' }, 'cleared-emi');
   });
 
-  it('uses a tick action for income dues and preserves Received/Not received choices', () => {
+  it('uses a tick action for income dues and dismisses without recording', () => {
     mockAutoPayDialog = false;
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
@@ -469,14 +470,14 @@ describe('later due and planned item actions', () => {
     if (!renderer) throw new Error('Compact income action did not render.');
     const action = renderer.root.findByType(IconButton);
     expect(action.props.label).toBe('Mark Scheduled item as Received');
-    expect(action.props.hint).toBe('Choose Received or Not received.');
+    expect(action.props.hint).toBe('Enter the amount and date to record received.');
     expect(action.props.icon).toBe('check');
     act(() => action.props.onPress());
     expect(renderer.root.findAllByType('button')
       .map((button) => button.children.join(''))
       .filter(Boolean))
-      .toEqual(['Received', 'Not received']);
-    act(() => renderer?.root.findByProps({ children: 'Not received' }).props.onPress());
+      .toEqual(['Mark as Received']);
+    act(() => renderer?.root.findByProps({ testID: 'paid-amount-dialog' }).props.onNotPaid());
     expect(mockActions.addTransaction).not.toHaveBeenCalled();
   });
 
@@ -492,14 +493,14 @@ describe('later due and planned item actions', () => {
     if (!renderer) throw new Error('Compact budget actions did not render.');
     const action = renderer.root.findByType(IconButton);
     expect(action.props.label).toBe('Mark Scheduled item as Paid');
-    expect(action.props.hint).toBe('Choose Paid or Not paid.');
+    expect(action.props.hint).toBe('Enter the amount and date to record paid.');
     expect(action.props.icon).toBe('check');
     act(() => action.props.onPress());
     expect(renderer.root.findAllByType('button')
       .map((button) => button.children.join(''))
       .filter(Boolean))
-      .toEqual(['Paid', 'Not paid']);
-    act(() => renderer?.root.findByProps({ children: 'Paid' }).props.onPress());
+      .toEqual(['Mark as Paid']);
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Mark as paid' }).props.onPress());
     expect(mockActions.addTransaction).toHaveBeenCalledWith({
       type: 'expense',
       amount: 125,
@@ -540,7 +541,7 @@ describe('later due and planned item actions', () => {
     }));
   });
 
-  it('leaves a compact Budget row unchanged when Not paid is selected', () => {
+  it('leaves a compact Budget row unchanged when the amount form is dismissed', () => {
     mockAutoPayDialog = false;
     const planned = item({ kind: 'budget', category: 'Food', type: 'expense' });
     let renderer: TestRenderer.ReactTestRenderer | undefined;
@@ -549,8 +550,8 @@ describe('later due and planned item actions', () => {
         renderer = TestRenderer.create(<PendingItemActions item={planned} today="2026-10-12" compact />);
       });
       if (!renderer) throw new Error('Compact Budget actions did not render.');
-      act(() => renderer?.root.findByProps({ children: 'Paid' }).props.onPress());
-      act(() => renderer?.root.findByProps({ children: 'Not paid' }).props.onPress());
+      act(() => renderer?.root.findByType('button').props.onPress());
+      act(() => renderer?.root.findByProps({ testID: 'paid-amount-dialog' }).props.onNotPaid());
       expect(mockActions.addTransaction).not.toHaveBeenCalled();
       expect(mockActions.addInvestmentEntry).not.toHaveBeenCalled();
       expect(mockSetActionToast).not.toHaveBeenCalled();

@@ -83,6 +83,7 @@ export default function InsuranceScreen() {
         dueAmount={policyPayment?.dueAmount ?? 0}
         dueDate={policyPayment?.dueDate}
         defaultDate={today}
+        mode="save"
         onPaid={savePolicyPayment}
         onNotPaid={() => setPolicyPayment(null)}
       />

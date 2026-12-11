@@ -8,7 +8,6 @@ import { duesThroughPreview, type ClearDueTarget, type DueTarget } from '../doma
 import {
   pendingActionLabel,
   pendingItems,
-  pendingNotActionLabel,
   pendingTransactionType,
   type PendingItem,
 } from '../domain/pending';
@@ -288,7 +287,7 @@ export function PendingItemActions({
           dueDate={item.dueDate}
           defaultDate={today}
           actionLabel={pendingActionLabel(pendingTransactionType(item))}
-          notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
+          mode="save"
           onPaid={(amount, date) => {
             setPaidDialogVisible(false);
             if (item.actionable) clear(amount, date);
@@ -301,7 +300,7 @@ export function PendingItemActions({
             <IconButton
               icon="check"
               label={`Mark ${item.title} as ${resolvedActionLabel}`}
-              hint={`Choose ${resolvedActionLabel} or ${pendingNotActionLabel(pendingTransactionType(item))}.`}
+              hint={`Enter the amount and date to record ${resolvedActionLabel.toLowerCase()}.`}
               onPress={() => setPaidDialogVisible(true)}
             />
           ) : (
@@ -325,7 +324,7 @@ export function PendingItemActions({
       dueDate={item.dueDate}
       defaultDate={today}
       actionLabel={pendingActionLabel(pendingTransactionType(item))}
-      notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
+      mode="save"
       onPaid={(amount, date) => {
         setPaidDialogVisible(false);
         if (item.actionable) clear(amount, date);

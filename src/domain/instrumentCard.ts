@@ -4,7 +4,7 @@ import { behindBy, installmentsTracked, loggedTrackedCount, planProgressPct, pro
 import { planSchedule } from './schedule';
 import { isCashOrBankHoldingType } from './portfolio';
 import { suggestedValuationMethod } from './valuation';
-import type { ISODate } from './types';
+import type { Holding, ISODate } from './types';
 import type { PortfolioRow } from './portfolio';
 import { formatDate } from '../lib/format';
 import { financialTypeLabel } from './typeLabels';
@@ -32,6 +32,7 @@ export type InstrumentCardModel = {
   progressPct?: number;
   progressCaption: string;
   description: InstrumentCardTextSegment[];
+  completionLine?: string;
   nextLine?: InstrumentCardTextSegment[];
   behindLine?: string;
   helperLine?: string;
@@ -87,6 +88,7 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
       ...(row.costRecovered ? ['Cost recovered'] : []),
       ...(hasBackdatedEntries ? ['Entries dated before the last valuation are assumed included in it.'] : []),
     ];
+    const completionLine = holdingCompletionLine(holding);
     return {
       kind: 'plan',
       name: holding.name,
@@ -97,7 +99,7 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
       ],
       value: row.value,
       valueCaption: holding.valuationMethod === 'accrual'
-        ? `Estimated${holding.maturityDate ? ` to ${formatDate(holding.maturityDate)}` : ''}`
+        ? 'Estimated'
         : valueDate
           ? `Updated ${stale.days ?? 0} days ago`
           : 'Value not updated',
@@ -110,6 +112,7 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
         { amount: projectionData.totalContributions },
         { text: ` in contributions. ${loggedTrackedCount(holding)} logged since tracking began, ${tracked} due.` },
       ],
+      ...(completionLine ? { completionLine } : {}),
       ...(helperLines.length > 0 ? { helperLine: helperLines.join(' ') } : {}),
       ...(schedule.summary.nextDue ? {
         nextLine: [
@@ -157,6 +160,7 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
     ...(hasBackdatedEntries ? ['Entries dated before the last valuation are assumed included in it.'] : []),
     ...(!capabilities.entries && holding.logs.length > 0 ? ['Entries from earlier are kept.'] : []),
   ];
+  const completionLine = holdingCompletionLine(holding);
   return {
     kind: 'manual',
     name: holding.name,
@@ -179,6 +183,7 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
           text: `, Absolute return ${row.gainPct > 0 ? '+' : ''}${row.gainPct.toFixed(1)}%`,
         }]),
       ],
+    ...(completionLine ? { completionLine } : {}),
     ...(helperLines.length > 0 ? { helperLine: helperLines.join(' ') } : {}),
     statuses: (method === 'manual' || method === 'unitsPrice') && updateAge.stale
       ? [{ label: 'Stale value', tone: 'neutral' }]
@@ -191,6 +196,21 @@ export function buildInstrumentCardModel(row: PortfolioRow, ctx: InstrumentCardC
       { id: 'update', label: method === 'unitsPrice' ? 'Update price' : 'Update value' },
     ],
   };
+}
+
+function holdingCompletionLine(holding: Holding): string | undefined {
+  const dates: string[] = [];
+  if (holding.maturityDate) dates.push(`Maturity date: ${formatDate(holding.maturityDate)}`);
+  if (holding.kind === 'plan' && holdingCapabilities(holding.type).recurring) {
+    const lastDepositDate = holding.logs.reduce<ISODate | undefined>((latest, entry) =>
+      entry.kind === 'Deposit' && (!latest || entry.date > latest) ? entry.date : latest,
+    undefined);
+    if (lastDepositDate) {
+      const label = holding.type === 'Mutual fund / SIP' ? 'Last SIP' : 'Last recurring deposit';
+      dates.push(`${label}: ${formatDate(lastDepositDate)}`);
+    }
+  }
+  return dates.length > 0 ? dates.join(' · ') : undefined;
 }
 
 function formatReturnText(summary: PortfolioRow['returnSummary']): string {

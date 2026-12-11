@@ -2,6 +2,8 @@ import { PERIODS_PER_YEAR, planValue } from './sip';
 import {
   investmentLedgerSummary,
   investmentReturnSummary,
+  calculateXirr,
+  type ReturnCashFlow,
   type InvestmentLedgerSummary,
   type InvestmentReturnSummary,
 } from './investmentReturns';
@@ -131,18 +133,39 @@ export function filterRows(
   return rows.filter((item) => item.type === chip);
 }
 
-export function portfolioTotals(rows: PortfolioRow[]): {
+export function portfolioTotals(rows: PortfolioRow[], asOf: ISODate): {
   invested: number;
   value: number;
   gain: number;
   gainPct: number | null;
+  xirr: number | null;
 } {
   const invested = rows.reduce((sum, item) => sum + item.invested, 0);
   const value = rows.reduce((sum, item) => sum + item.value, 0);
   const gain = rows.reduce((sum, item) => sum + (item.returnSummary?.gain ?? item.gain), 0);
   const contributions = rows.reduce((sum, item) =>
     sum + (item.returnSummary?.contributions ?? item.invested), 0);
-  return { invested, value, gain, gainPct: contributions === 0 ? null : gain / contributions * 100 };
+  const cashFlows = rows.flatMap((row): ReturnCashFlow[] => {
+    const holding = row.holding;
+    if (!holding || isCashOrBankHoldingType(holding.type)) return [];
+    return [
+      ...(holding.kind === 'plan' && holding.opening > 0
+        ? [{ date: holding.startDate, amount: -holding.opening }]
+        : []),
+      ...holding.logs.map((entry) => ({
+        date: entry.date,
+        amount: entry.kind === 'Deposit' ? -entry.amount : entry.amount,
+      })),
+      { date: asOf, amount: row.value },
+    ];
+  });
+  return {
+    invested,
+    value,
+    gain,
+    gainPct: contributions === 0 ? null : gain / contributions * 100,
+    xirr: calculateXirr(cashFlows),
+  };
 }
 
 export function monthlyCommitment(holdings: Holding[]): number {
