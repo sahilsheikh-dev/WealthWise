@@ -1,7 +1,76 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-08 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-11 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-V-R3 (`#944`) & P20-A-R6 (`#945`) / CR-247 — Complete in develop via PR #948.**
+  P20-V-R3 (#944, PR #946 `9371fa4a`) and P20-A-R6 (#945, PR #947 `8f9a16dc`)
+  merged to `phase/20-budget` and promoted to `develop` via PR #948 at
+  `c6d274bf447a3f9890d25ebf6b2894224769dfd2`. Ordered local gates G1–G6 on
+  `develop` all exit `0,0,0,0,0,0` (G1 133 suites/1,779 passed/1 skipped;
+  G3 35 warnings/0 errors; G4 20/20; G5/G6 Android & iOS exports pass).
+  Issues `#944`, `#945`, and `#914` are closed (`status:done`); `O137` and
+  `O138` remain `Not run`.
+- **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — Complete in develop.**
+  P20-T-R4 (#929, PR #934), P29-U-R4 (#926, PR #936/#937), P25-B-R2 (#930,
+  PR #938/#939), P9-A (#925, PR #940/#941), and P35-C-R16 (#931, PR #942/#943)
+  are merged to develop and closed. P20-J-R2 (#911) is closed as complete
+  (PR #916/#920); #910 closed as duplicate of #911.
+- **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#910`–`#913`) — Complete in develop; O129–O131 remain Not run.**
+  P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
+  focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits
+  are `0,0,0,0,0,0`: G1 133 suites / 1,767 passed / 1 skipped
+  (95.81/91.76/98.09/97.47% coverage); G3 35 warnings/0 errors; G4 20/20.
+  Initial G1 exit 1 (missing Feather mock) and G2 exit 2 (host matcher typing)
+  were fixed before rerunning gates in order. Removed its Android/iOS exports
+  and coverage: 26,960 KiB reclaimed. Task PR #916 merged to P20 at
+  `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed; PR #920
+  promoted P20 to develop at `516eaf9a699a08f702777474ca17edfc5499b8c9`.
+  Issue #911 is closed/status:done (PR #916/#920); #910 closed as duplicate of #911. P20-T-R3 removes the route-derived app-header
+  Close while retaining FormScreen discard and edit Back controls; the
+  route-header regression reproduced before the fix and the focused 3-suite /
+  26-test run passes. P20-T-R3 G1–G6 all exit `0,0,0,0,0,0`: G1 133 suites /
+  1,768 passed / 1 skipped; G3 35 warnings / 0 errors; G4 20/20. Task PR #917
+  merged to P20 at `1d2eba8ed00d12f6a6d021dbc77d103bbec475a4`; #920 promoted it
+  to develop. Issue #912 is closed/status:done. P35-C-R15 keeps the Settings
+  name in one input; task PR #919 merged to P35 at
+  `9bf7c021d7635084641013b152e5c34e8765ad34`, phase PR #921 to develop at
+  `fcd4fcf652f126597de104d77249375327c7bc1b`, and closeout #923/#924 at
+  `319e1f6073d91d026fc80636717c880e9a76d53a`/`3c1d1459744ae7ced71ad3be391949e61cf49b3b`.
+  Issue #913 is closed/status:done. O129–O131 remain Not run. The device
+  metadata was confirmed by the owner: realme Narzo 60 Pro 5g, Android 15
+  Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- **P20-T-R4 / #929 — Complete in develop via PR #934.**
+  Add/new forms now expose a top-right save tick and no bottom Save; edits
+  retain their footer Save and applicable delete action. Paid/status dialogs
+  use the tick to record the action and omit bottom status/dismiss buttons;
+  payment-confirm no longer shows a bottom Not paid/Not received/Not invested
+  button. Automatic-deduction review keeps Back, top-right Discard and bottom
+  Save, without a top cross or bottom Dismiss. Focused FormScreen,
+  PaidAmountDialog, PendingItemActions and route
+  regressions pass (5 suites/223 tests). The requested old assertion
+  (add-form discard cross; dialog cross plus status buttons) is replaced by
+  assertions for the save tick, retained edit Back/Save controls and dismissal
+  without recording. Final ordered G1–G6 exits are `0,0,0,0,0,0`: G1 133
+  suites, 1,770 passed, 1 skipped; G2 0; G3 35 warnings/0 errors; G4 20/20
+  after owner-authorized alignment of the seven mismatched Expo/RN package
+  versions; G5 Android and G6 iOS exports pass. Task commits `03284779` and
+  `b5070ab6` merged to P20 through PR #932 at
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`; evidence PR #933 merged at
+  `24d5e7cb1246778ae496d12890af1549fa475346`; phase sync PR #935 merged at
+  `a46909bb13cc5899365384f9f117b12a14bad4d6`; promotion PR #934 merged to
+  develop at `0def16630c37c196aa2af2f097aea1ac6e32a62e`. Issue #929 is closed
+  /status:done. O132 is Not run. Checklist metadata was confirmed for this check on 2026-12-10:
+  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
+- **P29-U-R4 / CR-246 (`#926`) — In progress: asset dates and portfolio totals.**
+  Owner approved aggregate Total XIRR from combined dated cash flows. Asset
+  summaries now omit unsupplied completion dates, remove the Goals count, and
+  show Total Invested, Total XIRR, Total Gain, and Total Overall. Completion
+  dates align with the Gain/Absolute Return lines. Focused regressions pass
+  (3 suites/213 tests); TypeScript and diff check pass. Ordered G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites/1,774 passed/1 skipped (95.86/91.90/98.10/
+  97.47% statement/branch/function/line coverage); G3 35 warnings/0 errors;
+  G4 20/20; Android/iOS exports pass. O133 is Not run; metadata confirmed for 2026-12-10: realme Narzo
+  60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
 - **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
   Added an accessible close action to the due confirmation dialog and suppressed
   the redundant discard cross on edit forms with a top-left Back action.

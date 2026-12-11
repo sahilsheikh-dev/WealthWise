@@ -86,8 +86,24 @@ jest.mock('../../components/ScreenErrorBoundary', () => ({ ScreenErrorBoundary: 
 jest.mock('../../components/form/FormScreen', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    FormScreen: ({ children, footer }: React.PropsWithChildren<{ footer: React.ReactNode }>) =>
-      ReactModule.createElement('form', null, children, footer),
+    FormScreen: ({ children, footer, saveAction }: React.PropsWithChildren<{
+      footer: React.ReactNode;
+      saveAction?: { label: string; disabled?: boolean; onPress: () => void };
+    }>) =>
+      ReactModule.createElement(
+        'form',
+        null,
+        children,
+        saveAction
+          ? ReactModule.createElement('button', {
+            label: 'Save',
+            accessibilityLabel: saveAction.label,
+            disabled: saveAction.disabled,
+            onPress: saveAction.onPress,
+          })
+          : null,
+        footer,
+      ),
   };
 });
 jest.mock('../../components/Dropdown', () => {
@@ -318,7 +334,7 @@ describe('transaction add form', () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the validation summary in the fixed Save footer after an invalid submit', async () => {
+  it('keeps the validation summary and disables the header save action after an invalid submit', async () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     await act(async () => {
       renderer = TestRenderer.create(<TransactionFormScreen />);
@@ -335,6 +351,8 @@ describe('transaction add form', () => {
     );
     expect(footerSummary).toHaveLength(1);
     expect(renderer.root.findByProps({ label: 'Save' }).props.disabled).toBe(true);
+    expect(renderer.root.findByProps({ label: 'Save' }).props.accessibilityLabel).toBe('Save transaction');
+    expect(renderer.root.findAllByProps({ label: 'Save' })).toHaveLength(1);
   });
 
   it.each(['Festival', 'Culture', 'Unexpected'] as const)('creates an expense in the %s category', async (category) => {
@@ -730,6 +748,53 @@ describe('transaction add form', () => {
         expect(dropdown.props.sortSpec).toBeUndefined();
         expect(dropdown.props.onSortChange).toBeUndefined();
       }
+    }
+  });
+
+  it('validates custom Income categories without showing Choose a category', async () => {
+    const previousMonthBudgets = mockData.monthBudgets;
+    mockData.monthBudgets = [monthBudgetFromLines('2026-12', [], {
+      incomes: [{
+        id: 'yearly-bonus',
+        name: 'Annual Bonus',
+        category: 'Year-End Bonus',
+        amount: 25_000,
+        frequency: 'yearly',
+        firstDueMonth: '2026-12',
+      }],
+    })];
+    mockParams = { type: 'income', date: '2026-12-15' };
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      await act(async () => {
+        renderer = TestRenderer.create(<TransactionFormScreen />);
+      });
+      if (!renderer) throw new Error('Transaction form renderer was not created.');
+      const dropdown = renderer.root.findAll((node) => String(node.type) === 'dropdown')[0];
+      if (!dropdown) throw new Error('Income category dropdown was not rendered.');
+      const optionValues = (dropdown.props.options as { value: string }[]).map((opt) => opt.value);
+      expect(optionValues).toContain('Year-End Bonus');
+
+      await act(async () => {
+        dropdown.props.onChange('Year-End Bonus');
+      });
+      const amount = renderer.root.findAll((node) => String(node.type) === 'moneyfield')[0];
+      if (!amount) throw new Error('Amount input was not rendered.');
+      await act(async () => {
+        amount.props.onChangeText('25000');
+      });
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save transaction' }).props.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(JSON.stringify(renderer.toJSON())).not.toContain('Choose a category');
+      expect(mockAddTransaction).toHaveBeenCalledWith(expect.objectContaining({
+        type: 'income',
+        category: 'Year-End Bonus',
+        amount: 25_000,
+      }));
+    } finally {
+      mockData.monthBudgets = previousMonthBudgets;
     }
   });
 });

@@ -160,9 +160,9 @@ export default function EfBucketFormScreen() {
       title="Allocation item"
       onClose={() => router.back()}
       isDirty={isDirty}
-      showDiscardAction={!editing}
       headerAction={editing ? { label: 'Remove allocation item', onPress: () => { void remove(); } } : undefined}
-      footer={(
+      saveAction={!editing ? { label: 'Save allocation item', disabled: isSubmitting, onPress: submit } : undefined}
+      footer={editing ? (
         <Button
           label="Save"
           icon="save"
@@ -170,7 +170,7 @@ export default function EfBucketFormScreen() {
           disabled={isSubmitting}
           onPress={submit}
         />
-      )}>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       {isFixed ? (
         <ReadOnlyRow label="Title" value={bucketLabel} />

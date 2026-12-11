@@ -2,6 +2,7 @@ import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import TransactionsScreen from '../../../app/(tabs)/transactions';
+import { IconButton } from '../IconButton';
 import { monthSummary } from '../../domain/transactions';
 import { THEME_IDS, type ThemeId, type Transaction } from '../../domain/types';
 import { shiftMonth } from '../../domain/dates';
@@ -193,10 +194,13 @@ describe('Transactions available-balance card', () => {
       const row = renderer.root.findByProps({ testID: `pending-item-income:${month}:undated-once` });
       expect(renderedText(row)).toContain('Undated one-time income');
       expect(renderedText(row)).toContain('Planned');
-      expect(row.findAll((node) => String(node.type) === 'button')
-        .map((node) => node.props.accessibilityLabel)).toContain(
-          'Mark Undated one-time income as Received',
-        );
+      expect(row.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
+      ]));
+      const action = row.findByType(IconButton);
+      expect(action.props.icon).toBe('check');
+      expect(action.props.label).toBe('Mark Undated one-time income as Received');
+      expect(action.props.hint).toBe('Enter the amount and date to record received.');
     } finally {
       if (previousMonthBudgets === undefined) delete mockData.monthBudgets;
       else mockData.monthBudgets = previousMonthBudgets;

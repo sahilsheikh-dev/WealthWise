@@ -145,8 +145,9 @@ export default function TransactionFormScreen() {
       withdrawable,
       mode,
       allowUnlinkedInvestment: pendingMode && !editing,
-      budgetCategoriesForMonth: (type, date) =>
-        budgetItemCategoriesForTransaction(data, date.slice(0, 7), today, type),
+      budgetCategoriesForMonth: (type, date) => type === 'income'
+        ? incomeCategoriesForTransaction(data, date.slice(0, 7), today)
+        : budgetItemCategoriesForTransaction(data, date.slice(0, 7), today, type),
     }),
     [data, editing, instruments, legacyCategories, mode, pendingMode, today, withdrawable],
   );
@@ -365,10 +366,6 @@ export default function TransactionFormScreen() {
     router.back();
   };
 
-  const dismissDraft = () => {
-    closeRouteSafely('/(tabs)');
-  };
-
   const discardDraft = () => {
     if (!draftId) return;
     void confirmAsync({
@@ -440,6 +437,8 @@ export default function TransactionFormScreen() {
 
   const errorCount = Object.keys(errors).length;
   const disabled = isSubmitting || (submitCount > 0 && errorCount > 0);
+  const saveFooterVisible = editing || draftId !== undefined;
+  const errorSummaryVisible = submitCount > 0 && errorCount > 0;
   const showInstrumentPicker = !transaction && isWithdrawalForm;
   const effectiveInstrumentChoices = isWithdrawalForm ? withdrawalChoices : instrumentChoices;
   const effectiveInstrumentLabels = isWithdrawalForm ? withdrawalLabels : instrumentLabels;
@@ -449,41 +448,37 @@ export default function TransactionFormScreen() {
       title="Transaction"
       onClose={() => (draftId ? closeRouteSafely('/(tabs)') : router.back())}
       isDirty={isDirty}
-      showDiscardAction={!editing}
+      showDiscardAction={!editing && !draftId}
       headerAction={transactionId && (!transaction?.source || linkedEditable)
         ? { label: 'Delete transaction', onPress: remove }
         : draftId && !editing
           ? { label: 'Discard draft', onPress: discardDraft }
           : undefined}
-      footer={
+      saveAction={!editing && !draftId
+        ? { label: 'Save transaction', disabled, onPress: submitFromPress }
+        : undefined}
+      footer={saveFooterVisible || errorSummaryVisible ? (
         <View style={styles.footerActions}>
-          {submitCount > 0 && errorCount > 0 ? (
+          {errorSummaryVisible ? (
             <View style={styles.errorSummary}>
               <AppText style={[typography.meta, { color: colors.err }]}>
                 Fix {errorCount} {errorCount === 1 ? 'field' : 'fields'}
               </AppText>
             </View>
           ) : null}
-          {draftId && !editing ? (
+          {saveFooterVisible ? (
             <Button
-              label="Dismiss"
-              variant="soft"
-              disabled={isSubmitting}
-              accessibilityLabel="Dismiss draft"
-              onPress={dismissDraft}
+              label="Save"
+              icon="save"
+              variant="primary"
+              disabled={disabled}
+              accessibilityLabel="Save transaction"
+              onPress={submitFromPress}
+              style={styles.save}
             />
           ) : null}
-          <Button
-            label="Save"
-            icon="save"
-            variant="primary"
-            disabled={disabled}
-            accessibilityLabel="Save transaction"
-            onPress={submitFromPress}
-            style={styles.save}
-          />
         </View>
-      }>
+      ) : null}>
       <>
         <FormErrorBanner message={lastError} />
         {draftId && effectiveSourcePackage ? (
@@ -538,7 +533,11 @@ export default function TransactionFormScreen() {
                       const category = getValues('category');
                       field.onChange(type);
                       if (type !== 'invest') setValue('instrumentId', undefined, { shouldDirty: true, shouldValidate: true });
-                      const categories = type === 'invest' ? INVESTMENT_FORM_CATEGORIES : TRANSACTION_CATEGORIES[type];
+                      const categories = type === 'invest'
+                        ? INVESTMENT_FORM_CATEGORIES
+                        : type === 'income'
+                          ? incomeCategoriesForTransaction(data, monthKey(getValues('date') || today), today)
+                          : TRANSACTION_CATEGORIES[type];
                       if (type === 'invest') {
                         setValue('category', '', { shouldDirty: true, shouldValidate: true });
                       } else if (!categories.some((value) => value === category)) {

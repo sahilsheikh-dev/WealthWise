@@ -165,9 +165,13 @@ export default function PolicyFormScreen() {
       title={policy ? 'Edit policy' : 'Policy'}
       onClose={() => router.back()}
       isDirty={isDirty}
-      showDiscardAction={!editing}
       headerAction={policy ? { label: 'Delete policy', onPress: () => { void remove(); } } : undefined}
-      footer={
+      saveAction={!editing ? {
+        label: 'Save policy',
+        disabled: isSubmitting || (submitCount > 0 && errorCount > 0),
+        onPress: () => { void save(); },
+      } : undefined}
+      footer={editing ? (
         <View style={styles.footer}>
           {submitCount > 0 && errorCount > 0 ? (
             <AppText style={[typography.meta, { color: colors.err }]}>
@@ -182,7 +186,7 @@ export default function PolicyFormScreen() {
             onPress={() => { void save(); }}
           />
         </View>
-      }>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       <FormSection title="Policy">
         <Controller

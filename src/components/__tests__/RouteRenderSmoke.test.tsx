@@ -430,7 +430,7 @@ jest.mock('../../components/ui', () => {
 jest.mock('../../components/form/FormScreen', () => {
   const ReactModule = jest.requireActual('react') as typeof import('react');
   return {
-    FormScreen: ({ title, children, footer, bottomNavigation, onClose, isDirty, leftAction, headerAction, showDiscardAction }: {
+    FormScreen: ({ title, children, footer, bottomNavigation, onClose, isDirty, leftAction, headerAction, saveAction, showDiscardAction }: {
       title: string;
       children?: React.ReactNode;
       footer?: React.ReactNode;
@@ -440,13 +440,14 @@ jest.mock('../../components/form/FormScreen', () => {
       showDiscardAction?: boolean;
       leftAction?: { label: string; onPress: () => void } | null;
       headerAction?: { label: string; onPress: () => void };
+      saveAction?: { label: string; onPress: () => void; disabled?: boolean };
     }) =>
       ReactModule.createElement(
         'screen',
         null,
         ReactModule.createElement(
           'view',
-          { testID: 'form-shell', showDiscardAction },
+          { testID: 'form-shell', showDiscardAction, hasFooter: footer !== null },
           ReactModule.createElement('view', { testID: 'form-shell-header' },
             leftAction === null ? null : ReactModule.createElement('button', {
               accessibilityRole: 'button',
@@ -459,10 +460,18 @@ jest.mock('../../components/form/FormScreen', () => {
               accessibilityLabel: headerAction.label,
               onPress: headerAction.onPress,
             }) : null,
+            saveAction ? ReactModule.createElement('button', {
+              accessibilityRole: 'button',
+              accessibilityLabel: saveAction.label,
+              disabled: saveAction.disabled,
+              onPress: saveAction.onPress,
+            }) : null,
             ReactModule.createElement('text', null, title),
           ),
           ReactModule.createElement('view', { testID: 'form-shell-body' }, children),
-          ReactModule.createElement('view', { testID: 'form-shell-footer' }, footer),
+          footer !== null
+            ? ReactModule.createElement('view', { testID: 'form-shell-footer' }, footer)
+            : null,
         ),
         bottomNavigation,
       ),
@@ -563,13 +572,24 @@ jest.mock('../../lib/confirm', () => ({
 jest.mock('../../components/PaidAmountDialog', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    PaidAmountDialog: ({ visible, title, dueAmount, dueDate, actionLabel = 'Paid', notActionLabel = 'Not paid', onPaid, onNotPaid }: {
+    PaidAmountDialog: ({
+      visible,
+      title,
+      dueAmount,
+      dueDate,
+      actionLabel = 'Paid',
+      notActionLabel = 'Not paid',
+      mode = 'choice',
+      onPaid,
+      onNotPaid,
+    }: {
       visible: boolean;
       title: string;
       dueAmount: number;
       dueDate?: string;
       actionLabel?: 'Paid' | 'Received' | 'Invested';
       notActionLabel?: 'Not paid' | 'Not received' | 'Not invested';
+      mode?: 'choice' | 'save';
       onPaid: (amount: number) => void;
       onNotPaid: () => void;
     }) => visible ? ReactModule.createElement('paid-dialog', {
@@ -579,20 +599,25 @@ jest.mock('../../components/PaidAmountDialog', () => {
       dueDate,
       actionLabel,
       notActionLabel,
+      mode,
       onPaid,
       onNotPaid,
     }, ReactModule.createElement('button', {
-      accessibilityLabel: actionLabel,
+      accessibilityLabel: mode === 'save' ? `Mark as ${actionLabel.toLowerCase()}` : actionLabel,
       onPress: () => onPaid(dueAmount),
-    }, actionLabel),
-    ReactModule.createElement('button', {
-      accessibilityLabel: notActionLabel,
-      onPress: onNotPaid,
-    }, notActionLabel),
-    ReactModule.createElement('button', {
-      accessibilityLabel: 'Close payment confirmation',
-      onPress: onNotPaid,
-    }, 'Close')) : null,
+    }, mode === 'save' ? '✓' : actionLabel),
+    ...(mode === 'choice' ? [
+      ReactModule.createElement('button', {
+        key: 'not-action',
+        accessibilityLabel: notActionLabel,
+        onPress: onNotPaid,
+      }, notActionLabel),
+      ReactModule.createElement('button', {
+        key: 'close',
+        accessibilityLabel: 'Close payment confirmation',
+        onPress: onNotPaid,
+      }, 'Close'),
+    ] : [])) : null,
   };
 });
 jest.mock('../../components/ApplyScopeDialog', () => {
@@ -1268,19 +1293,19 @@ describe('route render smoke audit', () => {
       ['Emergency fund allocation item edit', { id: demoData.efCustomBuckets[0]?.id ?? '' },
         React.createElement(EfBucketFormScreen)],
     ];
-    const keepDiscardAction = new Set([
-      'Goal create',
-      'Transaction create from Budget',
-      'Investment plan create from Transaction',
-      'Liability create from Home/list',
-      'Liability payment add from due/list',
-      'Policy create',
-      'Budget section create',
-      'Budget item add',
-      'Budget income add',
-      'Investment entry add',
-      'Emergency fund allocation item create',
+    const saveTickActions = new Map([
+      ['Goal create', 'Save goal'],
+      ['Transaction create from Budget', 'Save transaction'],
+      ['Investment plan create from Transaction', 'Save investment plan'],
+      ['Liability create from Home/list', 'Save liability'],
+      ['Liability payment add from due/list', 'Save liability payment'],
+      ['Policy create', 'Save policy'],
+      ['Budget section create', 'Save budget category'],
+      ['Budget item add', 'Save budget item'],
+      ['Investment entry add', 'Save investment entry'],
+      ['Emergency fund allocation item create', 'Save allocation item'],
     ]);
+    const keepDiscardAction = new Set(['Budget income add']);
     const hideDiscardAction = new Set([
       'Goal edit',
       'Transaction edit from list/detail',
@@ -1307,6 +1332,12 @@ describe('route render smoke audit', () => {
           || renderer.root.findAll((node) => String(node.type) === 'text').length === 0) {
           throw new Error(`${name} did not render a form screen and title.`);
         }
+        if (saveTickActions.has(name)) {
+          expect(renderer.root.findByProps({ testID: 'form-shell' }).props.hasFooter).toBe(false);
+          expect(renderer.root.findByProps({
+            accessibilityLabel: saveTickActions.get(name),
+          })).toBeDefined();
+        }
         if (keepDiscardAction.has(name)) {
           const formProps = renderer.root.findByProps({ testID: 'form-shell' }).props;
           expect({ name, showDiscardAction: formProps.showDiscardAction }).toEqual({
@@ -1315,11 +1346,7 @@ describe('route render smoke audit', () => {
           });
         }
         if (hideDiscardAction.has(name)) {
-          const formProps = renderer.root.findByProps({ testID: 'form-shell' }).props;
-          expect({ name, showDiscardAction: formProps.showDiscardAction }).toEqual({
-            name,
-            showDiscardAction: false,
-          });
+          expect(renderer.root.findAllByProps({ testID: 'form-shell-footer' }).length).toBeGreaterThan(0);
         }
         act(() => renderer?.unmount());
         renderer = undefined;
@@ -1358,9 +1385,9 @@ describe('route render smoke audit', () => {
     try {
       renderer = renderScreen(React.createElement(GoalFormScreen));
       await act(async () => {
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save goal' }).props.onPress();
       });
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Save' }).props.disabled).toBe(false);
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Save goal' }).props.disabled).toBe(false);
 
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Goal name' }).props.onChangeText('First home');
@@ -1369,9 +1396,9 @@ describe('route render smoke audit', () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Goal target year' }).props.onChangeText('2030');
       });
 
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Save' }).props.disabled).toBe(false);
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Save goal' }).props.disabled).toBe(false);
       await act(async () => {
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save goal' }).props.onPress();
       });
 
       expect(actions.addGoal).toHaveBeenCalledTimes(1);
@@ -1442,7 +1469,7 @@ describe('route render smoke audit', () => {
       expect(renderer.root.findAllByProps({ accessibilityLabel: 'Goal saved amount' })).toHaveLength(0);
 
       await act(async () => {
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save goal' }).props.onPress();
       });
 
       expect(actions.addGoal).toHaveBeenCalledWith({
@@ -1506,13 +1533,9 @@ describe('route render smoke audit', () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Salary');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('5000');
         await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-      });
-      await act(async () => {
-        const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
-        if (!scopeDialog) throw new Error('First-login income scope dialog missing.');
-        scopeDialog.findAllByProps({ children: 'This and following months' })[0].props.onPress();
         await Promise.resolve();
       });
+      expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
 
       expect(actions.addBudgetIncome).toHaveBeenCalledTimes(1);
       expect(storeState.lastError).toBeNull();
@@ -1605,9 +1628,16 @@ describe('route render smoke audit', () => {
         expect(renderer.root.findByProps({ testID: 'form-shell' })).toBeDefined();
         expect(renderer.root.findByProps({ testID: 'form-shell-header' })).toBeDefined();
         expect(renderer.root.findByProps({ testID: 'form-shell-body' })).toBeDefined();
-        expect(renderer.root.findByProps({ testID: 'form-shell-footer' })).toBeDefined();
         expect(renderer.root.findByProps({ accessibilityLabel: 'Back' })).toBeDefined();
-        expect(renderer.root.findByProps({ accessibilityLabel: 'Save' })).toBeDefined();
+        if (!form.editing && form.name !== 'income create') {
+          expect(renderer.root.findAllByProps({ testID: 'form-shell-footer' })).toHaveLength(0);
+          expect(renderer.root.findByProps({
+            accessibilityLabel: form.name === 'section create' ? 'Save budget category' : 'Save budget item',
+          })).toBeDefined();
+        } else {
+          expect(renderer.root.findByProps({ testID: 'form-shell-footer' })).toBeDefined();
+          expect(renderer.root.findByProps({ accessibilityLabel: 'Save' })).toBeDefined();
+        }
         expect(renderer.root.findAllByType('text').map((node) => node.children.join('')))
           .toContain(form.title);
         expect(renderer.root.findAllByType('text').map((node) => node.children.join('')))
@@ -1693,25 +1723,14 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Pet sitting');
         renderer?.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('500');
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-      });
-      const cancelScopeDialog = renderer.root.findByProps({ testID: 'apply-scope-dialog' });
-      act(() => cancelScopeDialog.findByProps({ accessibilityLabel: 'Close' }).props.onPress());
-      expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
-      expect(actions.addBudgetItem).not.toHaveBeenCalled();
-      await act(async () => {
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-      });
-      await act(async () => {
-        const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
-        if (!scopeDialog) throw new Error('Budget item scope dialog missing.');
-        scopeDialog.findAllByProps({ children: 'This month only' })[0].props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
         await Promise.resolve();
       });
+      expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
       expect(actions.addBudgetItem).toHaveBeenCalledWith(month, {
         sectionId: 'pets', name: 'Pet sitting', mode: 'amount', value: 500, frequency: 'monthly',
         firstDueMonth: month, carryForward: false,
-      }, 'month', todayISO());
+      }, 'following', todayISO());
       const itemSaveToast = useUIStore.getState().actionToast;
       expect(itemSaveToast?.actionLabel).toBe('Undo');
       act(() => itemSaveToast?.onAction?.());
@@ -1752,26 +1771,11 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Quarterly pet care');
         renderer?.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('700');
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-      });
-      await act(async () => {
-        const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
-        if (!scopeDialog) throw new Error('Budget item start-month scope dialog missing.');
-        scopeDialog.findAllByProps({ children: 'This month only' })[0].props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
         await Promise.resolve();
       });
-      expect(actions.addBudgetItem).toHaveBeenCalledTimes(addCallsBeforeConflict);
-      expect(visibleText(renderer))
-        .toContain('This month only conflicts with a start month later than the viewed month.');
-      await act(async () => {
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-      });
-      await act(async () => {
-        const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
-        if (!scopeDialog) throw new Error('Budget item scope dialog missing.');
-        scopeDialog.findAllByProps({ children: 'This and following months' })[0].props.onPress();
-        await Promise.resolve();
-      });
+      expect(renderer?.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
+      expect(actions.addBudgetItem).toHaveBeenCalledTimes(addCallsBeforeConflict + 1);
       expect(actions.addBudgetItem).toHaveBeenLastCalledWith(month, {
         sectionId: 'pets',
         name: 'Quarterly pet care',
@@ -1848,7 +1852,7 @@ describe('route render smoke audit', () => {
         const type = renderer?.root.findAll((node) => String(node.type) === 'segmentedcontrol')
           .find((node) => node.props.options?.some((option: { value: string }) => option.value === 'invest'));
         type?.props.onChange('invest');
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save budget category' }).props.onPress();
       });
       await act(async () => {
         const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
@@ -1910,13 +1914,9 @@ describe('route render smoke audit', () => {
         selectDropdownOption(renderer, 'Income category', 'Freelance');
         renderer?.root.findByProps({ accessibilityLabel: 'Income day' }).props.onChangeText('15');
         await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-      });
-      await act(async () => {
-        const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
-        if (!scopeDialog) throw new Error('Budget income scope dialog missing.');
-        scopeDialog.findAllByProps({ children: 'This and following months' })[0].props.onPress();
         await Promise.resolve();
       });
+      expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
         name: 'Consulting', amount: 1500, category: 'Freelance', day: 15,
         frequency: 'monthly', firstDueMonth: month,
@@ -1978,10 +1978,10 @@ describe('route render smoke audit', () => {
       renderer = renderScreen(React.createElement(BudgetItemFormScreen));
       actions.addBudgetItem.mockClear();
       await act(async () => {
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
       });
       expect(actions.addBudgetItem).not.toHaveBeenCalled();
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Save' }).props.disabled).toBe(true);
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.disabled).toBe(true);
     } finally {
       if (renderer) act(() => renderer?.unmount());
       Object.assign(routeData, previousRouteData);
@@ -2037,20 +2037,16 @@ describe('route render smoke audit', () => {
         await act(async () => {
           selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
           await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-        });
-        await act(async () => {
-          const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
-          if (!scopeDialog) throw new Error('Income recurrence scope dialog missing.');
-          scopeDialog.findAllByProps({ children: scopeLabel })[0].props.onPress();
           await Promise.resolve();
         });
+        expect(renderer?.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
         expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
           name: 'Quarterly contract',
           amount: 12_000,
           category: 'Freelance',
           frequency: 'quarterly',
           firstDueMonth,
-        }, scope, today);
+        }, 'following', today);
         act(() => renderer?.unmount());
         renderer = undefined;
 
@@ -2149,12 +2145,9 @@ describe('route render smoke audit', () => {
       let renderer: TestRenderer.ReactTestRenderer | undefined;
       try {
         renderer = renderScreen(React.createElement(BudgetScreen));
-        const toggle = renderer.root.findByProps({ testID: 'budget-recurring-income-toggle' });
-        expect(toggle.props.accessibilityState).toEqual({ expanded: false });
-        act(() => toggle.props.onPress());
-        const row = renderer.root.findByProps({ testID: 'budget-recurring-income-row:quarterly-route' });
-        expect(row.findAllByType('text').map((node) => textContent(node.props.children)).join(' '))
-          .toContain(`Not due this month, next due ${formatMonth(firstDueMonth)}`);
+        expect(renderer.root.findAllByProps({ testID: 'budget-recurring-income-toggle' })).toHaveLength(0);
+        expect(renderer.root.findAllByProps({ testID: 'budget-recurring-income-row:quarterly-route' })).toHaveLength(0);
+        expect(renderer.root.findAllByProps({ testID: 'budget-row-income:quarterly-route' })).toHaveLength(0);
       } finally {
         if (renderer) act(() => renderer?.unmount());
         Object.assign(routeData, previousRouteData);
@@ -2190,12 +2183,9 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Custom income category' }).props.onChangeText('  Consulting  ');
         await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-      });
-      const scopeDialog = renderer.root.findByProps({ testID: 'apply-scope-dialog' });
-      await act(async () => {
-        scopeDialog.findAllByProps({ children: 'This and following months' })[0].props.onPress();
         await Promise.resolve();
       });
+      expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
         name: 'Consulting', amount: 750, category: 'Consulting',
         frequency: 'monthly', firstDueMonth: month,
@@ -2283,13 +2273,9 @@ describe('route render smoke audit', () => {
           await act(async () => {
             selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
             await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-          });
-          await act(async () => {
-            const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
-            if (!scopeDialog) throw new Error('Income recurrence scope dialog missing.');
-            scopeDialog.findAllByProps({ children: 'This and following months' })[0].props.onPress();
             await Promise.resolve();
           });
+          expect(renderer?.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
           act(() => renderer?.unmount());
           renderer = undefined;
         }
@@ -2353,29 +2339,10 @@ describe('route render smoke audit', () => {
             return offset >= 1 && (offset - 1) % step === 0;
           });
           const dueNames = dueItems.map((item) => item.name);
-          const recurringToggle = renderer.root.findAllByProps({
-            testID: 'budget-recurring-income-toggle',
-          })[0];
+          expect(renderer.root.findAllByProps({ testID: 'budget-recurring-income-toggle' })).toHaveLength(0);
           const recurringExpandedRows: string[] = [];
-          if (recurringToggle) {
-            expect(recurringToggle.props.accessibilityState).toEqual({ expanded: false });
-            act(() => recurringToggle.props.onPress());
-            for (const item of frequencies.filter(({ name }) => !dueNames.includes(name))) {
-              const row = renderer.root.findByProps({ testID: `budget-recurring-income-row:income-${item.frequency}` });
-              const rowText = row.findAllByType('text')
-                .map((node) => textContent(node.props.children))
-                .join(' ');
-              const step = frequencySteps[item.frequency];
-              const nextOffset = offset < 1
-                ? 1
-                : 1 + (Math.floor((offset - 1) / step) + 1) * step;
-              const expectedNextDue = formatMonth(shiftMonth(startingMonth, nextOffset));
-              expect(rowText).toContain(`Not due this month, next due ${expectedNextDue}`);
-              recurringExpandedRows.push(rowText);
-            }
-            act(() => renderer?.root.findByProps({
-              testID: 'budget-recurring-income-toggle',
-            }).props.onPress());
+          for (const item of frequencies.filter(({ name }) => !dueNames.includes(name))) {
+            expect(renderer.root.findAllByProps({ testID: `budget-row-income:income-${item.frequency}` })).toHaveLength(0);
           }
           monthDump.push({
             month,
@@ -2584,12 +2551,11 @@ describe('route render smoke audit', () => {
       Object.assign(routeData, dueData);
       storeState.data = dueData;
       renderer = renderScreen(React.createElement(HomeScreen));
-      expect(renderer.root.findAll((node) =>
-        node.type === 'button'
-        && typeof node.props.accessibilityLabel === 'string'
-        && node.props.accessibilityLabel.startsWith('Mark ')
-        && node.props.accessibilityLabel.endsWith(' as Paid')
-        && node.props.icon === 'check',
+      expect(renderer.root.findAllByType(IconButton).filter((button) =>
+        typeof button.props.label === 'string'
+        && button.props.label.startsWith('Mark ')
+        && button.props.label.endsWith(' as Paid')
+        && button.props.icon === 'check',
       ).length)
         .toBeGreaterThan(0);
       act(() => renderer?.unmount());
@@ -2648,7 +2614,7 @@ describe('route render smoke audit', () => {
       });
       const declinedPolicyDialog = insuranceRoot.findByProps({ testID: 'paid-amount-dialog' });
       await act(async () => {
-        declinedPolicyDialog.findByProps({ accessibilityLabel: 'Not paid' }).props.onPress();
+        declinedPolicyDialog.props.onNotPaid();
         await Promise.resolve();
       });
       expect(screenActions.clearDue).not.toHaveBeenCalled();
@@ -2659,7 +2625,7 @@ describe('route render smoke audit', () => {
       });
       const policyPaidDialog = insuranceRoot.findByProps({ testID: 'paid-amount-dialog' });
       await act(async () => {
-        policyPaidDialog.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        policyPaidDialog.findByProps({ accessibilityLabel: 'Mark as paid' }).props.onPress();
         await Promise.resolve();
       });
       const undo = useUIStore.getState().actionToast?.onAction;
@@ -2914,9 +2880,7 @@ describe('route render smoke audit', () => {
       form = renderScreen(React.createElement(GoalFormScreen));
       act(() => form?.root.findByProps({ accessibilityLabel: 'Link an asset' }).props.onPress());
       const picker = form.root.findByProps({ testID: 'goal-asset-picker-sheet' });
-      expect(picker.props.style).toEqual(expect.arrayContaining([
-        expect.objectContaining({ maxHeight: 506.4 }),
-      ]));
+      expect(picker.props.style).toEqual(expect.objectContaining({ maxHeight: '90%' }));
       expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-modal' }).props.visible).toBe(true);
       expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-backdrop' })).toBeDefined();
 
@@ -2927,8 +2891,10 @@ describe('route render smoke audit', () => {
       )[0];
       if (!availableAsset) throw new Error('An asset linked to another goal was unavailable.');
       act(() => availableAsset.props.onPress());
+      act(() => form?.root.findByProps({ accessibilityLabel: 'Done linking investments' }).props.onPress());
 
-      expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Test plan'))).toHaveLength(1);
+      expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-modal' }).props.visible).toBe(false);
+      expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Test plan'))).toHaveLength(2);
       expect(form.root.findAll((node) => node.type === 'button' && node.children.includes('Link an asset'))).toHaveLength(1);
       expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Share of asset (%)'))).toHaveLength(0);
       const linked = storeState.data.goals.find((item) => item.id === goal.id);
@@ -3067,11 +3033,10 @@ describe('route render smoke audit', () => {
       expect(textOf(dueHome)).toContain('Test plan');
       expect(textOf(dueHome)).toContain(formatAmount(1_000, 'exact', 1));
       expect(textOf(dueHome)).toContain(formatDate(today));
-      const markPaid = dueRow.findAllByType('button').find((button) =>
-        button.props.accessibilityLabel === 'Mark Test plan as Invested');
-      if (!markPaid) throw new Error('Home due row has no accessible tick action.');
+      const markPaid = dueRow.findByType(IconButton);
       expect(markPaid.props.icon).toBe('check');
-      expect(markPaid.children).toHaveLength(0);
+      expect(markPaid.props.label).toBe('Mark Test plan as Invested');
+      expect(markPaid.props.hint).toBe('Choose Invested or Not invested.');
       expect(mockConfirmAsync).not.toHaveBeenCalled();
       await act(async () => {
         markPaid.props.onPress();
@@ -3083,6 +3048,7 @@ describe('route render smoke audit', () => {
       expect(paidDialog.props.dueAmount).toBe(1_000);
       expect(paidDialog.props.actionLabel).toBe('Invested');
       expect(paidDialog.props.notActionLabel).toBe('Not invested');
+      expect(paidDialog.props.mode).toBe('choice');
       expect(paidDialog.findByProps({
         accessibilityLabel: 'Close payment confirmation',
       }).type).toBe('button');
@@ -3130,13 +3096,12 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-actions-'),
       );
       expect(actions?.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
         expect.objectContaining({ justifyContent: 'flex-end' }),
       ]));
-      const action = dueRow.findAllByType('button').find((button) =>
-        button.props.accessibilityLabel === 'Mark Test plan as Invested');
-      if (!action) throw new Error('Home due row has no accessible tick action.');
+      const action = dueRow.findByType(IconButton);
       expect(action.props.icon).toBe('check');
-      expect(action.children).toHaveLength(0);
+      expect(action.props.label).toBe('Mark Test plan as Invested');
     } finally {
       act(() => home?.unmount());
       Object.assign(routeData, previousData);
@@ -3144,7 +3109,7 @@ describe('route render smoke audit', () => {
     }
   });
 
-  it('opens the paid-amount dialog from the payment-confirm route and Not paid leaves the due unchanged', async () => {
+  it('opens the paid-amount dialog from the payment-confirm route and dismissal leaves the due unchanged', async () => {
     const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
     const store = useAppStore((state) => state);
     const actions = jest.requireMock('../../data/useAppData').useAppActions() as {
@@ -3168,7 +3133,6 @@ describe('route render smoke audit', () => {
       renderer = renderScreen(React.createElement(PaymentConfirmScreen));
       expect(renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' '))
         .toContain(due.title);
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Not invested' }).type).toBe('button');
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
         await Promise.resolve();
@@ -3178,12 +3142,8 @@ describe('route render smoke audit', () => {
       expect(dialog.props.dueAmount).toBe(due.amount);
       expect(dialog.props.dueDate).toBe(due.dueDate);
       expect(dialog.props.actionLabel).toBe('Invested');
-      expect(dialog.props.notActionLabel).toBe('Not invested');
-      expect(dialog.findByProps({
-        accessibilityLabel: 'Close payment confirmation',
-      }).type).toBe('button');
       await act(async () => {
-        dialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
+        dialog.props.onNotPaid();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'paid-amount-dialog' })).toHaveLength(0);
@@ -3261,7 +3221,7 @@ describe('route render smoke audit', () => {
       const dialog = renderer.root.findByProps({ testID: 'paid-amount-dialog' });
       expect(dialog.props.actionLabel).toBe('Paid');
       await act(async () => {
-        dialog.findByProps({ accessibilityLabel: 'Paid' }).props.onPress();
+        dialog.findByProps({ accessibilityLabel: 'Mark as paid' }).props.onPress();
         await Promise.resolve();
       });
 
@@ -3346,9 +3306,8 @@ describe('route render smoke audit', () => {
       expect(dialog.props.dueAmount).toBe(due.amount);
       expect(dialog.props.dueDate).toBe(due.dueDate);
       expect(dialog.props.actionLabel).toBe('Invested');
-      expect(dialog.props.notActionLabel).toBe('Not invested');
       await act(async () => {
-        dialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
+        dialog.props.onNotPaid();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'paid-amount-dialog' })).toHaveLength(0);
@@ -3452,7 +3411,7 @@ describe('route render smoke audit', () => {
       });
       const dialog = renderer.root.findByProps({ testID: 'paid-amount-dialog' });
       await act(async () => {
-        dialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
+        dialog.findByProps({ accessibilityLabel: 'Mark as invested' }).props.onPress();
         await Promise.resolve();
       });
 
@@ -3554,6 +3513,15 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-row-due:plan:investment-plan-test'),
       )[0];
       if (!oldestRow) throw new Error('Oldest due row did not render.');
+      expect(oldestRow.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
+      ]));
+      const dueActions = oldestRow.find((node) =>
+        typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-actions-'),
+      );
+      expect(dueActions?.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
+      ]));
       const markPaid = oldestRow.findByProps({ accessibilityLabel: 'Mark Test plan as Invested' });
       await act(async () => {
         markPaid.props.onPress();
@@ -3592,8 +3560,7 @@ describe('route render smoke audit', () => {
         typeof node.props.testID === 'string' && node.props.testID.startsWith('home-due-row-due:plan:older-plan:'),
       )[0];
       if (!laterRow) throw new Error('Later due row did not render.');
-      const laterMarkPaid = laterRow.find((node) => node.type === 'button' && node.props.icon === 'check');
-      if (!laterMarkPaid) throw new Error('Later due row has no tick action.');
+      const laterMarkPaid = laterRow.findByType(IconButton);
       const preview = duesThroughPreview(routeData, { kind: 'plan', id: laterPlan.id }, currentMonth + '-01', today);
       expect(preview.count).toBeGreaterThan(1);
       await act(async () => {
@@ -3948,12 +3915,11 @@ describe('route render smoke audit', () => {
       expect(pendingList.findAll((node) =>
         node.type === 'view' && node.props.testID === `pending-item-budget:${month}:fixture-item-1`,
       )).toHaveLength(1);
-      const paidActions = pendingList.findAllByType('button').filter((button) =>
+      const paidActions = pendingList.findAllByType(IconButton).filter((button) =>
         button.props.icon === 'check'
-        &&
-        typeof button.props.accessibilityLabel === 'string'
-        && button.props.accessibilityLabel.startsWith('Mark ')
-        && button.props.accessibilityLabel.endsWith(' as Paid'));
+        && typeof button.props.label === 'string'
+        && button.props.label.startsWith('Mark ')
+        && button.props.label.endsWith(' as Paid'));
       expect(paidActions).toHaveLength(2);
       expect(pendingList.findAllByProps({ children: 'Pay' })).toHaveLength(0);
       const firstDueRow = pendingList.find((node) =>
@@ -4042,9 +4008,9 @@ describe('route render smoke audit', () => {
       expect(row.props.style).toEqual(expect.arrayContaining([
         expect.objectContaining({ alignItems: 'stretch', flexDirection: 'column' }),
       ]));
-      expect(row.findAllByType('button').filter((button) =>
+      expect(row.findAllByType(IconButton).filter((button) =>
         button.props.icon === 'check'
-        && button.props.accessibilityLabel === 'Mark Food as Paid',
+        && button.props.label === 'Mark Food as Paid',
       )).toHaveLength(1);
     } finally {
       act(() => renderer?.unmount());
@@ -4156,9 +4122,9 @@ describe('route render smoke audit', () => {
       )).toBe(true);
       const assetsLabels = labelsFor(React.createElement(AssetsScreen));
       expect(assetsLabels.some((label) =>
-        label.startsWith(`Gain ${formatAmount(0, 'exact', 1)}`),
+        label.startsWith(`Total Gain, ${formatAmount(0, 'exact', 1)}`),
       )).toBe(true);
-      expect(assetsLabels).toContain(`Invested, ${formatAmount(259_259_256, 'exact', 1)}`);
+      expect(assetsLabels).toContain(`Total Invested, ${formatAmount(259_259_256, 'exact', 1)}`);
       expect(assetsLabels).toContain('Cash');
       expect(assetsLabels).not.toContain(`Cash, invested ${exactB}`);
       expect(labelsFor(React.createElement(LiabilitiesScreen))).toEqual(expect.arrayContaining([
@@ -4255,7 +4221,7 @@ describe('route render smoke audit', () => {
       act(() => renderer.root.findByProps({
         accessibilityLabel: 'I received this money in my account',
       }).props.onValueChange(false));
-      const save = renderer.root.findByProps({ accessibilityLabel: 'Save' });
+      const save = renderer.root.findByProps({ accessibilityLabel: 'Save liability' });
       await act(async () => {
         save.props.onPress();
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -4327,7 +4293,7 @@ describe('route render smoke audit', () => {
         renderer.root.findByProps({ accessibilityLabel: 'Liability tenure in months' }).props.onChangeText('12');
         await Promise.resolve();
       });
-      const save = renderer.root.findByProps({ accessibilityLabel: 'Save' });
+      const save = renderer.root.findByProps({ accessibilityLabel: 'Save liability' });
       await act(async () => {
         save.props.onPress();
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -4372,7 +4338,7 @@ describe('route render smoke audit', () => {
       act(() => renderer.root.findByProps({
         accessibilityLabel: 'I received this money in my account',
       }).props.onValueChange(false));
-      const save = renderer.root.findByProps({ accessibilityLabel: 'Save' });
+      const save = renderer.root.findByProps({ accessibilityLabel: 'Save liability' });
       await act(async () => {
         save.props.onPress();
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -4883,6 +4849,7 @@ describe('route render smoke audit', () => {
         invested: 1_000,
         value: 1_100,
         valueAsOf: today,
+        maturityDate: addDays(today, 30),
         logs: [{
           id: 'backdated-deposit',
           date: addDays(today, -1),
@@ -4924,7 +4891,18 @@ describe('route render smoke audit', () => {
         }],
       },
     ];
-    const data: AppData = { ...emptyAppData(today), holdings: assets };
+    const data: AppData = {
+      ...emptyAppData(today),
+      holdings: assets,
+      goals: [{
+        id: 'linked-goal',
+        name: 'Linked goal',
+        target: 1_000,
+        saved: 0,
+        year: 2026,
+        links: [{ instrumentId: 'return-fd' }],
+      }],
+    };
     Object.assign(routeData, data);
     store.data = data;
     mockFontScale = fontScale;
@@ -4933,16 +4911,28 @@ describe('route render smoke audit', () => {
     try {
       renderer = renderScreen(React.createElement(AssetsScreen));
       expect(renderer.root.findByProps({
-        accessibilityLabel: `Invested, ${formatAmount(2_700, 'exact', 1)}`,
+        accessibilityLabel: `Total Invested, ${formatAmount(2_700, 'exact', 1)}`,
       })).toBeDefined();
       expect(renderer.root.findByProps({
-        accessibilityLabel: `Gain, ${formatAmount(-100, 'exact', 1)}`,
+        accessibilityLabel: `Total Gain, ${formatAmount(-100, 'exact', 1)}`,
       })).toBeDefined();
+      expect(renderer.root.findAllByProps({ label: 'Total XIRR' }).length).toBeGreaterThan(0);
+      expect(renderer.root.findAllByType('text')
+        .some((node) => node.children.join('') === 'Total Overall')).toBe(true);
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
       expect(fixedCard.findByProps({
         accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
       })).toBeDefined();
+      const gainLine = fixedCard.findByProps({
+        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+      });
+      const maturityLine = fixedCard.findAllByType('text')
+        .find((node) => node.children.join('').startsWith('Maturity date: '));
+      expect(maturityLine).toBeDefined();
+      expect(maturityLine?.props.style).toEqual(gainLine.props.style);
+      expect(fixedCard.findAllByType('text')
+        .some((node) => node.children.join('').includes('Goals:'))).toBe(false);
       expect(fixedCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
       expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
       expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(1);
@@ -6257,16 +6247,12 @@ describe('route render smoke audit', () => {
       expect(foodRow.findAll((node) => typeof node.props.accessibilityLabel === 'string'
         && node.props.accessibilityLabel.startsWith('Food, '))[0]?.props.accessibilityLabel)
         .toBe(`Food, ${formatAmount(50, 'exact', 1)} of ${formatAmount(200, 'exact', 1)}`);
-      const quarterlyRow = renderer.root.findByProps({
+      expect(renderer.root.findAllByProps({
         testID: `budget-row-line:${month}:Quarterly maintenance`,
-      });
-      expect(quarterlyRow.findAllByType('text').map((node) => node.children.join('')).join(' '))
-        .toContain('Quarterly maintenance · Quarterly');
-      const annualRow = renderer.root.findByProps({
+      })).toHaveLength(0);
+      expect(renderer.root.findAllByProps({
         testID: `budget-row-line:${month}:Annual renewal`,
-      });
-      expect(annualRow.findAllByType('text').map((node) => node.children.join('')).join(' '))
-        .toContain(`Next due ${formatDate(`${shiftMonth(month, 11)}-01`).slice(2)}`);
+      })).toHaveLength(0);
       const transportRow = renderer.root.findByProps({ testID: `budget-row-line:${month}:Transport` });
       expect(JSON.stringify(foodRow.props.style)).toContain('"borderBottomWidth":1');
       expect(JSON.stringify(transportRow.props.style)).not.toContain('"borderBottomWidth":1');

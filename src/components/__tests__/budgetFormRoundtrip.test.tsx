@@ -351,12 +351,10 @@ describe('Budget form persisted store roundtrip', () => {
     });
 
     await act(async () => {
-      form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-    });
-    await act(async () => {
-      form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
+      form.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
       await flushPersistence();
     });
+    expect(form.root.findAllByProps({ accessibilityLabel: 'This and following months' })).toHaveLength(0);
 
     expect(storage.writes).toBe(1);
     expect(JSON.stringify(mockStore?.getState().data.budgetPlan?.items))
@@ -401,11 +399,9 @@ describe('Budget form persisted store roundtrip', () => {
 
     await act(async () => {
       form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
-    });
-    await act(async () => {
-      form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
       await flushPersistence();
     });
+    expect(form.root.findAllByProps({ accessibilityLabel: 'This and following months' })).toHaveLength(0);
 
     expect(storage.writes).toBe(1);
     expect(mockStore?.getState().data.budgetPlan?.incomes).toContainEqual(expect.objectContaining({

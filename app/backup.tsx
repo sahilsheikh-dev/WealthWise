@@ -71,7 +71,9 @@ export default function BackupScreen() {
   const [busy, setBusy] = useState(false);
   const [busyMessage, setBusyMessage] = useState('Working…');
   const [encryptExport, setEncryptExport] = useState(true);
-  const [showPassphrases, setShowPassphrases] = useState(false);
+  const [showExportPassphrase, setShowExportPassphrase] = useState(false);
+  const [showConfirmPassphrase, setShowConfirmPassphrase] = useState(false);
+  const [showImportPassphrase, setShowImportPassphrase] = useState(false);
   const [encryptedImportText, setEncryptedImportText] = useState<string | null>(null);
   const { control, setValue } = useForm<BackupPassphraseFields>({
     defaultValues: { exportPassphrase: '', confirmPassphrase: '', importPassphrase: '' },
@@ -290,7 +292,8 @@ export default function BackupScreen() {
             if (!enabled) {
               setValue('exportPassphrase', '');
               setValue('confirmPassphrase', '');
-              setShowPassphrases(false);
+              setShowExportPassphrase(false);
+              setShowConfirmPassphrase(false);
             }
           }}
         />
@@ -301,16 +304,16 @@ export default function BackupScreen() {
               label="Passphrase"
               name="exportPassphrase"
               accessibilityHint="Use at least 10 characters. Unicode is normalized; no other character rules apply."
-              visible={showPassphrases}
-              onToggleVisible={() => setShowPassphrases((visible) => !visible)}
+              visible={showExportPassphrase}
+              onToggleVisible={() => setShowExportPassphrase((visible) => !visible)}
             />
             <PassphraseField
               control={control}
               label="Confirm passphrase"
               name="confirmPassphrase"
               accessibilityHint="Re-enter the same passphrase to confirm it."
-              visible={showPassphrases}
-              onToggleVisible={() => setShowPassphrases((visible) => !visible)}
+              visible={showConfirmPassphrase}
+              onToggleVisible={() => setShowConfirmPassphrase((visible) => !visible)}
             />
             <AppText style={[typography.meta, { color: colors.text3 }]}>
               At least 10 characters after Unicode normalization. No other character rules.
@@ -360,8 +363,8 @@ export default function BackupScreen() {
               label="Backup passphrase"
               name="importPassphrase"
               accessibilityHint="If authentication fails, the passphrase may be wrong or the file may be damaged."
-              visible={showPassphrases}
-              onToggleVisible={() => setShowPassphrases((visible) => !visible)}
+              visible={showImportPassphrase}
+              onToggleVisible={() => setShowImportPassphrase((visible) => !visible)}
             />
             <Button
               label="Unlock backup"

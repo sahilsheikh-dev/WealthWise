@@ -10,7 +10,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | 2026-12-08 |
+| Date | 2026-12-10 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -26,6 +26,16 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O126 | In add/edit forms, verify the top-right accessible cross closes a clean form directly, asks before discarding unsaved edits, keeps the form open on Cancel, and closes without saving on confirmation; verify Save remains unchanged. | Not run | P20-T-R1, CR-243; device model, Android version, tester, and date confirmed for this checklist. |
 | O127 | After a successful backup restore, verify “Undo import” remains available for less than 24 hours and disappears at the 24-hour boundary, including after an app restart. Confirm the restored data remains unchanged after expiry and no restored data is reverted. | Not run | P6-A / CR-243; device model, Android version, tester, and date confirmed for this checklist. |
 | O128 | On Home and Transactions, open a due confirmation with the tick and verify its accessible top-right close icon dismisses without recording payment while Paid/Not paid choices remain. On add forms, verify the discard cross remains; on edit forms with a top-left Back action, verify the redundant cross is hidden. | Not run | P20-T-R2 / CR-244; device model, Android version, tester, and date confirmed for this checklist. |
+| O129 | On Home and Transactions, verify due/upcoming tick controls match in circular shape, 44-point target, grey icon, and vertical alignment. Confirm Paid/Not paid, Received/Not received, and Invested/Not invested choices, payment, and Undo behavior remain unchanged. | Not run | P20-J-R2 / CR-245 / #911; device model, Android version, tester, and date confirmed for this checklist. |
+| O130 | Open add forms from add icons; verify the redundant app-header cross is absent when the form provides its own close/discard control, and that clean close and unsaved-change confirmation still work. Verify edit forms retain their top-left Back navigation without a duplicate cross. | Not run | P20-T-R3 / CR-245 / #912; device model, Android version, tester, and date confirmed for this checklist. |
+| O131 | In Settings, verify the name remains in the same input box in view and edit states; initially it is non-editable, the pencil enables editing, and the tick validates/saves and returns it to non-editable. Invalid input remains editable; layout and accessible labels are unchanged. | Not run | P35-C-R15 / CR-245 / #913; device model, Android version, tester, and date confirmed for this checklist. |
+| O132 | Verify add/new forms keep Back and use the top-right tick to save without a bottom Save button; edit forms keep Back and bottom Save, with existing delete controls unchanged. Verify paid/received/invested dialogs save from the top-right tick without bottom status/dismiss buttons, and the automatic-deduction review keeps top-right Discard and bottom Save only. | Not run | P20-T-R4 / #929; metadata confirmed by the owner on 2026-12-10. |
+| O133 | In Assets, verify Total Invested, Total XIRR, Total Gain, and Total Overall are shown; confirm Total XIRR reflects the combined dated cash flows rather than an average of per-asset rates. Verify maturity and last-contribution dates appear only when supplied and align with the Gain/Absolute Return summary; no Goals count appears. | Not run | P29-U-R4 / #926; metadata confirmed by the owner on 2026-12-10. |
+| O134 | In Backup & Restore, toggle Show/Hide on the export Passphrase field and Confirm passphrase field independently; verify each eye/toggle affects only its own field. | Not run | P25-B-R2 / #930. |
+| O135 | In Emergency Fund allocation edit, open Link investments with many holdings and verify the list scrolls cleanly. In Goal form, open Link an asset and verify the popup matches Emergency Fund's centered modal with scrollable checkbox rows and Done linking investments button. | Not run | P9-A / #925. |
+| O136 | With an unsaved/undiscarded detected transaction pending review, receive a second notification; verify both appear in Transactions, tapping the newer notification opens the newer transaction, and saving or discarding one affects only that transaction. | Not run | P35-C-R16 / #931. |
+| O137 | In Budget, verify a December one-time item does not appear in January+, non-due recurring items do not show 'Next due' / 'Not due this month' or a Recurring income collapse toggle, sorting reorders items within each category only, and adding a new item skips the scope popup while editing a recurring item retains it. | Not run | P20-V-R3 / #944. |
+| O138 | Create a yearly December income with a custom Income category (with or without a day); verify it appears in the due/payment section when due, and selecting built-in or custom Income/Expense categories in TransactionForm validates without showing 'Choose a category'. | Not run | P20-A-R6 / #945. |
 
 ## v1.0.0 device checks
 

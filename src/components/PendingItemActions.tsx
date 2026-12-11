@@ -8,12 +8,12 @@ import { duesThroughPreview, type ClearDueTarget, type DueTarget } from '../doma
 import {
   pendingActionLabel,
   pendingItems,
-  pendingNotActionLabel,
   pendingTransactionType,
   type PendingItem,
 } from '../domain/pending';
 import { formatAmount } from '../lib/amountDisplay';
 import { useUIStore } from '../data/uiStore';
+import { IconButton } from './IconButton';
 import { Button } from './ui';
 import { PaidAmountDialog } from './PaidAmountDialog';
 
@@ -287,7 +287,7 @@ export function PendingItemActions({
           dueDate={item.dueDate}
           defaultDate={today}
           actionLabel={pendingActionLabel(pendingTransactionType(item))}
-          notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
+          mode="save"
           onPaid={(amount, date) => {
             setPaidDialogVisible(false);
             if (item.actionable) clear(amount, date);
@@ -296,21 +296,21 @@ export function PendingItemActions({
           onNotPaid={() => setPaidDialogVisible(false)}
         />
         <View style={styles.actions}>
-        <Button
-          label={iconOnly ? '' : resolvedActionLabel}
-          accessibilityLabel={iconOnly ? `Mark ${item.title} as ${resolvedActionLabel}` : undefined}
-          accessibilityHint={iconOnly
-            ? `Choose ${resolvedActionLabel} or ${pendingNotActionLabel(pendingTransactionType(item))}.`
-            : undefined}
-          icon={iconOnly || !actionLabel ? 'check' : undefined}
-          onPress={() => {
-            setPaidDialogVisible(true);
-          }}
-          style={[
-            comfortable ? styles.comfortableCompactButton : styles.compactButton,
-            iconOnly ? styles.compactIconButton : null,
-          ]}
-        />
+          {iconOnly ? (
+            <IconButton
+              icon="check"
+              label={`Mark ${item.title} as ${resolvedActionLabel}`}
+              hint={`Enter the amount and date to record ${resolvedActionLabel.toLowerCase()}.`}
+              onPress={() => setPaidDialogVisible(true)}
+            />
+          ) : (
+            <Button
+              label={resolvedActionLabel}
+              icon={!actionLabel ? 'check' : undefined}
+              onPress={() => setPaidDialogVisible(true)}
+              style={comfortable ? styles.comfortableCompactButton : styles.compactButton}
+            />
+          )}
         </View>
       </>
     );
@@ -324,7 +324,7 @@ export function PendingItemActions({
       dueDate={item.dueDate}
       defaultDate={today}
       actionLabel={pendingActionLabel(pendingTransactionType(item))}
-      notActionLabel={pendingNotActionLabel(pendingTransactionType(item))}
+      mode="save"
       onPaid={(amount, date) => {
         setPaidDialogVisible(false);
         if (item.actionable) clear(amount, date);
@@ -360,5 +360,4 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   compactButton: { minHeight: 44, paddingHorizontal: 10, paddingVertical: 6 },
   comfortableCompactButton: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 8 },
-  compactIconButton: { width: 44, minWidth: 44, paddingHorizontal: 0, justifyContent: 'center' },
 });

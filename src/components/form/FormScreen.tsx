@@ -14,6 +14,7 @@ export function FormScreen({
   stickyHeader,
   footer,
   headerAction,
+  saveAction,
   isDirty = false,
   showDiscardAction = false,
   leftAction,
@@ -30,6 +31,12 @@ export function FormScreen({
     onPress: () => void;
     icon?: FormShellAction['icon'];
     variant?: FormShellAction['variant'];
+    disabled?: boolean;
+    hint?: string;
+  };
+  saveAction?: {
+    label: string;
+    onPress: () => void;
     disabled?: boolean;
     hint?: string;
   };
@@ -73,6 +80,15 @@ export function FormScreen({
     }
     : leftAction ?? undefined;
   const rightActions: FormShellAction[] = [
+    ...(saveAction ? [{
+      icon: 'check' as const,
+      label: saveAction.label,
+      hint: saveAction.hint ?? saveAction.label,
+      onPress: saveAction.onPress,
+      variant: 'primary' as const,
+      disabled: saveAction.disabled,
+      filled: true,
+    }] : []),
     ...(headerAction ? [{
       icon: headerAction.icon ?? 'trash-2',
       label: headerAction.label,
@@ -82,7 +98,7 @@ export function FormScreen({
       disabled: headerAction.disabled,
       filled: true,
     }] : []),
-    ...(showDiscardAction ? [{
+    ...(showDiscardAction && !saveAction ? [{
       icon: 'x' as const,
       label: 'Discard form',
       hint: 'Discard this form. Unsaved changes will require confirmation.',

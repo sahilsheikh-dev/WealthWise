@@ -2,6 +2,32 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `c6d274b` | P20-V-R3 / P20-A-R6 / CR-247 / PR #948 | develop | No | Merge pull request #948 from sahilsheikh-dev/phase/20-budget |
+| `8f9a16d` | P20-A-R6 / CR-247 / PR #947 | P20 | No | Merge pull request #947 from sahilsheikh-dev/task/P20-A-R6-income-dues-category-validation |
+| `9371fa4` | P20-V-R3 / CR-247 / PR #946 | P20 | No | Merge pull request #946 from sahilsheikh-dev/task/P20-V-R3-budget-recurrence-sorting-scope |
+| `0dc9a7b` | P35-C-R16 / CR-246 / PR #943 | develop | No | Merge pull request #943 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `1c588d9` | P35-C-R16 / CR-246 / PR #942 | P35 | No | Merge pull request #942 from sahilsheikh-dev/task/P35-C-R16-detection-queue |
+| `c1db22c` | P9-A / CR-246 / PR #941 | develop | No | Merge pull request #941 from sahilsheikh-dev/phase/09-asset-links |
+| `8a9a22c` | P9-A / CR-246 / PR #940 | P9 | No | Merge pull request #940 from sahilsheikh-dev/task/P9-A-asset-link-popup-parity |
+| `116cd6d` | P25-B-R2 / CR-246 / PR #939 | develop | No | Merge pull request #939 from sahilsheikh-dev/phase/25-release-and-backups |
+| `b5b9b27` | P25-B-R2 / CR-246 / PR #938 | P25 | No | Merge pull request #938 from sahilsheikh-dev/task/P25-B-R2-independent-passphrase-visibility |
+| `ff5ffd7` | P29-U-R4 / CR-246 / PR #937 | develop | No | Merge pull request #937 from sahilsheikh-dev/phase/29-income-recurrence |
+| `fca2418` | P29-U-R4 / CR-246 / PR #936 | P29 | No | Merge pull request #936 from sahilsheikh-dev/task/P29-U-R4-asset-totals-dates |
+| `0def166` | P20-T-R4 / PR #934 | develop | No | Merge pull request #934 from sahilsheikh-dev/phase/20-budget |
+| `a46909b` | P20-T-R4 / PR #935 | P20 | No | Merge pull request #935 from sahilsheikh-dev/task/P20-T-R4-sync-develop-into-phase |
+| `24d5e7c` | P20-T-R4 / PR #933 | P20 | Yes (documentation) | Merge pull request #933 from sahilsheikh-dev/task/P20-T-R4-record-merge-evidence |
+| `f046d08` | P20-T-R4 / PR #932 | P20 | No | Merge pull request #932 from sahilsheikh-dev/task/P20-T-R4-use-save-ticks |
+| `3c1d145` | CR-245 / PR #924 | develop | No | Merge pull request #924 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `319e1f6` | P35-C-R15 / CR-245 / PR #923 | P35 | No | Merge pull request #923 from sahilsheikh-dev/task/P35-C-R15-closeout |
+| `268ab4c` | CR-245 / PR #922 | P35 | No | chore(P35): resolve develop synchronization |
+| `fcd4fcf` | P35-C-R15 / CR-245 / PR #921 | develop | No | Merge pull request #921 from sahilsheikh-dev/phase/35-transaction-auto-detect |
+| `516eaf9` | P20-T-R3 / CR-245 / PR #920 | develop | No | Merge pull request #920 from sahilsheikh-dev/phase/20-budget |
+| `9bf7c02` | P35-C-R15 / CR-245 / PR #919 | P35 | No | Merge pull request #919 from sahilsheikh-dev/task/P35-C-R15-settings-name-input |
+| `0120304` | CR-245 / PR #918 | P35 | No | Merge pull request #918 from sahilsheikh-dev/develop |
+| `1d2eba8` | P20-T-R3 / CR-245 / PR #917 | P20 | No | Merge pull request #917 from sahilsheikh-dev/task/P20-T-R3-hide-redundant-add-form-close |
+| `379ac0e` | P20-J-R2 / CR-245 / PR #916 | P20 | No | Merge pull request #916 from sahilsheikh-dev/task/P20-J-R2-home-transaction-tick-style |
+| `a913b04` | CR-245 / PR #915 | P20 | No | Merge pull request #915 from sahilsheikh-dev/develop |
+| `374b512` | P20-T-R2 / CR-244 / PR #909 | develop | No | Merge pull request #909 from sahilsheikh-dev/documentation |
 | `3ac9801` | CR-234 / PR #842 | develop | Yes (documentation) | Merge pull request #842 from sahilsheikh-dev/documentation |
 | `2a788b7` | CR-234 / PR #841 | documentation | Yes (documentation) | Merge pull request #841 from sahilsheikh-dev/task/docs-cr234-planned-pr-milestone-audit |
 | `47e91da` | CR-234 / PR #841 | documentation | Yes (documentation) | docs(cr-234): record verified audit integration closeout |
