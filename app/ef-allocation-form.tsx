@@ -70,12 +70,12 @@ export default function EfAllocationFormScreen() {
   const [formError, setFormError] = useState<string | undefined>();
   const [linkingBucketId, setLinkingBucketId] = useState<string | null>(null);
   const today = useMemo(() => todayISO(), []);
-  const baseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, today).amount;
+  const baseline = emergencyFundBaseline(data.transactions, today).amount;
   const minimumTarget = emergencyMinimumTarget(baseline);
   const emergencyGoal = data.goals.find((goal) => goal.auto === 'ef');
   const targetSchema = useMemo(() => makeEmergencyFundTargetFormSchema(
-    emergencyMinimumTarget(emergencyFundBaseline(data.transactions, data.settings.monthlySalary, today).amount),
-  ), [data.settings.monthlySalary, data.transactions, today]);
+    emergencyMinimumTarget(emergencyFundBaseline(data.transactions, today).amount),
+  ), [data.transactions, today]);
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<AllocationFormValues>({
     defaultValues: toFormValues(
       data.efAllocation,
@@ -151,6 +151,7 @@ export default function EfAllocationFormScreen() {
         title="Edit Emergency Fund"
         onClose={() => router.back()}
         isDirty={isDirty}
+        showDiscardAction={false}
         headerAction={{
           icon: 'plus',
           label: 'Add allocation item',
@@ -196,7 +197,7 @@ export default function EfAllocationFormScreen() {
           </AppText>
         ) : (
           <AppText style={[typography.meta, { color: colors.text3 }]}>
-            Add monthly expenses or income to calculate your three-month minimum.
+            Add monthly expenses to calculate your three-month minimum.
           </AppText>
         )}
         <View style={styles.targetPreview}>

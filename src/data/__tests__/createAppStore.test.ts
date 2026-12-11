@@ -67,9 +67,11 @@ const makeStore = (storage: StateStorage, overrides: {
   clearUiMeta?: () => Promise<void>;
   cancelReminders?: () => Promise<void>;
   today?: () => ISODate;
+  now?: () => number;
 } = {}) => createAppStore(storage, {
   newId: overrides.newId ?? (() => 'fixed-id'),
   today: overrides.today ?? (() => '2026-10-10'),
+  now: overrides.now,
   reload: overrides.reload,
   removeLockSettings: overrides.removeLockSettings,
   clearUiMeta: overrides.clearUiMeta,
@@ -102,14 +104,14 @@ it('hydrates v12 item recurrence defaults and archives the original bytes once',
   expect(storage.values.has(archiveKey)).toBe(false);
 });
 
-it('hydrates v22 data through v24, archives the original bytes once and erases the archive', async () => {
+it('hydrates v22 data through v26, archives the original bytes once and erases the archive', async () => {
   const storage = new MemoryStorage();
   const originalBytes = JSON.stringify({ state: { data: mockAppData }, version: 22 });
   storage.values.set('wealthwise.app.v1', originalBytes);
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(24);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v22';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);
@@ -124,14 +126,14 @@ it('hydrates v22 data through v24, archives the original bytes once and erases t
   expect(storage.values.has(archiveKey)).toBe(false);
 });
 
-it('hydrates v23 data through v24, archives its exact original bytes once and erases the archive', async () => {
+it('hydrates v23 data through v26, archives its exact original bytes once and erases the archive', async () => {
   const storage = new MemoryStorage();
   const originalBytes = JSON.stringify({ state: { data: mockAppData }, version: 23 });
   storage.values.set('wealthwise.app.v1', originalBytes);
 
   const first = makeStore(storage, { isDev: false });
   await waitForHydration(first);
-  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(24);
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(27);
   expect(first.getState().data).toEqual(mockAppData);
   const archiveKey = 'wealthwise.app.v1.premigration.v23';
   expect(storage.values.get(archiveKey)).toBe(originalBytes);
@@ -342,6 +344,99 @@ async function waitForHydration(store: ReturnType<typeof makeStore>) {
 }
 
 describe('createAppStore persistence', () => {
+  it('persists and rehydrates a first-login goal after its valid setup save', async () => {
+    const storage = new MemoryStorage();
+    let sequence = 0;
+    const store = makeStore(storage, {
+      newId: () => `first-login-goal-${++sequence}`,
+      today: () => '2026-12-02',
+      isDev: false,
+    });
+    await waitForHydration(store);
+
+    store.getState().actions.addGoal({
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    });
+
+    expect(store.getState().lastError).toBeNull();
+    expect(store.getState().data.goals).toContainEqual(expect.objectContaining({
+      id: 'first-login-goal-1',
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    }));
+
+    const restarted = makeStore(storage, {
+      newId: () => 'unexpected-new-id',
+      today: () => '2026-12-02',
+      isDev: false,
+    });
+    await waitForHydration(restarted);
+    expect(restarted.getState().data.goals).toContainEqual(expect.objectContaining({
+      id: 'first-login-goal-1',
+      name: 'First home',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+    }));
+  });
+
+  it('persists and rehydrates a first-login goal with its linked asset', async () => {
+    const storage = new MemoryStorage();
+    let sequence = 0;
+    const store = makeStore(storage, {
+      newId: () => `linked-first-login-${++sequence}`,
+      today: () => '2026-12-03',
+      isDev: false,
+    });
+    await waitForHydration(store);
+    store.getState().actions.addHolding({
+      name: 'First-login asset',
+      type: 'Savings account',
+      invested: 500,
+      value: 1_000,
+    });
+    const asset = store.getState().data.holdings.find((holding) => holding.name === 'First-login asset');
+    if (!asset) throw new Error('The Goal link asset fixture was not created.');
+    const writesBefore = storage.setItemCalls;
+
+    store.getState().actions.addGoal({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    });
+
+    expect(storage.setItemCalls - writesBefore).toBe(1);
+    expect(store.getState().lastError).toBeNull();
+    expect(store.getState().data.goals).toContainEqual(expect.objectContaining({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    }));
+
+    const restarted = makeStore(storage, {
+      newId: () => 'unexpected-linked-goal-id',
+      today: () => '2026-12-03',
+      isDev: false,
+    });
+    await waitForHydration(restarted);
+    expect(restarted.getState().data.goals).toContainEqual(expect.objectContaining({
+      name: 'Asset goal',
+      target: 25_000,
+      saved: 0,
+      year: 2030,
+      links: [{ instrumentId: asset.id }],
+    }));
+  });
+
   it('records an early premium against its selected due date in one write and undoes both records', async () => {
     let sequence = 0;
     const storage = new MemoryStorage();
@@ -832,10 +927,18 @@ describe('createAppStore persistence', () => {
     expect(persistedState.state.data.goals.find((goal) => goal.auto === 'ef')?.target).toBe(300_000);
   });
 
-  it('uses monthly salary as the target floor when expense history is unavailable', async () => {
+  it('uses monthly expense history as the target floor and ignores legacy monthlySalary', async () => {
     const storage = new MemoryStorage();
     const data = emptyAppData('2026-10-10');
     data.settings.monthlySalary = 40_000;
+    data.transactions = [{
+      id: 'exp-floor',
+      type: 'expense',
+      amount: 40_000,
+      category: 'Living',
+      note: 'Rent',
+      date: '2026-09-10',
+    }];
     data.goals[0] = { ...data.goals[0]!, target: 120_000 };
     storage.values.set('wealthwise.app.v1', JSON.stringify({ state: { data }, version: 23 }));
     const store = makeStore(storage, { isDev: false });
@@ -2914,6 +3017,77 @@ describe('createAppStore persistence', () => {
       expect(storage.values.has('wealthwise.app.v1.preimport')).toBe(false);
     });
 
+    it('expires the import Undo snapshot at the exact 24-hour boundary and preserves restored data', async () => {
+      const storage = new MemoryStorage();
+      let now = 1_800_000_000_000;
+      const store = makeStore(storage, { now: () => now });
+      await waitForHydration(store);
+      await expect(store.getState().actions.replaceAllData(mockAppData)).resolves.toEqual({ ok: true });
+      expect(store.getState().undoImport).toMatchObject({ restoredAt: now });
+
+      now += 24 * 60 * 60 * 1000;
+      await store.getState().actions.expireUndoImport();
+      expect(store.getState().undoImport).toBeNull();
+      expect(store.getState().data).toEqual(mockAppData);
+      expect(storage.values.has('wealthwise.app.v1.preimport')).toBe(false);
+    });
+
+    it('expires an import Undo snapshot on restart at the exact 24-hour boundary', async () => {
+      const storage = new MemoryStorage();
+      const restoredAt = 1_800_000_000_000;
+      let now = restoredAt;
+      const first = makeStore(storage, { now: () => now });
+      await waitForHydration(first);
+      await expect(first.getState().actions.replaceAllData(mockAppData)).resolves.toEqual({ ok: true });
+
+      now = restoredAt + 24 * 60 * 60 * 1000;
+      const restarted = makeStore(storage, { now: () => now });
+      await waitForHydration(restarted);
+      expect(restarted.getState().data).toEqual(mockAppData);
+      expect(restarted.getState().undoImport).toBeNull();
+      expect(storage.values.has('wealthwise.app.v1.preimport')).toBe(false);
+    });
+
+    it('expires an already-expired snapshot during hydration and preserves imported data', async () => {
+      const storage = new MemoryStorage();
+      storage.values.set('wealthwise.app.v1.preimport', JSON.stringify({
+        savedAt: '2026-10-09',
+        restoredAt: 1_800_000_000_000 - 24 * 60 * 60 * 1000,
+        data: mockAppData,
+      }));
+      const now = 1_800_000_000_000;
+      const store = makeStore(storage, { now: () => now });
+      await waitForHydration(store);
+      expect(store.getState().undoImport).toBeNull();
+      expect(storage.values.has('wealthwise.app.v1.preimport')).toBe(false);
+    });
+
+    it('removes legacy preimport snapshots without restoredAt during hydration', async () => {
+      const storage = new MemoryStorage();
+      storage.values.set('wealthwise.app.v1.preimport', JSON.stringify({
+        savedAt: '2026-10-09',
+        data: mockAppData,
+      }));
+      const store = makeStore(storage);
+      await waitForHydration(store);
+      expect(store.getState().undoImport).toBeNull();
+      expect(storage.values.has('wealthwise.app.v1.preimport')).toBe(false);
+    });
+
+    it('refuses Undo when the persisted snapshot has passed its exact 24-hour boundary', async () => {
+      const storage = new MemoryStorage();
+      let now = 1_800_000_000_000;
+      const store = makeStore(storage, { now: () => now });
+      await waitForHydration(store);
+      await store.getState().actions.replaceAllData(mockAppData);
+      const snapshot = JSON.parse(storage.values.get('wealthwise.app.v1.preimport')!);
+      now += 24 * 60 * 60 * 1000;
+      storage.values.set('wealthwise.app.v1.preimport', JSON.stringify(snapshot));
+      await expect(store.getState().actions.undoImport()).resolves.toMatchObject({ ok: false });
+      expect(store.getState().undoImport).toBeNull();
+      expect(storage.values.has('wealthwise.app.v1.preimport')).toBe(false);
+    });
+
     it('imports an encrypted v1 backup through v13 migration and preserves Undo', async () => {
       const oldData = makeV1Fixture();
       const passphrase = 'a sufficiently long passphrase';
@@ -2997,7 +3171,7 @@ describe('createAppStore persistence', () => {
           resolve();
         }
       });
-      expect(restored.getState().undoImport).toEqual({ savedAt: '2026-10-10' });
+      expect(restored.getState().undoImport).toMatchObject({ savedAt: '2026-10-10' });
 
       const recoveryStorage = new MemoryStorage();
       recoveryStorage.values.set('wealthwise.app.v1', '{invalid');
@@ -3065,7 +3239,7 @@ describe('createAppStore persistence', () => {
     const original = store.getState().data;
     await expect(dev!.loadDemoData()).resolves.toEqual({ ok: true });
     expect(store.getState().data).toEqual(buildDemoData('2026-10-10'));
-    expect(store.getState().undoImport).toEqual({ savedAt: '2026-10-10' });
+    expect(store.getState().undoImport).toMatchObject({ savedAt: '2026-10-10' });
     await expect(store.getState().actions.undoImport()).resolves.toEqual({ ok: true });
     expect(store.getState().data).toEqual(original);
     await dev!.simulateCorruption();
@@ -3091,7 +3265,7 @@ describe('createAppStore persistence', () => {
     expect(store.getState().data.transactions).toHaveLength(15_000);
     expect(store.getState().data.holdings).toHaveLength(12);
     expect(store.getState().data.monthBudgets).toHaveLength(600);
-    expect(store.getState().undoImport).toEqual({ savedAt: '2026-10-10' });
+    expect(store.getState().undoImport).toMatchObject({ savedAt: '2026-10-10' });
     expect(storage.setItemCalls - writesBefore).toBe(2);
     await expect(store.getState().actions.undoImport()).resolves.toEqual({ ok: true });
     expect(store.getState().data).toEqual(original);

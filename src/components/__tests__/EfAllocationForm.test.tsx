@@ -73,12 +73,19 @@ jest.mock('../../components/ScreenErrorBoundary', () => ({ ScreenErrorBoundary: 
 jest.mock('../../components/form/FormScreen', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    FormScreen: ({ children, footer, stickyHeader, headerAction, ...props }: React.PropsWithChildren<{
+    FormScreen: ({ children, footer, stickyHeader, headerAction, saveAction, ...props }: React.PropsWithChildren<{
       footer: React.ReactNode;
       stickyHeader?: React.ReactNode;
       headerAction?: { label: string; onPress: () => void; icon?: string; variant?: string };
+      saveAction?: { label: string; disabled?: boolean; onPress: () => void };
     }>) => ReactModule.createElement('form', { ...props, stickyHeader }, stickyHeader,
-        headerAction ? ReactModule.createElement('headeraction', headerAction) : null, children, footer),
+        headerAction ? ReactModule.createElement('headeraction', headerAction) : null,
+        saveAction ? ReactModule.createElement('headeraction', {
+          ...saveAction,
+          label: 'Save',
+          accessibilityLabel: saveAction.label,
+        }) : null,
+        children, footer),
   };
 });
 jest.mock('../../components/Dropdown', () => ({
@@ -325,7 +332,14 @@ describe('emergency-fund allocation form', () => {
 
   it('rejects a combined target below the three-month floor before saving the allocation', async () => {
     const data = emptyAppData('2026-10-10');
-    data.settings.monthlySalary = 40_000;
+    data.transactions = [{
+      id: 'exp-1',
+      type: 'expense',
+      amount: 40_000,
+      category: 'Living',
+      note: 'Rent',
+      date: '2026-09-10',
+    }];
     data.goals[0] = { ...data.goals[0]!, target: 120_000 };
     data.efAllocation = { ...SUGGESTED_EF_ALLOCATION };
     mockState.data = data;
@@ -401,7 +415,7 @@ describe('emergency-fund allocation item form', () => {
     mockConfirmAsync.mockReset();
   });
 
-  it.each([1.3, 2])('renders the shared-shell add form fields and footer at simulated font scale %s', (fontScale) => {
+  it.each([1.3, 2])('renders the shared-shell add form fields and save action at simulated font scale %s', (fontScale) => {
     const renderer = renderBucketForm();
     expect(renderer.root.findByType('form').props.title).toBe('Allocation item');
     expect(renderer.root.findByProps({ accessibilityLabel: 'Allocation item title' }).props.maxLength).toBe(24);
@@ -412,7 +426,7 @@ describe('emergency-fund allocation item form', () => {
         { value: 'slow', title: 'Slow' },
       ]);
     expect(renderer.root.findByProps({ label: 'Market-linked' }).props.value).toBe(false);
-    expect(renderer.root.findByProps({ label: 'Save' })).toBeDefined();
+    expect(renderer.root.findByProps({ label: 'Save', accessibilityLabel: 'Save allocation item' })).toBeDefined();
     expect(renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' '))
       .toContain('Market-linked: its value goes up and down with the market, for example stocks or equity funds');
     expect(fontScale).toBeGreaterThan(1);

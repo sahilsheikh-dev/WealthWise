@@ -252,6 +252,7 @@ describe('Budget form persisted store roundtrip', () => {
       act(() => {
         currentForm().root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('450');
       });
+
       await act(async () => {
         await currentForm().root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
       });
@@ -323,6 +324,124 @@ describe('Budget form persisted store roundtrip', () => {
     budget = renderScreen(React.createElement(BudgetScreen));
     expect(visibleText(budget)).not.toContain('Rent');
     act(() => budget.unmount());
+  });
+
+  it('adds and persists a custom Budget recurrence using accessible interval controls', async () => {
+    mockRouteParams = { month, sectionId: 'survival' };
+    const form = renderScreen(React.createElement(BudgetItemFormScreen));
+    const frequency = form.root.findByProps({ accessibilityLabel: 'Budget item frequency' });
+    expect(frequency.props.options).toContainEqual({
+      value: 'custom',
+      title: 'Custom interval',
+    });
+
+    act(() => {
+      form.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Custom charge');
+      form.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('500');
+      form.root.findByProps({ accessibilityLabel: 'Due day' }).props.onChangeText('31');
+    });
+    pressAccessibleControl(form, 'Budget item frequency');
+    pressAccessibleControl(form, 'Custom interval');
+    expect(form.root.findByProps({ accessibilityLabel: 'Budget recurrence unit' })).toBeDefined();
+    expect(form.root.findByProps({ accessibilityLabel: 'Budget recurrence interval' })).toBeDefined();
+    pressAccessibleControl(form, 'Budget recurrence unit');
+    pressAccessibleControl(form, 'Weeks');
+    act(() => {
+      form.root.findByProps({ accessibilityLabel: 'Budget recurrence interval' }).props.onChangeText('4');
+    });
+
+    await act(async () => {
+      form.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
+    });
+    await act(async () => {
+      form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
+      await flushPersistence();
+    });
+
+    expect(storage.writes).toBe(1);
+    expect(JSON.stringify(mockStore?.getState().data.budgetPlan?.items))
+      .toContain('"customInterval":{"unit":"weeks","count":4}');
+    const reloaded = makeStore();
+    await waitForHydration(reloaded);
+    expect(JSON.stringify(reloaded.getState().data.budgetPlan?.items))
+      .toContain('"customInterval":{"unit":"weeks","count":4}');
+    act(() => form.unmount());
+  });
+
+  it('uses the same recurrence and start-month choices for Income and Budget items', () => {
+    mockRouteParams = { month, sectionId: 'survival' };
+    const itemForm = renderScreen(React.createElement(BudgetItemFormScreen));
+    const incomeForm = renderScreen(React.createElement(BudgetIncomeFormScreen));
+    const itemFrequency = itemForm.root.findByProps({ accessibilityLabel: 'Budget item frequency' });
+    const incomeFrequency = incomeForm.root.findByProps({ accessibilityLabel: 'Income frequency' });
+    const itemStartMonth = itemForm.root.findByProps({ accessibilityLabel: 'Budget item start month' });
+    const incomeStartMonth = incomeForm.root.findByProps({ accessibilityLabel: 'Income start month' });
+
+    expect(incomeFrequency.props.options).toEqual(itemFrequency.props.options);
+    expect(incomeStartMonth.props.options).toEqual(itemStartMonth.props.options);
+    act(() => itemForm.unmount());
+    act(() => incomeForm.unmount());
+  });
+
+  it('saves custom Income recurrence with the selected start month', async () => {
+    mockRouteParams = { month };
+    const form = renderScreen(React.createElement(BudgetIncomeFormScreen));
+    const startMonth = shiftMonth(month, 1);
+    changeAccessibleText(form, 'Income name', 'Contract income');
+    changeAccessibleText(form, 'Income amount', '1000');
+    changeAccessibleText(form, 'Income day', '1');
+    pressAccessibleControl(form, 'Income frequency');
+    pressAccessibleControl(form, 'Custom interval');
+    expect(form.root.findByProps({ accessibilityLabel: 'Income recurrence unit' })).toBeDefined();
+    pressAccessibleControl(form, 'Income recurrence unit');
+    pressAccessibleControl(form, 'Weeks');
+    changeAccessibleText(form, 'Income recurrence interval', '2');
+    pressAccessibleControl(form, 'Income start month');
+    pressAccessibleControl(form, formatMonth(startMonth));
+
+    await act(async () => {
+      form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+    });
+    await act(async () => {
+      form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
+      await flushPersistence();
+    });
+
+    expect(storage.writes).toBe(1);
+    expect(mockStore?.getState().data.budgetPlan?.incomes).toContainEqual(expect.objectContaining({
+      name: 'Contract income',
+      amount: 1_000,
+      frequency: 'custom',
+      firstDueMonth: startMonth,
+      customInterval: { unit: 'weeks', count: 2 },
+    }));
+    act(() => form.unmount());
+  });
+
+  it('exposes an accessible carry-forward opt-in and persists it through store rehydration', async () => {
+    const form = renderScreen(React.createElement(BudgetItemFormScreen));
+    const toggle = form.root.findByProps({ accessibilityLabel: 'Carry unspent amount forward' });
+    expect(toggle.props.value).toBe(false);
+
+    await act(async () => {
+      mockStore?.getState().actions.editBudgetStructureItem(
+        month,
+        itemId,
+        { carryForward: true },
+        'following',
+        today,
+      );
+      await flushPersistence();
+    });
+
+    expect(storage.writes).toBe(1);
+    expect(mockStore?.getState().data.budgetPlan?.items[0]?.carryForward).toBe(true);
+    expect(mockStore?.getState().data.monthBudgets?.[0]?.items[0]?.carryForward).toBe(true);
+    const reloaded = makeStore();
+    await waitForHydration(reloaded);
+    expect(reloaded.getState().data.budgetPlan?.items[0]?.carryForward).toBe(true);
+    expect(reloaded.getState().data.monthBudgets?.[0]?.items[0]?.carryForward).toBe(true);
+    act(() => form.unmount());
   });
 
   it.each(['name', 'due day', 'frequency', 'start month'])(
@@ -463,10 +582,16 @@ describe('Budget form persisted store roundtrip', () => {
       await act(async () => {
         form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
       });
-      await act(async () => {
-        form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
-        await flushPersistence();
-      });
+      if (kind === 'once') {
+        expect(form.root.findAllByProps({ accessibilityLabel: 'This month only' })).toHaveLength(0);
+        expect(form.root.findAllByProps({ accessibilityLabel: 'This and following months' })).toHaveLength(0);
+        await act(async () => { await flushPersistence(); });
+      } else {
+        await act(async () => {
+          form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
+          await flushPersistence();
+        });
+      }
 
       expect(storage.writes).toBe(1);
       expect(mockStore?.getState().data.budgetPlan?.items[0]).toMatchObject({
@@ -501,10 +626,9 @@ describe('Budget form persisted store roundtrip', () => {
     await act(async () => {
       form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
     });
-    await act(async () => {
-      form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
-      await flushPersistence();
-    });
+    expect(form.root.findAllByProps({ accessibilityLabel: 'This month only' })).toHaveLength(0);
+    expect(form.root.findAllByProps({ accessibilityLabel: 'This and following months' })).toHaveLength(0);
+    await act(async () => { await flushPersistence(); });
 
     expect(mockStore?.getState().data.budgetPlan?.items[0]).toMatchObject({ frequency: 'once', value: 325 });
     expect(mockStore?.getState().data.monthBudgets?.[0]?.items[0]).toMatchObject({ frequency: 'once', value: 325 });
@@ -541,10 +665,16 @@ describe('Budget form persisted store roundtrip', () => {
       await act(async () => {
         form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
       });
-      await act(async () => {
-        form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
-        await flushPersistence();
-      });
+      if (kind === 'once') {
+        expect(form.root.findAllByProps({ accessibilityLabel: 'This month only' })).toHaveLength(0);
+        expect(form.root.findAllByProps({ accessibilityLabel: 'This and following months' })).toHaveLength(0);
+        await act(async () => { await flushPersistence(); });
+      } else {
+        await act(async () => {
+          form.root.findByProps({ accessibilityLabel: 'This and following months' }).props.onPress();
+          await flushPersistence();
+        });
+      }
 
       expect(storage.writes).toBe(1);
       expect(mockStore?.getState().data.budgetPlan?.incomes.find((row) => row.id === 'salary'))
@@ -556,15 +686,12 @@ describe('Budget form persisted store roundtrip', () => {
   );
 
   it.each([
-    { entry: 'Spend', kind: 'once', scope: 'month' },
     { entry: 'Spend', kind: 'once', scope: 'following' },
     { entry: 'Invest', kind: 'monthly', scope: 'month' },
     { entry: 'Invest', kind: 'monthly', scope: 'following' },
-    { entry: 'Invest', kind: 'once', scope: 'month' },
     { entry: 'Invest', kind: 'once', scope: 'following' },
     { entry: 'Income', kind: 'monthly', scope: 'month' },
     { entry: 'Income', kind: 'monthly', scope: 'following' },
-    { entry: 'Income', kind: 'once', scope: 'month' },
     { entry: 'Income', kind: 'once', scope: 'following' },
   ])('deletes a $kind $entry entry with $scope scope from its real form', async ({ entry, kind, scope }) => {
     const incomeFrequency = kind === 'once' ? 'once' : 'monthly';
@@ -611,8 +738,14 @@ describe('Budget form persisted store roundtrip', () => {
       deletingIncome ? BudgetIncomeFormScreen : BudgetItemFormScreen,
     ));
     pressAccessibleControl(form, deletingIncome ? 'Delete income' : 'Delete item');
-    pressAccessibleControl(form, selectedScope);
-    await flushPersistence();
+    if (kind === 'once') {
+      expect(form.root.findAllByProps({ accessibilityLabel: 'This month only' })).toHaveLength(0);
+      expect(form.root.findAllByProps({ accessibilityLabel: 'This and following months' })).toHaveLength(0);
+      await flushPersistence();
+    } else {
+      pressAccessibleControl(form, selectedScope);
+      await flushPersistence();
+    }
 
     expect(storage.writes).toBe(1);
     const savedData = mockStore?.getState().data;

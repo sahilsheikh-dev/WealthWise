@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import HomeScreen from '../../../app/(tabs)';
 import SettingsScreen from '../../../app/settings';
@@ -23,6 +25,7 @@ const mockActions = {
   saveAndApplyBudgetPlan: jest.fn(),
   restoreBudgetPlanAndMonth: jest.fn(),
   markPaid: jest.fn(),
+  updateSettings: jest.fn(),
 };
 const mockMenuPress = jest.fn();
 let mockMenuItems: {
@@ -35,7 +38,6 @@ let mockMenuItems: {
   { label: 'Backup and restore', icon: 'download' as const, onPress: mockMenuPress },
   { label: 'Reminders', icon: 'calendar' as const, onPress: mockMenuPress },
   { label: 'Security', icon: 'lock' as const, onPress: mockMenuPress },
-  { label: 'Profile', icon: 'user' as const, onPress: mockMenuPress },
   { label: 'Theme', description: 'Current theme: Light', icon: 'sliders' as const, onPress: mockMenuPress },
   { label: 'About', icon: 'info' as const, onPress: mockMenuPress },
   { label: 'Erase all data', icon: 'trash-2' as const, destructive: true, onPress: mockMenuPress },
@@ -70,7 +72,8 @@ jest.mock('../../data/useAppData', () => ({
 }));
 jest.mock('../../data/store', () => ({
   useAppStore: Object.assign(
-    (selector: (state: { devActions: undefined }) => unknown) => selector({ devActions: undefined }),
+    (selector: (state: { data: typeof mockData; devActions: undefined }) => unknown) =>
+      selector({ data: mockData, devActions: undefined }),
     { getState: () => ({ lastError: null }) },
   ),
   metaStore: {
@@ -125,7 +128,6 @@ describe('Settings screen and Home gear entry point', () => {
       { label: 'Backup and restore', icon: 'download', onPress: mockMenuPress },
       { label: 'Reminders', icon: 'calendar', onPress: mockMenuPress },
       { label: 'Security', icon: 'lock', onPress: mockMenuPress },
-      { label: 'Profile', icon: 'user', onPress: mockMenuPress },
       { label: 'Theme', description: 'Current theme: Light', icon: 'sliders', onPress: mockMenuPress },
       { label: 'About', icon: 'info', onPress: mockMenuPress },
       { label: 'Erase all data', icon: 'trash-2', destructive: true, onPress: mockMenuPress },
@@ -162,7 +164,6 @@ describe('Settings screen and Home gear entry point', () => {
       'Backup and restore',
       'Reminders',
       'Security',
-      'Profile',
       'Theme, Current theme: Light',
       'About',
       'Load demo data (6 months)',
@@ -173,61 +174,168 @@ describe('Settings screen and Home gear entry point', () => {
         row.props.onPress();
       });
     }
-    expect(mockMenuPress).toHaveBeenCalledTimes(8);
+    expect(mockMenuPress).toHaveBeenCalledTimes(7);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Data & developer actions');
   });
 
-  it('shows accurate detection states in Settings and supports disabling detection', async () => {
+  it('shows the name directly, keeps Profile options in order, and saves inline via top-right checkmark', async () => {
     const supportedSpy = jest.spyOn(notificationListenerAdapter, 'isSupported').mockReturnValue(true);
-    const configSpy = jest.spyOn(notificationListenerAdapter, 'setDetectionConfig').mockResolvedValue();
-    mockDetectionEnabled = true;
+    mockData.settings = { ...mockData.settings, name: 'Asha', monthlySalary: 75000 };
     mockStatus = getTransactionDetectionStatus({
       supported: true,
-      enabled: true,
-      listenerGranted: true,
-      notificationPermission: 'granted',
-      pendingDraftCount: 0,
-    });
-
-    let tree!: TestRenderer.ReactTestRenderer;
-    await act(async () => {
-      tree = TestRenderer.create(<SettingsScreen />);
-    });
-    const statusText = tree.root.findByProps({ testID: 'settings-detection-status' });
-    expect(statusText.props.children.join('')).toContain('Enabled');
-
-    const switchControl = tree.root.findByProps({ accessibilityLabel: 'Automatically detect transactions' });
-    await act(async () => {
-      switchControl.props.onValueChange(false);
-    });
-    expect(mockUpdateMeta).toHaveBeenCalled();
-    expect(configSpy).toHaveBeenCalledWith(false, []);
-
-    mockStatus = getTransactionDetectionStatus({
-      supported: true,
-      enabled: true,
-      listenerGranted: false,
-      notificationPermission: 'granted',
-      pendingDraftCount: 0,
-    });
-    await act(async () => {
-      tree = TestRenderer.create(<SettingsScreen />);
-    });
-    expect(tree.root.findByProps({ accessibilityLabel: 'Grant Android Notification Access' })).toBeTruthy();
-
-    mockStatus = getTransactionDetectionStatus({
-      supported: false,
       enabled: false,
       listenerGranted: false,
       notificationPermission: 'denied',
       pendingDraftCount: 0,
     });
+    let tree!: TestRenderer.ReactTestRenderer;
     await act(async () => {
       tree = TestRenderer.create(<SettingsScreen />);
     });
-    expect(tree.root.findByProps({ testID: 'settings-detection-status' }).props.children.join('')).toContain(
-      'Unavailable on iOS',
-    );
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).not.toContain('"children":["Profile"]');
+    expect(rendered).not.toContain('"children":["Name"]');
+    expect(rendered).not.toContain('"children":["Transaction detection"]');
+    expect(rendered).not.toContain('Preferences & tools');
+    expect(rendered).not.toContain('"children":["Edit profile"]');
+    expect(rendered).not.toContain('Monthly income');
+    expect(rendered).not.toContain('Monthly take-home income');
+    expect(tree.root.findAllByProps({ testID: 'settings-profile-income' })).toHaveLength(0);
+    const nameInput = tree.root.findByProps({ testID: 'settings-profile-name' });
+    expect(nameInput.props.value).toBe('Asha');
+    expect(nameInput.props.editable).toBe(false);
+
+    const optionPositions = [
+      'Asha',
+      'Automatically detect transactions',
+      'Backup and restore',
+      'Reminders',
+      'Security',
+      'Theme, Current theme: Light',
+      'About',
+    ].map((text) => rendered.indexOf(text));
+    expect(optionPositions.every((position) => position >= 0)).toBe(true);
+    expect(optionPositions).toEqual([...optionPositions].sort((a, b) => a - b));
+
+    const detectionOption = tree.root.findByProps({ accessibilityLabel: 'Automatically detect transactions' });
+    const backupOption = tree.root.findByProps({ accessibilityLabel: 'Backup and restore' });
+    const eraseOption = tree.root.findByProps({ accessibilityLabel: 'Erase all data' });
+    expect(backupOption.parent).not.toBe(eraseOption.parent);
+    await act(async () => {
+      detectionOption.props.onPress();
+    });
+    expect(router.push).toHaveBeenCalledWith('/transaction-detection');
+    expect(detectionOption.props.accessibilityRole).toBe('button');
+
+    const editProfileIcon = tree.root.findByProps({ icon: 'edit-2', label: 'Edit profile' });
+    expect(editProfileIcon).toBeTruthy();
+    await act(async () => {
+      editProfileIcon.props.onPress();
+    });
+    const editingNameInput = tree.root.findByProps({ testID: 'settings-profile-name' });
+    expect(editingNameInput.props.editable).toBe(true);
+    expect(editingNameInput.props.accessibilityLabel).toBe('Your name');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('"children":["Name"]');
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Monthly take-home income' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Cancel profile edit' })).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('"children":["Save"]');
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Your name' }).props.onChangeText('  Asha Rao  ');
+    });
+    const saveCheckIcon = tree.root.findByProps({ icon: 'check', label: 'Save profile' });
+    expect(saveCheckIcon).toBeTruthy();
+    await act(async () => {
+      saveCheckIcon.props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mockActions.updateSettings).toHaveBeenCalledWith({ name: 'Asha Rao', monthlySalary: 75000 });
     supportedSpy.mockRestore();
-    configSpy.mockRestore();
+  });
+
+  it('shows Enter name when no profile name is set', async () => {
+    mockData.settings = { ...mockData.settings, name: '  ' };
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+    const nameInput = tree.root.findByProps({ testID: 'settings-profile-name' });
+    expect(nameInput.props.value).toBe('  ');
+    expect(nameInput.props.placeholder).toBe('Enter name');
+    expect(nameInput.props.editable).toBe(false);
+  });
+
+  it('keeps the name input editable and preserves validation when saving an empty name', async () => {
+    mockData.settings = { ...mockData.settings, name: 'Asha' };
+    mockActions.updateSettings.mockClear();
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Edit profile' }).props.onPress();
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Your name' }).props.onChangeText(' ');
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: 'Save profile' }).props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mockActions.updateSettings).not.toHaveBeenCalled();
+    expect(tree.root.findByProps({ accessibilityLabel: 'Your name' }).props.editable).toBe(true);
+  });
+
+  it('keeps transaction detection as a navigation-only Profile option without status/count hints', async () => {
+    const supportedSpy = jest.spyOn(notificationListenerAdapter, 'isSupported').mockReturnValue(true);
+    mockStatus = getTransactionDetectionStatus({
+      supported: true,
+      enabled: true,
+      listenerGranted: true,
+      notificationPermission: 'granted',
+      pendingDraftCount: 1,
+    });
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+
+    const rendered = JSON.stringify(tree.toJSON());
+    const row = tree.root.findByProps({ accessibilityLabel: 'Automatically detect transactions' });
+    expect(row.props.accessibilityRole).toBe('button');
+    expect(row.props.onValueChange).toBeUndefined();
+    expect(rendered).not.toContain('Status: Enabled');
+    expect(rendered).not.toContain('detected transaction draft ready to review');
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Manage transaction detection' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ testID: 'settings-detection-status' })).toHaveLength(0);
+
+    await act(async () => {
+      row.props.onPress();
+    });
+    expect(router.push).toHaveBeenCalledWith('/transaction-detection');
+
+    supportedSpy.mockReturnValue(false);
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Automatically detect transactions' })).toHaveLength(0);
+    supportedSpy.mockRestore();
+  });
+
+  it('keeps Settings profile and Settings screen controls vertically spaced', () => {
+    const settings = readFileSync(join(process.cwd(), 'app/settings.tsx'), 'utf8');
+    const security = readFileSync(join(process.cwd(), 'app/security.tsx'), 'utf8');
+    const backup = readFileSync(join(process.cwd(), 'app/backup.tsx'), 'utf8');
+    const switchRow = readFileSync(join(process.cwd(), 'src/components/form/SwitchRow.tsx'), 'utf8');
+
+    expect(settings).toContain('testID="settings-profile-summary"');
+    expect(settings).toContain('alignItems: \'center\'');
+    expect(security).toContain('testID="security-lock-delay"');
+    expect(security).toContain('marginVertical: 12');
+    expect(backup).toContain('testID="backup-export-button"');
+    expect(backup).toContain('testID="backup-import-button"');
+    expect(backup).toContain('marginTop: 12');
+    expect(switchRow).toContain('alignItems: \'center\'');
+    expect(switchRow).toContain('testID="switch-row-control"');
+    expect(switchRow).toContain('textAlignVertical: \'center\'');
   });
 });

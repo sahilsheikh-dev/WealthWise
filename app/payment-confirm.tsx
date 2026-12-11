@@ -6,7 +6,11 @@ import { PendingItemActions } from '../src/components/PendingItemActions';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { monthKey, isValidISO } from '../src/domain/dates';
-import { pendingItems } from '../src/domain/pending';
+import {
+  pendingActionLabel,
+  pendingItems,
+  pendingTransactionType,
+} from '../src/domain/pending';
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { formatDate } from '../src/lib/format';
@@ -55,7 +59,7 @@ export default function PaymentConfirmScreen() {
         </>
       ) : (
         <>
-          <SectionTitle>Was this paid?</SectionTitle>
+          <SectionTitle>Was this {pendingActionLabel(pendingTransactionType(item)).toLowerCase()}?</SectionTitle>
           <Card>
             <AppText weight="bold" style={typography.h1}>{item.title}</AppText>
             <AppText style={[typography.meta, { color: colors.text2 }]}>
@@ -69,11 +73,9 @@ export default function PaymentConfirmScreen() {
               today={today}
               compact
               comfortable
-              actionLabel="Paid"
               onClose={() => router.back()}
             />
           </Card>
-          <Button label="Not paid" onPress={() => router.back()} style={styles.notPaid} />
         </>
       )}
     </Screen>
@@ -82,5 +84,4 @@ export default function PaymentConfirmScreen() {
 
 const styles = {
   amount: { marginTop: 16, marginBottom: 18 },
-  notPaid: { marginHorizontal: 20, marginTop: 10 },
 };

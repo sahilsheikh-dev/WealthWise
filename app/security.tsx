@@ -1,6 +1,6 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useSecuritySettings } from '../src/components/SecurityProvider';
 import { AppHeader } from '../src/components/AppHeader';
@@ -84,13 +84,15 @@ export default function SecurityScreen() {
         <AppText style={[typography.meta, { color: colors.text3, marginBottom: 10 }]}>
           Require device authentication to open Wealth Wise.
         </AppText>
-        <Dropdown
-          label="Lock again after"
-          accessibilityLabel="Lock again after"
-          options={graceChoices.map((choice) => ({ value: choice, title: choice }))}
-          value={graceLabelFor(settings.graceMs)}
-          onChange={changeGrace}
-        />
+        <View testID="security-lock-delay" style={styles.lockDelayDropdown}>
+          <Dropdown
+            label="Lock again after"
+            accessibilityLabel="Lock again after"
+            options={graceChoices.map((choice) => ({ value: choice, title: choice }))}
+            value={graceLabelFor(settings.graceMs)}
+            onChange={changeGrace}
+          />
+        </View>
         <SwitchRow
           label="Hide app preview and block screenshots"
           value={settings.hidePreviews}
@@ -111,4 +113,5 @@ export default function SecurityScreen() {
 
 const styles = StyleSheet.create({
   message: { marginHorizontal: 20, marginVertical: 10 },
+  lockDelayDropdown: { marginVertical: 12 },
 });

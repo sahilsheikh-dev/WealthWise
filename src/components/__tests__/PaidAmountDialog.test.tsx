@@ -21,11 +21,26 @@ jest.mock('../form/MoneyField', () => {
   };
 });
 
+jest.mock('../IconButton', () => {
+  const ReactModule = jest.requireActual('react') as typeof React;
+  return {
+    IconButton: (props: Record<string, unknown>) =>
+      ReactModule.createElement('iconbutton', {
+        ...props,
+        accessibilityLabel: props.label,
+        accessibilityHint: props.hint,
+      }),
+  };
+});
+
 jest.mock('../TopAnchoredSheet', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    TopAnchoredSheet: ({ children, visible }: { children: React.ReactNode; visible: boolean }) =>
-      visible ? ReactModule.createElement('sheet', null, children) : null,
+    TopAnchoredSheet: ({ children, visible, onClose }: {
+      children: React.ReactNode;
+      visible: boolean;
+      onClose: () => void;
+    }) => visible ? ReactModule.createElement('sheet', { onClose }, children) : null,
   };
 });
 
@@ -70,6 +85,25 @@ describe('PaidAmountDialog', () => {
     expect(dateField.props.label).toBe('Payment date');
   });
 
+  it('keeps the existing choice dialog presentation when save mode is omitted', () => {
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PaidAmountDialog
+          visible
+          title="Home due"
+          dueAmount={75}
+          onPaid={jest.fn()}
+          onNotPaid={jest.fn()}
+        />,
+      );
+    });
+    if (!renderer) throw new Error('Renderer not initialized');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Close payment confirmation' }).props.icon).toBe('x');
+    expect(renderer.root.findAll((node) => node.props.label === 'Paid')).toHaveLength(1);
+    expect(renderer.root.findAll((node) => node.props.label === 'Not paid')).toHaveLength(1);
+  });
+
   it('submits with modified amount and modified payment date', () => {
     const onPaid = jest.fn();
     const onNotPaid = jest.fn();
@@ -83,6 +117,7 @@ describe('PaidAmountDialog', () => {
           dueAmount={60}
           dueDate="2026-11-15"
           defaultDate="2026-11-22"
+          mode="save"
           onPaid={onPaid}
           onNotPaid={onNotPaid}
         />,
@@ -99,10 +134,11 @@ describe('PaidAmountDialog', () => {
       dateField.props.onChange('2026-11-18');
     });
 
-    const paidButton = renderer.root.findAll((node) => node.props.label === 'Paid')[0];
-    act(() => {
-      paidButton?.props.onPress();
-    });
+    const save = renderer.root.findByProps({ accessibilityLabel: 'Mark as paid' });
+    expect(save.props.icon).toBe('check');
+    expect(renderer.root.findAll((node) => node.props.label === 'Paid')).toHaveLength(0);
+    expect(renderer.root.findAll((node) => node.props.label === 'Not paid')).toHaveLength(0);
+    act(() => save.props.onPress());
 
     expect(onPaid).toHaveBeenCalledWith(65, '2026-11-18');
     expect(onNotPaid).not.toHaveBeenCalled();
@@ -120,6 +156,7 @@ describe('PaidAmountDialog', () => {
           title="Water bill"
           dueAmount={40}
           defaultDate="2026-11-22"
+          mode="save"
           onPaid={onPaid}
           onNotPaid={onNotPaid}
         />,
@@ -135,9 +172,9 @@ describe('PaidAmountDialog', () => {
     act(() => {
       moneyField.props.onChangeText('0');
     });
-    const paidButton = renderer.root.findAll((node) => node.props.label === 'Paid')[0];
+    const save = renderer.root.findByProps({ accessibilityLabel: 'Mark as paid' });
     act(() => {
-      paidButton?.props.onPress();
+      save.props.onPress();
     });
     expect(onPaid).not.toHaveBeenCalled();
 
@@ -147,7 +184,7 @@ describe('PaidAmountDialog', () => {
       dateField.props.onChange('invalid-date');
     });
     act(() => {
-      paidButton?.props.onPress();
+      save.props.onPress();
     });
     expect(onPaid).not.toHaveBeenCalled();
   });
@@ -163,6 +200,7 @@ describe('PaidAmountDialog', () => {
           visible={true}
           title="Rent"
           dueAmount={1000}
+          mode="save"
           onPaid={onPaid}
           onNotPaid={onNotPaid}
         />,
@@ -171,12 +209,66 @@ describe('PaidAmountDialog', () => {
 
     if (!renderer) throw new Error('Renderer not initialized');
 
-    const notPaidButton = renderer.root.findAll((node) => node.props.label === 'Not paid')[0];
+    const sheet = renderer.root.findAll((node) => String(node.type) === 'sheet')[0];
+    if (!sheet) throw new Error('Expected the payment dialog sheet.');
     act(() => {
-      notPaidButton?.props.onPress();
+      sheet.props.onClose();
     });
 
     expect(onNotPaid).toHaveBeenCalled();
     expect(onPaid).not.toHaveBeenCalled();
+  });
+
+  it('exposes the tick as the save action and dismisses without recording when the sheet closes', () => {
+    const onPaid = jest.fn();
+    const onNotPaid = jest.fn();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+
+    act(() => {
+      renderer = TestRenderer.create(
+        <PaidAmountDialog
+          visible={true}
+          title="Rent"
+          dueAmount={1000}
+          mode="save"
+          onPaid={onPaid}
+          onNotPaid={onNotPaid}
+        />,
+      );
+    });
+
+    if (!renderer) throw new Error('Renderer not initialized');
+    const save = renderer.root.findByProps({ accessibilityLabel: 'Mark as paid' });
+    expect(save.props.icon).toBe('check');
+    act(() => save.props.onPress());
+    expect(onPaid).toHaveBeenCalledTimes(1);
+
+    const sheet = renderer.root.findAll((node) => String(node.type) === 'sheet')[0];
+    if (!sheet) throw new Error('Expected the payment dialog sheet.');
+    act(() => sheet.props.onClose());
+    expect(onNotPaid).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the action type for the investment confirmation prompt and fields', () => {
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PaidAmountDialog
+          visible={true}
+          title="Emergency savings"
+          dueAmount={125}
+          actionLabel="Invested"
+          mode="save"
+          onPaid={jest.fn()}
+          onNotPaid={jest.fn()}
+        />,
+      );
+    });
+    if (!renderer) throw new Error('Renderer not initialized');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Invested amount' })).toBeDefined();
+    expect(renderer.root.findAll((node) => node.children.join('') === 'Was this invested?')).toHaveLength(1);
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Mark as invested' }).props.icon).toBe('check');
+    expect(renderer.root.findAll((node) => node.props.label === 'Invested')).toHaveLength(0);
+    expect(renderer.root.findAll((node) => node.props.label === 'Not invested')).toHaveLength(0);
   });
 });

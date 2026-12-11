@@ -1,10 +1,15 @@
 import {
+  buildSourceAppPickerItems,
+  DEFAULT_DETECTION_SOURCE_APPS,
   DRAFT_EXPIRY_MS,
   FINGERPRINT_EXPIRY_MS,
   incomeCategoriesForTransaction,
+  isTrustedSourcePackage,
+  isReviewableTransactionDraft,
   parseTransactionNotification,
   pruneExpiredDetectionState,
   reconcileTransactionDrafts,
+  sourceAppLabel,
 } from '../transactionDetection';
 import { buildDemoData } from '../../mock/demoData';
 
@@ -53,6 +58,47 @@ describe('transactionDetection domain', () => {
     expect(draft?.amount).toBe(85000);
   });
 
+  it('captures labeled merchant details and rejects incomplete review drafts', () => {
+    const draft = parseTransactionNotification(
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Debit alert',
+        text: 'INR 2,450.00 debited. Merchant: Café South; Account XX4321; UTR 123456789012',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-merchant',
+    );
+
+    expect(draft).toMatchObject({
+      type: 'expense',
+      amount: 2450,
+      suggestedNote: 'Café South',
+      date: '2026-11-25',
+    });
+    expect(JSON.stringify(draft)).not.toContain('XX4321');
+    expect(JSON.stringify(draft)).not.toContain('123456789012');
+    expect(isReviewableTransactionDraft(draft)).toBe(true);
+
+    if (draft) {
+      expect(isReviewableTransactionDraft({ ...draft, suggestedNote: '  ' })).toBe(false);
+      expect(isReviewableTransactionDraft({ ...draft, date: '2026-02-30' })).toBe(false);
+    }
+
+    expect(
+      parseTransactionNotification(
+        {
+          packageName: 'com.snapwork.hdfc',
+          title: 'Debit alert',
+          text: 'Merchant: Café South; Account XX4321; UTR 123456789012',
+          postedAtMs: NOW,
+        },
+        NOW,
+        'draft-incomplete',
+      ),
+    ).toBeNull();
+  });
+
   it('rejects hidden, OTP, promo, failed, balance-only, and ambiguous notifications', () => {
     const cases = [
       { title: 'HDFC Bank', text: 'Contents hidden', packageName: 'com.snapwork.hdfc' },
@@ -89,6 +135,60 @@ describe('transactionDetection domain', () => {
       'd-med-2',
     );
     expect(mediumDebit?.suggestedNote).toBe('Detected payment');
+  });
+
+  it('rejects unsettled or reversed payments and extracts the transaction amount, not the balance', () => {
+    const unsettled = [
+      {
+        packageName: 'com.phonepe.app',
+        title: 'Payment pending',
+        text: 'Paid ₹500 is still pending',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Payment reminder',
+        text: 'Payment of ₹750 is due tomorrow',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Reversal alert',
+        text: 'Your account was debited ₹250, but this transaction was reversed',
+      },
+      {
+        packageName: 'com.phonepe.app',
+        title: 'Payment cancelled',
+        text: 'Paid ₹125 but the payment was cancelled',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Debit not completed',
+        text: 'Your account was not debited by Rs 500',
+      },
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Credit not processed',
+        text: 'You have not yet received INR 250',
+      },
+    ];
+
+    for (const item of unsettled) {
+      expect(
+        parseTransactionNotification({ ...item, postedAtMs: NOW }, NOW, 'draft-unsettled'),
+      ).toBeNull();
+    }
+
+    const debitWithBalance = parseTransactionNotification(
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Debit alert',
+        text: 'Available balance is ₹10,000.00. Your account was debited by Rs 500.00 for Coffee House.',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-balance',
+    );
+
+    expect(debitWithBalance).toMatchObject({ type: 'expense', amount: 500 });
   });
 
   it('deduplicates dual notifications and expires stale drafts and fingerprints', () => {
@@ -144,5 +244,158 @@ describe('transactionDetection domain', () => {
     expect(categories).toContain('Consulting Retainer');
     expect(categories).toContain('Salary');
     expect(categories).toContain('Withdrawal');
+  });
+
+  it('builds sorted source-app picker items with observed, installed, allowed, and query branches', () => {
+    expect(sourceAppLabel('com.google.android.apps.nbu.paisa.user')).toBe('Google Pay');
+    expect(sourceAppLabel('com.custom.bank.app')).toBe('com.custom.bank.app');
+
+    const items = buildSourceAppPickerItems({
+      installedPackages: ['com.google.android.apps.nbu.paisa.user'],
+      observedApps: [
+        { packageName: 'com.google.android.apps.nbu.paisa.user', label: 'GPay', iconUri: 'file://gpay.png' },
+        { packageName: 'com.unverified.wallet', label: 'My Wallet' },
+      ],
+      allowedPackages: ['com.legacy.allowed.bank'],
+      query: '',
+    });
+
+    const gpay = items.find((item) => item.packageName === 'com.google.android.apps.nbu.paisa.user');
+    expect(gpay).toMatchObject({ trusted: true, installed: true, observed: true, selected: false, iconUri: 'file://gpay.png' });
+
+    const unverified = items.find((item) => item.packageName === 'com.unverified.wallet');
+    expect(unverified).toMatchObject({ trusted: false, installed: true, observed: true, selected: false, label: 'My Wallet' });
+
+    const legacy = items.find((item) => item.packageName === 'com.legacy.allowed.bank');
+    expect(legacy).toMatchObject({ trusted: false, installed: false, observed: false, selected: true, label: 'com.legacy.allowed.bank' });
+    expect(items[0]?.packageName).toBe('com.legacy.allowed.bank');
+
+    const filteredByPkg = buildSourceAppPickerItems({
+      installedPackages: ['com.google.android.apps.nbu.paisa.user'],
+      observedApps: [{ packageName: 'com.unverified.wallet', label: 'My Wallet' }],
+      allowedPackages: [],
+      query: 'unverified.wallet',
+    });
+    expect(filteredByPkg).toHaveLength(1);
+    expect(filteredByPkg[0]?.packageName).toBe('com.unverified.wallet');
+
+    const filteredByLabel = buildSourceAppPickerItems({
+      installedPackages: ['com.google.android.apps.nbu.paisa.user'],
+      observedApps: [{ packageName: 'com.unverified.wallet', label: 'My Wallet' }],
+      allowedPackages: [],
+      query: 'My Wallet',
+    });
+    expect(filteredByLabel).toHaveLength(1);
+    expect(filteredByLabel[0]?.packageName).toBe('com.unverified.wallet');
+
+    const mediumDraft = parseTransactionNotification(
+      {
+        packageName: 'com.unverified.wallet',
+        title: '',
+        text: 'Debited Rs 100 at Cafe',
+        postedAtMs: -1,
+      },
+      NOW,
+      'draft-med',
+    );
+    expect(mediumDraft?.confidence).toBe('medium');
+    expect(mediumDraft).not.toBeNull();
+    if (mediumDraft) {
+      const deduped = reconcileTransactionDrafts([mediumDraft], [], [
+        { packageName: 'com.unverified.wallet', title: '', text: 'Debited Rs 100 at Cafe', postedAtMs: -1 },
+      ], NOW + 1000, () => 'draft-dup');
+      expect(deduped.addedDrafts).toHaveLength(0);
+    }
+  });
+
+  it('parses real-world UPI/bank alerts with combined verbs, trailing currency, colon amounts, and discounts', () => {
+    const upiCombined = parseTransactionNotification(
+      {
+        packageName: 'com.google.android.apps.messaging',
+        title: 'HDFC Bank',
+        text: 'A/c XX1234 debited by Rs 500.00 on 28-11-26; credited to VPA merchant@okicici Ref 123456',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-upi-1',
+    );
+    expect(upiCombined).toMatchObject({ type: 'expense', amount: 500 });
+
+    const creditSent = parseTransactionNotification(
+      {
+        packageName: 'com.google.android.apps.nbu.paisa.user',
+        title: 'Google Pay',
+        text: 'Received ₹1,200 from Rahul (sent via Google Pay)',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-upi-2',
+    );
+    expect(creditSent).toMatchObject({ type: 'income', amount: 1200 });
+
+    const trailingCurrency = parseTransactionNotification(
+      {
+        packageName: 'com.sbi.lotusintouch',
+        title: 'SBI Alert',
+        text: '500.00 INR debited from A/c XX4321 towards Swiggy',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-upi-3',
+    );
+    expect(trailingCurrency).toMatchObject({ type: 'expense', amount: 500 });
+
+    const colonAmount = parseTransactionNotification(
+      {
+        packageName: 'com.phonepe.app',
+        title: 'PhonePe',
+        text: 'Rs: 1,250.50 paid to Zomato',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-upi-4',
+    );
+    expect(colonAmount).toMatchObject({ type: 'expense', amount: 1250.5 });
+
+    const paidWithDiscount = parseTransactionNotification(
+      {
+        packageName: 'in.amazon.mShop.android.shopping',
+        title: 'Amazon Pay',
+        text: 'Paid ₹450 to Swiggy (₹50 discount applied)',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-upi-5',
+    );
+    expect(paidWithDiscount).toMatchObject({ type: 'expense', amount: 450 });
+
+    const verbPrefixedNoSymbol = parseTransactionNotification(
+      {
+        packageName: 'com.android.mms',
+        title: 'Bank SMS',
+        text: 'A/c XX1234 debited by 450.00 towards Blue Tokai',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-upi-6',
+    );
+    expect(verbPrefixedNoSymbol).toMatchObject({ type: 'expense', amount: 450 });
+
+    const promoDiscount = parseTransactionNotification(
+      {
+        packageName: 'net.one97.paytm',
+        title: 'Paytm Offer',
+        text: 'Get flat 20% discount on your next order! Apply now ₹500',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-promo-1',
+    );
+    expect(promoDiscount).toBeNull();
+
+    expect(isTrustedSourcePackage('com.android.mms')).toBe(true);
+    expect(isTrustedSourcePackage('com.coloros.mms')).toBe(true);
+    expect(isTrustedSourcePackage('com.oplus.mms')).toBe(true);
+    expect(DEFAULT_DETECTION_SOURCE_APPS.some((a) => a.packageName === 'com.google.android.apps.messaging')).toBe(true);
   });
 });

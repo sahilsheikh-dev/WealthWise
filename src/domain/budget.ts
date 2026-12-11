@@ -1,9 +1,9 @@
-import { liabilitySchedule, planSchedule } from './schedule';
+import { liabilitySchedule, maturitySchedule, planSchedule } from './schedule';
 import { policySchedule } from './policySchedule';
 import { investCategoryFor } from './links';
 import { holdingCapabilities } from './holdingCapabilities';
 import { monthEndDate, monthPositionAt, normalizeMoney } from './cashFlow';
-import { monthKey, shiftMonth } from './dates';
+import { addDays, addMonths, daysBetween, monthKey, shiftMonth } from './dates';
 import { BUDGET_CATEGORIES, NON_EARNED_INCOME_CATEGORIES } from './schemas';
 import { EARNED_INCOME_CATEGORIES } from './types';
 import { formatINR } from '../lib/format';
@@ -17,6 +17,7 @@ import type {
   AppData,
   BudgetItem,
   BudgetItemFrequency,
+  BudgetRecurrenceInterval,
   BudgetSection,
   BudgetIncomeItem,
   BudgetLine,
@@ -81,7 +82,7 @@ function cachedPolicySchedule(
 }
 
 export type BudgetCommitment = {
-  kind: 'plan' | 'liability' | 'policy';
+  kind: 'plan' | 'liability' | 'policy' | 'maturity';
   id: string;
   name: string;
   category: string;
@@ -89,6 +90,7 @@ export type BudgetCommitment = {
   plannedAmount: number;
   status: 'paid' | 'overdue' | 'ongoing' | 'upcoming';
   paidAmount: number;
+  entryId?: string;
 };
 
 export type LinkedRecurringRow = {
@@ -165,6 +167,25 @@ function budgetCategoryForTransaction(transaction: Transaction, customCategories
     : transaction.category;
 }
 
+function manualHoldingBudgetCategory(
+  data: AppData,
+  transaction: Transaction,
+  items: readonly BudgetItem[],
+): string | undefined {
+  const source = transaction.source;
+  if (transaction.type !== 'invest' || source?.kind !== 'holding-entry') return undefined;
+  const holding = data.holdings.find((item) => item.id === source.parentId);
+  if (holding?.kind !== 'manual') return undefined;
+  const linkedItems = items.filter((item) => item.holdingId === holding.id);
+  const categories = new Set(linkedItems.map((item) => item.name));
+  if (categories.size === 0) return undefined;
+  const entry = holding.logs.find((item) => item.id === source.entryId);
+  if (entry?.kind !== 'Deposit') return undefined;
+  if (categories.size === 1) return linkedItems[0]?.name;
+  return [entry.note, transaction.note, transaction.category]
+    .find((candidate) => categories.has(candidate));
+}
+
 export function customBudgetCategories(data: AppData): ReadonlySet<string> {
   return new Set([
     ...(data.budgetPlan?.items.map((item) => item.name) ?? []),
@@ -185,7 +206,7 @@ function monthOf(month: string): string {
   return month;
 }
 
-function frequencyStep(frequency: BudgetItemFrequency): number {
+function frequencyStep(frequency: Exclude<BudgetItemFrequency, 'custom'>): number {
   if (frequency === 'quarterly') return 3;
   if (frequency === 'half-yearly') return 6;
   if (frequency === 'yearly') return 12;
@@ -204,11 +225,12 @@ function monthFromOrdinal(ordinal: number): string {
 }
 
 export function isIncomeDueInMonth(
-  item: Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth'>,
+  item: Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth' | 'day' | 'customInterval'>,
   month: string,
 ): boolean {
   const monthIndex = monthOrdinal(month);
   const frequency = item.frequency ?? 'monthly';
+  if (frequency === 'custom') return budgetIncomeDueDates(item, month).length > 0;
   if (frequency === 'monthly') {
     return !item.firstDueMonth || monthIndex >= monthOrdinal(item.firstDueMonth);
   }
@@ -224,6 +246,7 @@ export function isIncomeDueInMonth(
 export function isItemDueInMonth(item: BudgetItem, month: string): boolean {
   const monthIndex = monthOrdinal(month);
   const frequency = item.frequency ?? 'monthly';
+  if (frequency === 'custom') return budgetItemDueDates(item, month).length > 0;
   if (frequency === 'monthly') {
     return !item.firstDueMonth || monthIndex >= monthOrdinal(item.firstDueMonth);
   }
@@ -237,7 +260,7 @@ export function isItemDueInMonth(item: BudgetItem, month: string): boolean {
 }
 
 function nextMonthForFrequency(
-  frequency: BudgetItemFrequency,
+  frequency: Exclude<BudgetItemFrequency, 'custom'>,
   firstDueMonth: string | undefined,
   month: string,
 ): string | undefined {
@@ -260,12 +283,128 @@ function nextMonthForFrequency(
   return monthFromOrdinal(firstDueIndex + (Math.floor(elapsed / step) + 1) * step);
 }
 
+function customIntervalMonths(interval: BudgetRecurrenceInterval): number {
+  return interval.unit === 'years' ? interval.count * 12 : interval.count;
+}
+
+function customAnchorDate(
+  firstDueMonth: string | undefined,
+  dueDay: number | undefined,
+  interval: BudgetRecurrenceInterval | undefined,
+): ISODate {
+  if (!firstDueMonth || dueDay === undefined || !interval) {
+    throw new BudgetMutationError('invalid-frequency', 'Choose an interval, first due month, and due day.');
+  }
+  const finalDay = Number(monthEndDate(firstDueMonth).slice(8, 10));
+  return `${firstDueMonth}-${String(Math.min(dueDay, finalDay)).padStart(2, '0')}`;
+}
+
+function recurrenceDueDates(
+  firstDueMonth: string | undefined,
+  dueDay: number | undefined,
+  interval: BudgetRecurrenceInterval | undefined,
+  monthInput: string,
+): ISODate[] {
+  const month = monthOf(monthInput);
+  const anchor = customAnchorDate(firstDueMonth, dueDay, interval);
+  if (!interval || !Number.isInteger(interval.count) || interval.count < 1 || interval.count > 9999) {
+    throw new BudgetMutationError('invalid-frequency', 'Choose a valid custom recurrence interval.');
+  }
+  if (month < monthKey(anchor)) return [];
+  const monthStart = `${month}-01` as ISODate;
+  const dueDates: ISODate[] = [];
+  if (interval.unit === 'days' || interval.unit === 'weeks') {
+    const days = interval.count * (interval.unit === 'weeks' ? 7 : 1);
+    const firstOccurrence = Math.max(0, Math.ceil(daysBetween(anchor, monthStart) / days));
+    let occurrence = addDays(anchor, firstOccurrence * days);
+    while (occurrence.slice(0, 4).length === 4 && monthKey(occurrence) === month) {
+      dueDates.push(occurrence);
+      occurrence = addDays(occurrence, days);
+    }
+    return dueDates;
+  }
+  const months = customIntervalMonths(interval);
+  const firstIndex = monthOrdinal(monthKey(anchor));
+  const targetIndex = monthOrdinal(month);
+  const firstOccurrence = Math.max(0, Math.ceil((targetIndex - firstIndex) / months));
+  for (let occurrence = firstOccurrence; ; occurrence += 1) {
+    const dueDate = addMonths(anchor, occurrence * months);
+    if (dueDate.split('-')[0]?.length !== 4) break;
+    const dueMonth = monthKey(dueDate);
+    if (dueMonth > month) break;
+    if (dueMonth === month) dueDates.push(dueDate);
+  }
+  return dueDates;
+}
+
+export function budgetItemDueDates(item: BudgetItem, monthInput: string): ISODate[] {
+  if (item.frequency !== 'custom') return [];
+  return recurrenceDueDates(item.firstDueMonth, item.dueDay, item.customInterval, monthInput);
+}
+
+export function budgetIncomeDueDates(
+  item: Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth' | 'day' | 'customInterval'>,
+  month: string,
+): ISODate[] {
+  if (item.frequency !== 'custom') return [];
+  return recurrenceDueDates(item.firstDueMonth, item.day, item.customInterval, month);
+}
+
+function nextCustomDueDate(
+  firstDueMonth: string | undefined,
+  dueDay: number | undefined,
+  interval: BudgetRecurrenceInterval | undefined,
+  month: string,
+): ISODate | undefined {
+  const anchor = customAnchorDate(firstDueMonth, dueDay, interval);
+  if (!interval) return undefined;
+  const endOfMonth = monthEndDate(month);
+  let step = interval.count * (interval.unit === 'weeks' ? 7 : 1);
+  if (interval.unit === 'days' || interval.unit === 'weeks') {
+    const occurrence = Math.max(0, Math.floor(daysBetween(anchor, endOfMonth) / step) + 1);
+    const next = addDays(anchor, occurrence * step);
+    return next.split('-')[0]?.length === 4 ? next : undefined;
+  }
+  step = customIntervalMonths(interval);
+  const elapsed = monthOrdinal(month) - monthOrdinal(monthKey(anchor));
+  const occurrence = Math.max(0, Math.floor(elapsed / step) + 1);
+  const next = addMonths(anchor, occurrence * step);
+  return next.split('-')[0]?.length === 4 ? next : undefined;
+}
+
 export function plannedForMonth(item: BudgetItem, month: string): number {
+  if (item.frequency === 'custom') {
+    const occurrences = budgetItemDueDates(item, month).length;
+    if (occurrences === 0) return 0;
+    return item.snapshotPlanned ?? normalizeMoney(item.value * occurrences);
+  }
   return isItemDueInMonth(item, month) ? item.value : 0;
 }
 
 export function nextDueMonth(item: BudgetItem, month: string): string | undefined {
+  if (item.frequency === 'custom') {
+    const nextDate = nextCustomDueDate(
+      item.firstDueMonth,
+      item.dueDay,
+      item.customInterval,
+      month,
+    );
+    return nextDate === undefined ? undefined : monthKey(nextDate);
+  }
   return nextMonthForFrequency(item.frequency ?? 'monthly', item.firstDueMonth, month);
+}
+
+function nextIncomeDueMonth(income: BudgetIncomeItem, month: string): string | undefined {
+  if (income.frequency === 'custom') {
+    const nextDate = nextCustomDueDate(
+      income.firstDueMonth,
+      income.day,
+      income.customInterval,
+      month,
+    );
+    return nextDate === undefined ? undefined : monthKey(nextDate);
+  }
+  return nextMonthForFrequency(income.frequency ?? 'monthly', income.firstDueMonth, month);
 }
 
 function orderedRows<T extends { dueDate: ISODate }>(rows: T[]): T[] {
@@ -289,6 +428,22 @@ export function monthlyCommitments(
         category: investCategoryFor(holding.type),
         dueDate: row.dueDate, plannedAmount: row.amount, status: row.status,
         paidAmount: row.paidAmount ?? 0,
+      });
+    }
+  }
+  for (const holding of data.holdings) {
+    for (const row of maturitySchedule(holding, asOf).rows) {
+      if (monthKey(row.dueDate) !== month) continue;
+      rows.push({
+        kind: 'maturity',
+        id: holding.id,
+        name: holding.name,
+        category: 'Withdrawal',
+        dueDate: row.dueDate,
+        plannedAmount: row.amount,
+        status: row.status,
+        paidAmount: row.paidAmount ?? 0,
+        ...(row.entryId === undefined ? {} : { entryId: row.entryId }),
       });
     }
   }
@@ -390,9 +545,9 @@ export function plannedIncomeOf(
     (total, income) => total + (
       month === undefined
         ? income.amount
-        : isIncomeDueInMonth(income, month)
-          ? income.amount
-          : 0
+        : income.frequency === 'custom'
+          ? income.amount * budgetIncomeDueDates(income, month).length
+          : isIncomeDueInMonth(income, month) ? income.amount : 0
     ),
     0,
   );
@@ -408,10 +563,9 @@ export function resolveBudgetPlan(
     ? (plan.incomes.length > 0 ? plannedIncomeOf(plan, month) : null)
     : plannedIncome;
   return plan.items.map((item) => {
-    const itemValue = plannedForMonth(
-      frozenSnapshot ? { ...item, frequency: 'monthly' } : item,
-      month,
-    );
+    const itemValue = frozenSnapshot && item.frequency !== 'custom'
+      ? plannedForMonth({ ...item, frequency: 'monthly' }, month)
+      : plannedForMonth(item, month);
     const line = {
       category: item.name,
       mode: item.mode,
@@ -467,11 +621,17 @@ export function applyBudgetPlanToMonth(
     source: 'plan',
     incomes: plan.incomes.map((income) => ({ ...income })),
     sections: plan.sections.map((section) => ({ ...section })),
-    items: plan.items.map((item) => ({
-      ...item,
-      mode: 'amount' as const,
-      value: lines.get(item.name)?.planned ?? 0,
-    })),
+    items: plan.items.map((item) => item.frequency === 'custom'
+      ? {
+        ...item,
+        mode: 'amount' as const,
+        snapshotPlanned: lines.get(item.name)?.planned ?? 0,
+      }
+      : {
+        ...item,
+        mode: 'amount' as const,
+        value: lines.get(item.name)?.planned ?? 0,
+      }),
     linkedIncluded: true,
   });
 }
@@ -502,15 +662,149 @@ export function effectiveMonthBudget(
       source: 'plan',
       incomes: plan.incomes.map((income) => ({ ...income })),
       sections: plan.sections.map((section) => ({ ...section })),
-      items: plan.items.map((item) => ({
-        ...item,
-        mode: 'amount',
-        value: lines.find((line) => line.category === item.name)?.planned ?? 0,
-      })),
+      items: plan.items.map((item) => item.frequency === 'custom'
+        ? {
+          ...item,
+          mode: 'amount' as const,
+          snapshotPlanned: lines.find((line) => line.category === item.name)?.planned ?? 0,
+        }
+        : {
+          ...item,
+          mode: 'amount' as const,
+          value: lines.find((line) => line.category === item.name)?.planned ?? 0,
+        }),
       linkedIncluded: true,
     },
     virtual: true,
   };
+}
+
+export type BudgetCarryForward = {
+  base: number;
+  carriedForward: number;
+  available: number;
+  actual: number;
+  remaining: number;
+};
+
+type CarryForwardMonthItem = {
+  item: BudgetItem;
+  sections: BudgetSection[];
+  incomes: BudgetIncomeItem[];
+  frozen: boolean;
+};
+
+function carryForwardMonthItem(
+  data: AppData,
+  itemId: string,
+  month: string,
+): CarryForwardMonthItem | null {
+  const snapshot = monthRows(data).find((row) => row.month === month);
+  if (snapshot) {
+    const item = snapshot.items.find((candidate) => candidate.id === itemId);
+    return item
+      ? { item, sections: snapshot.sections, incomes: snapshot.incomes, frozen: true }
+      : null;
+  }
+  const plan = data.budgetPlan;
+  if (!plan?.repeatMonthly || !plan.repeatFrom || month < plan.repeatFrom) return null;
+  const item = plan.items.find((candidate) => candidate.id === itemId);
+  if (!item) return null;
+  if (plan.incomes.length === 0 && plan.items.some((candidate) => candidate.mode === 'percent')) {
+    return null;
+  }
+  return { item, sections: plan.sections, incomes: plan.incomes, frozen: false };
+}
+
+function carryForwardEligible(config: CarryForwardMonthItem): boolean {
+  const section = config.sections.find((row) => row.id === config.item.sectionId);
+  return config.item.carryForward === true
+    && config.item.frequency !== 'once'
+    && section?.type === 'spend'
+    && section.system === undefined
+    && !isInsuranceBudgetCategory(config.item.name);
+}
+
+function carryForwardBase(config: CarryForwardMonthItem, month: string): number {
+  const line = resolveBudgetPlan({
+    incomes: config.incomes,
+    sections: config.sections,
+    items: [config.item],
+  }, month, undefined, config.frozen)[0];
+  return normalizeMoney(line?.planned ?? 0);
+}
+
+function zeroCarryForward(): BudgetCarryForward {
+  return { base: 0, carriedForward: 0, available: 0, actual: 0, remaining: 0 };
+}
+
+export function budgetCarryForward(
+  data: AppData,
+  itemId: string,
+  monthInput: string,
+): BudgetCarryForward {
+  const month = monthOf(monthInput);
+  const target = carryForwardMonthItem(data, itemId, month);
+  if (!target) return zeroCarryForward();
+
+  const targetBase = carryForwardBase(target, month);
+  const targetActual = budgetLineActual(data, month, target.item.name);
+  if (!carryForwardEligible(target)) {
+    return {
+      base: targetBase,
+      carriedForward: 0,
+      available: targetBase,
+      actual: targetActual,
+      remaining: normalizeMoney(Math.max(0, targetBase - targetActual)),
+    };
+  }
+
+  const historyMonths = [
+    ...(data.monthBudgets ?? [])
+      .filter((snapshot) => snapshot.items.some((item) => item.id === itemId))
+      .map((snapshot) => snapshot.month),
+    ...(data.budgetPlan?.repeatMonthly
+      && data.budgetPlan.repeatFrom
+      && data.budgetPlan.items.some((item) => item.id === itemId)
+      ? [data.budgetPlan.repeatFrom]
+      : []),
+    ...(target.item.firstDueMonth ? [target.item.firstDueMonth] : []),
+  ].filter((candidate) => candidate <= month);
+  const start = historyMonths.sort()[0] ?? month;
+  const customCategories = customBudgetCategories(data);
+  let carried = 0;
+  let active = false;
+  let previousItem: BudgetItem | undefined;
+
+  for (let ordinal = monthOrdinal(start); ordinal <= monthOrdinal(month); ordinal += 1) {
+    const currentMonth = monthFromOrdinal(ordinal);
+    const config = carryForwardMonthItem(data, itemId, currentMonth);
+    if (config) {
+      previousItem = config.item;
+      if (!carryForwardEligible(config)) {
+        active = false;
+        carried = 0;
+        continue;
+      }
+      active = true;
+    } else if (!active || !previousItem) {
+      continue;
+    }
+
+    const base = config ? carryForwardBase(config, currentMonth) : 0;
+    const category = config?.item.name ?? previousItem?.name;
+    if (!category) continue;
+    const carriedForward = carried;
+    const available = normalizeMoney(carriedForward + base);
+    const actual = budgetLineActual(data, currentMonth, category, { customCategories });
+    const remaining = normalizeMoney(Math.max(0, available - actual));
+    carried = remaining;
+    if (currentMonth === month) {
+      return { base, carriedForward, available, actual, remaining };
+    }
+  }
+
+  return zeroCarryForward();
 }
 
 export type BudgetItemSource =
@@ -543,16 +837,22 @@ function updateBudgetItemInMonth(
 ): MonthBudget {
   if (source.kind === 'line') {
     const existing = budget.items.find((item) => item.name === source.category);
+    const isCustom = existing?.frequency === 'custom';
     const nextItem: BudgetItem = {
       id: existing?.id ?? `item:${source.category}`,
       sectionId: existing?.sectionId ?? defaultBudgetSectionIdFor(source.category),
       name: source.category,
       mode: 'amount',
-      value: values.amount,
+      value: isCustom ? existing.value : values.amount,
       frequency: existing?.frequency ?? 'monthly',
       ...(existing?.firstDueMonth === undefined ? {} : { firstDueMonth: existing.firstDueMonth }),
+      ...(existing?.customInterval === undefined ? {} : { customInterval: existing.customInterval }),
+      ...(existing?.carryForward === undefined ? {} : { carryForward: existing.carryForward }),
       ...(existing?.holdingId === undefined ? {} : { holdingId: existing.holdingId }),
-      ...(values.dueDay === undefined ? {} : { dueDay: values.dueDay }),
+      ...(values.dueDay === undefined
+        ? existing?.dueDay === undefined ? {} : { dueDay: existing.dueDay }
+        : { dueDay: values.dueDay }),
+      ...(isCustom ? { snapshotPlanned: values.amount } : {}),
     };
     const items = remove
       ? budget.items.filter((item) => item.name !== source.category)
@@ -588,7 +888,10 @@ function snapshotAsPlan(budget: MonthBudget): BudgetPlan {
   return {
     incomes: budget.incomes.map((income) => ({ ...income })),
     sections: budget.sections.map((section) => ({ ...section })),
-    items: budget.items.map((item) => ({ ...item })),
+    items: budget.items.map((item) => {
+      const { snapshotPlanned: _snapshotPlanned, ...planItem } = item;
+      return planItem;
+    }),
     repeatMonthly: false,
     repeatFrom: null,
   };
@@ -611,8 +914,12 @@ function updateBudgetItemInPlan(
       value: values.amount,
       frequency: existing?.frequency ?? 'monthly',
       ...(existing?.firstDueMonth === undefined ? {} : { firstDueMonth: existing.firstDueMonth }),
+      ...(existing?.customInterval === undefined ? {} : { customInterval: existing.customInterval }),
+      ...(existing?.carryForward === undefined ? {} : { carryForward: existing.carryForward }),
       ...(existing?.holdingId === undefined ? {} : { holdingId: existing.holdingId }),
-      ...(values.dueDay === undefined ? {} : { dueDay: values.dueDay }),
+      ...(values.dueDay === undefined
+        ? existing?.dueDay === undefined ? {} : { dueDay: existing.dueDay }
+        : { dueDay: values.dueDay }),
     };
     const items = remove
       ? plan.items.filter((item) => item.name !== source.category)
@@ -713,6 +1020,7 @@ export type BudgetMutationErrorCode =
   | 'section-limit'
   | 'invalid-item'
   | 'invalid-frequency'
+  | 'invalid-carry-forward'
   | 'percent-only-monthly'
   | 'invalid-holding-link'
   | 'holding-link-duplicate';
@@ -735,29 +1043,88 @@ export type BudgetItemPatch = {
   dueDay?: number | null;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string | null;
+  customInterval?: BudgetRecurrenceInterval | null;
+  carryForward?: boolean;
   holdingId?: string | null;
 };
+
+function validateCarryForward(
+  enabled: boolean,
+  name: string,
+  frequency: BudgetItemFrequency,
+  section: BudgetSection | undefined,
+): void {
+  if (!enabled) return;
+  if (frequency === 'once'
+    || section?.type !== 'spend'
+    || section.system !== undefined
+    || isInsuranceBudgetCategory(name)) {
+    throw new BudgetMutationError(
+      'invalid-carry-forward',
+      'Carry-forward is only available for recurring expense items.',
+    );
+  }
+}
 
 function validateItemFrequency(
   mode: BudgetItem['mode'],
   frequency: BudgetItemFrequency | undefined,
   firstDueMonth: string | undefined,
-): { frequency: BudgetItemFrequency; firstDueMonth?: string } {
+  dueDay?: number,
+  customInterval?: BudgetRecurrenceInterval,
+): {
+  frequency: BudgetItemFrequency;
+  firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
+} {
   const resolvedFrequency = frequency ?? 'monthly';
-  if (!(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once'] as const).includes(resolvedFrequency)) {
+  if (!(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom'] as const).includes(resolvedFrequency)) {
     throw new BudgetMutationError('invalid-frequency', 'Choose a valid payment frequency.');
   }
   if (mode === 'percent' && resolvedFrequency !== 'monthly') {
     throw new BudgetMutationError('percent-only-monthly', 'Percent items can only be monthly.');
   }
-  if (resolvedFrequency === 'monthly') return { frequency: resolvedFrequency };
+  if (resolvedFrequency !== 'custom' && customInterval !== undefined) {
+    throw new BudgetMutationError('invalid-frequency', 'Custom intervals are only valid for custom Budget recurrence.');
+  }
+  if (firstDueMonth !== undefined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(firstDueMonth)) {
+    throw new BudgetMutationError('invalid-frequency', 'Choose a valid first due month.');
+  }
+  if (resolvedFrequency === 'monthly') {
+    return {
+      frequency: resolvedFrequency,
+      ...(firstDueMonth === undefined ? {} : { firstDueMonth }),
+    };
+  }
   if (firstDueMonth === undefined) {
     throw new BudgetMutationError('invalid-frequency', 'Choose the first due month for a recurring item.');
   }
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(firstDueMonth)) {
-    throw new BudgetMutationError('invalid-frequency', 'Choose a valid first due month.');
+  if (resolvedFrequency === 'custom') {
+    if (dueDay === undefined || !Number.isInteger(dueDay) || dueDay < 1 || dueDay > 31) {
+      throw new BudgetMutationError('invalid-frequency', 'Choose a due day for custom recurrence.');
+    }
+    if (!customInterval || !Number.isInteger(customInterval.count)
+      || customInterval.count < 1 || customInterval.count > 9999
+      || !(['days', 'weeks', 'months', 'years'] as const).includes(customInterval.unit)) {
+      throw new BudgetMutationError('invalid-frequency', 'Choose a valid custom recurrence interval.');
+    }
+    return { frequency: resolvedFrequency, firstDueMonth, customInterval };
   }
   return { frequency: resolvedFrequency, firstDueMonth };
+}
+
+function validateIncomeFrequency(
+  frequency: BudgetIncomeItem['frequency'],
+  firstDueMonth: string | undefined,
+  day: number | undefined,
+  customInterval: BudgetRecurrenceInterval | undefined,
+): Pick<BudgetIncomeItem, 'frequency' | 'firstDueMonth' | 'customInterval'> {
+  const schedule = validateItemFrequency('amount', frequency, firstDueMonth, day, customInterval);
+  return {
+    frequency: schedule.frequency,
+    ...(schedule.firstDueMonth === undefined ? {} : { firstDueMonth: schedule.firstDueMonth }),
+    ...(schedule.customInterval === undefined ? {} : { customInterval: schedule.customInterval }),
+  };
 }
 
 function validateStructuralItemValues(
@@ -800,7 +1167,7 @@ function validateStructure(sections: BudgetSection[], items: BudgetItem[]): void
   const itemIds = new Set<string>();
   const itemCounts = new Map<string, number>();
   for (const item of items) {
-    validateItemFrequency(item.mode, item.frequency, item.firstDueMonth);
+    validateItemFrequency(item.mode, item.frequency, item.firstDueMonth, item.dueDay, item.customInterval);
     if (!item.id || item.name.trim() !== item.name || item.name.length < 1 || item.name.length > 30) {
       throw new BudgetMutationError('invalid-name', 'Names must be 1 to 30 characters and trimmed.');
     }
@@ -833,22 +1200,26 @@ function mutateBudgetStructure(
   monthInput: string,
   scope: BudgetItemScope,
   today: ISODate,
-  update: (sections: BudgetSection[], items: BudgetItem[]) => { sections: BudgetSection[]; items: BudgetItem[] },
+  update: (
+    sections: BudgetSection[],
+    items: BudgetItem[],
+    isSnapshot: boolean,
+  ) => { sections: BudgetSection[]; items: BudgetItem[] },
 ): AppData {
   const month = monthOf(monthInput);
   const { budget } = effectiveMonthBudget(data, month, today);
   if (!budget) throw new BudgetMutationError('invalid-item', `There is no budget to edit for ${month}.`);
   const stored = monthRows(data).find((row) => row.month === month);
   if (scope === 'month') {
-    const changed = update(budget.sections, budget.items);
+    const changed = update(budget.sections, budget.items, true);
     validateStructure(changed.sections, changed.items);
     return replaceMonth(data, { ...budget, ...changed, source: 'custom' });
   }
   const basePlan = data.budgetPlan ?? snapshotAsPlan(budget);
-  const planChange = update(basePlan.sections, basePlan.items);
+  const planChange = update(basePlan.sections, basePlan.items, false);
   validateStructure(planChange.sections, planChange.items);
   if (!stored) return { ...data, budgetPlan: { ...basePlan, ...planChange } };
-  const snapshotChange = update(stored.sections, stored.items);
+  const snapshotChange = update(stored.sections, stored.items, true);
   validateStructure(snapshotChange.sections, snapshotChange.items);
   return {
     ...data,
@@ -878,27 +1249,39 @@ export function addIncomeItem(
     || (input.day !== undefined && (!Number.isInteger(input.day) || input.day < 1 || input.day > 31))) {
     throw new BudgetMutationError('invalid-item', 'Enter a valid income category, amount, and due day.');
   }
-  const schedule = validateItemFrequency('amount', input.frequency, input.firstDueMonth);
-  const { budget } = effectiveMonthBudget(data, month, today);
-  if (!budget) throw new BudgetMutationError('invalid-item', `There is no budget to edit for ${month}.`);
+  const schedule = validateIncomeFrequency(
+    input.frequency,
+    input.firstDueMonth,
+    input.day,
+    input.customInterval,
+  );
+  const effective = effectiveMonthBudget(data, month, today);
+  const budget = effective.budget ?? {
+    month,
+    source: 'custom' as const,
+    incomes: [],
+    sections: defaultBudgetSections(),
+    items: [],
+  };
+  const dataWithBudget = effective.budget ? data : replaceMonth(data, budget);
   if (budget.incomes.some((income) => income.id === input.id)) {
     throw new BudgetMutationError('duplicate-name', 'Income item IDs must be unique.');
   }
   const income = { ...input, ...schedule, name, category, amount: normalizedAmount };
   if (scope === 'month') {
-    return replaceMonth(data, { ...budget, source: 'custom', incomes: [...budget.incomes, income] });
+    return replaceMonth(dataWithBudget, { ...budget, source: 'custom', incomes: [...budget.incomes, income] });
   }
-  const stored = monthRows(data).find((row) => row.month === month);
-  const plan = data.budgetPlan ?? snapshotAsPlan(budget);
+  const stored = monthRows(dataWithBudget).find((row) => row.month === month);
+  const plan = dataWithBudget.budgetPlan ?? snapshotAsPlan(budget);
   if (plan.incomes.some((row) => row.id === input.id)) {
     throw new BudgetMutationError('duplicate-name', 'Income item IDs must be unique.');
   }
   const updatedPlan = { ...plan, incomes: [...plan.incomes, income] };
-  if (!stored) return { ...data, budgetPlan: updatedPlan };
+  if (!stored) return { ...dataWithBudget, budgetPlan: updatedPlan };
   return {
-    ...data,
+    ...dataWithBudget,
     budgetPlan: updatedPlan,
-    monthBudgets: monthRows(data).map((row) => row.month === month
+    monthBudgets: monthRows(dataWithBudget).map((row) => row.month === month
       ? { ...row, incomes: [...row.incomes, income] }
       : row),
   };
@@ -928,10 +1311,11 @@ export function editBudgetIncome(
   if (normalizedAmount <= 0) {
     throw new BudgetMutationError('invalid-item', 'Enter a valid income category, amount, and due day.');
   }
-  const schedule = validateItemFrequency(
-    'amount',
+  const schedule = validateIncomeFrequency(
     input.values.frequency ?? 'monthly',
     input.values.firstDueMonth,
+    input.values.day,
+    input.values.customInterval,
   );
 
   const { budget } = effectiveMonthBudget(data, month, today);
@@ -1118,9 +1502,15 @@ export function addItem(
 ): AppData {
   const name = validateBudgetName(input.name);
   const value = validateStructuralItemValues(input.mode, input.value, input.dueDay);
-  const schedule = validateItemFrequency(input.mode, input.frequency, input.firstDueMonth);
+  const schedule = validateItemFrequency(
+    input.mode,
+    input.frequency,
+    input.firstDueMonth,
+    input.dueDay,
+    input.customInterval,
+  );
   if (!input.id) throw new BudgetMutationError('invalid-item', 'An item ID is required.');
-  return mutateBudgetStructure(data, month, scope, today, (sections, items) => {
+  return mutateBudgetStructure(data, month, scope, today, (sections, items, isSnapshot) => {
     if (input.holdingId) {
       const section = sections.find((candidate) => candidate.id === input.sectionId);
       if (!section || section.type !== 'invest' || section.system) {
@@ -1148,7 +1538,22 @@ export function addItem(
     if (items.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
       throw new BudgetMutationError('duplicate-name', 'Budget item names must be unique.');
     }
-    return { sections, items: [...items, { ...input, ...schedule, name, value }] };
+    const carryForward = input.carryForward ?? false;
+    validateCarryForward(
+      carryForward,
+      name,
+      schedule.frequency,
+      sections.find((section) => section.id === input.sectionId),
+    );
+    const { snapshotPlanned: _snapshotPlanned, ...item } = { ...input, ...schedule, name, value };
+    const nextItem: BudgetItem = isSnapshot && schedule.frequency === 'custom'
+      ? {
+        ...item,
+        ...(carryForward ? { carryForward: true } : {}),
+        snapshotPlanned: plannedForMonth(item, month),
+      }
+      : { ...item, ...(carryForward ? { carryForward: true } : {}) };
+    return { sections, items: [...items, nextItem] };
   });
 }
 
@@ -1163,7 +1568,7 @@ export function editItem(
     .find((item) => item.id === input.itemId);
   if (!requestedItem) throw new BudgetMutationError('item-not-found', 'The budget item no longer exists.');
   const name = input.patch.name === undefined ? undefined : validateBudgetName(input.patch.name);
-  const updatedData = mutateBudgetStructure(data, month, scope, today, (sections, items) => {
+  const updatedData = mutateBudgetStructure(data, month, scope, today, (sections, items, isSnapshot) => {
     const target = items.find((item) => item.id === input.itemId)
       ?? items.find((item) => item.name === requestedItem.name);
     if (!target) throw new BudgetMutationError('item-not-found', 'The budget item no longer exists.');
@@ -1175,12 +1580,24 @@ export function editItem(
       : input.patch.dueDay ?? target.dueDay;
     const normalizedValue = validateStructuralItemValues(nextMode, nextValue, nextDueDay);
     const nextFrequency = input.patch.frequency ?? target.frequency ?? 'monthly';
+    const nextCustomInterval = nextFrequency === 'custom'
+      ? input.patch.customInterval ?? target.customInterval
+      : undefined;
     const nextFirstDueMonth = input.patch.firstDueMonth === null
       || (input.patch.frequency === 'monthly' && input.patch.firstDueMonth === undefined)
       ? undefined
       : input.patch.firstDueMonth ?? target.firstDueMonth;
-    const schedule = validateItemFrequency(nextMode, nextFrequency, nextFirstDueMonth);
+    const schedule = validateItemFrequency(
+      nextMode,
+      nextFrequency,
+      nextFirstDueMonth,
+      nextDueDay,
+      nextCustomInterval,
+    );
     const section = sections.find((row) => row.id === target.sectionId);
+    const nextCarryForward = input.patch.carryForward ?? target.carryForward ?? false;
+    const carryForwardIsSet = input.patch.carryForward !== undefined || target.carryForward !== undefined;
+    validateCarryForward(nextCarryForward, nextName, schedule.frequency, section);
     const nextHoldingId = input.patch.holdingId === null
       ? undefined
       : input.patch.holdingId ?? target.holdingId;
@@ -1222,9 +1639,12 @@ export function editItem(
           firstDueMonth: _firstDueMonth,
           dueDay: _dueDay,
           holdingId: _holdingId,
+          customInterval: _customInterval,
+          carryForward: _carryForward,
+          snapshotPlanned: _snapshotPlanned,
           ...withoutOptionalFields
         } = item;
-        return {
+        const nextItem: BudgetItem = {
           ...withoutOptionalFields,
           ...(name === undefined ? {} : { name }),
           ...(input.patch.mode === undefined ? {} : { mode: input.patch.mode }),
@@ -1233,10 +1653,15 @@ export function editItem(
             ? item.dueDay === undefined ? {} : { dueDay: item.dueDay }
             : input.patch.dueDay === null ? {} : { dueDay: input.patch.dueDay }),
           ...schedule,
+          ...(carryForwardIsSet ? { carryForward: nextCarryForward } : {}),
           ...(input.patch.holdingId === undefined
             ? item.holdingId === undefined ? {} : { holdingId: item.holdingId }
             : input.patch.holdingId === null ? {} : nextHoldingId ? { holdingId: nextHoldingId } : {}),
         };
+        if (isSnapshot && nextItem.frequency === 'custom') {
+          nextItem.snapshotPlanned = plannedForMonth(nextItem, month);
+        }
+        return nextItem;
       }),
     };
   });
@@ -1366,7 +1791,10 @@ export function customizeMonthBudget(
   };
   const lines = input.lines ?? base.items.map((item) => ({
     category: item.name,
-    planned: plannedForMonth({ ...item, frequency: 'monthly' }, month),
+    planned: plannedForMonth(
+      item.frequency === 'custom' ? item : { ...item, frequency: 'monthly' },
+      month,
+    ),
     ...(item.dueDay === undefined ? {} : { dueDay: item.dueDay }),
   }));
   const lineCategories = new Set(lines.map((line) => line.category));
@@ -1380,14 +1808,22 @@ export function customizeMonthBudget(
     items: [
       ...lines.map((line) => {
       const existing = base.items.find((item) => item.name === line.category);
-      return {
+      const item: BudgetItem = {
         id: existing?.id ?? `item:${line.category}`,
         sectionId: existing?.sectionId ?? defaultBudgetSectionIdFor(line.category),
         name: line.category,
         mode: 'amount' as const,
-        value: line.planned,
-        ...(line.dueDay === undefined ? {} : { dueDay: line.dueDay }),
+        value: existing?.frequency === 'custom' ? existing.value : line.planned,
+        frequency: existing?.frequency ?? 'monthly',
+        ...(existing?.firstDueMonth === undefined ? {} : { firstDueMonth: existing.firstDueMonth }),
+        ...(existing?.customInterval === undefined ? {} : { customInterval: existing.customInterval }),
+        ...(existing?.carryForward === undefined ? {} : { carryForward: existing.carryForward }),
+        ...(line.dueDay === undefined
+          ? existing?.dueDay === undefined ? {} : { dueDay: existing.dueDay }
+          : { dueDay: line.dueDay }),
+        ...(existing?.holdingId === undefined ? {} : { holdingId: existing.holdingId }),
       };
+      return item.frequency === 'custom' ? { ...item, snapshotPlanned: line.planned } : item;
       }),
       ...retainedCustomItems,
     ],
@@ -1502,7 +1938,17 @@ export type BudgetMonthView = {
     extra: number;
   };
   otherMoneyIn: number;
-  lines: { category: string; planned: number; actual: number; remaining: number; usedPct: number | null; status: 'ok' | 'near' | 'over' }[];
+  plannedOtherMoneyIn: number;
+  lines: {
+    category: string;
+    planned: number;
+    carriedForward?: number;
+    available?: number;
+    actual: number;
+    remaining: number;
+    usedPct: number | null;
+    status: 'ok' | 'near' | 'over';
+  }[];
   unbudgetedByGroup: { groupId: string; groupName: string; amount: number }[];
   commitments: BudgetCommitment[];
   linkedByCategory?: { category: string; rows: LinkedRecurringRow[] }[];
@@ -1567,11 +2013,23 @@ export function budgetMonthView(
     }
   }
   const lines = [...planned].map(([category, amount]) => {
+    const budgetItem = budget?.items.find((item) => item.name === category);
+    const carry = budgetItem?.carryForward === true
+      ? budgetCarryForward(data, budgetItem.id, key)
+      : undefined;
+    const carriedForward = carry?.carriedForward ?? 0;
+    const available = normalizeMoney(amount + carriedForward);
     const actual = budgetLineActual(data, key, category);
-    const usedPct = amount === 0 ? (actual === 0 ? 0 : null) : actual / amount * 100;
+    const usedPct = available === 0 ? (actual === 0 ? 0 : null) : actual / available * 100;
     return {
-      category, planned: amount, actual, remaining: amount - actual, usedPct,
-      status: actual > amount ? 'over' as const : usedPct !== null && usedPct >= 80 ? 'near' as const : 'ok' as const,
+      category,
+      planned: amount,
+      ...(carriedForward > 0 ? { carriedForward } : {}),
+      ...(carry ? { available } : {}),
+      actual,
+      remaining: available - actual,
+      usedPct,
+      status: actual > available ? 'over' as const : usedPct !== null && usedPct >= 80 ? 'near' as const : 'ok' as const,
     };
   });
   const actualSpend = data.transactions.filter((row) =>
@@ -1581,9 +2039,9 @@ export function budgetMonthView(
     monthKey(row.date) === key && row.type === 'invest',
   ).reduce((sum, row) => sum + row.amount, 0);
   const plannedSpend = lines.filter((line) => !isInvestmentCategoryForBudget(budget, line.category))
-    .reduce((sum, line) => sum + line.planned, 0);
+    .reduce((sum, line) => sum + (line.available ?? line.planned), 0);
   const plannedSave = lines.filter((line) => isInvestmentCategoryForBudget(budget, line.category))
-    .reduce((sum, line) => sum + line.planned, 0);
+    .reduce((sum, line) => sum + (line.available ?? line.planned), 0);
   const linkedByCategory = includeLinked
     ? [...new Set(linkedRows.map((row) => row.category))].map((category) => ({
       category,
@@ -1597,7 +2055,7 @@ export function budgetMonthView(
       planned: lines.filter((line) => budget.items.some((item) => item.name === line.category && item.sectionId === section.id)
         || (line.category === 'EMI' && section.system === 'debt')
         || (isInsuranceBudgetCategory(line.category) && section.system === 'insurance'))
-        .reduce((sum, line) => sum + line.planned, 0),
+        .reduce((sum, line) => sum + (line.available ?? line.planned), 0),
     }))
     : [];
   const budgetCategories = new Set(lines.map((line) => line.category));
@@ -1657,6 +2115,9 @@ export function budgetMonthView(
   const otherMoneyIn = monthIncome
     .filter((row) => (NON_EARNED_INCOME_CATEGORIES as readonly string[]).includes(row.category))
     .reduce((sum, row) => sum + row.amount, 0);
+  const plannedOtherMoneyIn = commitments
+    .filter((item) => item.kind === 'maturity' && item.status !== 'paid')
+    .reduce((sum, item) => sum + item.plannedAmount, 0);
   const actualEarned = position.earnedIncome;
   const plannedIncome = budget && budget.incomes.length > 0
     ? plannedIncomeOf(budget, key)
@@ -1672,7 +2133,7 @@ export function budgetMonthView(
         .sort((a, b) => a.category.localeCompare(b.category)),
       extra: plannedIncome === null ? 0 : Math.max(0, actualEarned - plannedIncome),
     },
-    otherMoneyIn,
+    otherMoneyIn, plannedOtherMoneyIn,
     lines, unbudgetedByGroup, commitments, plannedSpend, actualSpend, plannedSave, actualSave,
     ...(includeLinked ? { linkedByCategory, groupTotals } : {}),
     debt: {
@@ -1712,12 +2173,14 @@ export function projectedCashFlow(
     const plannedIncome = plannedIncomeOf(budget, month);
     return {
       opening,
-      closing: normalizeMoney(opening + plannedIncome - view.plannedSpend - view.plannedSave),
+      closing: normalizeMoney(
+        opening + plannedIncome + view.plannedOtherMoneyIn - view.plannedSpend - view.plannedSave,
+      ),
       projected: true,
     };
   }
   const plannedIncome = plannedIncomeOf(budget, month);
-  const income = Math.max(0, plannedIncome - view.actualEarned);
+  const income = Math.max(0, plannedIncome - view.actualEarned) + view.plannedOtherMoneyIn;
   const spend = Math.max(0, view.plannedSpend - view.actualSpend);
   const save = Math.max(0, view.plannedSave - view.actualSave);
   return {
@@ -1731,14 +2194,18 @@ export type BudgetOverviewItem = {
   id: string;
   title: string;
   planned: number;
+  carriedForward?: number;
+  available?: number;
   actual: number;
   frequency?: Exclude<BudgetItemFrequency, 'once'>;
+  recurrenceLabel?: string;
   nextDueMonth?: string;
   kind: 'line' | 'linked' | 'income';
   editable: boolean;
   source: { kind: 'line'; category: string }
     | { kind: 'income'; incomeId: string; category: string }
     | { kind: 'other-income'; category: string }
+    | { kind: 'maturity'; parentId: string }
     | { kind: 'plan' | 'liability' | 'policy'; parentId: string };
 };
 
@@ -1840,6 +2307,9 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const customCategories = customBudgetCategories(data);
   const view = budgetMonthView(data, month, today, scheduleCache);
   const actualTransactions = monthActualTransactions(data, month, today);
+  const maturityEntryIds = new Set(view.commitments
+    .filter((item) => item.kind === 'maturity' && item.entryId !== undefined)
+    .map((item) => item.entryId));
   const overviewDefinitions = budget.sections.map((section) => ({ ...section }));
   const incomeSectionId = budget.sections.find((section) => section.system === 'income')?.id ?? 'income';
   if (!overviewDefinitions.some((section) => section.id === incomeSectionId)) {
@@ -1869,6 +2339,9 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const actualOtherIncomeByCategory = new Map<string, number>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'income') continue;
+    if (transaction.source?.kind === 'holding-entry' && maturityEntryIds.has(transaction.source.entryId)) {
+      continue;
+    }
     const category = transaction.category;
     if (plannedEarnedCategories.has(category)
       && !(NON_EARNED_INCOME_CATEGORIES as readonly string[]).includes(category)) {
@@ -1886,12 +2359,13 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
 
   const remainingEarned = new Map(actualEarnedByCategory);
   for (const income of budget.incomes) {
-    const incomeDue = isIncomeDueInMonth(income, month);
+    const planned = plannedIncomeOf({ incomes: [income] }, month);
+    const incomeDue = planned > 0;
     const nextIncomeDue = incomeDue
       ? undefined
-      : nextMonthForFrequency(income.frequency ?? 'monthly', income.firstDueMonth, month);
+      : nextIncomeDueMonth(income, month);
     const actual = incomeDue
-      ? Math.min(income.amount, remainingEarned.get(income.category) ?? 0)
+      ? Math.min(planned, remainingEarned.get(income.category) ?? 0)
       : 0;
     if (incomeDue) {
       remainingEarned.set(income.category, normalizeMoney(
@@ -1901,7 +2375,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     itemsForSection(incomeSectionId).push({
       id: `income:${income.id}`,
       title: income.name,
-      planned: incomeDue ? normalizeMoney(income.amount) : 0,
+      planned: normalizeMoney(planned),
       actual: normalizeMoney(actual),
       ...(income.frequency && income.frequency !== 'monthly' && income.frequency !== 'once'
         ? { frequency: income.frequency }
@@ -1953,11 +2427,32 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       source: { kind: 'other-income', category },
     });
   }
+  for (const commitment of view.commitments) {
+    if (commitment.kind !== 'maturity') continue;
+    itemsForSection(incomeSectionId).push({
+      id: `maturity:${commitment.id}`,
+      title: `${commitment.name} maturity`,
+      planned: normalizeMoney(commitment.plannedAmount),
+      actual: normalizeMoney(commitment.paidAmount),
+      kind: 'income',
+      editable: false,
+      source: { kind: 'maturity', parentId: commitment.id },
+    });
+  }
 
+  const matchedEntryIds = new Set<string>();
+  const budgetItems = [
+    ...(data.budgetPlan?.items ?? []),
+    ...(data.monthBudgets?.flatMap((snapshot) => snapshot.items) ?? []),
+  ];
   const actualByCategory = new Map<string, number>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'expense' && transaction.type !== 'invest') continue;
-    const category = budgetCategoryForTransaction(transaction, customCategories);
+    const linkedCategory = manualHoldingBudgetCategory(data, transaction, budgetItems);
+    if (linkedCategory && transaction.source?.kind === 'holding-entry') {
+      matchedEntryIds.add(transaction.source.entryId);
+    }
+    const category = linkedCategory ?? budgetCategoryForTransaction(transaction, customCategories);
     actualByCategory.set(
       category,
       normalizeMoney((actualByCategory.get(category) ?? 0) + transaction.amount),
@@ -1965,7 +2460,6 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   }
 
   const linkedRows = linkedRecurringForMonth(data, month, monthEndDate(month), scheduleCache);
-  const matchedEntryIds = new Set<string>();
   const linkedPlannedByCategory = new Map<string, number>();
   const linkedActualByCategory = new Map<string, number>();
   for (const row of linkedRows) {
@@ -2092,6 +2586,8 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       0,
       (line?.planned ?? 0) - (linkedPlannedByCategory.get(category) ?? 0),
     ));
+    const carriedForward = line?.carriedForward ?? 0;
+    const available = normalizeMoney(planned + carriedForward);
     const actual = normalizeMoney(Math.max(
       0,
       (actualByCategory.get(category) ?? 0) - (linkedActualByCategory.get(category) ?? 0),
@@ -2110,9 +2606,18 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       id: `line:${month}:${category}`,
       title: category,
       planned,
+      ...(carriedForward > 0 ? { carriedForward } : {}),
+      ...(line?.available === undefined ? {} : { available }),
       actual,
       ...(isRecurringBudgetItem ? {
         frequency,
+        ...(budgetItem?.frequency === 'custom' && budgetItem.customInterval
+          ? {
+            recurrenceLabel: `Every ${budgetItem.customInterval.count} ${
+              budgetItem.customInterval.unit.slice(0, -1)
+            }${budgetItem.customInterval.count === 1 ? '' : 's'}`,
+          }
+          : {}),
         ...(nextItemDue === undefined ? {} : { nextDueMonth: nextItemDue }),
       } : {}),
       kind: 'line',
@@ -2125,7 +2630,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     const items = sectionItems.get(definition.id) ?? [];
     return {
       ...definition,
-      planned: moneySum(items.map((item) => item.planned)),
+      planned: moneySum(items.map((item) => item.available ?? item.planned)),
       actual: moneySum(items.map((item) => item.actual)),
       items,
     };

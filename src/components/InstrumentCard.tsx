@@ -14,12 +14,10 @@ export function InstrumentCard({
   model,
   onAction,
   dueTarget,
-  goalCount,
 }: {
   model: InstrumentCardModel;
   onAction: (action: InstrumentCardAction['id']) => void;
   dueTarget?: DueTarget;
-  goalCount?: number;
 }) {
   const { colors } = useTheme();
   const actionIcons: Record<Exclude<InstrumentCardAction['id'], 'edit'>, 'plus' | 'arrow-down-left' | 'list' | 'check-circle' | 'refresh-cw' | 'pause' | 'play'> = {
@@ -49,11 +47,6 @@ export function InstrumentCard({
         value={<AmountText value={model.value} tier="tile" weight="bold" style={typography.amount} />}
         valueCaption={<AppText style={[typography.meta, { color: colors.text3 }]}>{model.valueCaption}</AppText>}
       />
-      {goalCount ? (
-        <AppText style={[typography.meta, { color: colors.primary }]}>
-          Goals: {goalCount}
-        </AppText>
-      ) : null}
       {model.progressPct !== undefined ? (
         <ProgressBar percent={model.progressPct} tone={model.statuses.some((status) => status.tone === 'err') ? 'err' : 'primary'} />
       ) : null}
@@ -81,6 +74,11 @@ export function InstrumentCard({
         style={[typography.meta, styles.description, { color: colors.text2 }]}>
         {renderAmountSegments(model.description)}
       </AppText>
+      {model.completionLine ? (
+        <AppText style={[typography.meta, styles.description, { color: colors.text2 }]}>
+          {model.completionLine}
+        </AppText>
+      ) : null}
       {model.helperLine ? (
         <AppText style={[typography.meta, styles.helperLine, { color: colors.text3 }]}>
           {model.helperLine}

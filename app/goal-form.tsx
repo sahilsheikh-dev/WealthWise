@@ -38,7 +38,7 @@ export default function GoalFormScreen() {
   const today = useMemo(() => todayISO(), []);
   const { colors } = useTheme();
   const goal = goalId ? data.goals.find((item) => item.id === goalId) : undefined;
-  const expenseBaseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, today).amount;
+  const expenseBaseline = emergencyFundBaseline(data.transactions, today).amount;
   const minimumTarget = emergencyMinimumTarget(expenseBaseline);
   const effectiveTarget = goal?.auto === 'ef'
     ? effectiveEmergencyTarget(goal, expenseBaseline).target
@@ -52,7 +52,7 @@ export default function GoalFormScreen() {
   });
   const submitting = useRef(false);
   const [pickerVisible, setPickerVisible] = useState(false);
-  const { control, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting, submitCount } } =
+  const { control, getValues, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting } } =
     useForm<GoalFormInput, undefined, GoalFormOutput>({
       resolver: zodResolver(schema),
       mode: 'onTouched',
@@ -109,17 +109,23 @@ export default function GoalFormScreen() {
       <EmptyState title="Goal not found" />
     </FormScreen>
   );
-  const errorsVisible = submitCount > 0 && Object.keys(errors).length > 0;
   return (
     <FormScreen title="Goal" onClose={() => router.back()} isDirty={isDirty}
       headerAction={goal && !locked ? { label: 'Delete goal', onPress: remove } : undefined}
-      footer={(
+      saveAction={!goal ? {
+        label: 'Save goal',
+        disabled: isSubmitting,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={goal ? (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting || errorsVisible} onPress={() => {
+        <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting} onPress={() => {
           if (!submitting.current) void handleSubmit(save)();
         }} />
       </View>
-    )}>
+    ) : null}>
       <FormErrorBanner message={lastError} />
       {locked ? (
         <>
@@ -224,6 +230,9 @@ export default function GoalFormScreen() {
                   setValue('links', [...links, {
                     instrumentId: instrument.id,
                   }], { shouldDirty: true, shouldValidate: true });
+                  if (getValues('saved').trim() === '') {
+                    setValue('saved', '0', { shouldDirty: true, shouldValidate: true });
+                  }
                   setPickerVisible(false);
                 }}
                 style={[styles.pickerRow, { borderBottomColor: colors.border }]}

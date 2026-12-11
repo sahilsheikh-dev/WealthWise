@@ -37,10 +37,41 @@ const validInput = {
 };
 
 describe('appDataSchema', () => {
-  it('accepts the typed mock app data and exports schema version twenty-four', () => {
+  it('accepts the typed mock app data and exports schema version twenty-seven', () => {
     expect(appDataSchema.parse(mockAppData)).toEqual(mockAppData);
-    expect(SCHEMA_VERSION).toBe(24);
+    expect(SCHEMA_VERSION).toBe(27);
     expect(new Set(TRANSACTION_CATEGORIES.expense).size).toBe(TRANSACTION_CATEGORIES.expense.length);
+  });
+
+  it('preserves custom Income recurrence and the selected start month', () => {
+    const data = structuredClone(mockAppData);
+    const income = data.budgetPlan?.incomes[0];
+    if (!income) throw new Error('Budget income fixture is missing.');
+    Object.assign(income, {
+      frequency: 'custom',
+      customInterval: { unit: 'weeks', count: 2 },
+      firstDueMonth: '2026-03',
+    });
+
+    const parsed = appDataSchema.safeParse(data);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.budgetPlan?.incomes[0]).toMatchObject({
+        frequency: 'custom',
+        customInterval: { unit: 'weeks', count: 2 },
+        firstDueMonth: '2026-03',
+      });
+    }
+
+    const monthly = structuredClone(mockAppData);
+    const monthlyIncome = monthly.budgetPlan?.incomes[0];
+    if (!monthlyIncome) throw new Error('Budget income fixture is missing.');
+    Object.assign(monthlyIncome, { frequency: 'monthly', firstDueMonth: '2026-03' });
+    const monthlyParsed = appDataSchema.safeParse(monthly);
+    expect(monthlyParsed.success).toBe(true);
+    if (monthlyParsed.success) {
+      expect(monthlyParsed.data.budgetPlan?.incomes[0]?.firstDueMonth).toBe('2026-03');
+    }
   });
 
   it('accepts, trims and bounds custom earned-income categories in AppData', () => {
@@ -338,22 +369,23 @@ describe('appDataSchema', () => {
   });
 
   describe('onboarding and profile schemas', () => {
-    it('trims names, allows a cleared salary and returns normalized salary values', () => {
-      expect(makeOnboardingFormSchema().parse({ name: '  Asha  ', monthlySalary: '50000' }))
-        .toEqual({ name: 'Asha', monthlySalary: 50_000 });
+    it('trims names in onboarding and normalizes profile salary values', () => {
+      expect(makeOnboardingFormSchema().parse({ name: '  Asha  ' }))
+        .toEqual({ name: 'Asha' });
       expect(makeProfileFormSchema().parse({ name: 'Asha', monthlySalary: '' }))
         .toEqual({ name: 'Asha', monthlySalary: null });
     });
 
     it('uses stable name and salary validation messages', () => {
-      const schema = makeOnboardingFormSchema();
-      expect(schema.safeParse({ name: '  ', monthlySalary: '' }).error?.issues[0]?.message)
+      const onboardingSchema = makeOnboardingFormSchema();
+      const profileSchema = makeProfileFormSchema();
+      expect(onboardingSchema.safeParse({ name: '  ' }).error?.issues[0]?.message)
         .toBe('Enter your name');
-      expect(schema.safeParse({ name: 'x'.repeat(41), monthlySalary: '' }).error?.issues[0]?.message)
+      expect(onboardingSchema.safeParse({ name: 'x'.repeat(41) }).error?.issues[0]?.message)
         .toBe('Keep your name under 40 characters');
-      expect(schema.safeParse({ name: 'Asha', monthlySalary: '1000000001' }).error?.issues[0]?.message)
+      expect(profileSchema.safeParse({ name: 'Asha', monthlySalary: '1000000001' }).error?.issues[0]?.message)
         .toBe('Monthly income must be 1,000,000,000 or less');
-      expect(schema.safeParse({ name: 'Asha', monthlySalary: 'not money' }).success).toBe(false);
+      expect(profileSchema.safeParse({ name: 'Asha', monthlySalary: 'not money' }).success).toBe(false);
     });
   });
 

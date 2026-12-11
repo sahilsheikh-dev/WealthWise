@@ -2,11 +2,13 @@ import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import TransactionsScreen from '../../../app/(tabs)/transactions';
+import { IconButton } from '../IconButton';
 import { monthSummary } from '../../domain/transactions';
 import { THEME_IDS, type ThemeId, type Transaction } from '../../domain/types';
 import { shiftMonth } from '../../domain/dates';
 import { formatINR } from '../../lib/format';
 import { todayISO } from '../../lib/clock';
+import { monthBudgetFromLines } from '../../testFixtures/budget';
 import { assertNoVerbText } from '../testUtils/assertNoVerbText';
 
 const mockData: { transactions: Transaction[]; [key: string]: unknown } = {
@@ -170,6 +172,42 @@ function renderedText(root: TestRenderer.ReactTestInstance): string {
 }
 
 describe('Transactions available-balance card', () => {
+  it('shows undated one-time income as planned with a Received action', () => {
+    const previousMonthBudgets = mockData.monthBudgets;
+    const previousMonth = mockTxMonth;
+    const month = todayISO().slice(0, 7);
+    mockTxMonth = month;
+    mockData.monthBudgets = [monthBudgetFromLines(month, [], {
+      incomes: [{
+        id: 'undated-once',
+        name: 'Undated one-time income',
+        category: 'Freelance',
+        amount: 750,
+        frequency: 'once',
+        firstDueMonth: month,
+      }],
+    })];
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      act(() => { renderer = TestRenderer.create(<TransactionsScreen />); });
+      if (!renderer) throw new Error('Transactions renderer was not created.');
+      const row = renderer.root.findByProps({ testID: `pending-item-income:${month}:undated-once` });
+      expect(renderedText(row)).toContain('Undated one-time income');
+      expect(renderedText(row)).toContain('Planned');
+      expect(row.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
+      ]));
+      const action = row.findByType(IconButton);
+      expect(action.props.icon).toBe('check');
+      expect(action.props.label).toBe('Mark Undated one-time income as Received');
+      expect(action.props.hint).toBe('Enter the amount and date to record received.');
+    } finally {
+      if (previousMonthBudgets === undefined) delete mockData.monthBudgets;
+      else mockData.monthBudgets = previousMonthBudgets;
+      mockTxMonth = previousMonth;
+    }
+  });
+
   it('shows the normalized investment category label on transaction rows', () => {
     const previousTransactions = mockData.transactions;
     mockData.transactions = [{
@@ -225,7 +263,7 @@ describe('Transactions available-balance card', () => {
         node.children.join('') === 'Transactions',
       )).toHaveLength(1);
       expect(renderer.root.findAllByProps({ testID: 'unlinked-entry-notice' })).toHaveLength(0);
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Link missing transactions' })).toBeDefined();
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Link missing transactions' })).toHaveLength(0);
     } finally {
       mockFontScale = 1;
     }
@@ -268,12 +306,20 @@ describe('Transactions available-balance card', () => {
 
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
     expect(renderer.root.findAllByProps({ accessibilityLabel: 'Record money movement' })).toHaveLength(0);
+    expect(renderer.root.findAll((node) => String(node.type) === 'button')
+      .map((node) => node.props.accessibilityLabel))
+      .toEqual(expect.arrayContaining(['Filter', 'Spending heat map', 'Add transaction']));
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Filter' }).props.onPress());
+    expect(renderer.root.findByProps({ testID: 'transaction-filter-panel' })).toBeDefined();
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Spending heat map' }).props.onPress());
+    expect(router.push).toHaveBeenCalledWith('/spending-heatmap');
+    router.push.mockClear();
     act(() => renderer?.root.findByProps({ accessibilityLabel: 'Add transaction' }).props.onPress());
     expect(router.push).toHaveBeenCalledWith('/transaction-form');
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
   });
 
-  it('shows and routes the unlinked-entry notice and header action at font scale 2.0', () => {
+  it('shows the labeled unlinked-entry action below search and routes at font scale 2.0', () => {
     const previousHoldings = mockData.holdings;
     mockData.holdings = [{
       id: 'unlinked-manual',
@@ -298,11 +344,13 @@ describe('Transactions available-balance card', () => {
       const currentRenderer = renderer;
 
       const notice = currentRenderer.root.findByProps({ testID: 'unlinked-entry-notice' });
-      expect(notice.props.accessibilityLabel).toBe('2 entries have no transaction. Link missing transactions');
+      const searchSection = currentRenderer.root.findByProps({ testID: 'transactions-search-section' });
+      expect(searchSection.findAllByProps({ testID: 'unlinked-entry-notice' }).length).toBeGreaterThan(0);
+      expect(notice.props.accessibilityLabel).toBe('Link missing transactions');
       expect(notice.findAllByType('text')
         .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
         .join(''))
-        .toBe('2 entries have no transaction. Link');
+        .toBe('Link missing transactions');
       expect(flattenStyles(notice.props.style)).toEqual(expect.arrayContaining([
         expect.objectContaining({ minHeight: 44, flexWrap: 'wrap', flexDirection: 'row' }),
       ]));
@@ -317,8 +365,7 @@ describe('Transactions available-balance card', () => {
       act(() => notice.props.onPress());
       expect(router.push).toHaveBeenCalledWith('/link-missing');
       router.push.mockClear();
-      act(() => currentRenderer.root.findByProps({ accessibilityLabel: 'Link missing transactions' }).props.onPress());
-      expect(router.push).toHaveBeenCalledWith('/link-missing');
+      expect(currentRenderer.root.findAllByProps({ accessibilityLabel: 'Link missing transactions' }).length).toBeGreaterThan(0);
     } finally {
       mockData.holdings = previousHoldings;
       mockFontScale = 1;

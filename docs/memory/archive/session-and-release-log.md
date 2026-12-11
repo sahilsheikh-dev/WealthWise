@@ -1,6 +1,70 @@
 > Canonical current ledger: [docs/PROGRESS.md](../../PROGRESS.md) | Archive index: [README.md](README.md)
 
-# Archived Session and Release Log (Pre-2026-11-22)
+# Archived Session and Release Log (Through 2026-12-06)
+
+### DOCS-REMOTE-SYNC-2026-12-01
+
+- Snapshot `2026-12-01T23:56:53+05:30`: PR #686 (P45-C-R1, `f51a084`, O106),
+  PR #687 (P20-AA-R1, `dd76429`, O107), PR #688 (P29-U-R2, `a283cd9`, O108),
+  and PR #689 (P29-O1-R3, `aa12d22`, O109) were Open/Unmerged; IDs were
+  reserved. Live `gh issue view 677` confirmed assignee, labels and Planned
+  milestone; snapshot listed null assignee, recorded as conflict. P20-A-R4
+  uses O110; no merge at reconciliation.
+
+### DOCS-REMOTE-SYNC-2026-12-02
+
+- Snapshot `2026-12-02T00:36:04+05:30` records #686 merged at
+  `6ea7dfb2313fd5c857c098ae577bd0bd77ce2fa1`, #688 at
+  `37557f81c1285d4c36cf89c9f1124b3ba1d4e5bc`, and PR #690 merged into
+  `phase/20-budget` at `5dc43a2ce66f4ab2974d3f87e2c2cf7ba2c1c692` (head
+  `30ee3820bb7506b2bbde77df4b4fff5ad9369fce`). #687 remained open at
+  `dd764292fc5b0aac71f326e8494fa6fa007e42a0`; #689 at
+  `808ef96ac921c7c389e4a0d504a47475f4504891`. O106–O110 were reserved/Not
+  run; snapshot predates the local calendar merge.
+
+### DOCS-REMOTE-SYNC-2026-11-22
+
+- Local-only reconciliation used the owner snapshot exported at
+  `2026-11-22T11:12:56+05:30` plus a terminal transcript reconstructed from
+  chat pastes (not an original capture). The snapshot had all 183 PRs, zero
+  open PRs, zero issues, 42 remote branches and 51 tags. PR #39 was closed
+  unmerged; all other numbers #1–#183 were merged. Remote phase branches were
+  retained and merged task branch refs absent. `develop` was
+  `b3fa175b999f3ae62e2b099a412f5a9e9da5f0db`; schema v24 and `.premigration.v23`
+  handling were present. D3 tip `5424171b5eee69dc70606c8664da2e2f5c3f2e71`,
+  origin phase and origin develop shared tree
+  `e56c0b89c671ff3c23bdd96886bfd2d8090f45cc`.
+- Snapshot confirmed PR #181's corrected body and comment #7067953238; PR #179's
+  Gate 4 comment #7067676816; PR creators, mergers, merge times and SHAs for
+  #179–#183. Reconstructed terminal evidence recorded both no-commits PR
+  attempts at 01:19/01:20 IST (before pushes), Gate 4 on phase at 00:29 (exit
+  not captured), develop at 00:51 (exit 1) and D3 task at 01:17 (exit 1; task
+  tip 5424171). All captured runs showed 20/21 and six known SDK 57 patch
+  mismatches.
+- The full inventory and all 1–183 PR-number dispositions were retained under
+  `/tmp/sync/`. GitHub release v1.2.0 was latest and matched release-history;
+  release documentation was unchanged. This reconciliation updated R8 evidence
+  instructions; test assertion replacements and reasons were recorded in the
+  then-current ledger.
+
+### DOCS-REMOTE-SYNC-2026-11-22 branch reconciliation
+
+- The supplied remote snapshot confirms phase branches are retained and merged
+  task branches are absent. `documentation` is the active local task base and
+  `task/docs-remote-sync-2026-11-22` is the current task branch. The 42 remote
+  refs and full tips are listed in `/tmp/sync/inventory-cont.md`.
+
+### DOCS-REMOTE-SYNC-2026-11-22 ordered gates
+
+| Gate | Command | Result |
+|---:|---|---|
+| Focused | `npx jest src/lib/__tests__/branchingDocs.test.ts src/lib/__tests__/progressLedger.test.ts src/lib/__tests__/memoryDocs.test.ts --watchman=false` | Exit 0; 3 suites / 37 tests. |
+| 1 | `npm test -- --coverage` | Exit 0; 105 suites, 1,437 passed, 1 skipped (1,438 total). |
+| 2 | `npx tsc --noEmit` | Exit 0. |
+| 3 | `npx expo lint` | Exit 0. |
+| 4 | `npx expo-doctor` | Invoked once; exceeded the 30-second tool wait and exit was not captured; not rerun. |
+| 5 | `npx expo export --platform android` | Exit 0. |
+| 6 | `npx expo export --platform ios` | Exit 0. |
 
 ### P20-U-R1 — Budget edit/delete defect (2026-11-21)
 
@@ -1717,3 +1781,121 @@ branches, versions, tags or release artifacts.
   status. Its final focused run passes 17 tests; the full suite and six
   application gates were not rerun for this documentation/test-only
   integration record.
+
+## 2026-12-03 remote reconciliation
+
+### DOCS-REMOTE-SYNC-2026-12-03
+
+- Owner snapshot exported at `2026-12-03T08:58:33+05:30` reports `develop=24f74e3ed136051c11c4aee8ac24a0328fc30fee`, `phase/20-budget=a12ea74012dacbf8d66605a1d348af18889c0493`, and the then-local task ref. Live GitHub PR queries confirm P20/P29/P44 promotions #696–#698 merged to `develop` at `190d47f12fd9445d4a36ecc708853aa92ee2c53f`, `f2754bde7ad55212ec93dcba0e8568a92df85814`, and `b8d9fb7388eed9a19cc2c2304bdc10e61cc15a3b`; PR #709/#710 P43-H close-out merged to documentation/develop at `814a43dd44a3ce31376150d30090722c71506f3f` and `810863b021ac34ff7a0968893fe5c974740d0e2d`.
+- Follow-on P20 PRs #718–#720 merged at `053860e0da2ec65b4e6474ee63b6e199b53877bb`, `a12ea74012dacbf8d66605a1d348af18889c0493`, and `0ccfbabd188982a375d1d2cea873889ec0b423e8`; P45 PRs #721–#723 merged at `6eb16035c26b95b13d3f29294e17fa8e7a47a166`, `eb774911d808d2934e54f8298234fa6b3f45d220`, and `24f74e3ed136051c11c4aee8ac24a0328fc30fee`. Required Gates 1–4 and GitGuardian checks passed for #696–#698, #710, #720, and #723. Issues #715/#716 are closed and assigned to `sahilsheikh-dev`; issue #717 is open, assigned to `sahilsheikh-dev`, with milestone `Planned`.
+- Owner-reported device results: O104, O105, O107, O110, O112 and O113 Pass (2026-12-03; metadata realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`). O103/O111 remain Not run pending post-fix owner retests; no device work was performed by the agent. O109 is not present in the checklist.
+- Ledger tests no longer require eight untracked report artifacts (seven P39 reports and one P43-E report); verified audit details remain in tracked summaries, and no report was fabricated. Ordered gates on the reconciled task tree: Gate 1 `npm test -- --coverage` exit 0 (130 suites, 1,687 passed, 1 skipped; coverage 96.07/92.32/98.17/97.67%); Gate 2 `npx tsc --noEmit` exit 0; Gate 3 `npx expo lint` exit 0 (34 warnings); Gate 4 `npx expo-doctor` exit 0 (20/20); Gate 5 `npx expo export --platform android` exit 0; Gate 6 `npx expo export --platform ios` exit 0. No physical-device checks were performed. O103/O111 remain Not run pending post-fix owner retests.
+- Replaced assertions (`progressLedger.test.ts`): Old: eight untracked local reports were required and phase counts/PR statuses were stale. New: tests use tracked P39 summaries and current verified counts/integration evidence while retaining O103/O111 pending. Reason: make exact Gate 1 reproducible without fabricating reports and align assertions to the reconciled record.
+- Refreshed remote snapshot `2026-12-03T09:31:04+05:30` verifies `develop=24f74e3ed136051c11c4aee8ac24a0328fc30fee` and the task-to-documentation merge, PR #724 at `19f17040199cca24a9760dad01ae82eb17db3ba9`. Push-triggered CI run #714 passed Gates 1–4 on that exact documentation head. CM-2 synchronized local `documentation`; promotion to `develop` remains pending.
+- Non-rewriting merge synchronization on `task/docs-cr-214-sync-develop`: merged `develop` at `24f74e3ed136051c11c4aee8ac24a0328fc30fee` into the task branch to resolve PR #726 conflicts. Final gate run on the synchronized tree: `npm test -- --coverage` exit 0 (130 suites, 1,690 passed, 1 skipped); `npx tsc --noEmit` exit 0; `npx expo lint` exit 0 (34 warnings); `npx expo-doctor` exit 0 (20/20); `npx expo export --platform android` exit 0; `npx expo export --platform ios` exit 0. Both exports emitted only the non-fatal `ios.enableSceneSupport` deprecation notice. Live API still reports PR #726 `OPEN`/`CONFLICTING`; its earlier successful checks are not evidence for the resolved tree. No physical-device checks were performed; O103/O111 remain pending owner retests.
+- The first Gate 1 rerun after the memory edit exited 1 because `progressLedger.test.ts` still expected the old Open items wording. The assertion changed from `all six ordered local gates passed` to `synchronized conflict-resolution tree passed all six ordered gates`; this preserved the requirement while matching the revised record. A subsequent Gate 1 rerun passed with exit 0 (130 suites, 1,690 passed, 1 skipped); all six final gates then passed in order.
+- Remote snapshot refreshed `2026-12-03T09:55:41+05:30`: task commit `32abf2a2991736e51ae1c937ee1f953692490be5` merged to `documentation` through PR #727 at `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60`; PR #727 GitGuardian passed. PR #726 now targets head `87e5cf4ce934c9c52f48d5b1d8fe5b955fe6dd60`, is OPEN and MERGEABLE, and its two `Gates 1-4` runs (#47035030612 and #47035023819) plus GitGuardian passed. Promotion to `develop` remains pending.
+- Focused ledger verification after adding #727 merge evidence had two initial exit-1 attempts because exact expected phrases no longer matched revised records. The assertions were aligned to the current recorded wording while preserving their evidence checks; the final focused suite passed (123/123).
+- Remote snapshot refreshed `2026-12-03T10:07:06+05:30` verifies PR #726 merged to `develop` at `edf95afb96997833e8acd1baa431b90ce32b8b5e` from documentation head `ad9b3ad34e0ccc6d5c7da9bce0b1838d4cf5d619`; Gates 1–4 runs #47035938304 and #47035931140 and GitGuardian passed. Issue #717 is closed with `status:done`. CM-2 synchronized the clean local `develop` worktree to `edf95afb96997833e8acd1baa431b90ce32b8b5e`.
+- Later owner update and refreshed snapshot `2026-12-03T14:44:35+05:30`: O92/O94/O102/O103/O111 are owner-reported Pass using confirmed checklist metadata; O110 remains `Not run` after the owner reported its linked one-time investment criterion failed. O103's note identifies the post-fix retest. PR #740 merged to `documentation` at `f07acb3db3932950b2a89df6d550cf7ed006dcb7`; PR #741 promoted its history update to `develop` at `2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`, verified by live API. Updated history mapping and current memory/ledger records. Replaced stale current-state assertions that expected O92/O94/O103/O111 Not run or O110 Pass with the verified owner-reported outcomes; added #740/#741 and current result regression checks without weakening unrelated assertions. Focused ledger suite passed (123/123). No physical-device checks were performed by the agent.
+- CR-218 local gates, in required order: Gate 1 `npm test -- --coverage` exit 0 (130 suites, 1,690 passed, 1 skipped; coverage 96.07/92.32/98.17/97.67%); Gate 2 `npx tsc --noEmit` exit 0; Gate 3 `npx expo lint` exit 0 (34 warnings); Gate 4 `npx expo-doctor` exit 0 (20/20); Gate 5 `npx expo export --platform android` exit 0; Gate 6 `npx expo export --platform ios` exit 0. Both exports emitted only the non-fatal `ios.enableSceneSupport` deprecation notice.
+- After updating issue #742 with gate evidence, refreshed the owner snapshot at `2026-12-03T15:02:38+05:30`; it confirms `develop=2ad8627b82a6556a228fa0cadc7c3ebc18b943d1`, current task branch `task/docs-cr-218-device-results-history`, and the issue update. No application or release state changed.
+- CR-218 close-out: PR #744 merged to `documentation` at `6596ce19ee7b76af4fc180c23f74c78ff5a81b3e`; PR #745 merged to `develop` at `0bdc668a1bc6bd4c61d246ef5cf826bdf978d891`. Gates 1–4 and GitGuardian passed for #745, and the issue was closed after the six ordered local gates had passed. CM-2 synchronized `develop`. Refreshed snapshot `2026-12-03T15:18:46+05:30` verifies #744/#745 and the current `develop` tip.
+- P20 phase synchronization: PR #746 merged `develop` into `phase/20-budget` at `71a65dac5d08cb963d471bf74f73792e6504753d`; the phase was unprotected, with no reported checks. The canonical task branch was created from this tip; issue #743 is assigned to `sahilsheikh-dev` with milestone `Planned`.
+- P20-A-R4-R1 regressions failed before the source fix. `npm test -- --runInBand src/domain/__tests__/budget.test.ts src/components/__tests__/PendingItemActions.realStore.integration.test.tsx` exited 0 (2 suites, 98 tests), covering payment, unchanged plan, reload, and v24 backup import.
+- P20-A-R4-R1 final reconciliation gates, in order: Gate 1 `npm test -- --coverage` exit 0 (130 suites, 1,692 passed, 1 skipped; coverage 96.09/92.33/98.17/97.67%); Gate 2 `npx tsc --noEmit` exit 0; Gate 3 `npx expo lint` exit 0 (34 warnings); Gate 4 `npx expo-doctor` exit 0 (20/20); Gate 5 `npx expo export --platform android` exit 0; Gate 6 `npx expo export --platform ios` exit 0. Both exports emitted only the non-fatal `ios.enableSceneSupport` deprecation notice. Commit `3ad408fa21498151b556caea64ad6990c3ce4a13` was merged by PR #747 into `phase/20-budget` at `99551381499458715717004a00f3bab00ee9287d`; promotion PR #748 merged to `develop` at `6aa07496493c2c3a672e826d4ea520a048bb1c7c`. Gates 1–4 workflow run #47084471312 and GitGuardian passed; issue #743 is closed and assigned to `sahilsheikh-dev` with `status:done`/`Planned`. O110/O114 remain Not run pending the owner post-fix retest; no agent device checks.
+- P35-C-R10 final integration: snapshot `2026-12-03T19:22:27+05:30` verifies phase head `9fe3b5f1ec616046899cf4fc9a625d78e03a5a5d` and PR #752 merged to `develop` at `ad3215fbd132c80b7c6a48b56aec1eddbdbbc4a4` (2026-12-03T13:50:27Z). Local ordered gates: Gate 1 `npm test -- --coverage` exit 0 (130 suites, 1,694 passed, 1 skipped); Gate 2 `npx tsc --noEmit` exit 0; Gate 3 `npx expo lint` exit 0 (33 warnings); Gate 4 `npx expo-doctor` exit 0 (20/20); Gate 5 Android export exit 0; Gate 6 iOS export exit 0. CI run 47119460822 passed Gates 1–4 and GitGuardian passed. Issue #750 closed. O115 remains `Not run`; no physical-device check was performed.
+
+## CR-229 branch pruning (2026-12-05)
+
+Archived from [docs/PROGRESS.md](../../PROGRESS.md) after completion to keep
+the current ledger below its enforced byte limit. The current CR-229 summary
+and link remain in the canonical ledger.
+
+### Section 6 prompt and session log row
+
+| CR-229 | qa-and-release | — | complete | 2026-12-05 | Prune merged task branches (#814). | Done in develop; #815/#816→QA; #817→develop `c13f626`; gates/CI pass; CM-2; issue closed. | PRs #815–#817; `task/qa-CR-229-prune-merged-task-branches` deleted; `#issuecomment-7441541691`. | Placement: rule 1; searched ledger, memory, snapshot and refs; related QA; reason: branch hygiene. | current request |
+
+### Section 7 change-request register row
+
+| CR-229 | Prune merged task branches (`#814`). | Complete in develop; #817 `c13f626`; gates/CI pass; CM-2; issue closed. | PRs #815–#817. | Placement: rule 1; searched ledger/memory/snapshot/refs; related QA; reason: branch hygiene. | 2026-12-05 |
+
+### Section 10 verification
+
+- 17 local/12 remote refs and two clean worktrees removed; owner draft preserved.
+- #815→QA `54f9641`; #816→QA `b530d8e`; #817→develop
+  `c13f6262986a7c53c055161bb4964dfe8c45d935`; #814 closed; CM-2 passed.
+- G1–G6 exit 0; CI #47546535261/GitGuardian pass; no device check.
+
+### Section 11 session detail
+
+- Placement: rule 1; searched ledger/memory/snapshot/refs; related QA; #814 assigned.
+- Removed 17 local/12 remote refs and two clean worktrees; retained phases,
+  releases and dirty owner draft. Evidence `#issuecomment-7441541691`; snapshot
+  `2026-12-05T22:34:20+05:30`. PR #815 merged to QA at
+  `54f9641caecdefae6ea8b9a654ca64c39d712287`; task branch deleted. PR #816
+  merged to QA at `b530d8e0277d9532eab8d1468d4fd21993962662`; PR #817 merged
+  to develop at `c13f6262986a7c53c055161bb4964dfe8c45d935`; CM-2 passed.
+  #814 closed; G1–G6 exit 0; CI #47546535261/GitGuardian passed; no device
+  check. Snapshot omits issue fields; verified live.
+
+### Section 13 lifecycle row
+
+| CR-229 | — | Complete | Pruned 17 local/12 remote refs; owner draft preserved; #817→develop `c13f626`; #814 closed; gates/CI/CM-2 pass. | PRs #815–#817; snapshot 22:47. Placement: rule 1; searched ledger/memory/snapshot/refs; related QA; reason: branch hygiene. | 2026-12-05 |
+
+### CR-238 integration closeout (2026-12-06)
+
+Issue #860 is assigned to `sahilsheikh-dev`, milestone `Planned`, and closed
+with `status:done`. Task branch `task/P35-C-R12-transaction-profile-ui` is
+based on develop `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`; task commit
+`16198cb847f360f3fa5e8c1bec662f144b1b2f0b`. Post-closeout snapshot
+`2026-12-06T23:13:10+05:30` records develop and P35 phase
+`d3e574aac02c4a16b4efb3f1a8bb9048c56159c9`, 522 PRs (30 `Planned`) and
+338 issues (26 `Planned`), no unassigned items. It verifies PR #859 merged to `develop`
+at `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb` at `2026-12-06T15:04:02Z`;
+the preceding ledger snapshot and entity-history map had no #859 record. This
+ledger omission is corrected here without changing `docs/history/`.
+Commit `16198cb847f360f3fa5e8c1bec662f144b1b2f0b` implements the UI changes.
+Task PR #861 merged into `phase/35-transaction-auto-detect` at
+`b4499b8848e10a2f21da8fc72db58f1059ade48f` on `2026-12-06T17:27:01Z`;
+GitGuardian passed and the ordered local Gates 1–6 exited `0, 0, 0, 0, 0, 0`.
+Phase ledger commit `f8bbb8f5564415b17db34b293b70e5932b59bd7c`. Phase PR #862
+merged to `develop` at `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` on
+`2026-12-06T17:38:31Z`; CI run 47679909425 passed Gates 1–4, and GitGuardian
+passed. CM-2 completed on clean `develop`. O121 physical-device verification
+remains pending (`Not run`).
+
+Phase-promotion validation (2026-12-06), in required order:
+G1 `npm test -- --coverage` 0 (132 suites; 1,743 passed, 1 skipped);
+G2 `npx tsc --noEmit` 0; G3 `npx expo lint` 0 (34 warnings);
+G4 `npx expo-doctor` 0 (20/20); G5
+`npx expo export --platform android --output-dir /tmp/wealthwise/build-artifacts/p35-c-r12-phase-promote-android-2026-12-06`
+0; G6
+`npx expo export --platform ios --output-dir /tmp/wealthwise/build-artifacts/p35-c-r12-phase-promote-ios-2026-12-06`
+0. Exports are outside the repository.
+
+### CR-237 temporary artifact cleanup and policy update (2026-12-06)
+
+Issue #855; Placement: rule 1; searched dashboard/register/history/roadmap/
+memory/branch index, prior CR-234 audits, policy and `/tmp`; related
+CR-234-R2–CR-236.
+
+Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`;
+518 PRs/337 issues (`Planned` 26/25), none unassigned. Missing history-map
+rows: #847 task `81036a5` -> documentation `fdbab02`; #848 develop `d44b91a`;
+#850 task `f48cbf2` -> documentation `7308fd9`; #851 develop `766e523`;
+#853 task `247bc7c` -> documentation `4886fee`; #854 develop `cd8be820`.
+`docs/history/` unchanged (outside authorized scope).
+
+Inspected 40 candidates; 39 inactive WealthWise files moved (4,787,124 bytes),
+preserving hashes/timestamps. Manifest:
+`/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`;
+P45 remains untouched (provenance unclear). No unrelated, system, socket,
+active/worktree files moved or files deleted. iOS export:
+`/tmp/wealthwise/build-artifacts/cr237-expo-export-ios-final-2026-12-06`.
+Regression replaces “Tag ancestry proves inclusion” because ancestry alone
+does not establish release scope. Task commit
+`ee6a0aa5ae8184d8851f73878537f89918deddc1`; #856 -> documentation
+`f1f59662da66387427f09052aecece1df80331ec`; #857 -> develop
+`70fca52ccc592a124d4e0d208830ac99b80fbb2d`. G1–G6 and PR checks passed;
+CM-2 completed on develop.

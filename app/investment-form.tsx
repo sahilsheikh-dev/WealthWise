@@ -247,9 +247,14 @@ function PlanEditor({
   return (
     <FormScreen title="Investment plan" onClose={() => router.back()} isDirty={isDirty}
       headerAction={plan ? { label: 'Delete investment plan', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+      saveAction={!plan ? {
+        label: 'Save investment plan',
+        disabled: isSubmitting || (submitCount > 0 && Object.keys(errors).length > 0),
+        onPress: () => void handleSubmit(save)(),
+      } : undefined}
+      footer={plan ? <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || (submitCount > 0 && Object.keys(errors).length > 0)} onPress={() => void handleSubmit(save)()} />
-    </View>}>
+    </View> : null}>
       <FormErrorBanner message={lastError} />
       {modeControl}
       {plan ? <ReadOnlyInvestmentKind label="Investment type" value="Recurring (SIP, RD...)" /> : null}
@@ -373,9 +378,14 @@ function ManualEditor({
   return (
     <FormScreen title="Investment holding" onClose={() => router.back()} isDirty={isDirty}
       headerAction={holding ? { label: 'Delete investment', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      saveAction={!holding ? {
+        label: 'Save investment',
+        disabled: isSubmitting || Object.keys(errors).length > 0,
+        onPress: () => void handleSubmit(save)(),
+      } : undefined}
+      footer={holding ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => void handleSubmit(save)()} />
-    </View>}>
+    </View> : null}>
       <FormErrorBanner message={lastError} />
       {modeControl}
       {holding ? <ReadOnlyInvestmentKind label="Investment type" value="One-time (FD, gold, PF...)" /> : null}

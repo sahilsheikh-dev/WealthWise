@@ -2,13 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { View } from 'react-native';
 import { z } from 'zod';
 
 import { DateField } from '../src/components/form/DateField';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FormScreen } from '../src/components/form/FormScreen';
-import { Button, EmptyState } from '../src/components/ui';
+import { EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { makeStopRecurringFormSchema } from '../src/domain/schemas';
@@ -64,16 +63,12 @@ export default function RecurringPlanStopFormScreen() {
       title="Stop investment"
       onClose={() => router.back()}
       isDirty={form.formState.isDirty}
-      footer={<View style={{ flexDirection: 'row' }}>
-        <Button
-          label="Stop investment"
-          icon="pause"
-          variant="primary"
-          style={{ flex: 1 }}
-          disabled={form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0}
-          onPress={() => void form.handleSubmit(save)()}
-        />
-      </View>}>
+      saveAction={{
+        label: 'Stop investment',
+        disabled: form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0,
+        onPress: () => void form.handleSubmit(save)(),
+      }}
+      footer={null}>
       <FormErrorBanner message={error} />
       <Controller control={form.control} name="stopDate" render={({ field }) => (
         <DateField

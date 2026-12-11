@@ -325,6 +325,25 @@ describe('liability schedules', () => {
     expect(result.rows.map((row) => row.dueDate)).toEqual(['2026-02-28', '2026-03-31']);
   });
 
+  it('uses the EMI start date independently from the loan-taking date', () => {
+    const legacy = recurringLiability({
+      startDate: '2026-01-15',
+      tenureMonths: 3,
+      emi: 1_000,
+    });
+    expect(liabilitySchedule(legacy, '2026-04-01').rows.map((row) => row.dueDate))
+      .toEqual(['2026-02-15', '2026-03-15', '2026-04-15']);
+
+    const separate = recurringLiability({
+      startDate: '2026-01-15',
+      emiStartDate: '2026-03-01',
+      tenureMonths: 3,
+      emi: 1_000,
+    });
+    expect(liabilitySchedule(separate, '2026-04-01').rows.map((row) => row.dueDate))
+      .toEqual(['2026-03-01', '2026-04-01', '2026-05-01']);
+  });
+
   it('handles cleared and one-time liability schedule statuses', () => {
     const cleared = liabilitySchedule(recurringLiability({
       payments: [{ id: 'clear', date: '2026-01-31', amount: 20_000, note: '', kind: 'EMI' }],

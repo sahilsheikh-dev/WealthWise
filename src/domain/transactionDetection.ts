@@ -12,20 +12,124 @@ export type DetectionSourceApp = {
   label: string;
 };
 
+export type ObservedSourceApp = {
+  packageName: string;
+  label: string;
+  iconUri?: string;
+};
+
+export type SourceAppPickerItem = {
+  packageName: string;
+  label: string;
+  trusted: boolean;
+  installed: boolean;
+  observed: boolean;
+  selected: boolean;
+  iconUri?: string;
+};
+
 export const DEFAULT_DETECTION_SOURCE_APPS: readonly DetectionSourceApp[] = [
   { packageName: 'com.google.android.apps.nbu.paisa.user', label: 'Google Pay' },
   { packageName: 'com.phonepe.app', label: 'PhonePe' },
   { packageName: 'net.one97.paytm', label: 'Paytm' },
   { packageName: 'in.org.npci.upiapp', label: 'BHIM' },
   { packageName: 'in.amazon.mShop.android.shopping', label: 'Amazon Pay' },
+  { packageName: 'com.dreamplug.androidapp', label: 'CRED' },
+  { packageName: 'money.jupiter', label: 'Jupiter' },
+  { packageName: 'com.epifi.paisa', label: 'Fi Money' },
+  { packageName: 'indwin.c3.shareapp', label: 'slice' },
   { packageName: 'com.google.android.apps.messaging', label: 'Google Messages' },
   { packageName: 'com.samsung.android.messaging', label: 'Samsung Messages' },
+  { packageName: 'com.android.mms', label: 'Android Messages (SMS)' },
+  { packageName: 'com.coloros.mms', label: 'OPPO / realme Messages' },
+  { packageName: 'com.oplus.mms', label: 'OnePlus / OPlus Messages' },
+  { packageName: 'com.oneplus.mms', label: 'OnePlus Messages' },
+  { packageName: 'com.miui.mms', label: 'Xiaomi Messages' },
   { packageName: 'com.snapwork.hdfc', label: 'HDFC Bank' },
   { packageName: 'com.csam.icici.bank.imobile', label: 'ICICI iMobile' },
   { packageName: 'com.sbi.lotusintouch', label: 'SBI YONO' },
   { packageName: 'com.axis.mobile', label: 'Axis Mobile' },
   { packageName: 'com.msf.kbank.mobile', label: 'Kotak Mobile Banking' },
 ];
+
+export const TRUSTED_PACKAGE_SET: ReadonlySet<string> = new Set(
+  DEFAULT_DETECTION_SOURCE_APPS.map((item) => item.packageName),
+);
+
+export function isTrustedSourcePackage(packageName: string): boolean {
+  return TRUSTED_PACKAGE_SET.has(packageName.trim());
+}
+
+export function sourceAppLabel(packageName: string): string {
+  const match = DEFAULT_DETECTION_SOURCE_APPS.find((item) => item.packageName === packageName);
+  return match?.label ?? packageName;
+}
+
+export function buildSourceAppPickerItems(input: {
+  installedPackages: readonly string[];
+  observedApps: readonly ObservedSourceApp[];
+  allowedPackages: readonly string[];
+  query: string;
+}): SourceAppPickerItem[] {
+  const installedSet = new Set(input.installedPackages);
+  const selectedSet = new Set(input.allowedPackages);
+  const observedMap = new Map(input.observedApps.map((app) => [app.packageName, app]));
+  const itemsByPkg = new Map<string, SourceAppPickerItem>();
+
+  for (const app of DEFAULT_DETECTION_SOURCE_APPS) {
+    const observed = observedMap.get(app.packageName);
+    itemsByPkg.set(app.packageName, {
+      packageName: app.packageName,
+      label: app.label,
+      trusted: true,
+      installed: installedSet.has(app.packageName) || observed !== undefined,
+      observed: observed !== undefined,
+      selected: selectedSet.has(app.packageName),
+      iconUri: observed?.iconUri,
+    });
+  }
+
+  for (const observed of input.observedApps) {
+    if (itemsByPkg.has(observed.packageName)) continue;
+    itemsByPkg.set(observed.packageName, {
+      packageName: observed.packageName,
+      label: observed.label.trim() || observed.packageName,
+      trusted: isTrustedSourcePackage(observed.packageName),
+      installed: true,
+      observed: true,
+      selected: selectedSet.has(observed.packageName),
+      iconUri: observed.iconUri,
+    });
+  }
+
+  for (const pkg of input.allowedPackages) {
+    if (itemsByPkg.has(pkg)) continue;
+    itemsByPkg.set(pkg, {
+      packageName: pkg,
+      label: pkg,
+      trusted: isTrustedSourcePackage(pkg),
+      installed: installedSet.has(pkg),
+      observed: false,
+      selected: true,
+    });
+  }
+
+  const trimmedQuery = input.query.trim().toLowerCase();
+  const all = [...itemsByPkg.values()].filter((item) => {
+    if (!trimmedQuery) return true;
+    return (
+      item.label.toLowerCase().includes(trimmedQuery) ||
+      item.packageName.toLowerCase().includes(trimmedQuery)
+    );
+  });
+
+  return all.sort((a, b) => {
+    if (a.selected !== b.selected) return a.selected ? -1 : 1;
+    if (a.installed !== b.installed) return a.installed ? -1 : 1;
+    if (a.trusted !== b.trusted) return a.trusted ? -1 : 1;
+    return a.label.localeCompare(b.label);
+  });
+}
 
 export type RawDetectedNotification = {
   packageName: string;
@@ -46,6 +150,28 @@ export type PendingTransactionDraft = {
   createdAtMs: number;
   expiresAtMs: number;
 };
+
+export function isReviewableTransactionDraft(
+  draft: Partial<PendingTransactionDraft> | null | undefined,
+): draft is PendingTransactionDraft {
+  if (!draft) return false;
+  const date = draft.date;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsedDate = new Date(`${date}T00:00:00.000Z`);
+  return typeof draft.id === 'string'
+    && draft.id.trim().length > 0
+    && (draft.type === 'expense' || draft.type === 'income')
+    && typeof draft.amount === 'number'
+    && Number.isFinite(draft.amount)
+    && draft.amount > 0
+    && Number.isFinite(parsedDate.getTime())
+    && parsedDate.toISOString().slice(0, 10) === date
+    && typeof draft.suggestedNote === 'string'
+    && draft.suggestedNote.trim().length > 0
+    && draft.suggestedNote.length <= 80
+    && typeof draft.sourcePackage === 'string'
+    && draft.sourcePackage.trim().length > 0;
+}
 
 export type SeenDetectionFingerprint = {
   fingerprint: string;
@@ -71,21 +197,37 @@ const IGNORE_PATTERNS = [
   /\bapply\s+now\b/i,
   /\bcashback\s+up\s+to\b/i,
   /\bwin\s+up\s+to\b/i,
-  /\bdiscount\b/i,
+  /\b(?:avail|get|flat|up\s+to)\s+(?:\d+%\s+)?discount\b/i,
+  /\bdiscount\s+(?:code|coupon|offer)\b/i,
   /\bfailed\b/i,
   /\bdeclined\b/i,
   /\bunsuccessful\b/i,
   /\bcould\s+not\s+be\s+completed\b/i,
+  /\b(?:not|never)\s+(?:yet\s+)?(?:been\s+)?(?:debited|credited|paid|received|deposited|completed|processed|successful)\b/i,
+  /\b(?:pending|in\s+progress|processing|under\s+process|reversed|reversal|cancelled|canceled|voided|on\s+hold|due)\b/i,
+  /\b(?:will|may|might|scheduled\s+to)\s+(?:be\s+)?(?:debited|charged|deducted|paid)\b/i,
   /\brequest\s+for\b/i,
   /\brequested\s+(?:rs\.?|inr|₹|\$)/i,
   /\bpayment\s+request\b/i,
 ];
 
-const CREDIT_VERBS = /\b(?:credited|received|deposited|refund(?:ed)?|cashback\s+credited|added\s+to\s+your)\b/i;
-const DEBIT_VERBS = /\b(?:debited|spent|paid|sent|charged|withdrawn|purchased?|transferred|deducted)\b/i;
+const CREDIT_VERBS = /\b(?:credited|received(?:\s+from)?|deposited|refund(?:ed)?|cashback\s+credited|added\s+to(?:\s+your)?|money\s+received|payment\s+received)\b/i;
+const DEBIT_VERBS = /\b(?:debited|auto-?debited|spent|paid|sent|charged|withdrawn|purchased|transferred|deducted|recharged)\b/i;
 const BALANCE_ONLY = /\b(?:available\s+balance|avl\.?\s*bal|current\s+balance)\b/i;
 
-const AMOUNT_PATTERN = /(?:₹|rs\.?|inr|\$|usd)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i;
+const AMOUNT_BEFORE_PATTERN = /(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i;
+const AMOUNT_AFTER_PATTERN = /\b([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:₹|rs\.?|inr|rupees|\$|usd)\b/i;
+const AMOUNT_VERB_PATTERN = /\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited)\s+(?:by|of)\s+(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)?\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/i;
+
+function extractAmount(combined: string): number | null {
+  const match =
+    combined.match(AMOUNT_VERB_PATTERN)
+    ?? combined.match(AMOUNT_BEFORE_PATTERN)
+    ?? combined.match(AMOUNT_AFTER_PATTERN);
+  if (!match?.[1]) return null;
+  const parsed = Number(match[1].replace(/,/g, ''));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
 
 function fnv1a64Hex(input: string): string {
   let hash = 0xcbf29ce484222325n;
@@ -108,11 +250,15 @@ function toISODateLocal(ms: number): ISODate {
 
 function extractSuggestedNote(title: string, text: string, type: 'expense' | 'income'): string {
   const combined = `${title} ${text}`.replace(/\s+/g, ' ').trim();
-  const merchantMatch = combined.match(/\b(?:to|at|from|via|towards)\s+([A-Za-z0-9][A-Za-z0-9 &._'-]{1,40})/i);
+  const merchantMatch =
+    combined.match(/\b(?:merchant|payee|beneficiary|counterparty)\s*[:=-]\s*([^;|.!]{2,80})/i)
+    ?? combined.match(/\b(?:to|at|from|via|towards)\s+([^;|.!]{2,80})/i);
   let candidate = merchantMatch?.[1]?.trim() ?? title.trim();
   candidate = candidate
-    .replace(/\b(?:debited|credited|your|on|using|with|ref|utr|upi|a\/c|acct|account|xx+\d+)\b.*$/i, '')
-    .replace(/[0-9]{6,}/g, '')
+    .replace(/\s+\b(?:debited|credited|sent|paid|your|on|using|with|ref|utr|upi|a\/c|acct|account|xx+\d+|card|rrn)\b.*$/i, '')
+    .replace(/[;|].*$/g, '')
+    .replace(/(?:₹|rs\.?|inr|\$|usd)\s*[\d,.]+/gi, '')
+    .replace(/\b\d{6,}\b/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (!candidate || candidate.length < 2) {
@@ -145,18 +291,30 @@ export function parseTransactionNotification(
   if (!combined || !input.packageName.trim()) return null;
   if (HIDDEN_PATTERNS.some((pattern) => pattern.test(title) || pattern.test(text))) return null;
   if (IGNORE_PATTERNS.some((pattern) => pattern.test(combined))) return null;
+  if (/\b(?:payment|transaction|transfer|purchase)\s+(?:is\s+)?(?:due|pending|processing|reversed|cancelled|canceled)\b/i.test(combined)) return null;
 
-  const isCredit = CREDIT_VERBS.test(combined);
-  const isDebit = DEBIT_VERBS.test(combined);
-  if ((isCredit && isDebit) || (!isCredit && !isDebit)) {
+  const creditMatch = CREDIT_VERBS.test(combined);
+  const debitMatch = DEBIT_VERBS.test(combined);
+  if (!creditMatch && !debitMatch) {
     if (BALANCE_ONLY.test(combined)) return null;
     return null;
   }
 
-  const amountMatch = combined.match(AMOUNT_PATTERN);
-  if (!amountMatch?.[1]) return null;
-  const parsedAmount = Number(amountMatch[1].replace(/,/g, ''));
-  if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return null;
+  let isCredit = creditMatch;
+  if (creditMatch && debitMatch) {
+    const withoutCounterparty = combined
+      .replace(/\bcredited\s+to\s+(?:vpa|upi|beneficiary|[a-z0-9._-]+@[a-z]+)\b/gi, ' ')
+      .replace(/\b(?:sent|paid)\s+via\b/gi, ' ');
+    const cleanedCredit = CREDIT_VERBS.test(withoutCounterparty);
+    const cleanedDebit = DEBIT_VERBS.test(withoutCounterparty);
+    if ((cleanedCredit && cleanedDebit) || (!cleanedCredit && !cleanedDebit)) {
+      return null;
+    }
+    isCredit = cleanedCredit;
+  }
+
+  const parsedAmount = extractAmount(combined);
+  if (parsedAmount === null) return null;
 
   const type: 'expense' | 'income' = isCredit ? 'income' : 'expense';
   const postedAtMs = Number.isFinite(input.postedAtMs) && input.postedAtMs > 0 ? input.postedAtMs : nowMs;
@@ -168,7 +326,7 @@ export function parseTransactionNotification(
     suggestedNote,
   });
 
-  return {
+  const draft: PendingTransactionDraft = {
     id: draftId,
     type,
     amount: Math.round(parsedAmount * 100) / 100,
@@ -180,6 +338,7 @@ export function parseTransactionNotification(
     createdAtMs: nowMs,
     expiresAtMs: nowMs + DRAFT_EXPIRY_MS,
   };
+  return isReviewableTransactionDraft(draft) ? draft : null;
 }
 
 export function pruneExpiredDetectionState(
@@ -191,7 +350,9 @@ export function pruneExpiredDetectionState(
   seenFingerprints: SeenDetectionFingerprint[];
 } {
   return {
-    drafts: drafts.filter((draft) => draft.expiresAtMs > nowMs),
+    drafts: drafts.filter(
+      (draft) => draft.expiresAtMs > nowMs && isReviewableTransactionDraft(draft),
+    ),
     seenFingerprints: seenFingerprints.filter(
       (entry) => nowMs - entry.seenAtMs <= FINGERPRINT_EXPIRY_MS,
     ),

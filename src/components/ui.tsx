@@ -395,16 +395,22 @@ export function SearchField({
   placeholder,
   accessibilityLabel,
   onClear,
+  style,
+  testID,
 }: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
   accessibilityLabel: string;
   onClear?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View
+      testID={testID}
+      style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
       <Feather name="search" size={16} color={colors.text3} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
@@ -430,9 +436,9 @@ export function SearchField({
 
 const bottomTabs = [
   { key: 'index', label: 'Home', accessibleLabel: 'Home', route: '/(tabs)' as const, icon: 'home' as const },
-  { key: 'transactions', label: 'Transactions', accessibleLabel: 'Transactions', route: '/(tabs)/transactions' as const, icon: 'repeat' as const },
   { key: 'goals', label: 'Goals', accessibleLabel: 'Goals', route: '/(tabs)/goals' as const, icon: 'target' as const },
   { key: 'budget', label: 'Budget', accessibleLabel: 'Budget', route: '/(tabs)/budget' as const, icon: 'pie-chart' as const },
+  { key: 'transactions', label: 'Transactions', accessibleLabel: 'Transactions', route: '/(tabs)/transactions' as const, icon: 'repeat' as const },
 ] as const;
 
 export type BottomTabKey = typeof bottomTabs[number]['key'];
