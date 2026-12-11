@@ -3,6 +3,9 @@ import { join } from 'node:path';
 import * as ts from 'typescript';
 
 const forbiddenApis = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon']);
+const fetchAllowedFiles = new Set([
+  join('src', 'lib', 'googleDriveClient.ts'),
+]);
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -14,13 +17,18 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe('offline runtime boundary', () => {
-  it('does not use network request APIs in app or src', () => {
+  it('does not use network request APIs outside the isolated Google Drive client', () => {
     const usages: string[] = [];
-    for (const path of ['app', 'src'].flatMap((directory) => sourceFiles(join(process.cwd(), directory)))) {
+    const root = process.cwd();
+    for (const path of ['app', 'src'].flatMap((directory) => sourceFiles(join(root, directory)))) {
+      const relativePath = path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path;
+      const allowFetch = fetchAllowedFiles.has(relativePath);
       const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
       const inspect = (node: ts.Node) => {
         if (ts.isIdentifier(node) && forbiddenApis.has(node.text)) {
-          usages.push(`${path}:${node.getStart(source)}:${node.text}`);
+          if (!(allowFetch && node.text === 'fetch')) {
+            usages.push(`${path}:${node.getStart(source)}:${node.text}`);
+          }
         }
         if (
           ts.isElementAccessExpression(node)
@@ -28,7 +36,9 @@ describe('offline runtime boundary', () => {
           && ts.isStringLiteralLike(node.argumentExpression)
           && forbiddenApis.has(node.argumentExpression.text)
         ) {
-          usages.push(`${path}:${node.getStart(source)}:${node.argumentExpression.text}`);
+          if (!(allowFetch && node.argumentExpression.text === 'fetch')) {
+            usages.push(`${path}:${node.getStart(source)}:${node.argumentExpression.text}`);
+          }
         }
         ts.forEachChild(node, inspect);
       };

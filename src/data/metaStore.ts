@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import type { StateStorage } from 'zustand/middleware';
 import {
+  cloudBackupConfigSchema,
+  cloudBackupStateSchema,
+  createInitialCloudBackupState,
+  normalizeCloudBackupConfig,
+} from '../domain/cloudBackup';
+import {
   resolveSortSpec,
   type SortOption,
   type SortSpec,
@@ -42,6 +48,10 @@ const transactionDetectionPreferencesSchema = z.strictObject({
   pendingDrafts: z.array(pendingTransactionDraftSchema),
   seenFingerprints: z.array(seenDetectionFingerprintSchema),
 });
+const cloudBackupMetaSchema = z.strictObject({
+  config: cloudBackupConfigSchema,
+  state: cloudBackupStateSchema,
+});
 const metaSchema = z.strictObject({
   lastExportAt: z.string().datetime().optional(),
   nudgeDismissedUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -50,11 +60,18 @@ const metaSchema = z.strictObject({
   sortSpecs: z.record(z.string(), sortSpecSchema).optional(),
   reminders: reminderPreferencesSchema.optional(),
   transactionDetection: transactionDetectionPreferencesSchema.optional(),
+  cloudBackup: cloudBackupMetaSchema.optional(),
 });
 
 export type BackupMeta = z.infer<typeof metaSchema>;
 export type PersistedReminderPreferences = z.infer<typeof reminderPreferencesSchema>;
 export type PersistedTransactionDetection = z.infer<typeof transactionDetectionPreferencesSchema>;
+export type PersistedCloudBackupMeta = z.infer<typeof cloudBackupMetaSchema>;
+
+export const DEFAULT_CLOUD_BACKUP_META: PersistedCloudBackupMeta = {
+  config: normalizeCloudBackupConfig(),
+  state: createInitialCloudBackupState(),
+};
 
 export const DEFAULT_REMINDER_PREFERENCES: PersistedReminderPreferences = {
   enabled: false,
