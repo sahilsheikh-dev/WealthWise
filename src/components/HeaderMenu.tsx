@@ -35,46 +35,57 @@ export function HeaderMenu({
   const { fontScale } = useWindowDimensions();
   const [selection, setSelection] = useState<HeaderMenuSelection | null>(null);
 
+  const closeSelection = () => {
+    setSelection(null);
+    onClose();
+  };
+
   useEffect(() => {
     if (!visible) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
+      if (selection !== null) closeSelection();
+      else onClose();
       return true;
     });
     return () => subscription.remove();
-  }, [onClose, visible]);
+  }, [onClose, selection, visible]);
 
   return (
     <>
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.root, { paddingTop: insets.top + 54 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close menu" style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          {items.map((item) => (
-            <Pressable
-              key={item.label}
-              accessibilityRole="menuitem"
-              accessibilityLabel={item.label}
-              accessibilityState={{ disabled: item.disabled }}
-              disabled={item.disabled}
-              onPress={() => {
-                onClose();
-                if (item.selection) setSelection(item.selection);
-                else item.onPress();
-              }}
-              style={[styles.row, { borderBottomColor: colors.border }, item.disabled && styles.disabled]}>
-              <Feather name={item.icon} size={18} color={item.destructive ? colors.err : colors.text2} />
-              <AppText weight="medium" style={[typography.name, styles.label, item.destructive && { color: colors.err }]}>
-                {item.label}
-              </AppText>
-            </Pressable>
-          ))}
+      {selection === null ? (
+        <View style={[styles.root, { paddingTop: insets.top + 54 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close menu" style={StyleSheet.absoluteFill} onPress={onClose} />
+          <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            {items.map((item) => (
+              <Pressable
+                key={item.label}
+                accessibilityRole="menuitem"
+                accessibilityLabel={item.label}
+                accessibilityState={{ disabled: item.disabled }}
+                disabled={item.disabled}
+                onPress={() => {
+                  if (item.selection) {
+                    setSelection(item.selection);
+                    return;
+                  }
+                  onClose();
+                  item.onPress();
+                }}
+                style={[styles.row, { borderBottomColor: colors.border }, item.disabled && styles.disabled]}>
+                <Feather name={item.icon} size={18} color={item.destructive ? colors.err : colors.text2} />
+                <AppText weight="medium" style={[typography.name, styles.label, item.destructive && { color: colors.err }]}>
+                  {item.label}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
         </View>
-      </View>
+      ) : null}
     </Modal>
     <TopAnchoredSheet
       visible={selection !== null}
-      onClose={() => setSelection(null)}
+      onClose={closeSelection}
       sheetTestID="header-menu-selection"
       centered
       contentStyle={styles.selectionCard}>
@@ -89,8 +100,9 @@ export function HeaderMenu({
                 accessibilityRole="button"
                 accessibilityLabel={choice.label}
                 onPress={() => {
-                  setSelection(null);
-                  selection.onSelect(choice.id);
+                  const onSelect = selection.onSelect;
+                  closeSelection();
+                  onSelect(choice.id);
                 }}
                 style={({ pressed }) => [
                   styles.selectionOption,
@@ -109,7 +121,7 @@ export function HeaderMenu({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Cancel"
-              onPress={() => setSelection(null)}
+              onPress={closeSelection}
               style={({ pressed }) => [
                 styles.selectionOption,
                 { minHeight: Math.max(52, 48 * fontScale), backgroundColor: colors.surface, borderColor: colors.border },

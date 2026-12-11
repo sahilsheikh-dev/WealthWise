@@ -2,6 +2,16 @@
 
 # Open items
 
+## O145 Android Load stress data selection dialog check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- In dev mode on Home, open the three-dot menu, tap `Load stress data
+  (50y/100y/126y/dense)`, and verify the stress-tier selection dialog opens and
+  lets you load a tier or cancel cleanly.
+- O145 is not physically verified. Only an owner-observed result may change its
+  `Not run` status.
+
 ## O144 Android Home due payment popup save mode check (Not run)
 
 - Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,

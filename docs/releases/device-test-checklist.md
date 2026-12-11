@@ -42,6 +42,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O142 | In Backup & Restore, verify the export Passphrase and Confirm passphrase visibility controls render an eye icon when hidden, reveal text and change to eye-with-slash (`eye-off`) when tapped, hide text again on re-tap, remain independent across fields, and preserve accessible Show/Hide labels and validation. | Not run | P25-B-R3 / #959; metadata confirmed by the owner on 2026-12-11. |
 | O143 | In Goal and Emergency Fund allocation asset-link modals, verify a close cross (`x`) appears at the top left (discarding unsaved link changes), the styled save tick (`check`, `primaryDim`/`primary`) appears at the top right (applying selected links), and no `Done linking investments` button appears at the bottom. | Not run | P20-T-R7 / #970; metadata confirmed by the owner on 2026-12-11. |
 | O144 | On Home, tap a due/upcoming payment tick and verify the popup shows only the top-left close cross (`x`) and top-right styled save tick (`check`) without bottom `Paid`/`Not paid`, `Received`/`Not received`, or `Invested`/`Not invested` buttons, while preserving payment and Undo behavior. | Not run | P20-T-R8 / #971; metadata confirmed by the owner on 2026-12-11. |
+| O145 | In dev mode on Home, open the three-dot menu, tap `Load stress data (50y/100y/126y/dense)`, and verify the stress-tier selection dialog opens and lets you load a tier or cancel cleanly. | Not run | P29-Q-R2 / #972; metadata confirmed by the owner on 2026-12-11. |
 
 ## v1.0.0 device checks
 
