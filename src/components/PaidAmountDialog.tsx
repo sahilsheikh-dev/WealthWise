@@ -84,16 +84,21 @@ export function PaidAmountDialog({
       contentStyle={styles.card}>
       <View style={styles.content}>
         <View style={styles.heading}>
+          <IconButton
+            icon="x"
+            label="Close payment confirmation"
+            hint="Close without recording a payment."
+            onPress={onNotPaid}
+          />
           <AppText weight="bold" style={[typography.h1, styles.headingTitle]}>
             Was this {actionLabel.toLowerCase()}?
           </AppText>
           <IconButton
-            icon={mode === 'save' ? 'check' : 'x'}
-            label={mode === 'save' ? `Mark as ${actionLabel.toLowerCase()}` : 'Close payment confirmation'}
-            hint={mode === 'save'
-              ? `Save the ${actionLabel.toLowerCase()} amount and date.`
-              : 'Close without recording a payment.'}
-            onPress={mode === 'save' ? paid : onNotPaid}
+            icon="check"
+            variant="primary"
+            label={`Mark as ${actionLabel.toLowerCase()}`}
+            hint={`Save the ${actionLabel.toLowerCase()} amount and date.`}
+            onPress={paid}
           />
         </View>
         <AppText weight="semibold" style={[typography.name, styles.item]}>{title}</AppText>
@@ -128,7 +133,7 @@ const styles = StyleSheet.create({
   card: { width: '88%', maxWidth: 420 },
   content: { paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headingTitle: { flex: 1 },
+  headingTitle: { flex: 1, textAlign: 'center' },
   item: { marginTop: 2 },
   actions: { gap: 8, marginTop: 4 },
 });

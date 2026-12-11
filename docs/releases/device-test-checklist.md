@@ -10,7 +10,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | 2026-12-10 |
+| Date | 2026-12-11 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -32,6 +32,13 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O132 | Verify add/new forms keep Back and use the top-right tick to save without a bottom Save button; edit forms keep Back and bottom Save, with existing delete controls unchanged. Verify paid/received/invested dialogs save from the top-right tick without bottom status/dismiss buttons, and the automatic-deduction review keeps top-right Discard and bottom Save only. | Not run | P20-T-R4 / #929; metadata confirmed by the owner on 2026-12-10. |
 | O133 | In Assets, verify Total Invested, Total XIRR, Total Gain, and Total Overall are shown; confirm Total XIRR reflects the combined dated cash flows rather than an average of per-asset rates. Verify maturity and last-contribution dates appear only when supplied and align with the Gain/Absolute Return summary; no Goals count appears. | Not run | P29-U-R4 / #926; metadata confirmed by the owner on 2026-12-10. |
 | O134 | In Backup & Restore, toggle Show/Hide on the export Passphrase field and Confirm passphrase field independently; verify each eye/toggle affects only its own field. | Not run | P25-B-R2 / #930. |
+| O135 | In Emergency Fund allocation edit, open Link investments with many holdings and verify the list scrolls cleanly. In Goal form, open Link an asset and verify the popup matches Emergency Fund's centered modal with scrollable checkbox rows and Done linking investments button. | Not run | P9-A / #925. |
+| O136 | With an unsaved/undiscarded detected transaction pending review, receive a second notification; verify both appear in Transactions, tapping the newer notification opens the newer transaction, and saving or discarding one affects only that transaction. | Not run | P35-C-R16 / #931. |
+| O137 | In Budget, verify a December one-time item does not appear in January+, non-due recurring items do not show 'Next due' / 'Not due this month' or a Recurring income collapse toggle, sorting reorders items within each category only, and adding a new item skips the scope popup while editing a recurring item retains it. | Not run | P20-V-R3 / #944. |
+| O138 | Create a yearly December income with a custom Income category (with or without a day); verify it appears in the due/payment section when due, and selecting built-in or custom Income/Expense categories in TransactionForm validates without showing 'Choose a category'. | Not run | P20-A-R6 / #945. |
+| O139 | On add/new forms, verify the top-right save tick uses the circular 44pt icon-button shape with theme `primaryDim` background and `primary` icon color. On Home and Transactions due/upcoming payment popups, verify both the close cross (dismissing without recording) and the styled top-right save tick (recording the action) appear while preserving type-specific choices, payment semantics, and Undo behavior. | Not run | P20-T-R5 / #956; metadata confirmed by the owner on 2026-12-11. |
+| O140 | In add-mode Goal and Emergency Fund allocation item forms, verify a close cross (`x`) appears at the top left, the styled save tick appears at the top right, no bottom Save button is shown, and validation, save, clean close, and dirty-form discard confirmation all work. | Not run | P20-T-R6 / #957; metadata confirmed by the owner on 2026-12-11. |
+| O141 | In Assets, when aggregate XIRR cannot be calculated (e.g., undated manual holdings or < 365-day span), verify `Total XIRR` visibly displays `Unavailable` with accessible label `Total XIRR, unavailable`, and undated manual holdings do not distort aggregate XIRR alongside dated holdings. | Not run | P29-U-R5 / #958; metadata confirmed by the owner on 2026-12-11. |
 
 ## v1.0.0 device checks
 

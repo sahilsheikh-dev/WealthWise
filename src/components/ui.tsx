@@ -118,7 +118,11 @@ export function StatPill({
     <>
       <View style={styles.statPillText}>
         <AppText style={[typography.label, styles.statLabel, { color: colors.text3 }]}>{label}</AppText>
-        <AppText style={[styles.statValue, { color: toneColor(colors, tone) }]} numberOfLines={2}>
+        <AppText
+          style={[styles.statValue, { color: toneColor(colors, tone) }]}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          numberOfLines={2}>
           {value}
         </AppText>
       </View>

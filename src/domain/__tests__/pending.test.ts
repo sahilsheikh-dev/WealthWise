@@ -735,4 +735,33 @@ describe('pending item projection', () => {
       .toEqual([]);
   });
 
+  it('includes yearly December income with a custom Income category and optional day when due', () => {
+    const decPlan: AppData = {
+      ...emptyAppData('2026-12-01'),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [{
+          id: 'yearly-bonus',
+          name: 'Annual Bonus',
+          category: 'Year-End Bonus',
+          amount: 25_000,
+          frequency: 'yearly',
+          firstDueMonth: '2026-12',
+        }],
+      })],
+    };
+    const decDues = pendingItems(decPlan, '2026-12', '2026-12-01');
+    expect(decDues).toEqual([
+      expect.objectContaining({
+        id: 'income:2026-12:yearly-bonus',
+        kind: 'due',
+        title: 'Annual Bonus',
+        category: 'Year-End Bonus',
+        amount: 25_000,
+        status: 'planned',
+        actionable: true,
+      }),
+    ]);
+    expect(pendingItems(decPlan, '2027-01', '2026-12-01')).toEqual([]);
+  });
+
 });
