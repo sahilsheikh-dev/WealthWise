@@ -2896,6 +2896,9 @@ describe('route render smoke audit', () => {
       )[0];
       if (!availableAsset) throw new Error('An asset linked to another goal was unavailable.');
       expect(form.root.findAllByProps({ accessibilityLabel: 'Done linking investments' })).toHaveLength(0);
+      expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Choose assets to link to this goal.'))).toHaveLength(0);
+      const goalModalTitle = picker.find((node) => node.type === 'text' && node.children.includes(goal.name));
+      expect(goalModalTitle.props.style).toEqual(expect.arrayContaining([expect.objectContaining({ textAlign: 'center' })]));
       expect(form.root.findByProps({ accessibilityLabel: 'Close link investments' })).toBeDefined();
       expect(form.root.findByProps({ accessibilityLabel: 'Save linked investments' })).toBeDefined();
       act(() => availableAsset.props.onPress());

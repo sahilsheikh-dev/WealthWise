@@ -23,6 +23,7 @@ import { makeGoalFormSchema, type GoalFormInput, type GoalFormOutput } from '../
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { confirmAsync } from '../src/lib/confirm';
+import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
 
@@ -67,6 +68,7 @@ export default function GoalFormScreen() {
         }
         : { name: '', target: '', saved: '', year: '', links: [] },
     });
+  const goalName = (useWatch({ control, name: 'name' }) ?? '').trim();
   const links = useWatch({ control, name: 'links' }) ?? [];
   const instruments = useMemo(() => linkableInstruments(data, today), [data, today]);
   const openLinkPicker = () => {
@@ -250,7 +252,7 @@ export default function GoalFormScreen() {
                 hint="Close without saving asset link changes."
                 onPress={() => setPickerVisible(false)}
               />
-              <AppText weight="bold" style={styles.modalTitle}>Link investments</AppText>
+              <AppText weight="bold" style={[typography.name, styles.modalTitle]}>Link investments</AppText>
               <IconButton
                 icon="check"
                 variant="primary"
@@ -259,7 +261,7 @@ export default function GoalFormScreen() {
                 onPress={saveLinkPicker}
               />
             </View>
-            <AppText style={{ color: colors.text3 }}>Choose assets to link to this goal.</AppText>
+            {goalName.length > 0 ? <AppText style={[typography.meta, styles.modalSubtitle]}>{goalName}</AppText> : null}
             <ScrollView style={styles.holdingPickerList} testID="goal-asset-picker-list">
               {instruments.map((instrument) => {
                 const selected = draftLinks.some((link) => link.instrumentId === instrument.id);
@@ -279,8 +281,8 @@ export default function GoalFormScreen() {
                   >
                     <View style={styles.holdingPickerText}>
                       <AppText weight="semibold">{instrument.name}</AppText>
-                      <AppText style={{ color: colors.text3 }}>
-                        {formatAmount(instrument.value, 'exact', 1)}
+                      <AppText style={typography.meta}>
+                        {formatAmount(instrument.value, 'row', 1)}
                       </AppText>
                     </View>
                     <Feather name={selected ? 'check-square' : 'square'} size={20} color={selected ? colors.primary : colors.text3} />
@@ -304,6 +306,7 @@ const styles = StyleSheet.create({
   modalCard: { maxHeight: '90%', gap: 12 },
   modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   modalTitle: { flex: 1, textAlign: 'center' },
+  modalSubtitle: { textAlign: 'center' },
   holdingPickerList: { maxHeight: 360 },
   holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
