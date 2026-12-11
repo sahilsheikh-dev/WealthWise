@@ -2,7 +2,7 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), P7-D (`#286`), P7-D-R1 (`#992`), P7-C-R1 (`#993`), P7-D-R2 (`#997`), P7-C-R2 (`#1000`), & P7-C-R3 (`#1001`) — P7-A–P7-C-R2 in `develop` (`3225b8c6`); P7-C-R3 on `task/P7-C-R3-android-oauth-redirect`; P7-E (`#953`) Planned:**
+- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), P7-D (`#286`), P7-D-R1 (`#992`), P7-C-R1 (`#993`), P7-D-R2 (`#997`), P7-C-R2 (`#1000`), P7-C-R3 (`#1001`), & P7-D-R3 (`#1006`) — P7-A–P7-C-R3 in `develop` (`e8ff258c`); P7-D-R3 on `task/P7-D-R3-android-workmanager-proguard`; P7-E (`#953`) Planned:**
   Completed Google Drive REST API v3 `appDataFolder` & Expo SDK 58 architecture
   research (`P7-A`), pure domain scheduling/retention/encryption model (`P7-B`),
   `BackupCloudCard` UI + isolated `googleDriveClient.ts` adapter (`P7-C`),
@@ -12,9 +12,11 @@
   `BackupCloudCard` scheduled-registration + passphrase UI wiring (`P7-C-R1`),
   OS-protected `SecureStore` wording clarification (`P7-D-R2`), EAS build
   profile environment mappings (`development`/`preview`/`production`/`android-apk`)
-  plus local `.env` and `build-config.md` documentation (`P7-C-R2`), and
+  plus local `.env` and `build-config.md` documentation (`P7-C-R2`),
   `testing` profile (`extends: preview`, `environment: preview`) + package-based
-  Android OAuth redirect `com.begawo.WealthWise:/oauthredirect` (`P7-C-R3`).
+  Android OAuth redirect `com.begawo.WealthWise:/oauthredirect` (`P7-C-R3`), and
+  `expo-build-properties` `android.extraProguardRules` keeping `RoomDatabase` /
+  WorkManager constructors under Android R8 (`P7-D-R3`).
   EAS `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` is present in `development`,
   `preview`, and `production` (all three currently share one value; distinct
   per-signer SHA-1 Client IDs and Google Cloud Console redirect verification
