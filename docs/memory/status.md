@@ -2,7 +2,9 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P20-T-R5 (`#956`) / CR-249 — Complete on `task/P20-T-R5-tick-style-due-popup`:**
+- **P20-T-R6 (`#957`) / CR-249 — Complete on `task/P20-T-R6-goal-ef-add-controls`:**
+  Goal (`goal-form.tsx`) and Emergency Fund allocation item (`ef-bucket-form.tsx`) add forms now use a top-left close cross (`x`) with dirty-form confirmation, a styled top-right save tick, and no bottom Save button. Focused 3 suites (80 tests) pass; `O140` added as `Not run`.
+- **P20-T-R5 (`#956`) / CR-249 — Merged to `phase/20-budget` via PR #961 (`367b2a2a`):**
   Styled primary save tick (`primaryDim` background + `primary` icon in circular 44pt control) in `FormShell` and `IconButton`; added top-left close cross alongside top-right styled save tick on Home/Transactions `PaidAmountDialog` while preserving type-specific choices, payment semantics, and Undo. Focused 6 suites (228 tests) pass; `O139` added as `Not run`.
 - **P7-E (`#953`) / CR-248 — Planned (no implementation):** Recorded optional Google Sheets integration (Google account & spreadsheet selection, per-domain sheets with raw data & dashboard charts/graphs/projections, validated import/restore, optional real-time Settings sync with mandatory local save and offline queue/retry, and backup/restore option) as Planned under P7 (`phase/07-cloud-backup`), retaining the Drive vs. Sheets policy tension and 7 unresolved planning questions. No release version assigned.
 - **P20-V-R3 (`#944`) & P20-A-R6 (`#945`) / CR-247 — Complete in develop via PR #948.**

@@ -73,12 +73,14 @@ jest.mock('../../components/ScreenErrorBoundary', () => ({ ScreenErrorBoundary: 
 jest.mock('../../components/form/FormScreen', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    FormScreen: ({ children, footer, stickyHeader, headerAction, saveAction, ...props }: React.PropsWithChildren<{
+    FormScreen: ({ children, footer, stickyHeader, headerAction, saveAction, leftAction, ...props }: React.PropsWithChildren<{
       footer: React.ReactNode;
       stickyHeader?: React.ReactNode;
       headerAction?: { label: string; onPress: () => void; icon?: string; variant?: string };
       saveAction?: { label: string; disabled?: boolean; onPress: () => void };
+      leftAction?: { label: string; onPress: () => void; icon?: string; filled?: boolean };
     }>) => ReactModule.createElement('form', { ...props, stickyHeader }, stickyHeader,
+        leftAction ? ReactModule.createElement('leftaction', leftAction) : null,
         headerAction ? ReactModule.createElement('headeraction', headerAction) : null,
         saveAction ? ReactModule.createElement('headeraction', {
           ...saveAction,
@@ -426,7 +428,10 @@ describe('emergency-fund allocation item form', () => {
         { value: 'slow', title: 'Slow' },
       ]);
     expect(renderer.root.findByProps({ label: 'Market-linked' }).props.value).toBe(false);
+    const closeAction = renderer.root.find((node) => String(node.type) === 'leftaction');
+    expect(closeAction.props).toMatchObject({ icon: 'x', label: 'Close', filled: true });
     expect(renderer.root.findByProps({ label: 'Save', accessibilityLabel: 'Save allocation item' })).toBeDefined();
+    expect(renderer.root.findByType('form').props.footer).toBeUndefined();
     expect(renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' '))
       .toContain('Market-linked: its value goes up and down with the market, for example stocks or equity funds');
     expect(fontScale).toBeGreaterThan(1);
