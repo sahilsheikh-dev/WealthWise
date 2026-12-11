@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { z } from 'zod';
 
 import { AppHeader } from '../src/components/AppHeader';
+import { HeaderMenuSelectionDialog, type HeaderMenuSelection } from '../src/components/HeaderMenu';
 import { IconButton } from '../src/components/IconButton';
 import { AppText, Card, Screen } from '../src/components/ui';
 import { useAppMenu } from '../src/components/useAppMenu';
@@ -30,6 +31,7 @@ export default function SettingsScreen() {
   const profileSettings = useAppStore((state) => state.data.settings);
   const actions = useAppActions();
   const [editingProfile, setEditingProfile] = useState(false);
+  const [selection, setSelection] = useState<HeaderMenuSelection | null>(null);
 
   const {
     control,
@@ -155,11 +157,12 @@ export default function SettingsScreen() {
               icon={item.icon}
               destructive
               divider={index < dangerItems.length - 1}
-              onPress={item.onPress}
+              onPress={item.selection ? () => setSelection(item.selection ?? null) : item.onPress}
             />
           ))}
         </Card>
       ) : null}
+      <HeaderMenuSelectionDialog selection={selection} onClose={() => setSelection(null)} />
     </Screen>
   );
 }

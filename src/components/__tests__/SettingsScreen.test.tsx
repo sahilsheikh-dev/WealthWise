@@ -34,6 +34,12 @@ let mockMenuItems: {
   icon: 'download' | 'calendar' | 'lock' | 'user' | 'sliders' | 'info' | 'trash-2' | 'database';
   destructive?: boolean;
   onPress: () => void;
+  selection?: {
+    title: string;
+    message: string;
+    choices: readonly { id: string; label: string; destructive?: boolean }[];
+    onSelect: (id: string) => void;
+  };
 }[] = [
   { label: 'Backup and restore', icon: 'download' as const, onPress: mockMenuPress },
   { label: 'Reminders', icon: 'calendar' as const, onPress: mockMenuPress },
@@ -176,6 +182,40 @@ describe('Settings screen and Home gear entry point', () => {
     }
     expect(mockMenuPress).toHaveBeenCalledTimes(7);
     expect(JSON.stringify(tree.toJSON())).not.toContain('Data & developer actions');
+  });
+
+  it('opens the stress-tier selection dialog when tapping Load stress data in Settings', async () => {
+    const onSelect = jest.fn();
+    mockMenuItems.push({
+      label: 'Load stress data (50y/100y/126y/dense)',
+      icon: 'database',
+      destructive: true,
+      onPress: jest.fn(),
+      selection: {
+        title: 'Load stress data?',
+        message: 'Replace local app data with a deterministic long-history fixture.',
+        choices: [
+          { id: '50', label: '50 years', destructive: true },
+          { id: '100', label: '100 years', destructive: true },
+        ],
+        onSelect,
+      },
+    });
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+    const stressRow = tree.root.findByProps({ accessibilityLabel: 'Load stress data (50y/100y/126y/dense)' });
+    await act(async () => {
+      stressRow.props.onPress();
+    });
+    const modal = tree.root.findByProps({ testID: 'header-menu-selection-modal' });
+    expect(modal.props.visible).toBe(true);
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: '50 years' }).props.onPress();
+    });
+    expect(onSelect).toHaveBeenCalledWith('50');
+    expect(tree.root.findByProps({ testID: 'header-menu-selection-modal' }).props.visible).toBe(false);
   });
 
   it('shows the name directly, keeps Profile options in order, and saves inline via top-right checkmark', async () => {
