@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import * as TaskManager from 'expo-task-manager';
 
 import {
@@ -29,5 +31,22 @@ describe('cloudBackupBackgroundTask module registration', () => {
     const result = await executor();
     expect(executeProductionCloudBackupTask).toHaveBeenCalledTimes(1);
     expect(result).toBe(1);
+  });
+
+  it('keeps WorkManager and RoomDatabase constructors in app.json android.extraProguardRules', () => {
+    const appJsonPath = path.resolve(__dirname, '../../../app.json');
+    const appJson = JSON.parse(fs.readFileSync(appJsonPath, 'utf8')) as {
+      expo: { plugins: unknown[] };
+    };
+    const buildPropsEntry = appJson.expo.plugins.find(
+      (entry): entry is [string, { android?: { extraProguardRules?: string } }] =>
+        Array.isArray(entry) && entry[0] === 'expo-build-properties',
+    );
+
+    const rules = buildPropsEntry?.[1]?.android?.extraProguardRules ?? '';
+    expect(rules).toContain('androidx.room.RoomDatabase');
+    expect(rules).toContain('androidx.work.InputMerger');
+    expect(rules).toContain('androidx.work.ListenableWorker');
+    expect(rules).toContain('<init>()');
   });
 });
