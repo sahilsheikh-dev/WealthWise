@@ -2,6 +2,21 @@
 
 # Open items
 
+## O148–O149 Android Google Drive cloud backup & resilience checks (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- `O148`: Verify Backup & Restore Google Drive cloud backup card (Connect/Disconnect,
+  status/timestamp, Automatic cloud backup, Frequency, Wi-Fi only, Retention,
+  Back up now encrypted upload, and Restore from Google Drive preview/Undo).
+  Requires owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` OAuth client IDs for
+  live sign-in.
+- `O149`: Verify offline fallback preserves local data and last-good backup
+  timestamp, Wi-Fi only blocks cellular uploads, and revoked Drive access prompts
+  reconnect and clears stored tokens.
+- `O148` and `O149` are not physically verified. Only an owner-observed result
+  may change their `Not run` status.
+
 ## O147 Android Goal and EF asset-link modal title and layout check (Not run)
 
 - Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
@@ -2214,7 +2229,7 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 - **P7-A (Research & Prototyping — `#283`, Done):** Completed Google Drive REST API (v3) `appDataFolder` scope, Expo SDK 58 OAuth 2.0 PKCE (`expo-auth-session`, `expo-secure-store`), and `expo-background-task` / `expo-network` Wi-Fi gating specification (`DEC-P7-A-DRIVE-ARCHITECTURE`, `/tmp/wealthwise/reports/p7-a-google-drive-backup-spec.md`).
 - **P7-B (Pure Domain Model — `#284`, Done):** Implemented pure domain cloud backup scheduling (`manual`/`daily`/`weekly`/`monthly`), `wifiOnly` and offline gating, deterministic retention pruning, token-revocation state transitions, and zero-knowledge AES-256-GCM encryption/restore wrappers (`src/domain/cloudBackup.ts`, `src/domain/__tests__/cloudBackup.test.ts`).
 - **P7-C (UI & Settings — `#285`, Done):** Implemented `BackupCloudCard` in `app/backup.tsx`, `src/lib/googleDriveClient.ts`, `metaStore` cloud settings/state, and scoped `offlineRuntime.test.ts` allowlist. Live Google Drive sign-in requires owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` OAuth client IDs.
-- **P7-D (Fixtures, Tests & Device Verification — `#286`, Planned):** Deterministic demo data, offline fallback/retry runtime, token revocation handling, unit/store tests, and device checklist rows. Dependencies: P7-C. Evidence: not started.
+- **P7-D (Fixtures, Tests & Device Verification — `#286`, Done):** Added deterministic demo fixtures (`src/mock/cloudBackup.ts`), scheduled background runtime (`src/lib/cloudBackupRuntime.ts`), unit/store tests (`src/lib/__tests__/cloudBackupRuntime.test.ts`), and physical-device checklist rows `O148`–`O149` (`Not run`). Live OAuth/device verification awaits owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` client IDs.
 - **P7-E (Optional Google Sheets Integration — `#953`, Planned):** See section below. Dependencies: P7-A (#283). Evidence: not started.
 
 ## P7-E Optional Google Sheets integration (`#953`; planned)
