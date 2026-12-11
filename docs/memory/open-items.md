@@ -1,4 +1,4 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-10 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-11 | Updates: owner and AI agents -->
 
 # Open items
 
@@ -205,7 +205,7 @@
   exports and coverage were removed (26,960 KiB reclaimed). Task PR #916 merged
   to P20 at `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed;
   PR #920 promoted P20 to develop at `516eaf9a699a08f702777474ca17edfc5499b8c9`.
-  Issue #911 remains open/status:planned; do not infer closure from the merge.
+  Issue #911 was closed/status:done on 2026-12-11 after live verification of PR #916 and PR #920 (#910 closed as duplicate).
 - P20-T-R3 / #912: complete on `task/P20-T-R3-hide-redundant-add-form-close`.
   Removed the route-derived app-header Close while preserving FormScreen's
   guarded discard and edit-form Back. The new route regression failed before

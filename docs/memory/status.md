@@ -1,18 +1,21 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-10 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-11 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P20-V-R3 (`#944`) & P20-A-R6 (`#945`) — In progress on `phase/20-budget`.**
-  P20-V-R3 (#944) merged to `phase/20-budget` via PR #946 (`9371fa4a`; G1–G6
-  `0,0,0,0,0,0`; O137 Not run). P20-A-R6 (#945) fixes yearly custom-category
-  income dues (including optional day) and transaction-form custom Income
-  category validation (`O138` Not run).
+- **P20-V-R3 (`#944`) & P20-A-R6 (`#945`) / CR-247 — Complete in develop via PR #948.**
+  P20-V-R3 (#944, PR #946 `9371fa4a`) and P20-A-R6 (#945, PR #947 `8f9a16dc`)
+  merged to `phase/20-budget` and promoted to `develop` via PR #948 at
+  `c6d274bf447a3f9890d25ebf6b2894224769dfd2`. Ordered local gates G1–G6 on
+  `develop` all exit `0,0,0,0,0,0` (G1 133 suites/1,779 passed/1 skipped;
+  G3 35 warnings/0 errors; G4 20/20; G5/G6 Android & iOS exports pass).
+  Issues `#944`, `#945`, and `#914` are closed (`status:done`); `O137` and
+  `O138` remain `Not run`.
 - **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — Complete in develop.**
   P20-T-R4 (#929, PR #934), P29-U-R4 (#926, PR #936/#937), P25-B-R2 (#930,
   PR #938/#939), P9-A (#925, PR #940/#941), and P35-C-R16 (#931, PR #942/#943)
   are merged to develop and closed. P20-J-R2 (#911) is closed as complete
   (PR #916/#920); #910 closed as duplicate of #911.
-- **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#911`–`#913`) — Integrated; #911 and O129–O131 remain open.**
+- **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#910`–`#913`) — Complete in develop; O129–O131 remain Not run.**
   P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
   focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits
   are `0,0,0,0,0,0`: G1 133 suites / 1,767 passed / 1 skipped
@@ -22,7 +25,7 @@
   and coverage: 26,960 KiB reclaimed. Task PR #916 merged to P20 at
   `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed; PR #920
   promoted P20 to develop at `516eaf9a699a08f702777474ca17edfc5499b8c9`.
-  Issue #911 remains open/status:planned; no issue state was changed. P20-T-R3 removes the route-derived app-header
+  Issue #911 is closed/status:done (PR #916/#920); #910 closed as duplicate of #911. P20-T-R3 removes the route-derived app-header
   Close while retaining FormScreen discard and edit Back controls; the
   route-header regression reproduced before the fix and the focused 3-suite /
   26-test run passes. P20-T-R3 G1–G6 all exit `0,0,0,0,0,0`: G1 133 suites /
