@@ -1,11 +1,11 @@
 import * as LocalAuthentication from 'expo-local-authentication';
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useSecuritySettings } from '../src/components/SecurityProvider';
-import { AppText, Button, Card, Screen, ScreenHeader, SectionTitle } from '../src/components/ui';
-import { ChoiceField } from '../src/components/form/ChoiceField';
+import { AppHeader } from '../src/components/AppHeader';
+import { Dropdown } from '../src/components/Dropdown';
+import { AppText, Card, Screen, SectionTitle } from '../src/components/ui';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { createAuthenticator } from '../src/lib/authenticate';
 import { GRACE_OPTIONS } from '../src/lib/lockPolicy';
@@ -25,6 +25,8 @@ const graceMsFor = (label: (typeof graceChoices)[number]) => ({
 }[label]);
 const graceLabelFor = (graceMs: number) =>
   graceChoices.find((label) => graceMsFor(label) === graceMs) ?? '30 seconds';
+
+export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 export default function SecurityScreen() {
   const { colors } = useTheme();
@@ -75,19 +77,22 @@ export default function SecurityScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Security" right={<Button label="Back" onPress={() => router.back()} />} />
+      <AppHeader title="Security" showBack />
       <SectionTitle>App lock</SectionTitle>
       <Card>
         <SwitchRow label="App lock" value={settings.enabled} disabled={busy} onValueChange={(value) => void changeLock(value)} />
         <AppText style={[typography.meta, { color: colors.text3, marginBottom: 10 }]}>
           Require device authentication to open Wealth Wise.
         </AppText>
-        <ChoiceField
-          label="Lock again after"
-          choices={graceChoices}
-          value={graceLabelFor(settings.graceMs)}
-          onChange={changeGrace}
-        />
+        <View testID="security-lock-delay" style={styles.lockDelayDropdown}>
+          <Dropdown
+            label="Lock again after"
+            accessibilityLabel="Lock again after"
+            options={graceChoices.map((choice) => ({ value: choice, title: choice }))}
+            value={graceLabelFor(settings.graceMs)}
+            onChange={changeGrace}
+          />
+        </View>
         <SwitchRow
           label="Hide app preview and block screenshots"
           value={settings.hidePreviews}
@@ -108,4 +113,5 @@ export default function SecurityScreen() {
 
 const styles = StyleSheet.create({
   message: { marginHorizontal: 20, marginVertical: 10 },
+  lockDelayDropdown: { marginVertical: 12 },
 });

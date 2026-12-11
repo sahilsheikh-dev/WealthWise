@@ -1,5 +1,4 @@
 import { Feather } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import type { ComponentProps, PropsWithChildren, ReactNode } from 'react';
 import {
   Pressable,
@@ -87,29 +86,6 @@ export function Screen({
   );
 }
 
-export function ScreenHeader({
-  title,
-  right,
-  subtitle,
-}: {
-  title: string;
-  right?: ReactNode;
-  subtitle?: string;
-}) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.header}>
-      <View style={styles.headerTitle}>
-        <AppText style={typography.h1} numberOfLines={2}>
-          {title}
-        </AppText>
-        {subtitle ? <AppText style={[styles.subtitle, { color: colors.text3 }]}>{subtitle}</AppText> : null}
-      </View>
-      {right ? <View style={styles.headerRight}>{right}</View> : null}
-    </View>
-  );
-}
-
 export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   const { colors } = useTheme();
   return (
@@ -125,14 +101,19 @@ export function StatPill({
   tone = 'primary',
   onPress,
   accessibilityHint,
+  accessibilityLabel,
+  testID,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   tone?: Tone;
   onPress?: () => void;
   accessibilityHint?: string;
+  accessibilityLabel?: string;
+  testID?: string;
 }) {
   const { colors } = useTheme();
+  const spokenLabel = accessibilityLabel ?? `${label}${typeof value === 'string' ? `, ${value}` : ''}`;
   const content = (
     <>
       <View style={styles.statPillText}>
@@ -147,8 +128,9 @@ export function StatPill({
   if (onPress) {
     return (
       <Pressable
+        testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${value}`}
+        accessibilityLabel={spokenLabel}
         accessibilityHint={accessibilityHint ?? `Opens ${label} details`}
         onPress={onPress}
         style={[styles.statPill, styles.statPillPressable, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
@@ -157,7 +139,11 @@ export function StatPill({
     );
   }
   return (
-    <View style={[styles.statPill, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
+    <View
+      testID={testID}
+      accessible
+      accessibilityLabel={spokenLabel}
+      style={[styles.statPill, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
       {content}
     </View>
   );
@@ -245,16 +231,19 @@ export function ListItem({
   tone = 'neutral',
   icon,
   onPress,
+  accessibilityLabel,
 }: {
   title: string;
   subtitle?: string;
-  amount?: string;
-  amountSub?: string;
+  amount?: ReactNode;
+  amountSub?: ReactNode;
   tone?: Tone;
   icon?: keyof typeof Feather.glyphMap;
   onPress?: () => void;
+  accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
+  const readableAmount = typeof amount === 'string' ? amount : '';
   const contents = (
     <>
       {icon ? (
@@ -268,7 +257,14 @@ export function ListItem({
       </View>
       {amount || amountSub ? (
         <View style={styles.amountColumn}>
-          {amount ? <AppText weight="bold" style={[typography.amount, { color: toneColor(colors, tone) }]}>{amount}</AppText> : null}
+          {amount ? (
+            <AppText
+              accessibilityLabel={accessibilityLabel ?? (readableAmount || undefined)}
+              weight="bold"
+              style={[typography.amount, { color: toneColor(colors, tone) }]}>
+              {amount}
+            </AppText>
+          ) : null}
           {amountSub ? <AppText style={[typography.meta, { color: colors.text3 }, styles.rightText]}>{amountSub}</AppText> : null}
         </View>
       ) : null}
@@ -279,7 +275,7 @@ export function ListItem({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}${subtitle ? `, ${subtitle}` : ''}${amount ? `, ${amount}` : ''}`}
+      accessibilityLabel={accessibilityLabel ?? `${title}${subtitle ? `, ${subtitle}` : ''}${readableAmount ? `, ${readableAmount}` : ''}`}
       onPress={onPress}
       style={[styles.listItem, { borderBottomColor: colors.border }]}>
       {contents}
@@ -312,7 +308,7 @@ export function Button({
   disabled?: boolean;
   icon?: keyof typeof Feather.glyphMap;
   style?: StyleProp<ViewStyle>;
-} & Pick<PressableProps, 'accessibilityLabel'>) {
+} & Pick<PressableProps, 'accessibilityHint' | 'accessibilityLabel'>) {
   const { colors } = useTheme();
   const backgroundColor = variant === 'primary' ? colors.primaryDim : colors.surface2;
   const foregroundColor = variant === 'primary' ? colors.primary : variant === 'danger-text' ? colors.err : colors.text2;
@@ -333,19 +329,6 @@ export function Button({
       ]}>
       {icon ? <Feather name={icon} size={14} color={foregroundColor} /> : null}
       <AppText weight="semibold" style={[typography.chip, { color: foregroundColor }]}>{label}</AppText>
-    </Pressable>
-  );
-}
-
-export function Fab({ label, onPress }: { label: string; onPress?: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={[styles.fab, { backgroundColor: colors.primary }]}>
-      <Feather name="plus" size={22} color={colors.surface} />
     </Pressable>
   );
 }
@@ -375,9 +358,16 @@ export type ActionItem = {
   onPress?: () => void;
   variant?: 'primary' | 'soft' | 'danger-text';
   disabled?: boolean;
+  icon?: keyof typeof Feather.glyphMap;
 };
 
-export function ActionRow({ actions }: { actions: ActionItem[] }) {
+export function ActionRow({
+  actions,
+  stopParentPress = false,
+}: {
+  actions: ActionItem[];
+  stopParentPress?: boolean;
+}) {
   const { colors } = useTheme();
   return (
     <View style={[styles.actionRow, { borderTopColor: colors.border }]}>
@@ -385,9 +375,13 @@ export function ActionRow({ actions }: { actions: ActionItem[] }) {
         <Button
           key={action.label}
           label={action.label}
-          onPress={action.onPress}
+          onPress={(event) => {
+            if (stopParentPress) event?.stopPropagation();
+            action.onPress?.();
+          }}
           variant={action.variant ?? 'soft'}
           disabled={action.disabled}
+          icon={action.icon}
           style={styles.actionButton}
         />
       ))}
@@ -400,15 +394,23 @@ export function SearchField({
   onChangeText,
   placeholder,
   accessibilityLabel,
+  onClear,
+  style,
+  testID,
 }: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
   accessibilityLabel: string;
+  onClear?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View
+      testID={testID}
+      style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
       <Feather name="search" size={16} color={colors.text3} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
@@ -419,34 +421,69 @@ export function SearchField({
         style={[styles.searchInput, { color: colors.text1 }]}
         returnKeyType="search"
       />
+      {value.length > 0 && onClear ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          onPress={onClear}
+          style={styles.searchClear}>
+          <Feather name="x" size={16} color={colors.text3} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
-export function DetailTabBar({ active }: { active: 'Home' | 'More' }) {
+const bottomTabs = [
+  { key: 'index', label: 'Home', accessibleLabel: 'Home', route: '/(tabs)' as const, icon: 'home' as const },
+  { key: 'goals', label: 'Goals', accessibleLabel: 'Goals', route: '/(tabs)/goals' as const, icon: 'target' as const },
+  { key: 'budget', label: 'Budget', accessibleLabel: 'Budget', route: '/(tabs)/budget' as const, icon: 'pie-chart' as const },
+  { key: 'transactions', label: 'Transactions', accessibleLabel: 'Transactions', route: '/(tabs)/transactions' as const, icon: 'repeat' as const },
+] as const;
+
+export type BottomTabKey = typeof bottomTabs[number]['key'];
+
+export function BottomTabBar({
+  activeTab,
+  onSelect,
+  placement = 'flow',
+}: {
+  activeTab: string | null;
+  onSelect: (tab: BottomTabKey) => void;
+  placement?: 'flow' | 'overlay';
+}) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const tabs = [
-    { label: 'Home', route: '/(tabs)', icon: 'home' as const, active: active === 'Home' },
-    { label: 'Txns', route: '/(tabs)/transactions' as const, icon: 'repeat' as const, active: false },
-    { label: 'Goals', route: '/(tabs)/goals' as const, icon: 'target' as const, active: false },
-    { label: 'Invest', route: '/(tabs)/invest' as const, icon: 'pie-chart' as const, active: false },
-    { label: 'More', route: '/(tabs)/more' as const, icon: 'grid' as const, active: active === 'More' },
-  ] as const;
   return (
-    <View style={[styles.detailTabBar, { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 10) }]}>
-      {tabs.map((tab) => (
+    <View
+      testID="bottom-tab-bar"
+      style={[
+        styles.bottomTabBar,
+        placement === 'overlay' ? styles.bottomTabBarOverlay : undefined,
+        { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 10) },
+      ]}>
+      {bottomTabs.map((tab) => {
+        const selected = activeTab === tab.key;
+        const color = selected ? colors.primary : colors.text3;
+        return (
         <Pressable
-          key={tab.label}
-          accessibilityRole="button"
-          accessibilityLabel={tab.label}
-          accessibilityState={{ selected: tab.active }}
-          onPress={() => router.replace(tab.route)}
-          style={styles.detailTab}>
-          <Feather name={tab.icon} size={18} color={tab.active ? colors.primary : colors.text3} />
-          <AppText style={[typography.navLabel, { color: tab.active ? colors.primary : colors.text3 }]}>{tab.label}</AppText>
+          key={tab.key}
+          testID={`bottom-tab-${tab.key}`}
+          accessibilityRole="tab"
+          accessibilityLabel={tab.accessibleLabel}
+          accessibilityState={{ selected }}
+          onPress={() => onSelect(tab.key)}
+          style={styles.bottomTab}>
+          <Feather name={tab.icon} size={18} color={color} />
+          <AppText
+            testID={`bottom-tab-label-${tab.key}`}
+            allowFontScaling
+            style={[typography.navLabel, styles.bottomTabLabel, { color }]}>
+            {tab.label}
+          </AppText>
         </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 }
@@ -454,10 +491,6 @@ export function DetailTabBar({ active }: { active: 'Home' | 'More' }) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 26 },
-  header: { minHeight: 56, paddingHorizontal: 20, paddingTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  headerTitle: { flex: 1, minWidth: 0 },
-  headerRight: { flexShrink: 0, alignItems: 'flex-end' },
-  subtitle: { ...typography.meta, marginTop: 3 },
   card: { marginHorizontal: 20, marginTop: 14, padding: 18, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.card },
   statRow: { flexDirection: 'row', gap: 8, marginTop: 14 },
   statPill: { flex: 1, minWidth: 0, paddingVertical: 9, paddingHorizontal: 9, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.pill },
@@ -480,14 +513,16 @@ const styles = StyleSheet.create({
   button: { minHeight: 44, paddingHorizontal: 11, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.76 },
-  fab: { position: 'absolute', right: 20, bottom: 24, width: 52, height: 52, borderRadius: 26, justifyContent: 'center', alignItems: 'center', elevation: 5 },
   warning: { marginHorizontal: 20, marginTop: 12, padding: 12, borderRadius: 11, flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   warningText: { flex: 1, lineHeight: 17 },
-  empty: { minHeight: 90, marginHorizontal: 20, marginTop: 8, padding: 16, borderRadius: radii.item, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  empty: { minHeight: 90, marginHorizontal: 20, marginTop: 8, padding: 16, borderRadius: radii.item, alignItems: 'center', justifyContent: 'center', gap: 6 },
   actionRow: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   actionButton: { flexGrow: 1 },
   searchField: { minHeight: 48, marginHorizontal: 20, marginTop: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.button },
   searchInput: { flex: 1, minWidth: 0, paddingVertical: 8, fontSize: 12, fontFamily: 'Montserrat_500Medium' },
-  detailTabBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 8, paddingHorizontal: 4, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-around' },
-  detailTab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  searchClear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  bottomTabBar: { paddingTop: 10, paddingHorizontal: 4, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-around' },
+  bottomTabBarOverlay: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  bottomTab: { flex: 1, minWidth: 0, minHeight: 44, paddingVertical: 4, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  bottomTabLabel: { alignSelf: 'stretch', flexShrink: 1, textAlign: 'center', lineHeight: undefined },
 });

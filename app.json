@@ -1,20 +1,19 @@
-  {
+{
   "expo": {
     "name": "WealthWise",
     "slug": "WealthWise",
-    "version": "1.0.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "wealthwise",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.begawo.WealthWise"
     },
     "android": {
       "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#0b1f33",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -35,9 +34,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#000000",
+          "backgroundColor": "#ffffff",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 220,
+          "dark": {
+            "image": "./assets/images/splash-icon-dark.png",
+            "backgroundColor": "#0b1f33"
+          }
         }
       ],
       [
@@ -50,13 +53,18 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-sharing",
+      "expo-notifications",
       "expo-secure-store",
       [
         "expo-local-authentication",
         {
           "faceIDPermission": "Unlock Wealth Wise"
         }
-      ]
+      ],
+      "expo-sqlite",
+      "expo-font",
+      "expo-status-bar",
+      "./plugins/withNotificationListener"
     ],
     "experiments": {
       "typedRoutes": true,

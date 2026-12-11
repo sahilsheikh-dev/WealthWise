@@ -1,126 +1,224 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
+import { Feather } from '@expo/vector-icons';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { SegmentedControl } from '../src/components/form/SegmentedControl';
+import { AmountText } from '../src/components/AmountText';
+import { AppHeader } from '../src/components/AppHeader';
+import { ListRow as SharedListRow } from '../src/components/ListRow';
 import {
   AppText,
   Button,
   Card,
   EmptyState,
   Screen,
-  ScreenHeader,
   StatusBadge,
 } from '../src/components/ui';
-import { useAppData } from '../src/data/useAppData';
-import { liabilitySummary } from '../src/domain/liability';
-import { liabilitySchedule, type ScheduleRow, type ScheduleStatus } from '../src/domain/schedule';
+import { useAppStore } from '../src/data/store';
+import { useAppActions, useAppData } from '../src/data/useAppData';
+import { isLiabilityClosed, liabilitySummary } from '../src/domain/liability';
+import { liabilitySchedule, type ScheduleRow } from '../src/domain/schedule';
 import type { LiabilityPayment } from '../src/domain/types';
+import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
-import { formatDate, formatINR } from '../src/lib/format';
+import { choiceAsync } from '../src/lib/confirm';
+import { formatDate } from '../src/lib/format';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
-type Tab = 'Schedule' | 'Payments';
-type ListRow = ScheduleRow | LiabilityPayment;
+export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
-const badgeTone: Record<ScheduleStatus, 'ok' | 'primary' | 'err' | 'neutral'> = {
-  paid: 'ok',
-  ongoing: 'primary',
-  overdue: 'err',
-  upcoming: 'neutral',
-};
+type PendingEmiRow = Pick<ScheduleRow, 'id' | 'dueDate' | 'amount'> & { rowKind: 'pending-emi' };
+type PaidEmisHeaderRow = { rowKind: 'paid-emis-header'; id: string; count: number };
+type DatedLiabilityRow = PendingEmiRow | LiabilityPayment;
+type ListRow = DatedLiabilityRow | PaidEmisHeaderRow;
 
 export default function LiabilityPaymentsScreen() {
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const liabilityId = Array.isArray(id) ? id[0] : id;
   const data = useAppData();
+  const actions = useAppActions();
+  const [paidEmisExpanded, setPaidEmisExpanded] = useState(false);
   const today = useMemo(() => todayISO(), []);
   const liability = data.liabilities.find((entry) => entry.id === liabilityId);
-  const [tab, setTab] = useState<Tab>('Schedule');
   const schedule = useMemo(
     () => liability ? liabilitySchedule(liability, today) : null,
     [liability, today],
   );
   const payments = useMemo(
-    () => liability ? [...liability.payments].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)) : [],
+    () => liability
+      ? liability.payments
+        .map((payment, sortCreatedIndex) => ({ ...payment, sortCreatedIndex }))
+        .sort((left, right) => right.date.localeCompare(left.date) || right.id.localeCompare(left.id))
+      : [],
     [liability],
   );
-  const listRows: ListRow[] = tab === 'Schedule' ? schedule?.rows ?? [] : payments;
+  const scheduledPaidPaymentIds = new Set(
+    schedule?.rows.flatMap((row) => row.entryId ? [row.entryId] : []) ?? [],
+  );
+  const paidEmiPayments = liability?.kind === 'recurring'
+    ? payments.filter((payment) => scheduledPaidPaymentIds.has(payment.id))
+    : [];
+  const otherPayments = payments.filter((payment) => !scheduledPaidPaymentIds.has(payment.id));
 
   if (!liability || !schedule) {
-    return <Screen><ScreenHeader title="Liability schedule" /><EmptyState title="Liability not found" /></Screen>;
+    return <Screen><AppHeader title="Liability entries" showBack fallbackHref="/liabilities" /><EmptyState title="Liability not found" /></Screen>;
   }
 
-  const openPayment = (row: ListRow) => {
-    if ('status' in row) {
-      if (row.status === 'paid' && row.entryId) {
-        router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id, paymentId: row.entryId } });
-      } else if (row.status !== 'paid') {
-        router.push({
-          pathname: '/liability-payment-form',
-          params: {
-            liabilityId: liability.id,
-            date: today,
-            amount: String(row.amount),
-            kind: liability.kind === 'recurring' ? 'EMI' : 'Payment',
-            mode: liability.kind === 'recurring' ? 'emi' : undefined,
-          },
-        });
-      }
-    } else {
-      router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id, paymentId: row.id } });
-    }
+  const summary = liabilitySummary(liability, today);
+  const closedDate = liability.kind === 'recurring' ? liability.closure?.date ?? today : today;
+  const pendingEmiRows: PendingEmiRow[] = liability.kind === 'recurring' && !isLiabilityClosed(liability)
+    ? schedule.rows
+      .filter((row) => row.status !== 'paid')
+      .map(({ id: rowId, dueDate, amount }) => ({ rowKind: 'pending-emi', id: rowId, dueDate, amount }))
+    : [];
+  const paidEmisHeader: PaidEmisHeaderRow | null = paidEmiPayments.length > 0
+    ? { rowKind: 'paid-emis-header', id: `paid-emis-${liability.id}`, count: paidEmiPayments.length }
+    : null;
+  const datedRows: DatedLiabilityRow[] = [
+    ...pendingEmiRows,
+    ...otherPayments,
+  ].sort((left, right) => {
+    const leftDate = 'rowKind' in left ? left.dueDate : left.date;
+    const rightDate = 'rowKind' in right ? right.dueDate : right.date;
+    return rightDate.localeCompare(leftDate) || right.id.localeCompare(left.id);
+  });
+  const listRows: ListRow[] = [
+    ...datedRows,
+    ...(paidEmisHeader ? [paidEmisHeader] : []),
+    ...(paidEmisExpanded ? paidEmiPayments : []),
+  ];
+  const openPayment = (payment: LiabilityPayment) => {
+    if (isLiabilityClosed(liability)) return;
+    router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id, paymentId: payment.id } });
   };
 
-  const summary = liabilitySummary(liability, today);
   const renderHeader = () => (
     <View>
-      <ScreenHeader title={`${liability.name} ${tab === 'Schedule' ? 'schedule' : 'payments'}`} />
-      <View style={styles.segment}>
-        <SegmentedControl
-          label="View"
-          value={tab}
-          options={[{ label: 'Schedule', value: 'Schedule' }, { label: 'Payments', value: 'Payments' }]}
-          onChange={setTab}
-        />
-      </View>
-      {tab === 'Schedule' ? (
-        <>
-          <Card>
-            <AppText style={[typography.label, { color: colors.text3 }]}>Schedule summary</AppText>
-            <AppText weight="semibold" style={styles.summaryLine}>
-              {summary.cleared ? 'Cleared' : schedule.summary.nextDue
-                ? `Next due ${formatDate(schedule.summary.nextDue.dueDate)} · ${formatINR(schedule.summary.nextDue.amount)}`
-                : 'Schedule complete'}
-            </AppText>
-            <AppText style={[typography.meta, { color: colors.text3 }]}>
-              Paid {schedule.summary.paid} · {schedule.summary.overdue} overdue · Balance {formatINR(summary.balance)}
-            </AppText>
-            {liability.kind === 'recurring' && schedule.neverClears
-              ? <AppText style={[typography.meta, { color: colors.err, marginTop: 5 }]}>EMI does not cover monthly interest</AppText>
-              : null}
-            {liability.kind === 'recurring' && schedule.shortfall
-              ? <AppText style={[typography.meta, { color: colors.err, marginTop: 5 }]}>Balance remains after the final scheduled EMI</AppText>
-              : null}
-          </Card>
-          <View style={styles.addAction}>
-            <Button label="Add payment" variant="primary" onPress={() => router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id } })} />
+      <AppHeader
+        title={`${liability.name} entries`}
+        showBack
+        fallbackHref="/liabilities"
+        rightActions={isLiabilityClosed(liability) ? [] : [{
+          icon: 'plus',
+          label: 'Add liability payment',
+          onPress: () => router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id } }),
+        }]}
+        menu={[
+          {
+            label: 'Edit',
+            icon: 'edit-2',
+            onPress: () => router.push(isLiabilityClosed(liability)
+              ? { pathname: '/liability-closure-note-form', params: { liabilityId: liability.id } }
+              : { pathname: '/liability-form', params: { id: liability.id } }),
+          },
+          {
+            label: 'Delete',
+            icon: 'trash-2',
+            destructive: true,
+            onPress: () => {
+              const linkedCount = data.transactions.filter((transaction) =>
+                (transaction.source?.kind === 'liability-payment'
+                  || transaction.source?.kind === 'liability-closure-charge'
+                  || transaction.source?.kind === 'liability-origin')
+                && transaction.source.parentId === liability.id,
+              ).length;
+              void choiceAsync({
+                title: 'Delete liability?',
+                message: `This removes ${liability.payments.length} payments and affects ${linkedCount} linked transactions.`,
+                choices: [
+                  { id: 'keep', label: 'Keep transactions' },
+                  { id: 'delete', label: 'Delete everything', destructive: true },
+                ],
+              }).then((choice) => {
+                if (choice !== 'keep' && choice !== 'delete') return;
+                actions.deleteLiability(liability.id, { linkedTransactions: choice });
+                if (!useAppStore.getState().lastError) router.back();
+              });
+            },
+          },
+        ]}
+      />
+      {!isLiabilityClosed(liability) ? (
+        <View style={styles.actions}>
+          <Button
+            label="Pay EMI"
+            icon="credit-card"
+            variant="primary"
+            style={styles.action}
+            onPress={() => router.push({
+              pathname: '/liability-payment-form',
+              params: { liabilityId: liability.id, mode: liability.kind === 'recurring' ? 'emi' : undefined },
+            })}
+          />
+          {liability.kind === 'recurring' ? (
+            <Button
+              label="Foreclosure"
+              icon="check-circle"
+              style={styles.action}
+              onPress={() => router.push({ pathname: '/liability-closure-form', params: { liabilityId: liability.id } })}
+            />
+          ) : null}
+        </View>
+      ) : null}
+      <Card>
+        <AppText style={[typography.label, { color: colors.text3 }]}>Summary</AppText>
+        <View style={styles.summaryGrid}>
+          <View style={styles.summaryCell}>
+            <AppText style={[typography.label, { color: colors.text3 }]}>Outstanding</AppText>
+            <AmountText value={summary.balance} tier="row" weight="bold" style={[typography.amount, styles.summaryValue]} />
           </View>
-        </>
-      ) : (
-        <>
-          <Card>
-            <AppText style={[typography.label, { color: colors.text3 }]}>Balance</AppText>
-            <AppText weight="bold" style={[typography.big, styles.balance]}>{formatINR(summary.balance)}</AppText>
-            <AppText style={[typography.meta, { color: colors.text3 }]}>Paid {formatINR(summary.paidTotal)} · Interest accrued {formatINR(summary.interestAccrued)}</AppText>
-          </Card>
-          <View style={styles.addAction}>
-            <Button label="Add payment" variant="primary" onPress={() => router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id } })} />
+          <View style={styles.summaryCell}>
+            <AppText style={[typography.label, { color: colors.text3 }]}>Paid</AppText>
+            <AmountText value={summary.paidTotal} tier="row" weight="bold" style={[typography.amount, styles.summaryValue]} />
           </View>
-        </>
-      )}
+          <View style={styles.summaryCell}>
+            <AppText style={[typography.label, { color: colors.text3 }]}>Interest accrued</AppText>
+            <AmountText value={summary.interestAccrued} tier="row" weight="bold" style={[typography.amount, styles.summaryValue]} />
+          </View>
+          <View style={styles.summaryCell}>
+            <AppText style={[typography.label, { color: colors.text3 }]}>Next due</AppText>
+            <AppText style={[typography.meta, styles.summaryValue]}>
+              {summary.cleared
+                ? 'Cleared'
+                : schedule.summary.nextDue
+                  ? formatDate(schedule.summary.nextDue.dueDate)
+                  : 'Schedule complete'}
+            </AppText>
+          </View>
+        </View>
+        {liability.kind === 'recurring' && isLiabilityClosed(liability) ? (
+          <StatusBadge label={`Closed ${formatDate(closedDate)}`} tone="neutral" />
+        ) : schedule.summary.overdue > 0 ? (
+          <StatusBadge label={`${schedule.summary.overdue} overdue`} tone="err" />
+        ) : null}
+        {liability.kind === 'recurring' && schedule.neverClears ? (
+          <AppText style={[typography.meta, styles.summaryNote, { color: colors.err }]}>EMI does not cover monthly interest</AppText>
+        ) : null}
+        {liability.kind === 'recurring' ? (
+          <View style={styles.monthCounts}>
+            <View testID="completed-emi-months-cell" style={[styles.summaryCell, styles.monthCountCell]}>
+              <AppText style={[typography.label, { color: colors.text3 }]}>Completed months</AppText>
+              <AppText
+                testID="completed-emi-months"
+                accessibilityLabel={`Completed ${schedule.summary.paid} months`}
+                style={[typography.meta, styles.summaryValue]}>
+                {schedule.summary.paid}
+              </AppText>
+            </View>
+            <View testID="pending-emi-months-cell" style={[styles.summaryCell, styles.monthCountCell]}>
+              <AppText style={[typography.label, { color: colors.text3 }]}>Pending months</AppText>
+              <AppText
+                testID="pending-emi-months"
+                accessibilityLabel={`Pending ${pendingEmiRows.length} months`}
+                style={[typography.meta, styles.summaryValue]}>
+                {pendingEmiRows.length}
+              </AppText>
+            </View>
+          </View>
+        ) : null}
+      </Card>
     </View>
   );
 
@@ -130,48 +228,60 @@ export default function LiabilityPaymentsScreen() {
         data={listRows}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={renderHeader}
-        ListEmptyComponent={<EmptyState title={tab === 'Schedule' ? (summary.cleared ? 'Cleared' : 'No scheduled payments') : 'No payments recorded'} />}
+        ListEmptyComponent={<EmptyState title="No entries recorded" />}
         contentContainerStyle={styles.listContent}
         initialNumToRender={16}
         maxToRenderPerBatch={16}
         windowSize={9}
         renderItem={({ item }) => {
-          if ('status' in item) {
-            const estimated = liability.kind === 'recurring' && item.status !== 'paid';
+          if ('rowKind' in item && item.rowKind === 'pending-emi') {
+            return (
+              <SharedListRow
+                style={[styles.row, { borderColor: colors.border }]}
+                accessibilityLabel={`Pending EMI ${formatDate(item.dueDate)}, ${formatAmount(item.amount, 'exact', 1)}`}
+              >
+                <AppText weight="semibold">{formatDate(item.dueDate)} · Pending EMI</AppText>
+                <AmountText value={item.amount} tier="row" weight="bold" style={typography.amount} />
+              </SharedListRow>
+            );
+          }
+          if ('rowKind' in item && item.rowKind === 'paid-emis-header') {
             return (
               <Pressable
+                testID="paid-emis-toggle"
                 accessibilityRole="button"
-                onPress={() => openPayment(item)}
-                style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={styles.rowTop}>
-                  <View style={styles.rowTitle}>
-                    <AppText weight="semibold">
-                      {liability.kind === 'one-time' && liability.dueDate === null
-                        ? 'No due date'
-                        : formatDate(item.dueDate)}
-                    </AppText>
-                    {item.status === 'paid' && item.paidOn
-                      ? <AppText style={[typography.meta, { color: colors.text3 }]}>Paid on {formatDate(item.paidOn)}</AppText>
-                      : null}
-                  </View>
-                  <AppText weight="bold" style={typography.amount}>{formatINR(item.amount)}</AppText>
-                </View>
-                <StatusBadge label={item.status} tone={badgeTone[item.status]} />
-                {estimated && item.interest !== undefined ? (
-                  <View style={styles.breakdown}>
-                    <AppText style={[typography.meta, { color: colors.text3 }]}>Estimated · Interest {formatINR(item.interest)}</AppText>
-                    <AppText style={[typography.meta, { color: colors.text3 }]}>Principal {formatINR(item.principal ?? 0)} · Balance after {formatINR(item.balanceAfter ?? 0)}</AppText>
-                  </View>
-                ) : null}
+                accessibilityLabel={`Paid EMIs, ${item.count} entries`}
+                accessibilityState={{ expanded: paidEmisExpanded }}
+                onPress={() => setPaidEmisExpanded((expanded) => !expanded)}
+                style={[styles.paidEmisToggle, { borderColor: colors.border }]}
+              >
+                <AppText weight="semibold">Paid EMIs ({item.count})</AppText>
+                <Feather
+                  name={paidEmisExpanded ? 'chevron-up' : 'chevron-down'}
+                  size={18}
+                  color={colors.primary}
+                />
               </Pressable>
             );
           }
-          return (
-            <Pressable onPress={() => openPayment(item)} style={[styles.row, { borderColor: colors.border }]}>
+          const content = (
+            <>
               <AppText weight="semibold">{formatDate(item.date)} · {item.kind}</AppText>
-              <AppText style={[typography.meta, { color: colors.text3 }]}>{item.note}</AppText>
-              <AppText weight="bold" style={typography.amount}>{formatINR(item.amount)}</AppText>
-            </Pressable>
+              {item.note ? <AppText style={[typography.meta, { color: colors.text3 }]}>{item.note}</AppText> : null}
+              <AmountText value={item.amount} tier="row" weight="bold" style={typography.amount} />
+            </>
+          );
+          if (isLiabilityClosed(liability)) {
+            return <View style={[styles.row, { borderColor: colors.border }]}>{content}</View>;
+          }
+          return (
+            <SharedListRow
+              style={[styles.row, { borderColor: colors.border }]}
+              onPress={() => openPayment(item)}
+              onEdit={() => openPayment(item)}
+              editLabel="Edit liability payment"
+              accessibilityLabel={`${formatDate(item.date)}, ${item.kind}, ${formatAmount(item.amount, 'exact', 1)}`}
+            >{content}</SharedListRow>
           );
         }}
       />
@@ -180,13 +290,15 @@ export default function LiabilityPaymentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  segment: { paddingHorizontal: 20, marginTop: 6 },
-  summaryLine: { marginTop: 7, fontSize: 12 },
-  balance: { marginTop: 5 },
-  addAction: { paddingHorizontal: 20, marginTop: 12 },
-  listContent: { paddingBottom: 28 },
+  actions: { paddingHorizontal: 20, marginTop: 6, marginBottom: 8, flexDirection: 'row', gap: 8 },
+  action: { flexGrow: 1, minWidth: 100 },
+  summaryGrid: { marginTop: 10, flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 12 },
+  monthCounts: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 },
+  paidEmisToggle: { marginHorizontal: 20, marginTop: 8, padding: 13, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  summaryCell: { width: '48%', gap: 3 },
+  monthCountCell: { width: 'auto', flex: 1, minWidth: 0 },
+  summaryValue: { minHeight: 18 },
+  summaryNote: { marginTop: 7 },
+  listContent: { paddingBottom: 120 },
   row: { marginHorizontal: 20, marginTop: 8, padding: 13, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, gap: 8 },
-  rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  rowTitle: { flex: 1, gap: 3 },
-  breakdown: { gap: 3, paddingTop: 2 },
 });

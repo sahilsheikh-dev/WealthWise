@@ -1,4 +1,4 @@
-import { emiAuto, emiCoversInterest, isCleared, liabilitySummary, loanState, monthsLeft, payoffDate } from '../liability';
+import { emiAuto, emiCoversInterest, isCleared, liabilitySummary, loanState, monthsLeft, payoffDate, solveLoan } from '../liability';
 import type { OneTimeLiability, RecurringLiability } from '../types';
 
 const makeLiability = (changes: Partial<RecurringLiability> = {}): RecurringLiability => ({
@@ -12,6 +12,7 @@ const makeLiability = (changes: Partial<RecurringLiability> = {}): RecurringLiab
   emi: 8_885,
   startDate: '2026-01-01',
   payments: [],
+  settlement: null,
   ...changes,
 });
 
@@ -19,6 +20,76 @@ describe('liability calculations', () => {
   it('computes rounded EMIs, including zero interest', () => {
     expect(emiAuto(100_000, 12, 12)).toBe(8_885);
     expect(emiAuto(12_000, 0, 12)).toBe(1_000);
+  });
+
+  describe('loan solver', () => {
+    it('calculates a two-decimal EMI and zero-interest values', () => {
+      expect(solveLoan({ principal: 1_000_000, ratePct: 10, tenureMonths: 12 })).toMatchObject({
+        emi: 87_915.89,
+        solved: 'emi',
+      });
+      expect(solveLoan({ principal: 12_000, ratePct: 0, tenureMonths: 12 })).toMatchObject({
+        emi: 1_000,
+        solved: 'emi',
+      });
+      expect(solveLoan({ principal: 12_000, ratePct: 0, emi: 1_000 })).toMatchObject({
+        tenureMonths: 12,
+        lastPayment: 1_000,
+        solved: 'tenure',
+      });
+      expect(solveLoan({ principal: 12_000, tenureMonths: 12, emi: 1_000 })).toMatchObject({
+        ratePct: 0,
+        solved: 'rate',
+      });
+    });
+
+    it('recovers rates and tenures across 2,000 seeded cases', () => {
+      let seed = 20261010;
+      const random = () => {
+        seed = (seed * 16_807) % 2_147_483_647;
+        return (seed - 1) / 2_147_483_646;
+      };
+      for (let index = 0; index < 2_000; index += 1) {
+        const principal = 1_000_000 + random() * 10_000_000;
+        const ratePct = 1 + random() * 30;
+        const tenureMonths = 1 + Math.floor(random() * 480);
+        const emi = solveLoan({ principal, ratePct, tenureMonths }).emi;
+        expect(emi).not.toBeNull();
+        if (emi === null) throw new Error('Expected the EMI calculation to return a value');
+        const recoveredRate = solveLoan({ principal, tenureMonths, emi }).ratePct;
+        expect(recoveredRate).not.toBeNull();
+        if (recoveredRate === null) throw new Error('Expected the rate calculation to return a value');
+        expect(Math.abs(recoveredRate - ratePct)).toBeLessThanOrEqual(0.01);
+        const recoveredTenure = solveLoan({ principal, ratePct, emi }).tenureMonths;
+        expect(recoveredTenure).not.toBeNull();
+        if (recoveredTenure === null) throw new Error('Expected the tenure calculation to return a value');
+        expect(Math.abs(recoveredTenure - tenureMonths)).toBeLessThanOrEqual(1);
+      }
+    });
+
+    it('returns a mismatch warning without replacing the entered EMI', () => {
+      expect(solveLoan({ principal: 1_000_000, ratePct: 10, tenureMonths: 12, emi: 90_000 })).toMatchObject({
+        emi: 90_000,
+        solved: 'none',
+        warnings: [{ kind: 'emi-mismatch', calculatedEmi: 87_915.89 }],
+      });
+      expect(solveLoan({ principal: 1_000_000, ratePct: 10, tenureMonths: 12, emi: 88_000 }).warnings).toEqual([]);
+    });
+
+    it('reports input and repayment errors', () => {
+      const failure = (input: Parameters<typeof solveLoan>[0], message: string) => {
+        expect(() => solveLoan(input)).toThrow(message);
+      };
+      failure({ principal: 0 }, 'Principal must be greater than zero');
+      failure({ principal: 1, ratePct: 101, tenureMonths: 1 }, 'Interest rate must be between 0 and 100%');
+      failure({ principal: 1, ratePct: 0, tenureMonths: 601 }, 'Tenure must be between 1 and 600 whole months');
+      failure({ principal: 1, ratePct: 0, tenureMonths: 1, emi: 0 }, 'EMI must be greater than zero');
+      failure({ principal: 1_000, tenureMonths: 12, emi: 80 }, 'EMI is too low to repay this loan in that time');
+      failure({ principal: 1_000, ratePct: 12, emi: 1 }, 'EMI does not even cover the monthly interest');
+      failure({ principal: 1_000_000_000, ratePct: 0, emi: 1 }, 'Calculated tenure exceeds 600 months');
+      failure({ principal: 1_000, tenureMonths: 1, emi: 1_000_000 }, 'Interest rate must be between 0 and 100% to match this EMI');
+      expect(solveLoan({ principal: 1_000 }).solved).toBe('none');
+    });
   });
 
   it('preserves the existing recurring balance and payoff math', () => {
@@ -58,6 +129,68 @@ describe('liability calculations', () => {
       * (1 + 0.1 * daysAfter / 365);
     expect(withPayment.balance).toBeCloseTo(independentEstimate, 2);
     expect(withPayment.balance).toBeCloseTo(104_997.92, 0);
+  });
+
+  it('characterizes the reported personal-loan inputs with an explicitly illustrative principal', () => {
+    const paymentDates = [
+      '2025-09-07', '2025-10-07', '2025-11-07', '2025-12-07',
+      '2026-01-07', '2026-02-07', '2026-03-07', '2026-04-07',
+      '2026-05-07', '2026-06-07', '2026-07-07', '2026-08-07',
+      '2026-09-07', '2026-10-07',
+    ] as const;
+    const balancesAfterEachPayment = [
+      '247478.30', '244822.51', '242234.72', '239514.14',
+      '236858.59', '234169.14', '231156.08', '228393.83',
+      '225502.28', '222667.86', '219705.57', '216797.16',
+      '213851.62', '210780.42',
+    ];
+    const illustrative = {
+      principal: 250_000,
+      ratePct: 15.03,
+      startDate: '2025-08-07',
+      payments: paymentDates.map((date, index) => ({
+        id: `owner-fixture-${index + 1}`,
+        date,
+        amount: 5_713,
+        note: '',
+        kind: 'EMI',
+      })),
+      settlement: null,
+    };
+
+    expect(loanState(illustrative, '2025-09-07').interestAccrued).toBeCloseTo(
+      250_000 * 0.1503 * 31 / 365,
+      8,
+    );
+    for (const [index, expectedBalance] of balancesAfterEachPayment.entries()) {
+      const asOf = paymentDates[index];
+      if (!asOf) throw new Error(`Missing due date for payment ${index + 1}`);
+      expect(loanState({
+        ...illustrative,
+        payments: illustrative.payments.slice(0, index + 1),
+      }, asOf).balance.toFixed(2)).toBe(expectedBalance);
+    }
+
+    const firstDuePayment = {
+      id: 'on-due-date',
+      date: '2025-09-07',
+      amount: 5_713,
+      note: '',
+      kind: 'EMI' as const,
+    };
+    const latePayment = { ...firstDuePayment, date: '2025-09-14' };
+    const balanceOnFirstDueDate = loanState({
+      ...illustrative,
+      payments: [firstDuePayment],
+    }, '2025-09-07').balance;
+    const lateBalance = loanState({
+      ...illustrative,
+      payments: [latePayment],
+    }, '2025-09-14').balance;
+    expect(lateBalance - balanceOnFirstDueDate).toBeCloseTo(
+      250_000 * 0.1503 * 7 / 365,
+      8,
+    );
   });
 
   it('clamps overpayments, ignores future payments and normalizes ordering', () => {

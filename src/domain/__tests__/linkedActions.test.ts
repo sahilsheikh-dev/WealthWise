@@ -27,7 +27,7 @@ const makePlan = (): Omit<PlanHolding, 'id' | 'kind' | 'logs'> => ({
   actualValue: null,
   actualValueDate: null,
 });
-const makeLiability = (): Omit<RecurringLiability, 'id' | 'payments' | 'emi'> & { emi: number | null } => ({
+const makeLiability = (): Omit<RecurringLiability, 'id' | 'payments' | 'emi' | 'settlement'> & { emi: number | null } => ({
   kind: 'recurring',
   type: 'Other',
   name: 'Home loan',
@@ -53,9 +53,13 @@ describe('linked log and payment actions', () => {
     expect(investCategoryFor('Mutual fund / SIP')).toBe('Mutual fund / SIP');
     expect(investCategoryFor('Stocks / ETF')).toBe('Stocks / ETF');
     expect(investCategoryFor('Recurring deposit')).toBe('Fixed deposit / RD');
+    expect(investCategoryFor('Fixed deposit')).toBe('Fixed deposit / RD');
     expect(investCategoryFor('Gold')).toBe('Gold / Silver');
     expect(investCategoryFor('Silver')).toBe('Gold / Silver');
-    expect(investCategoryFor('EPFO / PF')).toBe('Other');
+    expect(investCategoryFor('EPFO / PF')).toBe('Other investments');
+    expect(investCategoryFor('Savings account')).toBe('Other investments');
+    expect(investCategoryFor('Cash')).toBe('Other investments');
+    expect(investCategoryFor('Other')).toBe('Other investments');
     expect(validateIntegrity(withLog)).toEqual([]);
     const broken: AppData = {
       ...withLog,
@@ -232,7 +236,7 @@ describe('linked log and payment actions', () => {
     expect(() => updatePlan(data, 'p', { actualValue: 10 })).toThrow('Actual value and snapshot date');
     const withLinkedLog = addInvestmentEntry(data, 'p', { date: '2026-07-01', amount: 20, note: '', kind: 'Deposit' }, idSequence('linked-log', 'linked-log-tx'), '2026-07-01');
     const noteOnly = updateInvestmentEntry(withLinkedLog, 'p', 'linked-log', { note: 'private' }, '2026-07-01');
-    expect(noteOnly.transactions[0]).toMatchObject({ amount: 20, note: 'Monthly SIP installment' });
+    expect(noteOnly.transactions[0]).toMatchObject({ amount: 20, note: 'Monthly SIP deposit' });
     const withTxn = addInvestmentEntry(noteOnly, 'p', { date: '2026-07-02', amount: 30, note: '', kind: 'Deposit' }, idSequence('linked', 'tx'), '2026-07-02');
     const noteUpdate = updateInvestmentEntry(withTxn, 'p', 'linked', { note: 'changed' }, '2026-07-02');
     expect(findLinkedTransaction(noteUpdate, 'holding-entry', 'linked')).toMatchObject({ amount: 30 });
@@ -242,15 +246,8 @@ describe('linked log and payment actions', () => {
     const removed = deleteInvestmentEntry(withOrdinary, 'p', 'linked');
     expect(removed.transactions).toEqual([noteOnly.transactions[0], extra]);
     expect(() => addPlan(data, { ...planInput, trackFrom: '2026-06-30' }, () => 'bad')).toThrow("Tracking can't start before the plan");
-    expect(validateIntegrity({
-      ...empty(),
-      goals: [],
-      efEntries: [{ id: 'e', date: '2026-07-01', amount: 1, note: '' }],
-      transactions: [{
-        id: 'ef-tx', type: 'expense', amount: 1, date: '2026-07-01', category: 'Other', note: '',
-        source: { kind: 'ef-entry', parentId: 'goal-emergency', entryId: 'e' },
-      }],
-    })).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'emergency-goal-count' })]));
+    expect(validateIntegrity({ ...empty(), goals: [] }))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ code: 'emergency-goal-count' })]));
   });
 
   it('covers no-transaction loan payments, EMI alternatives and deletion filtering branches', () => {

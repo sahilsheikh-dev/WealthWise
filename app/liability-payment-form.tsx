@@ -4,8 +4,9 @@ import { useMemo, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { ChoiceField } from '../src/components/form/ChoiceField';
+import { Dropdown } from '../src/components/Dropdown';
 import { DateField } from '../src/components/form/DateField';
+import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
 import { MoneyField } from '../src/components/form/MoneyField';
 import { ReadOnlyRow } from '../src/components/form/ReadOnlyRow';
@@ -15,15 +16,18 @@ import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
 import { useAppActions } from '../src/data/useAppData';
 import { monthKey } from '../src/domain/dates';
-import { loanState } from '../src/domain/liability';
+import { isLiabilityClosed, loanState } from '../src/domain/liability';
 import { makeLiabilityPaymentFormSchema, type LiabilityPaymentFormInput, type LiabilityPaymentFormOutput } from '../src/domain/schemas';
 import { todayISO } from '../src/lib/clock';
 import { confirmAsync } from '../src/lib/confirm';
+import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
+
+export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 export default function LiabilityPaymentFormScreen() {
   const params = useLocalSearchParams<{ liabilityId?: string; paymentId?: string; mode?: string; kind?: 'EMI' | 'Payment'; amount?: string; date?: string }>();
-  const liabilityId = Array.isArray(params.liabilityId) ? params.liabilityId[0] : params.liabilityId;
-  const paymentId = Array.isArray(params.paymentId) ? params.paymentId[0] : params.paymentId;
+  const liabilityId = singleParam(params.liabilityId);
+  const paymentId = singleParam(params.paymentId);
   const requestedKind = Array.isArray(params.kind) ? params.kind[0] : params.kind;
   const requestedAmount = Array.isArray(params.amount) ? params.amount[0] : params.amount;
   const requestedDate = Array.isArray(params.date) ? params.date[0] : params.date;
@@ -71,13 +75,6 @@ export default function LiabilityPaymentFormScreen() {
   });
   const { control, handleSubmit, formState: { errors, isDirty, isSubmitting } } = form;
   const submitting = useRef(false);
-  const close = () => {
-    if (!isDirty) return router.back();
-    void confirmAsync({
-      title: 'Discard changes?', message: 'Your changes have not been saved.',
-      confirmLabel: 'Discard', cancelLabel: 'Keep editing', destructive: true,
-    }).then((discard) => { if (discard) router.back(); });
-  };
   const save = (values: LiabilityPaymentFormOutput) => {
     if (!liability || submitting.current) return;
     submitting.current = true;
@@ -121,8 +118,13 @@ export default function LiabilityPaymentFormScreen() {
     });
   };
   if (!liability || (paymentId && !payment)) return (
-    <FormScreen title="Liability payment" onClose={() => router.back()} footer={<Button label="Back" onPress={() => router.back()} />}>
+    <FormScreen title="Liability payment" onClose={() => closeRouteSafely('/liabilities')} isDirty={false} footer={null}>
       <EmptyState title="Liability payment not found" />
+    </FormScreen>
+  );
+  if (isLiabilityClosed(liability)) return (
+    <FormScreen title="Liability payment" onClose={() => closeRouteSafely('/liabilities')} isDirty={false} footer={null}>
+      <EmptyState title="Payments are read-only for a closed loan" />
     </FormScreen>
   );
   const initialBalance = loanState(liability, today).balance;
@@ -133,25 +135,37 @@ export default function LiabilityPaymentFormScreen() {
     note: '',
   };
   return (
-    <FormScreen title={payment ? 'Edit payment' : params.mode === 'emi' ? 'Pay EMI' : 'Add payment'} onClose={close} footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      {payment ? <Button label="Delete" variant="danger-text" onPress={remove} /> : null}
-      <Button label="Save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {
+    <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={isDirty}
+      headerAction={payment ? { label: 'Delete payment', onPress: remove } : undefined}
+      saveAction={!payment ? {
+        label: 'Save liability payment',
+        disabled: isSubmitting || Object.keys(errors).length > 0,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={payment ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {
         if (!submitting.current) void handleSubmit(save)();
       }} />
-    </View>}>
+    </View> : null}>
       <Controller control={control} name="date" render={({ field }) => (
-        <DateField value={field.value} onChange={(next) => { field.onChange(next); void form.trigger('amount'); }} maximumDate={today} error={errors.date?.message} accessibilityLabel="Payment date" />
+        <DateField label="Payment date" value={field.value} onChange={(next) => { field.onChange(next); void form.trigger('amount'); }} maximumDate={today} error={errors.date?.message} accessibilityLabel="Payment date" />
       )} />
       <Controller control={control} name="amount" render={({ field }) => (
-        <MoneyField value={field.value || String(initial.amount)} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.amount?.message} />
+        <FieldTitle title="Amount">
+          <MoneyField value={field.value || String(initial.amount)} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.amount?.message} />
+        </FieldTitle>
       )} />
       {liability.kind === 'recurring'
         ? <Controller control={control} name="kind" render={({ field }) => (
-          <ChoiceField label="Payment type" choices={['EMI', 'Prepayment']} value={field.value} onChange={field.onChange} error={errors.kind?.message} />
+          <Dropdown label="Payment type" accessibilityLabel="Payment type" options={['EMI', 'Prepayment'].map((type) => ({ value: type, title: type }))} value={field.value} onChange={field.onChange} error={errors.kind?.message} />
         )} />
         : <ReadOnlyRow label="Payment type" value="Payment" />}
       <Controller control={control} name="note" render={({ field }) => (
-        <TextField label="Note" accessibilityLabel="Payment note" maxLength={60} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.note?.message} />
+        <FieldTitle title="Note">
+          <TextField label="Note" accessibilityLabel="Payment note" maxLength={60} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.note?.message} />
+        </FieldTitle>
       )} />
       {payment ? <ReadOnlyRow label="Linked transaction" value={linked ? 'Yes' : 'No'} /> : null}
     </FormScreen>
