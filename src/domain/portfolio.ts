@@ -1,3 +1,4 @@
+import { daysBetween } from './dates';
 import { PERIODS_PER_YEAR, planValue } from './sip';
 import {
   investmentLedgerSummary,
@@ -148,7 +149,7 @@ export function portfolioTotals(rows: PortfolioRow[], asOf: ISODate): {
   const cashFlows = rows.flatMap((row): ReturnCashFlow[] => {
     const holding = row.holding;
     if (!holding || isCashOrBankHoldingType(holding.type)) return [];
-    return [
+    const datedInflows = [
       ...(holding.kind === 'plan' && holding.opening > 0
         ? [{ date: holding.startDate, amount: -holding.opening }]
         : []),
@@ -156,15 +157,24 @@ export function portfolioTotals(rows: PortfolioRow[], asOf: ISODate): {
         date: entry.date,
         amount: entry.kind === 'Deposit' ? -entry.amount : entry.amount,
       })),
+    ];
+    if (datedInflows.length === 0) return [];
+    return [
+      ...datedInflows,
       { date: asOf, amount: row.value },
     ];
   });
+  const firstCashFlowDate = cashFlows
+    .filter((flow) => flow.amount !== 0)
+    .map((flow) => flow.date)
+    .sort((left, right) => left.localeCompare(right))[0];
+  const hasFullYearSpan = firstCashFlowDate !== undefined && daysBetween(firstCashFlowDate, asOf) >= 365;
   return {
     invested,
     value,
     gain,
     gainPct: contributions === 0 ? null : gain / contributions * 100,
-    xirr: calculateXirr(cashFlows),
+    xirr: hasFullYearSpan ? calculateXirr(cashFlows) : null,
   };
 }
 

@@ -4922,6 +4922,8 @@ describe('route render smoke audit', () => {
         accessibilityLabel: `Total Gain, ${formatAmount(-100, 'exact', 1)}`,
       })).toBeDefined();
       expect(renderer.root.findAllByProps({ label: 'Total XIRR' }).length).toBeGreaterThan(0);
+      expect(renderer.root.findByProps({ accessibilityLabel: 'Total XIRR, unavailable' })).toBeDefined();
+      expect(renderer.root.findByProps({ label: 'Total XIRR' }).props.value).toBe('Unavailable');
       expect(renderer.root.findAllByType('text')
         .some((node) => node.children.join('') === 'Total Overall')).toBe(true);
 
