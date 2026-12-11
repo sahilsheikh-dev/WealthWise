@@ -32,6 +32,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O132 | Verify add/new forms keep Back and use the top-right tick to save without a bottom Save button; edit forms keep Back and bottom Save, with existing delete controls unchanged. Verify paid/received/invested dialogs save from the top-right tick without bottom status/dismiss buttons, and the automatic-deduction review keeps top-right Discard and bottom Save only. | Not run | P20-T-R4 / #929; metadata confirmed by the owner on 2026-12-10. |
 | O133 | In Assets, verify Total Invested, Total XIRR, Total Gain, and Total Overall are shown; confirm Total XIRR reflects the combined dated cash flows rather than an average of per-asset rates. Verify maturity and last-contribution dates appear only when supplied and align with the Gain/Absolute Return summary; no Goals count appears. | Not run | P29-U-R4 / #926; metadata confirmed by the owner on 2026-12-10. |
 | O134 | In Backup & Restore, toggle Show/Hide on the export Passphrase field and Confirm passphrase field independently; verify each eye/toggle affects only its own field. | Not run | P25-B-R2 / #930. |
+| O135 | In Emergency Fund allocation edit, open Link investments with many holdings and verify the list scrolls cleanly. In Goal form, open Link an asset and verify the popup matches Emergency Fund's centered modal with scrollable checkbox rows and Done linking investments button. | Not run | P9-A / #925. |
 
 ## v1.0.0 device checks
 

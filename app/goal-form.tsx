@@ -1,8 +1,9 @@
+import { Feather } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FieldTitle } from '../src/components/form/FieldTitle';
@@ -12,9 +13,7 @@ import { MoneyField } from '../src/components/form/MoneyField';
 import { ReadOnlyRow } from '../src/components/form/ReadOnlyRow';
 import { TextField } from '../src/components/form/TextField';
 import { IconButton } from '../src/components/IconButton';
-import { TopAnchoredSheet } from '../src/components/TopAnchoredSheet';
-import { FormShell } from '../src/components/FormShell';
-import { AppText, Button, EmptyState } from '../src/components/ui';
+import { AppText, Button, Card, EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { emergencyFundBaseline } from '../src/domain/ef';
@@ -203,51 +202,54 @@ export default function GoalFormScreen() {
           <IntegerField label="Target year" accessibilityLabel="Goal target year" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.year?.message} icon="calendar-outline" />
         </FieldTitle>
       )} />
-      <TopAnchoredSheet
+      <Modal
         visible={pickerVisible}
-        onClose={() => setPickerVisible(false)}
-        sheetTestID="goal-asset-picker-sheet"
-        contentStyle={[styles.picker, { backgroundColor: colors.surface }]}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setPickerVisible(false)}
+        testID="goal-asset-picker-sheet-modal"
       >
-        <FormShell
-          title="Link an asset"
-          titleAlignment="center"
-          rightActions={[{
-            icon: 'x',
-            label: 'Close',
-            hint: 'Close the asset picker',
-            onPress: () => setPickerVisible(false),
-          }]}
-          bodyTestID="goal-asset-picker-list"
-          footer={<Button label="Done" onPress={() => setPickerVisible(false)} />}>
-          {instruments.filter((instrument) => !links.some((link) => link.instrumentId === instrument.id))
-            .map((instrument) => (
-              <Pressable
-                key={instrument.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Link ${instrument.name}${instrument.typeLabel ? `, ${instrument.typeLabel}` : ''}, current value ${formatAmount(instrument.value, 'exact', 1)}`}
-                onPress={() => {
-                  setValue('links', [...links, {
-                    instrumentId: instrument.id,
-                  }], { shouldDirty: true, shouldValidate: true });
-                  if (getValues('saved').trim() === '') {
-                    setValue('saved', '0', { shouldDirty: true, shouldValidate: true });
-                  }
-                  setPickerVisible(false);
-                }}
-                style={[styles.pickerRow, { borderBottomColor: colors.border }]}
-              >
-                <View style={{ flex: 1 }}>
-                  <AppText weight="semibold">{instrument.name}</AppText>
-                  {instrument.typeLabel ? <AppText style={{ color: colors.text3 }}>{instrument.typeLabel}</AppText> : null}
-                  <AppText style={{ color: colors.text3 }}>
-                    {formatAmount(instrument.value, 'exact', 1)}
-                  </AppText>
-                </View>
-              </Pressable>
-            ))}
-        </FormShell>
-      </TopAnchoredSheet>
+        <View style={styles.modalBackdrop} testID="goal-asset-picker-sheet-backdrop">
+          <View style={styles.modalCard} testID="goal-asset-picker-sheet">
+            <Card style={{ gap: 12 }}>
+            <AppText weight="bold">Link investments</AppText>
+            <AppText style={{ color: colors.text3 }}>Choose assets to link to this goal.</AppText>
+            <ScrollView style={styles.holdingPickerList} testID="goal-asset-picker-list">
+              {instruments.map((instrument) => {
+                const selected = links.some((link) => link.instrumentId === instrument.id);
+                return (
+                  <Pressable
+                    key={instrument.id}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={`Link ${instrument.name}${instrument.typeLabel ? `, ${instrument.typeLabel}` : ''}, current value ${formatAmount(instrument.value, 'exact', 1)}`}
+                    accessibilityState={{ checked: selected }}
+                    onPress={() => {
+                      const next = selected
+                        ? links.filter((link) => link.instrumentId !== instrument.id)
+                        : [...links, { instrumentId: instrument.id }];
+                      setValue('links', next, { shouldDirty: true, shouldValidate: true });
+                      if (!selected && getValues('saved').trim() === '') {
+                        setValue('saved', '0', { shouldDirty: true, shouldValidate: true });
+                      }
+                    }}
+                    style={[styles.holdingPickerRow, { borderBottomColor: colors.border }]}
+                  >
+                    <View style={styles.holdingPickerText}>
+                      <AppText weight="semibold">{instrument.name}</AppText>
+                      <AppText style={{ color: colors.text3 }}>
+                        {formatAmount(instrument.value, 'exact', 1)}
+                      </AppText>
+                    </View>
+                    <Feather name={selected ? 'check-square' : 'square'} size={20} color={selected ? colors.primary : colors.text3} />
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <Button label="Done linking investments" icon="check" variant="primary" onPress={() => setPickerVisible(false)} />
+            </Card>
+          </View>
+        </View>
+      </Modal>
     </FormScreen>
   );
 }
@@ -256,6 +258,9 @@ const styles = StyleSheet.create({
   linkSection: { gap: 8 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   linkName: { flex: 1, gap: 2 },
-  picker: { alignSelf: 'stretch' },
-  pickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
+  modalBackdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.45)' },
+  modalCard: { maxHeight: '90%', gap: 12 },
+  holdingPickerList: { maxHeight: 360 },
+  holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
 });

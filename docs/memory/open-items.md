@@ -52,6 +52,14 @@
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
 
+## O135 Android EF and Goal asset-link popup check (Not run)
+
+- Verify in Emergency Fund allocation edit that Link investments scrolls
+  cleanly, and in Goal form that Link an asset opens a matching centered modal
+  with scrollable checkbox rows.
+- O135 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
 ## O134 Android backup passphrase visibility check (Not run)
 
 - Verify in Backup & Restore that toggling Show/Hide on the export `Passphrase`
