@@ -5,7 +5,7 @@ import { PassphraseTooShort } from '../domain/backupCrypto';
 export const CLOUD_BACKUP_PASSPHRASE_KEY = 'wealthwise.gdrive.backupPassphrase.v1';
 const MIN_PASSPHRASE_CODEPOINTS = 10;
 
-/** Validate and store the user's cloud backup passphrase in hardware-backed SecureStore. */
+/** Validate and store the user's cloud backup passphrase in OS-protected SecureStore. */
 export async function setCloudBackupPassphrase(passphrase: string): Promise<void> {
   const normalized = passphrase.normalize('NFKC');
   if (Array.from(normalized).length < MIN_PASSPHRASE_CODEPOINTS) {
