@@ -85,7 +85,9 @@ describe('PaidAmountDialog', () => {
     expect(dateField.props.label).toBe('Payment date');
   });
 
-  it('keeps the existing choice dialog presentation when save mode is omitted', () => {
+  it('keeps the existing choice dialog presentation and adds the styled save tick when save mode is omitted', () => {
+    const onPaid = jest.fn();
+    const onNotPaid = jest.fn();
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(
@@ -93,15 +95,26 @@ describe('PaidAmountDialog', () => {
           visible
           title="Home due"
           dueAmount={75}
-          onPaid={jest.fn()}
-          onNotPaid={jest.fn()}
+          onPaid={onPaid}
+          onNotPaid={onNotPaid}
         />,
       );
     });
     if (!renderer) throw new Error('Renderer not initialized');
-    expect(renderer.root.findByProps({ accessibilityLabel: 'Close payment confirmation' }).props.icon).toBe('x');
+    const close = renderer.root.findByProps({ accessibilityLabel: 'Close payment confirmation' });
+    const tick = renderer.root.findByProps({ accessibilityLabel: 'Mark as paid' });
+    expect(close.props.icon).toBe('x');
+    expect(tick.props.icon).toBe('check');
+    expect(tick.props.variant).toBe('primary');
     expect(renderer.root.findAll((node) => node.props.label === 'Paid')).toHaveLength(1);
     expect(renderer.root.findAll((node) => node.props.label === 'Not paid')).toHaveLength(1);
+
+    act(() => close.props.onPress());
+    expect(onNotPaid).toHaveBeenCalledTimes(1);
+    expect(onPaid).not.toHaveBeenCalled();
+
+    act(() => tick.props.onPress());
+    expect(onPaid).toHaveBeenCalledWith(75, expect.any(String));
   });
 
   it('submits with modified amount and modified payment date', () => {
@@ -239,14 +252,20 @@ describe('PaidAmountDialog', () => {
 
     if (!renderer) throw new Error('Renderer not initialized');
     const save = renderer.root.findByProps({ accessibilityLabel: 'Mark as paid' });
+    const close = renderer.root.findByProps({ accessibilityLabel: 'Close payment confirmation' });
+    expect(close.props.icon).toBe('x');
     expect(save.props.icon).toBe('check');
+    expect(save.props.variant).toBe('primary');
+    act(() => close.props.onPress());
+    expect(onNotPaid).toHaveBeenCalledTimes(1);
+    expect(onPaid).not.toHaveBeenCalled();
     act(() => save.props.onPress());
     expect(onPaid).toHaveBeenCalledTimes(1);
 
     const sheet = renderer.root.findAll((node) => String(node.type) === 'sheet')[0];
     if (!sheet) throw new Error('Expected the payment dialog sheet.');
     act(() => sheet.props.onClose());
-    expect(onNotPaid).toHaveBeenCalledTimes(1);
+    expect(onNotPaid).toHaveBeenCalledTimes(2);
   });
 
   it('uses the action type for the investment confirmation prompt and fields', () => {
