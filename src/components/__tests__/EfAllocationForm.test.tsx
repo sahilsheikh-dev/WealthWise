@@ -257,8 +257,15 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
     expect(renderer.root.findByProps({ accessibilityRole: 'checkbox' }).props.accessibilityState.checked).toBe(true);
+    expect(renderer.root.findAllByProps({ label: 'Done linking investments' })).toHaveLength(0);
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Done linking investments' })).toHaveLength(0);
+    const closeLink = renderer.root.findByProps({ label: 'Close link investments' });
+    const saveLink = renderer.root.findByProps({ label: 'Save linked investments' });
+    expect(closeLink.props.icon).toBe('x');
+    expect(saveLink.props.icon).toBe('check');
+    expect(saveLink.props.variant).toBe('primary');
     await act(async () => {
-      renderer.root.findByProps({ label: 'Done linking investments' }).props.onPress();
+      saveLink.props.onPress();
       await Promise.resolve();
     });
     await act(async () => {
@@ -271,7 +278,7 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
     await act(async () => {
-      renderer.root.findByProps({ label: 'Done linking investments' }).props.onPress();
+      renderer.root.findByProps({ label: 'Save linked investments' }).props.onPress();
       await Promise.resolve();
     });
     await act(async () => {

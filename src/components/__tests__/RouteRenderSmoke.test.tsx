@@ -612,12 +612,12 @@ jest.mock('../../components/PaidAmountDialog', () => {
         accessibilityLabel: notActionLabel,
         onPress: onNotPaid,
       }, notActionLabel),
-      ReactModule.createElement('button', {
-        key: 'close',
-        accessibilityLabel: 'Close payment confirmation',
-        onPress: onNotPaid,
-      }, 'Close'),
-    ] : [])) : null,
+    ] : []),
+    ReactModule.createElement('button', {
+      key: 'close',
+      accessibilityLabel: 'Close payment confirmation',
+      onPress: onNotPaid,
+    }, 'Close')) : null,
   };
 });
 jest.mock('../../components/ApplyScopeDialog', () => {
@@ -1470,6 +1470,7 @@ describe('route render smoke audit', () => {
       )[0];
       if (!assetOption) throw new Error('The first-login asset was not available to link.');
       act(() => assetOption.props.onPress());
+      act(() => renderer?.root.findByProps({ accessibilityLabel: 'Save linked investments' }).props.onPress());
       expect(renderer.root.findAllByProps({ accessibilityLabel: 'Goal saved amount' })).toHaveLength(0);
 
       await act(async () => {
@@ -2894,8 +2895,23 @@ describe('route render smoke audit', () => {
         && node.props.accessibilityLabel.startsWith('Link Test plan, current value '),
       )[0];
       if (!availableAsset) throw new Error('An asset linked to another goal was unavailable.');
+      expect(form.root.findAllByProps({ accessibilityLabel: 'Done linking investments' })).toHaveLength(0);
+      expect(form.root.findByProps({ accessibilityLabel: 'Close link investments' })).toBeDefined();
+      expect(form.root.findByProps({ accessibilityLabel: 'Save linked investments' })).toBeDefined();
       act(() => availableAsset.props.onPress());
-      act(() => form?.root.findByProps({ accessibilityLabel: 'Done linking investments' }).props.onPress());
+      act(() => form?.root.findByProps({ accessibilityLabel: 'Close link investments' }).props.onPress());
+      expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-modal' }).props.visible).toBe(false);
+      expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Test plan'))).toHaveLength(1);
+
+      act(() => form?.root.findByProps({ accessibilityLabel: 'Link an asset' }).props.onPress());
+      const reselectedAsset = form.root.findAll((node) =>
+        String(node.type) === 'pressable'
+        && typeof node.props.accessibilityLabel === 'string'
+        && node.props.accessibilityLabel.startsWith('Link Test plan, current value '),
+      )[0];
+      if (!reselectedAsset) throw new Error('An asset linked to another goal was unavailable.');
+      act(() => reselectedAsset.props.onPress());
+      act(() => form?.root.findByProps({ accessibilityLabel: 'Save linked investments' }).props.onPress());
 
       expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-modal' }).props.visible).toBe(false);
       expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Test plan'))).toHaveLength(2);
@@ -2954,6 +2970,7 @@ describe('route render smoke audit', () => {
       )[0];
       if (!option) throw new Error('Goal link picker did not expose the custom holding type.');
       act(() => option.props.onPress());
+      act(() => goalRenderer.root.findByProps({ accessibilityLabel: 'Save linked investments' }).props.onPress());
       expect(goalRenderer.root.findAllByType('text').map((node) => node.children.join('')).join(' '))
         .toContain('Fine art');
       act(() => goalRenderer.unmount());
@@ -3052,7 +3069,10 @@ describe('route render smoke audit', () => {
       expect(paidDialog.props.dueAmount).toBe(1_000);
       expect(paidDialog.props.actionLabel).toBe('Invested');
       expect(paidDialog.props.notActionLabel).toBe('Not invested');
-      expect(paidDialog.props.mode).toBe('choice');
+      expect(paidDialog.props.mode).toBe('save');
+      expect(paidDialog.findAllByProps({ accessibilityLabel: 'Invested' })).toHaveLength(0);
+      expect(paidDialog.findAllByProps({ accessibilityLabel: 'Not invested' })).toHaveLength(0);
+      expect(paidDialog.findByProps({ accessibilityLabel: 'Mark as invested' }).type).toBe('button');
       expect(paidDialog.findByProps({
         accessibilityLabel: 'Close payment confirmation',
       }).type).toBe('button');
@@ -3063,7 +3083,7 @@ describe('route render smoke audit', () => {
       expect(dueHome.root.findAllByProps({ testID: 'pending-item-action-sheet' })).toHaveLength(0);
       expect(dueRow.props.onPress).toBeUndefined();
       await act(async () => {
-        paidDialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
+        paidDialog.findByProps({ accessibilityLabel: 'Close payment confirmation' }).props.onPress();
         await Promise.resolve();
       });
       const actions = (jest.requireMock('../../data/useAppData') as {
@@ -3533,7 +3553,7 @@ describe('route render smoke audit', () => {
       });
       const singlePaidDialog = home.root.findByProps({ testID: 'paid-amount-dialog' });
       await act(async () => {
-        singlePaidDialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
+        singlePaidDialog.findByProps({ accessibilityLabel: 'Mark as invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(actions.clearDue).toHaveBeenCalledWith(
@@ -3575,7 +3595,7 @@ describe('route render smoke audit', () => {
       const laterPaidDialog = home.root.findByProps({ testID: 'paid-amount-dialog' });
       expect(laterPaidDialog.props.title).toBe('Test plan');
       await act(async () => {
-        laterPaidDialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
+        laterPaidDialog.findByProps({ accessibilityLabel: 'Mark as invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(actions.clearDuesThrough).toHaveBeenCalledWith(
