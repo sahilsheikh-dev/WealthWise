@@ -104,6 +104,20 @@ export function resolveClientIdForPlatform(
   return config.webClientId;
 }
 
+/** Build the platform-appropriate OAuth redirect URI for Google Drive sign-in. */
+export function buildGoogleDriveRedirectUri(
+  platformOS: string = Platform.OS,
+  androidPackage: string | undefined = Constants.expoConfig?.android?.package,
+): string {
+  if (platformOS === 'android') {
+    const pkg = androidPackage?.trim() || 'com.begawo.WealthWise';
+    return AuthSession.makeRedirectUri({
+      native: `${pkg}:/oauthredirect`,
+    });
+  }
+  return AuthSession.makeRedirectUri({ scheme: 'wealthwise' });
+}
+
 /** Return true when an OAuth client ID is available for the active platform. */
 export function isGoogleDriveOAuthConfigured(
   config: GoogleDriveOAuthConfig = readGoogleDriveOAuthConfig(),
@@ -249,7 +263,7 @@ export function createGoogleDriveClient(
       await ensureOnline();
       WebBrowser.maybeCompleteAuthSession();
 
-      const redirectUri = AuthSession.makeRedirectUri({ scheme: 'wealthwise' });
+      const redirectUri = buildGoogleDriveRedirectUri();
       const request = new AuthSession.AuthRequest({
         clientId,
         scopes: [GOOGLE_DRIVE_APPDATA_SCOPE],

@@ -7,6 +7,7 @@ import {
   GoogleDriveNotConfiguredError,
   GoogleDriveOfflineError,
   GoogleDriveTokenRevokedError,
+  buildGoogleDriveRedirectUri,
   createGoogleDriveClient,
   isGoogleDriveOAuthConfigured,
   resolveClientIdForPlatform,
@@ -14,13 +15,16 @@ import {
 
 jest.mock('expo-constants', () => ({
   __esModule: true,
-  default: { expoConfig: { extra: {} } },
+  default: { expoConfig: { android: { package: 'com.begawo.WealthWise' }, extra: {} } },
 }));
 jest.mock('expo-web-browser', () => ({
   maybeCompleteAuthSession: jest.fn(),
 }));
 jest.mock('expo-auth-session', () => ({
-  makeRedirectUri: jest.fn(() => 'wealthwise://redirect'),
+  makeRedirectUri: jest.fn(
+    (options?: { native?: string; scheme?: string }) =>
+      options?.native ?? `${options?.scheme ?? 'wealthwise'}://redirect`,
+  ),
   AuthRequest: jest.fn(),
   exchangeCodeAsync: jest.fn(),
   refreshAsync: jest.fn(),
@@ -180,6 +184,67 @@ describe('googleDriveClient', () => {
 
       await client.disconnect();
       expect(AuthSession.revokeAsync).toHaveBeenCalled();
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('uses package-based native redirect URI on Android and preserves wealthwise scheme on iOS', () => {
+    expect(buildGoogleDriveRedirectUri('android', 'com.begawo.WealthWise')).toBe(
+      'com.begawo.WealthWise:/oauthredirect',
+    );
+    expect(AuthSession.makeRedirectUri).toHaveBeenCalledWith({
+      native: 'com.begawo.WealthWise:/oauthredirect',
+    });
+
+    expect(buildGoogleDriveRedirectUri('ios', 'com.begawo.WealthWise')).toBe(
+      'wealthwise://redirect',
+    );
+    expect(AuthSession.makeRedirectUri).toHaveBeenCalledWith({ scheme: 'wealthwise' });
+  });
+
+  it('passes Android redirect URI through PKCE connect and handles cancel, error, and token refresh', async () => {
+    const cancelPrompt = jest.fn(async () => ({ type: 'cancel' }));
+    (AuthSession.AuthRequest as unknown as jest.Mock).mockImplementationOnce(() => ({
+      codeVerifier: 'verifier-cancel',
+      promptAsync: cancelPrompt,
+    }));
+    const client = createGoogleDriveClient({ androidClientId: 'android-id', webClientId: 'web-id' });
+    await expect(client.connect()).rejects.toThrow('Google Drive sign-in was cancelled.');
+
+    const errorPrompt = jest.fn(async () => ({ type: 'error', params: {} }));
+    (AuthSession.AuthRequest as unknown as jest.Mock).mockImplementationOnce(() => ({
+      codeVerifier: 'verifier-err',
+      promptAsync: errorPrompt,
+    }));
+    await expect(client.connect()).rejects.toThrow('Google Drive sign-in did not succeed.');
+
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce(
+      JSON.stringify({
+        accessToken: 'expired-access',
+        refreshToken: 'refresh-1',
+        expiresAtMs: Date.now() - 10_000,
+        accountEmail: 'owner@example.com',
+      }),
+    );
+    (AuthSession.refreshAsync as jest.Mock).mockResolvedValueOnce({
+      accessToken: 'refreshed-access',
+      refreshToken: 'refresh-2',
+      expiresIn: 3600,
+    });
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ files: [] }),
+    } as never);
+
+    try {
+      await expect(client.listBackups()).resolves.toEqual([]);
+      expect(AuthSession.refreshAsync).toHaveBeenCalled();
+      expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
+        GOOGLE_DRIVE_TOKEN_STORAGE_KEY,
+        expect.stringContaining('refreshed-access'),
+      );
     } finally {
       fetchSpy.mockRestore();
     }

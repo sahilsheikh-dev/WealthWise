@@ -2,7 +2,7 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), P7-D (`#286`), P7-D-R1 (`#992`), P7-C-R1 (`#993`), P7-D-R2 (`#997`), & P7-C-R2 (`#1000`) — P7-A–P7-D-R2 in `develop` (`da0385ea`); P7-C-R2 on `task/P7-C-R2-eas-oauth-environments`; P7-C-R3 (`#1001`) & P7-E (`#953`) Planned:**
+- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), P7-D (`#286`), P7-D-R1 (`#992`), P7-C-R1 (`#993`), P7-D-R2 (`#997`), P7-C-R2 (`#1000`), & P7-C-R3 (`#1001`) — P7-A–P7-C-R2 in `develop` (`3225b8c6`); P7-C-R3 on `task/P7-C-R3-android-oauth-redirect`; P7-E (`#953`) Planned:**
   Completed Google Drive REST API v3 `appDataFolder` & Expo SDK 58 architecture
   research (`P7-A`), pure domain scheduling/retention/encryption model (`P7-B`),
   `BackupCloudCard` UI + isolated `googleDriveClient.ts` adapter (`P7-C`),
@@ -10,14 +10,16 @@
   (`Not run`) (`P7-D`), module-scope `TaskManager.defineTask` + OS-protected
   `SecureStore` passphrase storage + headless execution (`P7-D-R1`),
   `BackupCloudCard` scheduled-registration + passphrase UI wiring (`P7-C-R1`),
-  OS-protected `SecureStore` wording clarification (`P7-D-R2`), and EAS build
+  OS-protected `SecureStore` wording clarification (`P7-D-R2`), EAS build
   profile environment mappings (`development`/`preview`/`production`/`android-apk`)
-  plus local `.env` and `build-config.md` documentation (`P7-C-R2`). EAS dashboard
-  `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` values remain owner-configured and
-  unverified remotely; Android custom URI scheme redirect compatibility
-  (`AuthSession.makeRedirectUri({ scheme: 'wealthwise' })`) is tracked as
-  Planned issue `P7-C-R3` (`#1001`). Live Google Drive sign-in, upload, scheduled
-  execution, and restore—along with physical-device checks `O148`–`O149`—remain
+  plus local `.env` and `build-config.md` documentation (`P7-C-R2`), and
+  `testing` profile (`extends: preview`, `environment: preview`) + package-based
+  Android OAuth redirect `com.begawo.WealthWise:/oauthredirect` (`P7-C-R3`).
+  EAS `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` is present in `development`,
+  `preview`, and `production` (all three currently share one value; distinct
+  per-signer SHA-1 Client IDs and Google Cloud Console redirect verification
+  remain owner-managed). Live Google Drive sign-in, upload, scheduled execution,
+  and restore—along with physical-device checks `O148`–`O149`—remain
   unverified. `P7-E` (`#953`) remains Planned with its 7 unresolved planning
   questions.
 - **P20-T-R9 (`#983`) / CR-250 — Complete on `task/P20-T-R9-goal-ef-asset-link-ui`:**
