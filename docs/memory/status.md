@@ -2,17 +2,19 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), P7-D (`#286`), P7-D-R1 (`#992`), & P7-C-R1 (`#993`) — Complete on `phase/07-cloud-backup`:**
+- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), P7-D (`#286`), P7-D-R1 (`#992`), P7-C-R1 (`#993`), & P7-D-R2 (`#997`) — P7-A–P7-C-R1 in `develop` (`b4b4c478`); P7-D-R2 local on `task/P7-D-R2-securestore-wording`:**
   Completed Google Drive REST API v3 `appDataFolder` & Expo SDK 58 architecture
   research (`P7-A`), pure domain scheduling/retention/encryption model (`P7-B`),
   `BackupCloudCard` UI + isolated `googleDriveClient.ts` adapter (`P7-C`),
   deterministic demo fixtures + offline/retry/revocation runtime + `O148`–`O149`
-  (`Not run`) (`P7-D`), module-scope `TaskManager.defineTask` + `SecureStore`
-  passphrase storage + headless execution (`P7-D-R1`), and `BackupCloudCard`
-  scheduled-registration + passphrase UI wiring (`P7-C-R1`). Live Google Drive
-  sign-in and physical-device checks `O148`–`O149` remain pending owner-supplied
-  `EXPO_PUBLIC_GOOGLE_DRIVE_*` OAuth client IDs. `P7-E` (`#953`) remains
-  Planned with its 7 unresolved planning questions.
+  (`Not run`) (`P7-D`), module-scope `TaskManager.defineTask` + OS-protected
+  `SecureStore` passphrase storage + headless execution (`P7-D-R1`),
+  `BackupCloudCard` scheduled-registration + passphrase UI wiring (`P7-C-R1`),
+  and OS-protected `SecureStore` wording clarification (`P7-D-R2`). Live Google
+  Drive sign-in, upload, scheduled execution, and restore—along with
+  physical-device checks `O148`–`O149`—remain unverified pending owner-supplied
+  `EXPO_PUBLIC_GOOGLE_DRIVE_*` OAuth client IDs and device testing. `P7-E`
+  (`#953`) remains Planned with its 7 unresolved planning questions.
 - **P20-T-R9 (`#983`) / CR-250 — Complete on `task/P20-T-R9-goal-ef-asset-link-ui`:**
   Removed `Choose assets to link to this goal.` from Goal asset-link modal (`app/goal-form.tsx`), centered the goal/option title above the asset list in both Goal (`app/goal-form.tsx`) and Emergency Fund (`app/ef-allocation-form.tsx`) asset-link modals, and aligned Goal's asset-link modal UI with Emergency Fund. Focused 2 suites (11 link tests) pass; `O147` added as `Not run`.
 - **P29-Q-R3 (`#980`) / CR-250 — Complete in `develop` via PR #982 (`728e26cc`):**
