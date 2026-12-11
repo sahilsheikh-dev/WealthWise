@@ -346,17 +346,17 @@ describe('budget plans and monthly views', () => {
     });
     const overview = budgetOverview(data, '2026-05', '2026-03-15');
     const overviewRows = overview.sections.flatMap((section) => section.items);
-    expect(overviewRows).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        title: 'Streaming', planned: 0, frequency: 'quarterly', nextDueMonth: '2026-07',
-      }),
-      expect.objectContaining({
-        title: 'Maintenance', planned: 0, frequency: 'half-yearly', nextDueMonth: '2026-10',
-      }),
-      expect.objectContaining({
-        title: 'Domain renewal', planned: 0, frequency: 'yearly', nextDueMonth: '2026-12',
-      }),
+    expect(overviewRows.map((row) => row.title)).not.toEqual(expect.arrayContaining([
+      'Streaming',
+      'Maintenance',
+      'Domain renewal',
     ]));
+    const aprilOverviewRows = budgetOverview(data, '2026-04', '2026-03-15').sections.flatMap((section) => section.items);
+    expect(aprilOverviewRows).toEqual(expect.arrayContaining([
+      expect.objectContaining({ title: 'Streaming', planned: 1_500, frequency: 'quarterly' }),
+      expect.objectContaining({ title: 'Maintenance', planned: 3_000, frequency: 'half-yearly' }),
+    ]));
+    expect(aprilOverviewRows.every((row) => row.nextDueMonth === undefined)).toBe(true);
     expect(projectedCashFlow(data, '2026-04', '2026-03-15')).toEqual({
       opening: 0, closing: 5_300, projected: true,
     });
@@ -2730,6 +2730,44 @@ describe('budget plans and monthly views', () => {
       expect(budgetOverview(data, '2026-03', today).sections
         .find((section) => section.id === 'insurance')?.items)
         .not.toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'linked' })]));
+    });
+
+    it('omits December one-time items in January+ and formats singular custom recurrence labels', () => {
+      const plan = budgetPlanFromLines([
+        {
+          category: 'Gifts',
+          planned: 1_500,
+          frequency: 'once',
+          firstDueMonth: '2026-12',
+        },
+        {
+          category: 'Groceries',
+          planned: 2_000,
+          frequency: 'monthly',
+          firstDueMonth: '2026-12',
+          dueDay: 5,
+        },
+      ], {
+        incomes: incomes(10_000),
+        repeatMonthly: true,
+        repeatFrom: '2026-12',
+      });
+      plan.items[1] = {
+        ...plan.items[1]!,
+        frequency: 'custom',
+        customInterval: { unit: 'months', count: 1 },
+      };
+      const data = applyBudgetPlanToMonth({
+        ...emptyAppData('2026-12-01'),
+        budgetPlan: plan,
+      }, '2026-12', { newId: () => 'id', today: '2026-12-01' });
+      const decRows = budgetOverview(data, '2026-12', '2026-12-01').sections.flatMap((s) => s.items);
+      expect(decRows).toEqual(expect.arrayContaining([
+        expect.objectContaining({ title: 'Gifts', planned: 1_500 }),
+        expect.objectContaining({ title: 'Groceries', planned: 2_000, recurrenceLabel: 'Every 1 month' }),
+      ]));
+      const janRows = budgetOverview(data, '2027-01', '2026-12-01').sections.flatMap((s) => s.items);
+      expect(janRows.map((row) => row.title)).not.toContain('Gifts');
     });
   });
 });

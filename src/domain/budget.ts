@@ -394,19 +394,6 @@ export function nextDueMonth(item: BudgetItem, month: string): string | undefine
   return nextMonthForFrequency(item.frequency ?? 'monthly', item.firstDueMonth, month);
 }
 
-function nextIncomeDueMonth(income: BudgetIncomeItem, month: string): string | undefined {
-  if (income.frequency === 'custom') {
-    const nextDate = nextCustomDueDate(
-      income.firstDueMonth,
-      income.day,
-      income.customInterval,
-      month,
-    );
-    return nextDate === undefined ? undefined : monthKey(nextDate);
-  }
-  return nextMonthForFrequency(income.frequency ?? 'monthly', income.firstDueMonth, month);
-}
-
 function orderedRows<T extends { dueDate: ISODate }>(rows: T[]): T[] {
   return rows.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
@@ -2361,17 +2348,11 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   for (const income of budget.incomes) {
     const planned = plannedIncomeOf({ incomes: [income] }, month);
     const incomeDue = planned > 0;
-    const nextIncomeDue = incomeDue
-      ? undefined
-      : nextIncomeDueMonth(income, month);
-    const actual = incomeDue
-      ? Math.min(planned, remainingEarned.get(income.category) ?? 0)
-      : 0;
-    if (incomeDue) {
-      remainingEarned.set(income.category, normalizeMoney(
-        (remainingEarned.get(income.category) ?? 0) - actual,
-      ));
-    }
+    if (!incomeDue) continue;
+    const actual = Math.min(planned, remainingEarned.get(income.category) ?? 0);
+    remainingEarned.set(income.category, normalizeMoney(
+      (remainingEarned.get(income.category) ?? 0) - actual,
+    ));
     itemsForSection(incomeSectionId).push({
       id: `income:${income.id}`,
       title: income.name,
@@ -2380,7 +2361,6 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       ...(income.frequency && income.frequency !== 'monthly' && income.frequency !== 'once'
         ? { frequency: income.frequency }
         : {}),
-      ...(nextIncomeDue === undefined ? {} : { nextDueMonth: nextIncomeDue }),
       kind: 'income',
       editable: true,
       source: { kind: 'income', incomeId: income.id, category: income.category },
@@ -2596,12 +2576,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     const frequency = budgetItem?.frequency ?? 'monthly';
     const isRecurringBudgetItem = budgetItem !== undefined
       && frequency !== 'monthly' && frequency !== 'once';
-    const itemIsDue = budgetItem === undefined || isItemDueInMonth(budgetItem, month);
-    const nextItemDue = budgetItem === undefined || itemIsDue
-      ? undefined
-      : nextDueMonth(budgetItem, month);
-    const hasUpcomingOnceItem = budgetItem?.frequency === 'once' && nextItemDue !== undefined;
-    if (planned === 0 && actual === 0 && !isRecurringBudgetItem && !hasUpcomingOnceItem) continue;
+    if (planned === 0 && actual === 0) continue;
     itemsForSection(sectionId).push({
       id: `line:${month}:${category}`,
       title: category,
@@ -2618,7 +2593,6 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
             }${budgetItem.customInterval.count === 1 ? '' : 's'}`,
           }
           : {}),
-        ...(nextItemDue === undefined ? {} : { nextDueMonth: nextItemDue }),
       } : {}),
       kind: 'line',
       editable: true,

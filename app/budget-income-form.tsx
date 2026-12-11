@@ -187,7 +187,7 @@ export default function BudgetIncomeFormScreen() {
   };
 
   const save = handleSubmit((values) => {
-    if (values.frequency === 'once') {
+    if (values.frequency === 'once' || !income) {
       applySave('following', values);
       return;
     }

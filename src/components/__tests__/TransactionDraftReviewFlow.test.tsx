@@ -399,4 +399,41 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
       mockData = prevData;
     }
   });
+
+  it('opens the matching newer pending draft when multiple detected transactions are pending', async () => {
+    const prevData = mockData;
+    const { buildDemoData } = jest.requireActual('../../mock/demoData') as typeof import('../../mock/demoData');
+    mockData = buildDemoData('2026-11-28');
+    mockParams = {
+      draftId: 'draft-2',
+      type: 'expense',
+      amount: '920',
+      date: '2026-11-28',
+      note: 'Metro Card',
+      sourcePackage: 'com.google.android.apps.nbu.paisa.user',
+    };
+    try {
+      let tree!: TestRenderer.ReactTestRenderer;
+      await act(async () => {
+        tree = TestRenderer.create(<TransactionFormScreen />);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      const treeText = JSON.stringify(tree.toJSON());
+      expect(treeText).toContain('920');
+      expect(treeText).toContain('Metro Card');
+      expect(treeText).not.toContain('Coffee House');
+
+      const saveBtn = tree.root.findByProps({ accessibilityLabel: 'Save transaction' });
+      await act(async () => {
+        saveBtn.props.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(removeTransactionDraft).toHaveBeenCalledWith('draft-2');
+      expect(removeTransactionDraft).not.toHaveBeenCalledWith('draft-1');
+    } finally {
+      mockData = prevData;
+    }
+  });
 });
