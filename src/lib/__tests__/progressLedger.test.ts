@@ -186,6 +186,7 @@ describe('permanent progress ledger', () => {
     expectedIds.push('O134');
     expectedIds.push('O135');
     expectedIds.push('O136');
+    expectedIds.push('O137');
 
     expect(h1).toEqual(['# WealthWise Android Device Test Checklist']);
     expect(h2[0]).toBe('Next release device checks');
@@ -230,7 +231,7 @@ describe('permanent progress ledger', () => {
 
       const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
       if (heading === 'Next release device checks') {
-        expect(results).toHaveLength(16);
+        expect(results).toHaveLength(17);
         expect(results[0]?.[1]).toBe('O121');
         expect(results[0]?.[2]).toBe('Pass');
         expect(results[1]?.[1]).toBe('O122');
