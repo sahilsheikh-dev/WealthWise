@@ -85,19 +85,21 @@ export function FormShell({
         ) : null}
         {children}
       </ScrollView>
-      <View
-        testID="form-shell-footer"
-        style={[
-          styles.footer,
-          screenMode ? styles.screenFooter : null,
-          {
-            backgroundColor: footerBackground ?? colors.surface,
-            borderTopColor: colors.border,
-            paddingBottom: footerBottomPadding,
-          },
-        ]}>
-        {footer}
-      </View>
+      {footer !== null ? (
+        <View
+          testID="form-shell-footer"
+          style={[
+            styles.footer,
+            screenMode ? styles.screenFooter : null,
+            {
+              backgroundColor: footerBackground ?? colors.surface,
+              borderTopColor: colors.border,
+              paddingBottom: footerBottomPadding,
+            },
+          ]}>
+          {footer}
+        </View>
+      ) : null}
     </View>
   );
 }

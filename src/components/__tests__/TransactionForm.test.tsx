@@ -86,8 +86,24 @@ jest.mock('../../components/ScreenErrorBoundary', () => ({ ScreenErrorBoundary: 
 jest.mock('../../components/form/FormScreen', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    FormScreen: ({ children, footer }: React.PropsWithChildren<{ footer: React.ReactNode }>) =>
-      ReactModule.createElement('form', null, children, footer),
+    FormScreen: ({ children, footer, saveAction }: React.PropsWithChildren<{
+      footer: React.ReactNode;
+      saveAction?: { label: string; disabled?: boolean; onPress: () => void };
+    }>) =>
+      ReactModule.createElement(
+        'form',
+        null,
+        children,
+        saveAction
+          ? ReactModule.createElement('button', {
+            label: 'Save',
+            accessibilityLabel: saveAction.label,
+            disabled: saveAction.disabled,
+            onPress: saveAction.onPress,
+          })
+          : null,
+        footer,
+      ),
   };
 });
 jest.mock('../../components/Dropdown', () => {
@@ -318,7 +334,7 @@ describe('transaction add form', () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the validation summary in the fixed Save footer after an invalid submit', async () => {
+  it('keeps the validation summary and disables the header save action after an invalid submit', async () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     await act(async () => {
       renderer = TestRenderer.create(<TransactionFormScreen />);
@@ -335,6 +351,8 @@ describe('transaction add form', () => {
     );
     expect(footerSummary).toHaveLength(1);
     expect(renderer.root.findByProps({ label: 'Save' }).props.disabled).toBe(true);
+    expect(renderer.root.findByProps({ label: 'Save' }).props.accessibilityLabel).toBe('Save transaction');
+    expect(renderer.root.findAllByProps({ label: 'Save' })).toHaveLength(1);
   });
 
   it.each(['Festival', 'Culture', 'Unexpected'] as const)('creates an expense in the %s category', async (category) => {

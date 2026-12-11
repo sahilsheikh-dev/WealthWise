@@ -347,7 +347,9 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={today} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({ children: 'Invested' }).props.onPress();
+      });
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Confirm paid' }).props.onPress();
       });
@@ -453,7 +455,9 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={paidDate} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({ children: 'Invested' }).props.onPress();
+      });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const writesBefore = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -553,7 +557,9 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={actionDate} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({ children: 'Invested' }).props.onPress();
+      });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const beforeWrites = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -856,7 +862,11 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
       await act(async () => { renderer = TestRenderer.create(<TransactionsScreen />); });
       if (!renderer) throw new Error('Transactions did not render.');
       expect(renderer.root.findAllByType('text').some((node) => node.children.join('') === 'Emergency savings')).toBe(true);
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({
+          accessibilityLabel: 'Mark Emergency savings as Invested',
+        }).props.onPress();
+      });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const beforeWrites = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });

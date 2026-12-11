@@ -151,6 +151,7 @@ export default function EfAllocationFormScreen() {
         title="Edit Emergency Fund"
         onClose={() => router.back()}
         isDirty={isDirty}
+        showDiscardAction={false}
         headerAction={{
           icon: 'plus',
           label: 'Add allocation item',

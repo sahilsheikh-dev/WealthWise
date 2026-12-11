@@ -79,9 +79,10 @@ describe('HoldingValuationFormScreen dynamic forms', () => {
     expect(root.findAllByProps({ label: 'Price date' }).length).toBeGreaterThan(0);
 
     const updateSpy = jest.spyOn(useAppStore.getState().actions, 'updateHoldingPrice');
-    const saveButton = root.findByProps({ label: 'Save' });
+    const saveAction = root.findByProps({ title: 'Update unit price' }).props.saveAction;
+    expect(saveAction.label).toBe('Save holding value');
     await act(async () => {
-      await saveButton.props.onPress();
+      await saveAction.onPress();
     });
 
     expect(updateSpy).toHaveBeenCalledWith('stock-holding', 1500, today);
@@ -113,9 +114,10 @@ describe('HoldingValuationFormScreen dynamic forms', () => {
     expect(root.findAllByProps({ label: 'Confirmed value' }).length).toBeGreaterThan(0);
 
     const updateSpy = jest.spyOn(useAppStore.getState().actions, 'updateHoldingValue');
-    const saveButton = root.findByProps({ label: 'Save' });
+    const saveAction = root.findByProps({ title: 'Update interest valuation' }).props.saveAction;
+    expect(saveAction.label).toBe('Save holding value');
     await act(async () => {
-      await saveButton.props.onPress();
+      await saveAction.onPress();
     });
 
     expect(updateSpy).toHaveBeenCalledWith('fd-holding', 100000, today, 'accrual');
@@ -144,9 +146,10 @@ describe('HoldingValuationFormScreen dynamic forms', () => {
     expect(root.findAllByProps({ label: 'Reconciled balance' }).length).toBeGreaterThan(0);
 
     const updateSpy = jest.spyOn(useAppStore.getState().actions, 'updateHoldingValue');
-    const saveButton = root.findByProps({ label: 'Save' });
+    const saveAction = root.findByProps({ title: 'Reconcile balance' }).props.saveAction;
+    expect(saveAction.label).toBe('Save holding value');
     await act(async () => {
-      await saveButton.props.onPress();
+      await saveAction.onPress();
     });
 
     expect(updateSpy).toHaveBeenCalledWith('cash-holding', 5000, today, 'balance');

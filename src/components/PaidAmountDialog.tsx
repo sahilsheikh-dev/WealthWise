@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { DateField } from './form/DateField';
 import { MoneyField } from './form/MoneyField';
+import { IconButton } from './IconButton';
 import { TopAnchoredSheet } from './TopAnchoredSheet';
 import { AppText, Button } from './ui';
 import { monthEndDate } from '../domain/cashFlow';
@@ -20,6 +21,7 @@ export function PaidAmountDialog({
   defaultDate,
   actionLabel = 'Paid',
   notActionLabel = 'Not paid',
+  mode = 'choice',
   onPaid,
   onNotPaid,
 }: {
@@ -30,6 +32,7 @@ export function PaidAmountDialog({
   defaultDate?: string;
   actionLabel?: 'Paid' | 'Received' | 'Invested';
   notActionLabel?: 'Not paid' | 'Not received' | 'Not invested';
+  mode?: 'choice' | 'save';
   onPaid: (amount: number, date: string) => void;
   onNotPaid: () => void;
 }) {
@@ -80,7 +83,19 @@ export function PaidAmountDialog({
       centered
       contentStyle={styles.card}>
       <View style={styles.content}>
-        <AppText weight="bold" style={typography.h1}>Was this {actionLabel.toLowerCase()}?</AppText>
+        <View style={styles.heading}>
+          <AppText weight="bold" style={[typography.h1, styles.headingTitle]}>
+            Was this {actionLabel.toLowerCase()}?
+          </AppText>
+          <IconButton
+            icon={mode === 'save' ? 'check' : 'x'}
+            label={mode === 'save' ? `Mark as ${actionLabel.toLowerCase()}` : 'Close payment confirmation'}
+            hint={mode === 'save'
+              ? `Save the ${actionLabel.toLowerCase()} amount and date.`
+              : 'Close without recording a payment.'}
+            onPress={mode === 'save' ? paid : onNotPaid}
+          />
+        </View>
         <AppText weight="semibold" style={[typography.name, styles.item]}>{title}</AppText>
         {dueDate ? <AppText style={[typography.meta, { color: colors.text2 }]}>Due {formatDate(dueDate)}</AppText> : null}
         <MoneyField
@@ -98,10 +113,12 @@ export function PaidAmountDialog({
           maximumDate={maxDate}
           error={dateError}
         />
-        <View style={styles.actions}>
-          <Button label={actionLabel} onPress={paid} />
-          <Button label={notActionLabel} variant="soft" onPress={onNotPaid} />
-        </View>
+        {mode === 'choice' ? (
+          <View style={styles.actions}>
+            <Button label={actionLabel} onPress={paid} />
+            <Button label={notActionLabel} variant="soft" onPress={onNotPaid} />
+          </View>
+        ) : null}
       </View>
     </TopAnchoredSheet>
   );
@@ -110,6 +127,8 @@ export function PaidAmountDialog({
 const styles = StyleSheet.create({
   card: { width: '88%', maxWidth: 420 },
   content: { paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headingTitle: { flex: 1 },
   item: { marginTop: 2 },
   actions: { gap: 8, marginTop: 4 },
 });

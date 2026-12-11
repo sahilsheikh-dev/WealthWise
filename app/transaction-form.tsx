@@ -365,10 +365,6 @@ export default function TransactionFormScreen() {
     router.back();
   };
 
-  const dismissDraft = () => {
-    closeRouteSafely('/(tabs)');
-  };
-
   const discardDraft = () => {
     if (!draftId) return;
     void confirmAsync({
@@ -440,6 +436,8 @@ export default function TransactionFormScreen() {
 
   const errorCount = Object.keys(errors).length;
   const disabled = isSubmitting || (submitCount > 0 && errorCount > 0);
+  const saveFooterVisible = editing || draftId !== undefined;
+  const errorSummaryVisible = submitCount > 0 && errorCount > 0;
   const showInstrumentPicker = !transaction && isWithdrawalForm;
   const effectiveInstrumentChoices = isWithdrawalForm ? withdrawalChoices : instrumentChoices;
   const effectiveInstrumentLabels = isWithdrawalForm ? withdrawalLabels : instrumentLabels;
@@ -449,40 +447,37 @@ export default function TransactionFormScreen() {
       title="Transaction"
       onClose={() => (draftId ? closeRouteSafely('/(tabs)') : router.back())}
       isDirty={isDirty}
+      showDiscardAction={!editing && !draftId}
       headerAction={transactionId && (!transaction?.source || linkedEditable)
         ? { label: 'Delete transaction', onPress: remove }
         : draftId && !editing
           ? { label: 'Discard draft', onPress: discardDraft }
           : undefined}
-      footer={
+      saveAction={!editing && !draftId
+        ? { label: 'Save transaction', disabled, onPress: submitFromPress }
+        : undefined}
+      footer={saveFooterVisible || errorSummaryVisible ? (
         <View style={styles.footerActions}>
-          {submitCount > 0 && errorCount > 0 ? (
+          {errorSummaryVisible ? (
             <View style={styles.errorSummary}>
               <AppText style={[typography.meta, { color: colors.err }]}>
                 Fix {errorCount} {errorCount === 1 ? 'field' : 'fields'}
               </AppText>
             </View>
           ) : null}
-          {draftId && !editing ? (
+          {saveFooterVisible ? (
             <Button
-              label="Dismiss"
-              variant="soft"
-              disabled={isSubmitting}
-              accessibilityLabel="Dismiss draft"
-              onPress={dismissDraft}
+              label="Save"
+              icon="save"
+              variant="primary"
+              disabled={disabled}
+              accessibilityLabel="Save transaction"
+              onPress={submitFromPress}
+              style={styles.save}
             />
           ) : null}
-          <Button
-            label="Save"
-            icon="save"
-            variant="primary"
-            disabled={disabled}
-            accessibilityLabel="Save transaction"
-            onPress={submitFromPress}
-            style={styles.save}
-          />
         </View>
-      }>
+      ) : null}>
       <>
         <FormErrorBanner message={lastError} />
         {draftId && effectiveSourcePackage ? (

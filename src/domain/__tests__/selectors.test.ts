@@ -374,8 +374,12 @@ describe('portfolio selectors', () => {
     expect(rows.map((row) => row.kind)).toEqual(['manual', 'plan']);
     expect(rows[1]!.value).toBe(250);
     expect(rows[0]!.gainPct).toBeNull();
-    expect(portfolioTotals(rows)).toEqual({ invested: 350, value: 350, gain: 0, gainPct: 0 });
-    expect(portfolioTotals([])).toEqual({ invested: 0, value: 0, gain: 0, gainPct: null });
+    expect(portfolioTotals(rows, '2026-01-01')).toEqual({
+      invested: 350, value: 350, gain: 0, gainPct: 0, xirr: null,
+    });
+    expect(portfolioTotals([], '2026-01-01')).toEqual({
+      invested: 0, value: 0, gain: 0, gainPct: null, xirr: null,
+    });
     const zeroInvested = buildPortfolioRows(baseData({
       holdings: [{ ...manual, invested: 0 }],
     }), '2026-01-01');
@@ -405,7 +409,45 @@ describe('portfolio selectors', () => {
       gain: 20,
       costRecovered: false,
       gainPct: 20,
-    }])).toEqual({ invested: 100, value: 120, gain: 20, gainPct: 20 });
+    }], '2026-01-01')).toEqual({
+      invested: 100, value: 120, gain: 20, gainPct: 20, xirr: null,
+    });
+  });
+
+  it('calculates total XIRR from combined dated holding cash flows only', () => {
+    const firstPlan: PlanHolding = {
+      ...plan,
+      id: 'first-plan',
+      startDate: '2024-01-01',
+      trackFrom: '2024-01-01',
+      opening: 1_000,
+      actualValue: 1_210,
+      actualValueDate: '2025-01-01',
+      logs: [],
+    };
+    const secondPlan: PlanHolding = {
+      ...firstPlan,
+      id: 'second-plan',
+      opening: 9_000,
+      actualValue: 9_900,
+    };
+    const cash: ManualHolding = {
+      ...manual,
+      id: 'cash',
+      invested: 1_000,
+      value: 2_000,
+    };
+    const asOf = '2025-01-01';
+    const rows = buildPortfolioRows(baseData({
+      holdings: [firstPlan, secondPlan, cash],
+    }), asOf);
+
+    expect(portfolioTotals(rows, asOf).xirr).toBeCloseTo(0.111, 8);
+
+    const undatedManual = buildPortfolioRows(baseData({
+      holdings: [{ ...manual, type: 'Fixed deposit', invested: 1_000, value: 2_000 }],
+    }), asOf);
+    expect(portfolioTotals(undatedManual, asOf).xirr).toBeNull();
   });
 
   it('filters rows by every supported type and recurring schedule', () => {
