@@ -612,12 +612,12 @@ jest.mock('../../components/PaidAmountDialog', () => {
         accessibilityLabel: notActionLabel,
         onPress: onNotPaid,
       }, notActionLabel),
-      ReactModule.createElement('button', {
-        key: 'close',
-        accessibilityLabel: 'Close payment confirmation',
-        onPress: onNotPaid,
-      }, 'Close'),
-    ] : [])) : null,
+    ] : []),
+    ReactModule.createElement('button', {
+      key: 'close',
+      accessibilityLabel: 'Close payment confirmation',
+      onPress: onNotPaid,
+    }, 'Close')) : null,
   };
 });
 jest.mock('../../components/ApplyScopeDialog', () => {
@@ -3069,7 +3069,10 @@ describe('route render smoke audit', () => {
       expect(paidDialog.props.dueAmount).toBe(1_000);
       expect(paidDialog.props.actionLabel).toBe('Invested');
       expect(paidDialog.props.notActionLabel).toBe('Not invested');
-      expect(paidDialog.props.mode).toBe('choice');
+      expect(paidDialog.props.mode).toBe('save');
+      expect(paidDialog.findAllByProps({ accessibilityLabel: 'Invested' })).toHaveLength(0);
+      expect(paidDialog.findAllByProps({ accessibilityLabel: 'Not invested' })).toHaveLength(0);
+      expect(paidDialog.findByProps({ accessibilityLabel: 'Mark as invested' }).type).toBe('button');
       expect(paidDialog.findByProps({
         accessibilityLabel: 'Close payment confirmation',
       }).type).toBe('button');
@@ -3080,7 +3083,7 @@ describe('route render smoke audit', () => {
       expect(dueHome.root.findAllByProps({ testID: 'pending-item-action-sheet' })).toHaveLength(0);
       expect(dueRow.props.onPress).toBeUndefined();
       await act(async () => {
-        paidDialog.findByProps({ accessibilityLabel: 'Not invested' }).props.onPress();
+        paidDialog.findByProps({ accessibilityLabel: 'Close payment confirmation' }).props.onPress();
         await Promise.resolve();
       });
       const actions = (jest.requireMock('../../data/useAppData') as {
@@ -3550,7 +3553,7 @@ describe('route render smoke audit', () => {
       });
       const singlePaidDialog = home.root.findByProps({ testID: 'paid-amount-dialog' });
       await act(async () => {
-        singlePaidDialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
+        singlePaidDialog.findByProps({ accessibilityLabel: 'Mark as invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(actions.clearDue).toHaveBeenCalledWith(
@@ -3592,7 +3595,7 @@ describe('route render smoke audit', () => {
       const laterPaidDialog = home.root.findByProps({ testID: 'paid-amount-dialog' });
       expect(laterPaidDialog.props.title).toBe('Test plan');
       await act(async () => {
-        laterPaidDialog.findByProps({ accessibilityLabel: 'Invested' }).props.onPress();
+        laterPaidDialog.findByProps({ accessibilityLabel: 'Mark as invested' }).props.onPress();
         await Promise.resolve();
       });
       expect(actions.clearDuesThrough).toHaveBeenCalledWith(
