@@ -52,6 +52,15 @@
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
 
+## O138 Android yearly custom-category income due & transaction category validation check (Not run)
+
+- Verify that a yearly December income with a custom Income category (with or
+  without a due day) appears in the due/payment section when due, and that
+  built-in and custom categories validate in TransactionForm without showing
+  `Choose a category`.
+- O138 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
 ## O137 Android Budget recurrence, Income layout, item-only sorting, and create scope check (Not run)
 
 - Verify in Budget that December one-time items do not appear in January+,

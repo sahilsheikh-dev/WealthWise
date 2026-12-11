@@ -145,8 +145,9 @@ export default function TransactionFormScreen() {
       withdrawable,
       mode,
       allowUnlinkedInvestment: pendingMode && !editing,
-      budgetCategoriesForMonth: (type, date) =>
-        budgetItemCategoriesForTransaction(data, date.slice(0, 7), today, type),
+      budgetCategoriesForMonth: (type, date) => type === 'income'
+        ? incomeCategoriesForTransaction(data, date.slice(0, 7), today)
+        : budgetItemCategoriesForTransaction(data, date.slice(0, 7), today, type),
     }),
     [data, editing, instruments, legacyCategories, mode, pendingMode, today, withdrawable],
   );
@@ -532,7 +533,11 @@ export default function TransactionFormScreen() {
                       const category = getValues('category');
                       field.onChange(type);
                       if (type !== 'invest') setValue('instrumentId', undefined, { shouldDirty: true, shouldValidate: true });
-                      const categories = type === 'invest' ? INVESTMENT_FORM_CATEGORIES : TRANSACTION_CATEGORIES[type];
+                      const categories = type === 'invest'
+                        ? INVESTMENT_FORM_CATEGORIES
+                        : type === 'income'
+                          ? incomeCategoriesForTransaction(data, monthKey(getValues('date') || today), today)
+                          : TRANSACTION_CATEGORIES[type];
                       if (type === 'invest') {
                         setValue('category', '', { shouldDirty: true, shouldValidate: true });
                       } else if (!categories.some((value) => value === category)) {

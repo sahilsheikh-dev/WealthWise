@@ -659,7 +659,7 @@ export function makeTransactionFormSchema(
     withdrawable: Record<string, number>;
     mode: 'create' | 'edit-unlinked' | 'edit-linked';
     allowUnlinkedInvestment?: boolean;
-    budgetCategoriesForMonth?: (type: 'expense' | 'invest', date: ISODate) => readonly string[];
+    budgetCategoriesForMonth?: (type: 'income' | 'expense' | 'invest', date: ISODate) => readonly string[];
   } = { instruments: [], withdrawable: {}, mode: 'create' },
 ) {
   const latestMonth = shiftMonth(monthKey(today), 24);
@@ -675,9 +675,7 @@ export function makeTransactionFormSchema(
     linkToPolicy: z.boolean().optional(),
   }).superRefine((value, context) => {
     const allowedCategories: readonly string[] = TRANSACTION_CATEGORIES[value.type];
-    const customBudgetCategories = value.type === 'income'
-      ? []
-      : options.budgetCategoriesForMonth?.(value.type, value.date) ?? [];
+    const customBudgetCategories = options.budgetCategoriesForMonth?.(value.type, value.date) ?? [];
     const customExpense = value.type === 'expense' && value.category === CUSTOM_EXPENSE_CATEGORY_SENTINEL;
     const customIncome = value.type === 'income' && value.category === CUSTOM_INCOME_CATEGORY_SENTINEL;
     if (!customExpense && !customIncome && (
