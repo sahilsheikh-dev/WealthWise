@@ -2,6 +2,9 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `0def166` | P20-T-R4 / PR #934 | develop | No | Merge pull request #934 from sahilsheikh-dev/phase/20-budget |
+| `a46909b` | P20-T-R4 / PR #935 | P20 | No | Merge pull request #935 from sahilsheikh-dev/task/P20-T-R4-sync-develop-into-phase |
+| `24d5e7c` | P20-T-R4 / PR #933 | P20 | Yes (documentation) | Merge pull request #933 from sahilsheikh-dev/task/P20-T-R4-record-merge-evidence |
 | `f046d08` | P20-T-R4 / PR #932 | P20 | No | Merge pull request #932 from sahilsheikh-dev/task/P20-T-R4-use-save-ticks |
 | `3c1d145` | CR-245 / PR #924 | develop | No | Merge pull request #924 from sahilsheikh-dev/phase/35-transaction-auto-detect |
 | `319e1f6` | P35-C-R15 / CR-245 / PR #923 | P35 | No | Merge pull request #923 from sahilsheikh-dev/task/P35-C-R15-closeout |

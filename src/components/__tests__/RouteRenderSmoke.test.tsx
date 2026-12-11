@@ -4189,9 +4189,9 @@ describe('route render smoke audit', () => {
       )).toBe(true);
       const assetsLabels = labelsFor(React.createElement(AssetsScreen));
       expect(assetsLabels.some((label) =>
-        label.startsWith(`Gain ${formatAmount(0, 'exact', 1)}`),
+        label.startsWith(`Total Gain, ${formatAmount(0, 'exact', 1)}`),
       )).toBe(true);
-      expect(assetsLabels).toContain(`Invested, ${formatAmount(259_259_256, 'exact', 1)}`);
+      expect(assetsLabels).toContain(`Total Invested, ${formatAmount(259_259_256, 'exact', 1)}`);
       expect(assetsLabels).toContain('Cash');
       expect(assetsLabels).not.toContain(`Cash, invested ${exactB}`);
       expect(labelsFor(React.createElement(LiabilitiesScreen))).toEqual(expect.arrayContaining([
@@ -4916,6 +4916,7 @@ describe('route render smoke audit', () => {
         invested: 1_000,
         value: 1_100,
         valueAsOf: today,
+        maturityDate: addDays(today, 30),
         logs: [{
           id: 'backdated-deposit',
           date: addDays(today, -1),
@@ -4957,7 +4958,18 @@ describe('route render smoke audit', () => {
         }],
       },
     ];
-    const data: AppData = { ...emptyAppData(today), holdings: assets };
+    const data: AppData = {
+      ...emptyAppData(today),
+      holdings: assets,
+      goals: [{
+        id: 'linked-goal',
+        name: 'Linked goal',
+        target: 1_000,
+        saved: 0,
+        year: 2026,
+        links: [{ instrumentId: 'return-fd' }],
+      }],
+    };
     Object.assign(routeData, data);
     store.data = data;
     mockFontScale = fontScale;
@@ -4966,16 +4978,28 @@ describe('route render smoke audit', () => {
     try {
       renderer = renderScreen(React.createElement(AssetsScreen));
       expect(renderer.root.findByProps({
-        accessibilityLabel: `Invested, ${formatAmount(2_700, 'exact', 1)}`,
+        accessibilityLabel: `Total Invested, ${formatAmount(2_700, 'exact', 1)}`,
       })).toBeDefined();
       expect(renderer.root.findByProps({
-        accessibilityLabel: `Gain, ${formatAmount(-100, 'exact', 1)}`,
+        accessibilityLabel: `Total Gain, ${formatAmount(-100, 'exact', 1)}`,
       })).toBeDefined();
+      expect(renderer.root.findAllByProps({ label: 'Total XIRR' }).length).toBeGreaterThan(0);
+      expect(renderer.root.findAllByType('text')
+        .some((node) => node.children.join('') === 'Total Overall')).toBe(true);
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
       expect(fixedCard.findByProps({
         accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
       })).toBeDefined();
+      const gainLine = fixedCard.findByProps({
+        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+      });
+      const maturityLine = fixedCard.findAllByType('text')
+        .find((node) => node.children.join('').startsWith('Maturity date: '));
+      expect(maturityLine).toBeDefined();
+      expect(maturityLine?.props.style).toEqual(gainLine.props.style);
+      expect(fixedCard.findAllByType('text')
+        .some((node) => node.children.join('').includes('Goals:'))).toBe(false);
       expect(fixedCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
       expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
       expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(1);
