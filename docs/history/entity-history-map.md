@@ -2,6 +2,8 @@
 
 | Short SHA | Ledger Ref | Owning Entity | Docs-only? | Subject |
 |---|---|---|---|---|
+| `9acf2d1` | CR-247 / PR #950 | develop | Yes (documentation) | Merge pull request #950 from sahilsheikh-dev/documentation |
+| `abe5380` | CR-247 / PR #949 | documentation | Yes (documentation) | Merge pull request #949 from sahilsheikh-dev/task/docs-cr247-budget-closeout |
 | `c6d274b` | P20-V-R3 / P20-A-R6 / CR-247 / PR #948 | develop | No | Merge pull request #948 from sahilsheikh-dev/phase/20-budget |
 | `8f9a16d` | P20-A-R6 / CR-247 / PR #947 | P20 | No | Merge pull request #947 from sahilsheikh-dev/task/P20-A-R6-income-dues-category-validation |
 | `9371fa4` | P20-V-R3 / CR-247 / PR #946 | P20 | No | Merge pull request #946 from sahilsheikh-dev/task/P20-V-R3-budget-recurrence-sorting-scope |
