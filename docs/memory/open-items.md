@@ -1,4 +1,4 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-08 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-10 | Updates: owner and AI agents -->
 
 # Open items
 
@@ -51,6 +51,31 @@
   #884 merged at `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
+
+## O133 Android asset-summary and portfolio-total check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-10.
+- Verify Assets shows Total Invested, Total XIRR, Total Gain, and Total Overall.
+  Confirm aggregate XIRR reflects combined dated cash flows, not an average of
+  per-asset rates; user-supplied maturity/last contribution dates appear only
+  when present, align with Gain/Absolute Return, and no Goals count is shown.
+- O133 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
+## P29-U-R4 / CR-246 asset dates and portfolio totals (`#926`; in progress)
+
+- Placement: rule 2 revision of completed P29-U; searched dashboard, register,
+  phase history, roadmap, memory, asset-card and portfolio code/tests; related
+  P29-U, P29-U-R1, P29-U-R2, and P29-U-R3.
+- Owner approved aggregate Total XIRR using combined dated cash flows. Asset
+  summaries omit unsupplied completion dates and the Goals count; totals show
+  Total Invested, Total XIRR, Total Gain, and Total Overall. Completion dates
+  align with Gain/Absolute Return.
+- Focused regressions pass (3 suites/213 tests); TypeScript and diff check pass.
+  Ordered G1–G6 exit `0,0,0,0,0,0`: G1 133 suites/1,774 passed/1 skipped;
+  G2 typecheck; G3 lint (35 warnings/0 errors); G4 20/20; G5 Android export;
+  G6 iOS export. O133 remains Not run.
 
 ## P20-J-R1 / P20-L-R2 due-action icons (O125 Not run)
 
@@ -154,7 +179,7 @@
   tester `sahilsheikh-dev`, date 2026-12-08. Automated tests are not device
   results.
 
-## P20-T-R4 / #929 add and status form save ticks (task PR #932 merged to P20; O132 Not run)
+## P20-T-R4 / #929 add and status form save ticks (complete in develop; O132 Not run)
 
 - Placement: rule 2 revision in P20-T; searched dashboard, register, phase
   history, roadmap, memory, FormScreen, affected form routes, PaidAmountDialog,
@@ -175,8 +200,25 @@
   alignment of seven Expo/RN package versions; G5 Android and G6 iOS exports
   pass. All four generated export sets were removed after validation (87,272
   KiB reclaimed). Task PR #932 merged to P20 at
-  `f046d087a1810d587a464ba3bef844eccb23b2cc`; phase promotion and issue closure
-  are pending. O132 is Not run; checklist metadata was confirmed for 2026-12-10.
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`; evidence PR #933 merged at
+  `24d5e7cb1246778ae496d12890af1549fa475346`, phase sync PR #935 at
+  `a46909bb13cc5899365384f9f117b12a14bad4d6`, and promotion PR #934 to develop
+  at `0def16630c37c196aa2af2f097aea1ac6e32a62e`. Issue #929 is closed/status:done.
+  O132 is Not run; checklist metadata was confirmed for 2026-12-10.
+
+## CR-246 remaining requested work
+
+- #925 / P9-A: align Goals and Emergency Fund linked-asset selectors; make the
+  Emergency Fund asset list scrollable and match the Goals popup behavior and
+  presentation. The issue remains open/status:planned.
+- #930 / P25-B-R2: make export change/confirm passphrase visibility controls
+  independent. The issue remains open/status:planned.
+- #931 / P35-C-R16: allow multiple detected transactions to await review,
+  route notifications to the matching pending transaction, and save/discard
+  each independently while preserving duplicate prevention. The issue remains
+  open/status:planned.
+- These tasks remain unimplemented here; use their existing issue/phase work
+  placements and do not infer completion from P20/P29 work.
 
 ## CR-239 temporary-artifact cleanup (`#865`; complete)
 

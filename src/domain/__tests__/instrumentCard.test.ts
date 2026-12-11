@@ -3,6 +3,7 @@ import { listInstruments } from '../instruments';
 import { buildPortfolioRows } from '../portfolio';
 import type { AppData, ManualHolding } from '../types';
 import { mockAppData } from '../../mock/data';
+import { formatDate } from '../../lib/format';
 
 const context = {
   asOf: '2026-10-10',
@@ -98,6 +99,38 @@ describe('buildInstrumentCardModel', () => {
     expect(pricedCard.valueCaption).toBe('Value date unknown');
     expect(pricedCard.statuses).toContainEqual({ label: 'Stale value', tone: 'neutral' });
     expect(pricedCard.actions.find(({ id }) => id === 'update')?.label).toBe('Update price');
+  });
+
+  it('shows only supplied maturity and last recurring-contribution dates', () => {
+    const datedData = {
+      ...mockAppData,
+      holdings: mockAppData.holdings.map((holding) => holding.id === 'holding-sip'
+        ? {
+          ...holding,
+          valuationMethod: 'accrual' as const,
+          maturityDate: '2030-01-01',
+          logs: [
+            { id: 'sip-older', date: '2026-09-10', amount: 1_000, note: '', kind: 'Deposit' as const },
+            { id: 'sip-withdrawal', date: '2026-10-01', amount: 100, note: '', kind: 'Withdrawal' as const },
+            { id: 'sip-latest', date: '2026-09-20', amount: 1_000, note: '', kind: 'Deposit' as const },
+          ],
+        }
+        : holding),
+    };
+    const dated = buildInstrumentCardModel(rowFor(datedData, 'holding-sip'), context);
+    expect(dated.valueCaption).toBe('Estimated');
+    expect(dated.completionLine).toBe(
+      `Maturity date: ${formatDate('2030-01-01')} · Last SIP: ${formatDate('2026-09-20')}`,
+    );
+
+    const undatedData = {
+      ...mockAppData,
+      holdings: mockAppData.holdings.map((holding) => holding.id === 'holding-sip'
+        ? { ...holding, maturityDate: undefined, logs: [] }
+        : holding),
+    };
+    expect(buildInstrumentCardModel(rowFor(undatedData, 'holding-sip'), context).completionLine)
+      .toBeUndefined();
   });
 
   it('flags stale manual valuations on recurring-plan cards', () => {

@@ -2,6 +2,9 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — In progress.**
+  P20-T-R4 is complete in develop; P29-U-R4 / #926 is in progress; P9-A,
+  P25-B-R2, and P35-C-R16 remain open for their phase-specific work.
 - **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#911`–`#913`) — Integrated; #911 and O129–O131 remain open.**
   P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
   focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits
@@ -26,7 +29,7 @@
   Issue #913 is closed/status:done. O129–O131 remain Not run. The device
   metadata was confirmed by the owner: realme Narzo 60 Pro 5g, Android 15
   Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-08.
-- **P20-T-R4 / #929 — In progress; task PR #932 merged to P20.**
+- **P20-T-R4 / #929 — Complete in develop via PR #934.**
   Add/new forms now expose a top-right save tick and no bottom Save; edits
   retain their footer Save and applicable delete action. Paid/status dialogs
   use the tick to record the action and omit bottom status/dismiss buttons;
@@ -42,9 +45,22 @@
   after owner-authorized alignment of the seven mismatched Expo/RN package
   versions; G5 Android and G6 iOS exports pass. Task commits `03284779` and
   `b5070ab6` merged to P20 through PR #932 at
-  `f046d087a1810d587a464ba3bef844eccb23b2cc`. Phase promotion is pending.
-  O132 is Not run. Checklist metadata was confirmed for this check on 2026-12-10:
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`; evidence PR #933 merged at
+  `24d5e7cb1246778ae496d12890af1549fa475346`; phase sync PR #935 merged at
+  `a46909bb13cc5899365384f9f117b12a14bad4d6`; promotion PR #934 merged to
+  develop at `0def16630c37c196aa2af2f097aea1ac6e32a62e`. Issue #929 is closed
+  /status:done. O132 is Not run. Checklist metadata was confirmed for this check on 2026-12-10:
   realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
+- **P29-U-R4 / CR-246 (`#926`) — In progress: asset dates and portfolio totals.**
+  Owner approved aggregate Total XIRR from combined dated cash flows. Asset
+  summaries now omit unsupplied completion dates, remove the Goals count, and
+  show Total Invested, Total XIRR, Total Gain, and Total Overall. Completion
+  dates align with the Gain/Absolute Return lines. Focused regressions pass
+  (3 suites/213 tests); TypeScript and diff check pass. Ordered G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites/1,774 passed/1 skipped (95.86/91.90/98.10/
+  97.47% statement/branch/function/line coverage); G3 35 warnings/0 errors;
+  G4 20/20; Android/iOS exports pass. O133 is Not run; metadata confirmed for 2026-12-10: realme Narzo
+  60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
 - **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
   Added an accessible close action to the due confirmation dialog and suppressed
   the redundant discard cross on edit forms with a top-left Back action.
