@@ -2,10 +2,10 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — In progress.**
-  P20-T-R4 (#929), P29-U-R4 (#926), and P25-B-R2 (#930) are complete in
-  develop; P9-A (#925) is in progress (scrollable EF asset list and unified
-  Goal asset-link modal; O135 Not run); P35-C-R16 (#931) remains open.
+- **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — Complete in progress.**
+  P20-T-R4 (#929), P29-U-R4 (#926), P25-B-R2 (#930), and P9-A (#925) are
+  complete in develop; P35-C-R16 (#931) is in progress (concurrent pending
+  detected transaction review regression; O136 Not run).
 - **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#911`–`#913`) — Integrated; #911 and O129–O131 remain open.**
   P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
   focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits

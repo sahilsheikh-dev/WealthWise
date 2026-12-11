@@ -52,6 +52,15 @@
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
 
+## O136 Android concurrent detected transaction review check (Not run)
+
+- Verify that when one detected transaction is pending review, a second
+  notification still queues in Transactions, tapping the newer notification
+  opens the newer transaction, and saving or discarding one affects only that
+  transaction.
+- O136 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
 ## O135 Android EF and Goal asset-link popup check (Not run)
 
 - Verify in Emergency Fund allocation edit that Link investments scrolls
