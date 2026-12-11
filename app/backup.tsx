@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
@@ -436,9 +437,7 @@ function PassphraseField({
           accessibilityLabel={visible ? 'Hide passphrase' : 'Show passphrase'}
           onPress={onToggleVisible}
           style={styles.visibilityButton}>
-          <AppText weight="semibold" style={{ color: colors.primary }}>
-            {visible ? 'Hide' : 'Show'}
-          </AppText>
+          <Feather name={visible ? 'eye-off' : 'eye'} size={18} color={colors.primary} />
         </Pressable>
       </View>
     </View>

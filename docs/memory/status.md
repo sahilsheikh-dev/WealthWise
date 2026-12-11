@@ -2,7 +2,13 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P29-U-R5 (`#958`) / CR-249 — Complete on `task/P29-U-R5-assets-total-xirr`:**
+- **P20-T-R8 (`#971`) / CR-250 — Complete on `task/P20-T-R8-home-popup-save-mode`:**
+  Set `mode="save"` on Home's `PaidAmountDialog` (`app/(tabs)/index.tsx`) so clicking a due/upcoming tick opens the popup with top-left close cross and top-right styled save tick without bottom `Paid`/`Not paid`, `Received`/`Not received`, or `Invested`/`Not invested` buttons. Focused 1 suite (19 tests) pass; `O144` added as `Not run`.
+- **P20-T-R7 (`#970`) / CR-250 — Merged to `phase/20-budget` via PR #974 (`59b2f232`):**
+  Goal (`goal-form.tsx`) and Emergency Fund allocation (`ef-allocation-form.tsx`) asset-link modals now use a top-left close cross (`x`) to discard changes, a styled top-right save tick (`check`, `primaryDim`/`primary`) to apply links, and remove the bottom `Done linking investments` button. Focused 2 suites (22 tests) pass; `O143` added as `Not run`.
+- **P25-B-R3 (`#959`) / CR-249 — Complete in `develop` via PR #969 (`250bbdbe`):**
+  Replaced export passphrase Show/Hide text control in `app/backup.tsx` with Feather `eye` / `eye-off` icon while keeping export passphrase and confirmation visibility states independent and preserving accessible Show/Hide labels and validation. Focused 2 suites (7 tests) pass; `O142` added as `Not run`.
+- **P29-U-R5 (`#958`) / CR-249 — Complete in `develop` via PR #966 (`ad9ed11b`):**
   Excluded undated holdings without dated inflows from `portfolioTotals` cashFlows, required >= 365-day span for aggregate XIRR, and ensured `Total XIRR` displays `Unavailable` visibly and accessibly when unavailable. Focused 4 suites (227 tests) pass; `O141` added as `Not run`.
 - **P20-T-R5 (`#956`) & P20-T-R6 (`#957`) / CR-249 — Complete in `develop` via PR #963 (`c0b8e594`):**
   Goal (`goal-form.tsx`) and Emergency Fund allocation item (`ef-bucket-form.tsx`) add forms now use a top-left close cross (`x`) with dirty-form confirmation, a styled top-right save tick, and no bottom Save button. Focused 3 suites (80 tests) pass; `O140` added as `Not run`.
