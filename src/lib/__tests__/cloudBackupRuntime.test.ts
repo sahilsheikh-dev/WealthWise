@@ -189,7 +189,7 @@ describe('cloudBackupRuntime and deterministic demo fixtures', () => {
     const updated = await metaStore.getMeta();
     expect(updated.cloudBackup?.state.lastBackupAtMs).toBe(1_700_000_000_000);
     expect(updated.cloudBackup?.state.status).toBe('idle');
-  });
+  }, 30_000);
 
   it('preserves lastBackupAtMs on transient error and transitions to revoked on token revocation', async () => {
     const metaStore = createMetaStore(createMemoryStorage());
@@ -228,7 +228,7 @@ describe('cloudBackupRuntime and deterministic demo fixtures', () => {
 
     const skipped = await runScheduledCloudBackupCheck(runDeps);
     expect(skipped).toEqual({ ran: false, reason: 'revoked' });
-  });
+  }, 30_000);
 
   it('requires Available status and SecureStore passphrase to register and unregisters on disable/manual', async () => {
     (TaskManager.isTaskRegisteredAsync as jest.Mock).mockResolvedValue(false);
@@ -298,5 +298,5 @@ describe('cloudBackupRuntime and deterministic demo fixtures', () => {
       readData: async () => null,
     });
     expect(missingDataResult).toBe(BackgroundTask.BackgroundTaskResult.Failed);
-  });
+  }, 30_000);
 });

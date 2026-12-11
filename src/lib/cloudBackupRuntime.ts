@@ -1,6 +1,5 @@
 import * as BackgroundTask from 'expo-background-task';
 import * as Crypto from 'expo-crypto';
-import * as TaskManager from 'expo-task-manager';
 
 import { DEFAULT_CLOUD_BACKUP_META, type BackupMeta } from '../data/metaStore';
 import { stateStorage } from '../data/stateStorage';
@@ -13,14 +12,16 @@ import {
   prepareEncryptedCloudBackup,
   selectCloudBackupsToPrune,
   type CloudBackupDueReason,
-  type CloudBackupFrequency,
 } from '../domain/cloudBackup';
 import { appDataSchema } from '../domain/schemas';
 import type { AppData } from '../domain/types';
+import { getCloudBackupPassphrase } from './cloudBackupPassphrase';
 import {
-  getCloudBackupPassphrase,
-  hasCloudBackupPassphrase,
-} from './cloudBackupPassphrase';
+  CLOUD_BACKUP_TASK_NAME,
+  isCloudBackupScheduleConfigured,
+  syncCloudBackupScheduleRegistration,
+  type ScheduleSyncResult,
+} from './cloudBackupSchedule';
 import {
   GoogleDriveOfflineError,
   GoogleDriveTokenRevokedError,
@@ -28,14 +29,13 @@ import {
   type GoogleDriveBackupClient,
 } from './googleDriveClient';
 
-export const CLOUD_BACKUP_TASK_NAME = 'wealthwise-cloud-backup-task';
-const PERSISTED_STORE_KEY = 'wealthwise.app.v1';
-
-const INTERVAL_MINUTES: Record<Exclude<CloudBackupFrequency, 'manual'>, number> = {
-  daily: 60 * 24,
-  weekly: 60 * 24 * 7,
-  monthly: 60 * 24 * 30,
+export {
+  CLOUD_BACKUP_TASK_NAME,
+  isCloudBackupScheduleConfigured,
+  syncCloudBackupScheduleRegistration,
+  type ScheduleSyncResult,
 };
+const PERSISTED_STORE_KEY = 'wealthwise.app.v1';
 
 export type CloudBackupMetaStoreLike = {
   getMeta: () => Promise<BackupMeta>;
@@ -54,11 +54,6 @@ export type ScheduledCloudBackupDeps = {
   nowMs?: () => number;
   digest?: (text: string) => Promise<string>;
   getRandomBytes?: (length: number) => Promise<Uint8Array>;
-};
-
-export type ScheduleSyncResult = {
-  registered: boolean;
-  reason?: 'unavailable' | 'missing_passphrase' | 'disabled' | 'manual_only' | 'error';
 };
 
 const defaultDigest = (text: string) =>
@@ -199,68 +194,5 @@ export async function executeProductionCloudBackupTask(
     return BackgroundTask.BackgroundTaskResult.Success;
   } catch {
     return BackgroundTask.BackgroundTaskResult.Failed;
-  }
-}
-
-/** Return true only when background execution is available, the task is registered, and a passphrase exists. */
-export async function isCloudBackupScheduleConfigured(): Promise<boolean> {
-  try {
-    const [status, registered, hasPassphrase] = await Promise.all([
-      BackgroundTask.getStatusAsync(),
-      TaskManager.isTaskRegisteredAsync(CLOUD_BACKUP_TASK_NAME),
-      hasCloudBackupPassphrase(),
-    ]);
-    return (
-      status === BackgroundTask.BackgroundTaskStatus.Available
-      && registered
-      && hasPassphrase
-    );
-  } catch {
-    return false;
-  }
-}
-
-/** Register or unregister the Expo background cloud-backup task based on config and SecureStore passphrase. */
-export async function syncCloudBackupScheduleRegistration(
-  enabled: boolean,
-  frequency: CloudBackupFrequency,
-): Promise<ScheduleSyncResult> {
-  try {
-    const registered = await TaskManager.isTaskRegisteredAsync(CLOUD_BACKUP_TASK_NAME);
-    if (!enabled) {
-      if (registered) {
-        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
-      }
-      return { registered: false, reason: 'disabled' };
-    }
-    if (frequency === 'manual') {
-      if (registered) {
-        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
-      }
-      return { registered: false, reason: 'manual_only' };
-    }
-
-    const status = await BackgroundTask.getStatusAsync();
-    if (status !== BackgroundTask.BackgroundTaskStatus.Available) {
-      if (registered) {
-        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
-      }
-      return { registered: false, reason: 'unavailable' };
-    }
-
-    const hasPassphrase = await hasCloudBackupPassphrase();
-    if (!hasPassphrase) {
-      if (registered) {
-        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
-      }
-      return { registered: false, reason: 'missing_passphrase' };
-    }
-
-    await BackgroundTask.registerTaskAsync(CLOUD_BACKUP_TASK_NAME, {
-      minimumInterval: INTERVAL_MINUTES[frequency],
-    });
-    return { registered: true };
-  } catch {
-    return { registered: false, reason: 'error' };
   }
 }
