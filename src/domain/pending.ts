@@ -220,13 +220,13 @@ function pendingItemsWithCache(
     }
     for (const income of budget.incomes) {
       if (!isIncomeDueInMonth(income, month)) continue;
-      if (income.day === undefined && income.frequency !== 'once') continue;
+      if (income.day === undefined && income.frequency !== 'once' && income.frequency !== 'yearly') continue;
       const dueDates = income.frequency === 'custom'
         ? budgetIncomeDueDates(income, month)
         : [dueDateForLine(month, income.day)];
       let earned = earnedByCategory.get(income.category) ?? 0;
       for (const [index, dueDate] of dueDates.entries()) {
-        if (dueDate === undefined && income.frequency !== 'once') continue;
+        if (dueDate === undefined && income.frequency !== 'once' && income.frequency !== 'yearly') continue;
         const applied = Math.min(earned, income.amount);
         earned = normalizeMoney(earned - applied);
         const remaining = Math.max(0, income.amount - applied);

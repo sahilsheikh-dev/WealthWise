@@ -79,10 +79,9 @@ passed, then CM-2 synchronized develop. PR #877/#879 -> P35
 PR #888 -> develop at `7c2ac36fcdf88ca959263b45ed4d86408eefc711` was omitted
 from the prior ledger and entity-history map; reconciled in Section 11 without
 changing `docs/history/`.
-O121–O123 owner-reported Pass; O124–O133 remain Not run. No agent device
-checks. #860/#871/#876/#883/#929 closed; CR-241 and CR-242 / P29-U-R3
-complete. P20-T-R4 is complete in develop via PR #934; P29-U-R4 is active
-under #926. Issues #925, #926, #930 and #931 remain open.
+O121–O123 owner-reported Pass; O124–O138 remain Not run. No agent device
+checks. CR-241, CR-242 / P29-U-R3, CR-245, and CR-246 are complete in develop.
+P20-V-R3 (#944) and P20-A-R6 (#945) are active on `phase/20-budget`.
 CR-230 complete; CR-231 (#825): done in `develop`; CR-234 (#838), CR-234-R1 (#843), CR-234-R2 (#846), CR-235 (#849), CR-236 (#852), CR-237–CR-238, and CR-217/#731, CR-218/#742 complete. CR-239 (`#865`) is complete in `develop`.
 
 Repository-backed `Done` requires a verified commit and test; app completion
@@ -1178,10 +1177,11 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-240 | P35-C-R13 layout (`#871`). | Complete; 169 tests/gates pass. O122 owner-reported Pass (2026-12-08). | Issue #871; PR #872/#873. | Rule 2; P35-C-R12. | 2026-12-07 |
 | CR-241 | P35-C-R14 toggle alignment (#876). | Complete in develop via #878 `83e2b62`; issue done; O123 owner Pass. | #877/#879 -> P35; six gates pass. | Rule 2; P35-C-R13. | 2026-12-08 |
 | CR-242 | P29-U-R3 backup validation (`#883`). | Complete; 230 focused tests, G1–G6 exit 0; O124 Not run. Issue closed/status:done. | Task commit `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; PR #885 -> P29 `20be35f975a78c51b4d2558f9b72731d964be7ac`; PR #886 -> develop `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`; CI Gates 1–4 and GitGuardian passed. | Placement: rule 2; related P29-U/R1/R2; strict schema; v27 unchanged. | 2026-12-08 |
-| CR-243 | Implement Home/Transactions due ticks, guarded form discard controls, and 24-hour import Undo expiry (`#889`, `#891`, `#893`, `#894`). | In progress; P20 focused tests pass (208); O125/O126 Not run. P6-A and O127 pending. | P20 task branch `task/P20-J-R1-home-due-tick-icon`; PR workflow and P6 phase sync pending. | Placement: rule 2 for P20-J-R1/P20-L-R2/P20-T-R1; rule 4 for related P6-A; searched dashboard, register, history, roadmap, memory, affected code/tests; separate phases remain separate. | 2026-12-08 |
+| CR-243 | Home/Transactions due ticks, guarded discard, 24h import Undo (`#889`, `#891`, `#893`, `#894`). | P20 focused pass (208); O125/O126 Not run; P6-A/O127 pending. | `task/P20-J-R1-home-due-tick-icon`. | Placement: rule 2 (P20-J-R1/L-R2/T-R1); rule 4 (P6-A). | 2026-12-08 |
 | CR-244 | P20-T-R2 due-confirmation dismissal and edit-form close controls (`#902`). | Complete in develop; PR #906 merged to develop at `f447838f`; local G1–G6 exit `0,0,0,0,0,0`; CI run `48095941463` and GitGuardian passed. Issue #902 closed/status:done. O126/O128 remain Not run. | Task commit `21876f835400a67298a1206cfae61eaa3090a494`; PR #903/#904/#905/#906. | Placement: rule 2; revision of completed P20-T-R1; related P20-J-R1 and #902. | 2026-12-08 |
-| CR-245 | P20/P35 UI revisions (`#911`–`#913`). | P20-T-R3/P35-C-R15 integrated; #911 remains open/planned; O129–O131 Not run. | #915–#924 reconciled; #912/#913 closed. | Rule 2; preserve #911 and unrun checks. | 2026-12-10 |
-| CR-246 | Forms, totals, linking, passphrases, detection (`#925`, `#926`, `#929`–`#931`). | #929/P20 done; #926/P29 active; #925/#930/#931 open; O132/O133 Not run. | Snapshot 2026-12-10; refs in Section 11. | Placement: rules 2/4; searched dashboard, register, phase history, roadmap, memory; related issues #925/#926/#929–#931; reason: group requested work split across existing phases. | 2026-12-10 |
+| CR-245 | P20/P35 UI revisions (#910–#913). | #911–#913 done; #910 dup; O129–O131 Not run. | #915–#924 reconciled. | Rule 2. | 2026-12-11 |
+| CR-246 | Forms/totals/linking/passphrases/detection. | Done: #929(#934), #926(#936/#937), #930(#938/#939), #925(#940/#941), #931(#942/#943); O132–O136 Not run. | GitHub 2026-12-11. | Rules 2/4. | 2026-12-11 |
+| CR-247 | Budget recurrence/sorting/scope & yearly income. | P20-V-R3 (#944)->P20 (#946; O137 Not run); P20-A-R6 (#945) active (O138 Not run). | #944–#946. | Rule 2. | 2026-12-11 |
 
 ## 8. Known issues and risks
 
