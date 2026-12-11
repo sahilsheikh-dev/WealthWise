@@ -97,14 +97,14 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 93% (244/262)
+Overall progress █████████░ 93% (244/263)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
 P4          ██████████ 100% (1/1)
 P5          ██████████ 100% (1/1)
 P6          ██████████ 100% (2/2)
-P7          ░░░░░░░░░░ 0% (0/4)
+P7          ░░░░░░░░░░ 0% (0/5)
 P8          ██████████ 100% (1/1)
 P9          ██████████ 100% (1/1)
 P10         ██████████ 100% (1/1)
@@ -155,6 +155,7 @@ P45         ██████████ 100% (5/5)
 | P7-B | — | Planned | Pure domain model for cloud backup scheduling (frequency: daily / weekly / monthly / manual, retention policy, zero-knowledge local passphrase encryption before upload). Placement: rule 4; searched dashboard, register, memory; related P7-A; reason: pure domain scheduling and encryption logic. Dependencies: P7-A. Evidence: not started. | 2026-11-22 |
 | P7-C | — | Planned | UI & settings in Backup / Security screen (Connect/Disconnect Google Drive, last backup status/timestamp, frequency picker, Wi-Fi only toggle, "Back up now", and "Restore from Google Drive" flow). Placement: rule 4; searched dashboard, register, memory; related P7-B; reason: user interface and interaction for cloud backup. Dependencies: P7-B. Evidence: not started. | 2026-11-22 |
 | P7-D | — | Planned | Deterministic demo data, offline fallback, token revocation handling, unit tests, and device checklist rows. Placement: rule 4; searched dashboard, register, memory; related P7-C; reason: demo fixtures, offline resilience and device verification for cloud backup. Dependencies: P7-C. Evidence: not started. | 2026-11-22 |
+| P7-E | — | Planned | Optional Google Sheets integration (#953): Google account & spreadsheet selection, per-domain sheets with raw data and dashboard (charts/graphs/projections), validated spreadsheet import/restore, optional real-time Settings sync with mandatory local save and offline queue/retry, and backup/restore option (Drive vs. Sheets policy tension & 7 planning questions unresolved). Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, P7-A–P7-D, Google auth/config, and GitHub issues; related P6, P7-A–P7-D; reason: optional Google Sheets sync and backup/restore extends the adjacent P7 cloud-backup area without altering P7-A–P7-D. Dependencies: P7-A (#283). Evidence: not started. | 2026-12-11 |
 | P8 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; current investment features do not prove the original phase report. | 2026-10-15 |
 | P9 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; current link-management code does not prove the original phase report. | 2026-10-15 |
 | P10 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; current schedules and virtualized history do not prove original acceptance. | 2026-10-15 |
@@ -1083,6 +1084,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P35-C-R15 | P35 | P35-C | complete | 2026-12-08 | Keep Settings name in one input (`#913`); O131 Not run. | #913 closed/status:done. | #919/#921 task and phase merges; #923/#924 closeout. | Rule 2; related P35-C-R13/R14. | current request |
 | CR-245 | P20/P35 | P20-J-R2, P20-T-R3, P35-C-R15 | complete | 2026-12-11 | UI revisions (`#910`–`#913`). | P20-J-R2/P20-T-R3/P35-C-R15 integrated; #911–#913 closed/done; #910 duplicate; O129–O131 Not run. | #915–#924 reconciled. | Rule 2; preserve unrun device checks. | current request |
 | CR-243 | P20/P6 | P20-J-R1, P20-L-R2, P20-T-R1, P6-A | complete | 2026-12-08 | Replace Home/Transactions due-action text with accessible ticks; add guarded top-right discard controls to data-entry forms; expire import Undo after 24 hours (`#889`, `#891`, `#893`, `#894`). | P20 and P6 focused regressions pass; all six ordered gates pass. P20 PR #895/#896 and P6 PR #898/#899 merged to develop; O125/O126/O127 remain Not run. | P20/P6 issues #891/#893/#894/#889. | Old: visible due action labels, no explicit form discard icon, and Undo import snapshots persist indefinitely. New: P20 uses centered accessible ticks and guarded discard; P6-A uses an injected-time exact 24-hour expiry window. Placement: rule 2 for P20 revisions; rule 4 for P6-A. | current request |
+| CR-248 | documentation | P7-E | Planned | 2026-12-11 | Record optional Google Sheets integration as Planned (`P7-E`, `#953`). | Planned; `P7-E` added to dashboard, register, roadmap, branch index, memory, and ledger tests without implementation or version assignment; 7 unresolved planning/research questions retained. | `task/docs-p7-e-google-sheets-planned`; issue `#953`. | Placement: rule 4 (`P7-E` in P7), rule 1 (docs lifecycle task); searched dashboard, register, phase history, roadmap, memory, P7-A–P7-D, Google auth/config, and issues; related P6, P7-A–P7-D; reason: optional Sheets sync/backup extends P7 without widening P7-A–P7-D. | current request |
 
 ## 7. Change-request register
 
@@ -1182,6 +1184,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-245 | P20/P35 UI revisions (#910–#913). | #911–#913 done; #910 dup; O129–O131 Not run. | #915–#924 reconciled. | Rule 2. | 2026-12-11 |
 | CR-246 | Forms/totals/linking/passphrases/detection. | Done: #929(#934), #926(#936/#937), #930(#938/#939), #925(#940/#941), #931(#942/#943); O132–O136 Not run. | GitHub 2026-12-11. | Rules 2/4. | 2026-12-11 |
 | CR-247 | Budget recurrence/sorting/scope & yearly income. | Done in develop via PR #948 (`c6d274bf`); G1–G6 `0,0,0,0,0,0`; #944/#945/#914 closed; docs closeout PR #949 (`abe53807`) -> #950 (`9acf2d1c`); O137–O138 Not run. | PR #946–#950; #944–#945. | Rule 2. | 2026-12-11 |
+| CR-248 | Plan optional Google Sheets integration (`P7-E`, `#953`). | Planned only; `P7-E` added under P7 with mandatory local-save invariant, optional real-time sync/offline queue, multi-sheet export/dashboard/import scope, Drive vs. Sheets policy tension, and 7 open planning questions; no implementation or version assigned. | Issue `#953`; `task/docs-p7-e-google-sheets-planned`. | Placement: rule 4 (`P7-E`), rule 1 (docs task); searched dashboard, register, history, roadmap, memory, P7-A–P7-D, Google auth/config, issues; related P6, P7-A–P7-D. Ledger-size cap updated `530_000` -> `535_000` bytes for new P7-E/CR-248 entries without weakening archive checks. | 2026-12-11 |
 
 ## 8. Known issues and risks
 
@@ -1686,6 +1689,19 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
       data per DEC-DEMO, offline fallback and token revocation handling, unit
       and store tests, and device checklist rows. Dependencies: P7-C. Evidence:
       not started.
+    - **P7-E — Optional Google Sheets integration (`#953`):** connect Google
+      account and select spreadsheet; separate sheets per data domain with
+      organized raw data and dashboard (charts, graphs, projections);
+      import/validate/restore into local app data; optional real-time sync from
+      Settings while keeping local saving mandatory (offline queue/retry);
+      usable as a backup/restore option alongside local (`P6`) and Google Drive
+      (`P7-A`–`P7-D`). Open planning/research questions (OAuth
+      scopes/permissions/revocation, domain-to-sheet mapping,
+      dashboard/projections customization, import
+      validation/preview/duplicates/schema compatibility, conflict/source-of-truth
+      handling, offline queue/idempotency/errors/deletions, Drive vs. Sheets
+      replace/supplement policy tension) remain unresolved pending research and
+      owner decisions. Dependencies: P7-A (#283). Evidence: not started.
 24. **P45 — First-login setup and profile simplification** (Done: `P45-A`–`P45-C`):
     - P45-A — Done (`CR-201`, `#639`, 2026-11-28): Designed skippable multi-step first-login setup (Name + Backup restore shortcut to Home, optional Budget income, Assets, Liabilities, Goals, Insurance) and `settings.monthlySalary` removal across Emergency Fund (`emergencyFundBaseline`), Liabilities (`incomeBaselineFor` using transactions then Budget income), schemas, store, and v1–v24 backup compatibility in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md`. Dependencies: none.
     - P45-B — Done (`CR-202`, `#640`, 2026-11-28): Removed `settings.monthlySalary` dependency from `emergencyFundBaseline`, `incomeBaselineFor` (now falling back to budgeted monthly income via `plannedIncomeOf`), `createAppStore.ts`, `emergency-fund.tsx`, `ef-allocation-form.tsx`, `goals.tsx`, `goal-form.tsx`, and `liabilities.tsx` while preserving tolerant v1–v24 backup-import and saved-data compatibility. Dependencies: P45-A.
@@ -2166,7 +2182,7 @@ from `documentation` `4886fee`; #856 -> docs `f1f5966`; #857 -> develop
 | P4 | `phase/04-plans-and-liabilities` | `phase-04-complete` | `f3c9daaf66e0df5e2f6f6ff490563d7f1cde5df9` | 1 |
 | P5 | `phase/05-goals-and-holdings` | `phase-05-complete` | `585656c09854d414ada4d2edacb9022e36645bd3` | 1 |
 | P6 | `phase/06-backup-and-security` | `phase-06-complete` | `487759ebe7bc0d423631ed16572afddc19f65ad0` | 2 |
-| P7 | `phase/07-cloud-backup` | — | — | 4 |
+| P7 | `phase/07-cloud-backup` | — | — | 5 |
 | P8 | `phase/08-investments` | `phase-08-complete` | `e31782c6452568a5908f987c1b85ec15ef22b0f0` | 1 |
 | P9 | `phase/09-asset-links` | `phase-09-complete` | `e31782c6452568a5908f987c1b85ec15ef22b0f0` | 1 |
 | P10 | `phase/10-schedules-and-dues` | `phase-10-complete` | `e31782c6452568a5908f987c1b85ec15ef22b0f0` | 1 |
