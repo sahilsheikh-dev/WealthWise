@@ -181,4 +181,50 @@ describe('Backup import confirmation', () => {
     );
     expect(mockReplaceAllData).toHaveBeenCalledTimes(1);
   });
+
+  it('toggles export Passphrase and Confirm passphrase visibility independently', async () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<BackupScreen />);
+    });
+
+    const passphraseInput = () => tree.root.findByProps({ accessibilityLabel: 'Passphrase' });
+    const confirmInput = () => tree.root.findByProps({ accessibilityLabel: 'Confirm passphrase' });
+    const showButtons = () =>
+      tree.root
+        .findAllByProps({ accessibilityLabel: 'Show passphrase' })
+        .filter((n) => typeof n.props.onPress === 'function');
+    const hideButtons = () =>
+      tree.root
+        .findAllByProps({ accessibilityLabel: 'Hide passphrase' })
+        .filter((n) => typeof n.props.onPress === 'function');
+
+    expect(passphraseInput().props.secureTextEntry).toBe(true);
+    expect(confirmInput().props.secureTextEntry).toBe(true);
+    expect(showButtons()).toHaveLength(2);
+
+    // Toggle only the first (Passphrase) visibility button
+    await act(async () => {
+      showButtons()[0].props.onPress();
+    });
+    expect(passphraseInput().props.secureTextEntry).toBe(false);
+    expect(confirmInput().props.secureTextEntry).toBe(true);
+    expect(hideButtons()).toHaveLength(1);
+    expect(showButtons()).toHaveLength(1);
+
+    // Toggle the remaining Show button (Confirm passphrase)
+    await act(async () => {
+      showButtons()[0].props.onPress();
+    });
+    expect(passphraseInput().props.secureTextEntry).toBe(false);
+    expect(confirmInput().props.secureTextEntry).toBe(false);
+    expect(hideButtons()).toHaveLength(2);
+
+    // Hide only the first (Passphrase)
+    await act(async () => {
+      hideButtons()[0].props.onPress();
+    });
+    expect(passphraseInput().props.secureTextEntry).toBe(true);
+    expect(confirmInput().props.secureTextEntry).toBe(false);
+  });
 });

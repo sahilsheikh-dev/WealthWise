@@ -52,6 +52,13 @@
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
 
+## O134 Android backup passphrase visibility check (Not run)
+
+- Verify in Backup & Restore that toggling Show/Hide on the export `Passphrase`
+  and `Confirm passphrase` fields affects only that field.
+- O134 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
 ## O133 Android asset-summary and portfolio-total check (Not run)
 
 - Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
