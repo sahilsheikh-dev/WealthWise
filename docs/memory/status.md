@@ -2,7 +2,9 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P20-T-R8 (`#971`) / CR-250 — Complete on `task/P20-T-R8-home-popup-save-mode`:**
+- **P29-Q-R2 (`#972`) / CR-250 — Complete on `task/P29-Q-R2-header-menu-stress-modal`:**
+  Fixed `HeaderMenu` (`src/components/HeaderMenu.tsx`) so tapping `Load stress data (50y/100y/126y/dense)` keeps the host menu Modal open (with menu rows hidden) while presenting the `TopAnchoredSheet` selection dialog, preventing Android's simultaneous modal dismiss/present race, and closes both on cancel or tier selection. Focused 2 suites (13 tests) pass; `O145` added as `Not run`.
+- **P20-T-R7 (`#970`) & P20-T-R8 (`#971`) / CR-250 — Complete in `develop` via PR #976 (`ddea1cfc`):**
   Set `mode="save"` on Home's `PaidAmountDialog` (`app/(tabs)/index.tsx`) so clicking a due/upcoming tick opens the popup with top-left close cross and top-right styled save tick without bottom `Paid`/`Not paid`, `Received`/`Not received`, or `Invested`/`Not invested` buttons. Focused 1 suite (19 tests) pass; `O144` added as `Not run`.
 - **P20-T-R7 (`#970`) / CR-250 — Merged to `phase/20-budget` via PR #974 (`59b2f232`):**
   Goal (`goal-form.tsx`) and Emergency Fund allocation (`ef-allocation-form.tsx`) asset-link modals now use a top-left close cross (`x`) to discard changes, a styled top-right save tick (`check`, `primaryDim`/`primary`) to apply links, and remove the bottom `Done linking investments` button. Focused 2 suites (22 tests) pass; `O143` added as `Not run`.

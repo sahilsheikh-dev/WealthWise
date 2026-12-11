@@ -68,7 +68,7 @@ const choices = [
   { id: 'dense', label: 'Dense (200-year record count + daily SIP)', destructive: true },
 ] as const;
 
-function renderMenu(onSelect: (id: string) => void) {
+function renderMenu(onSelect: (id: string) => void, onClose = jest.fn()) {
   const selection = {
     title: 'Load stress data?',
     message: 'Replace local app data with a deterministic long-history fixture.',
@@ -83,7 +83,7 @@ function renderMenu(onSelect: (id: string) => void) {
   }];
   let renderer: TestRenderer.ReactTestRenderer | undefined;
   act(() => {
-    renderer = TestRenderer.create(<HeaderMenu visible items={items} onClose={jest.fn()} />);
+    renderer = TestRenderer.create(<HeaderMenu visible items={items} onClose={onClose} />);
   });
   if (!renderer) throw new Error('Header menu renderer was not created.');
   return renderer;
@@ -92,6 +92,23 @@ function renderMenu(onSelect: (id: string) => void) {
 describe('HeaderMenu selection dialog', () => {
   afterEach(() => {
     mockFontScale = 1;
+  });
+
+  it('keeps the host modal open while opening selection and closes both on cancel or selection', () => {
+    const onSelect = jest.fn();
+    const onClose = jest.fn();
+    const renderer = renderMenu(onSelect, onClose);
+    act(() => {
+      renderer.root.findByProps({ accessibilityLabel: 'Load stress data' }).props.onPress();
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(renderer.root.findByProps({ testID: 'header-menu-selection-modal' }).props.visible).toBe(true);
+    act(() => {
+      renderer.root.findByProps({ accessibilityLabel: 'Cancel' }).props.onPress();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(renderer.root.findByProps({ testID: 'header-menu-selection-modal' }).props.visible).toBe(false);
+    act(() => renderer.unmount());
   });
 
   it('lets the user cancel without selecting a stress tier', () => {
