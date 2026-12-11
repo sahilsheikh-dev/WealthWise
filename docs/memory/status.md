@@ -2,6 +2,13 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-A (`#283`) — Complete on `task/P7-A-cloud-backup-research`:**
+  Completed Google Drive REST API v3 `appDataFolder` & Expo SDK 58 architecture
+  research (`DEC-P7-A-DRIVE-ARCHITECTURE`; spec at
+  `/tmp/wealthwise/reports/p7-a-google-drive-backup-spec.md`). Documented exact
+  runtime blockers for `P7-C`/`P7-D` (owner approval for `offlineRuntime.test.ts`
+  network-boundary exception, Expo OAuth/network/background packages, and Google
+  Cloud OAuth 2.0 Client IDs).
 - **P20-T-R9 (`#983`) / CR-250 — Complete on `task/P20-T-R9-goal-ef-asset-link-ui`:**
   Removed `Choose assets to link to this goal.` from Goal asset-link modal (`app/goal-form.tsx`), centered the goal/option title above the asset list in both Goal (`app/goal-form.tsx`) and Emergency Fund (`app/ef-allocation-form.tsx`) asset-link modals, and aligned Goal's asset-link modal UI with Emergency Fund. Focused 2 suites (11 link tests) pass; `O147` added as `Not run`.
 - **P29-Q-R3 (`#980`) / CR-250 — Complete in `develop` via PR #982 (`728e26cc`):**
