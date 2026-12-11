@@ -191,7 +191,7 @@
   metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 
-## CR-245 Settings and due-action revisions (#911 remains open; O129–O131 Not run)
+## CR-245 Settings and due-action revisions (#911 closed; O129–O131 Not run)
 
 - Placement: rule 2 revisions of completed P20-J, P20-T and P35-C; searched
   dashboard, register, phase history, roadmap, memory, and affected UI/tests.

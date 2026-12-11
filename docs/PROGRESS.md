@@ -97,7 +97,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 93% (243/262)
+Overall progress █████████░ 93% (244/262)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -117,7 +117,7 @@ P16         ██████████ 100% (3/3)
 P17         ██████████ 100% (4/4)
 P18         ██████████ 100% (9/9)
 P19         ██████████ 100% (3/3)
-P20         ██████████ 97% (67/69)
+P20         ██████████ 99% (68/69)
 P21         ██████████ 100% (8/8)
 P22         ██████████ 100% (2/2)
 P23         ██████████ 100% (4/4)
@@ -204,7 +204,7 @@ P45         ██████████ 100% (5/5)
 | P20-I | — | Done | `e396059`; initial CR-35/CR-36 delivery; the tick control is corrected by CR-43 and status wording is superseded by CR-40. | 2026-10-17 |
 | P20-J | — | Done; Revised by P20-J-R1 and P20-J-R2 | CR-40–CR-43; Home action (revised by P20-J-R1/R2), details-first goal cards, equal-split shared assets, and Feather `edit-2` standardization. | 2026-10-17 |
 | P20-J-R1 | P20-J | Done; Revised by P20-J-R2 | Replace Home due-row Paid/Received/Invested text with a centered accessible tick, preserving choices and payment/Undo behavior (`#891`); O125 Not run. Task PR #895 and promotion PR #896 merged; task/phase/develop evidence verified. Placement: rule 2. | 2026-12-08 |
-| P20-J-R2 | P20-J | In progress | Match due icons via shared grey `IconButton` (`#911`); 5 suites/382 pass; G1–G6 `0,0,0,0,0,0`; O129 Not run. Task #916 -> P20; phase PR #920 -> develop. Issue #911 remains open/status:planned; no issue state changed. Placement: rule 2; related P20-J-R1/P20-L-R2. | 2026-12-10 |
+| P20-J-R2 | P20-J | Done | Due icons via grey `IconButton` (`#911`); 5 suites/382; G1–G6 `0,0,0,0,0,0`; O129 Not run. Task #916 -> P20; phase PR #920 -> develop; #911 done; #910 dup. Rule 2. | 2026-12-11 |
 | P20-K | — | Done | `026e671`; CR-44–CR-46; one Home goals card, tap-to-edit asset/liability cards with independent buttons, and liability data-before-progress order. | 2026-10-17 |
 | P20-L | — | Done; Revised by P20-L-R1 | CR-47–CR-50; due section, inline header filters, liability-kind chips and search. Full tests/coverage and all required gates pass. | 2026-10-18 |
 | P20-L-R1 | — | Done; Revised by P20-L-R2 | Consistent filter panels across screens with header filter icon (Goals, Assets, Liabilities, Transactions, Budget); added Goals filter controls (All, In progress, Achieved status and dynamic target year chips) alongside SortChip; removed filter icon dot indicator everywhere; verified sort and filter independence; regression tests pass; physical device check O82 added in Not run status. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory and touched files; related P20-L, P20-Z, P20-Z-R1, P17-C-R1; reason: revision of completed subtask P20-L. | 2026-11-24 |
@@ -1076,12 +1076,12 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P20-L-R2 | P20 | P20-L-R1 | Done | 2026-12-08 | Replace Transactions due-action labels with accessible ticks (`#893`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O125 Not run. | — | Placement: rule 2; revision of completed P20-L-R1. | current request |
 | P20-T-R1 | P20 | P20-T | Done; Revised by P20-T-R2 | 2026-12-08 | Add guarded discard controls to data-entry forms (`#894`). | G1–G6 exit `0,0,0,0,0,0`; task PR #895 and promotion PR #896 merged; O126 Not run. | — | Placement: rule 2; revision of completed P20-T. | current request |
 | P20-T-R2 | P20 | P20-T | Done | 2026-12-08 | Add accessible due-confirmation dismissal and hide redundant edit-form close controls (`#902`). | G1–G6 exit `0,0,0,0,0,0`; O126/O128 Not run. PR #903 GitGuardian passed; PR #904 merged to P20 at `17938761`; PR #906 merged to develop at `f447838f`; issue #902 closed/status:done. | Issue #902; task commit `21876f835400a67298a1206cfae61eaa3090a494`; CI run `48095941463` and GitGuardian passed. | Placement: rule 2; revision of P20-T-R1. | current request |
-| P20-J-R2 | P20 | P20-J | current | 2026-12-08 | Due-icon styling (`#911`). | G1–G6 pass; O129 Not run; #911 remains open/status:planned. | #916 -> P20; #920 -> develop. | Rule 2; related P20-J-R1/P20-L-R2. | current request |
+| P20-J-R2 | P20 | P20-J | complete | 2026-12-11 | Due-icon styling (`#911`). | G1–G6 pass; O129 Not run; #911 closed/status:done; #910 duplicate. | #916 -> P20; #920 -> develop. | Rule 2; related P20-J-R1/P20-L-R2. | current request |
 | P20-T-R3 | P20 | P20-T | complete; Revised by P20-T-R4 | 2026-12-08 | Remove duplicate form-route Close (`#912`); O130 Not run. | 3 suites/26 focused tests pass; G1–G6 exit `0,0,0,0,0,0`; issue #912 closed/status:done. | Task PR #917 -> P20 `1d2eba8e`; promotion PR #920 -> develop `516eaf9a`. | Rule 2; searched dashboard/register/history/roadmap/memory/AppHeader/FormScreen/tests; related P20-T-R1/R2; revised in place by P20-T-R4. | current request |
 | P20-T-R4 | P20 | P20-T | complete | 2026-12-10 | Form save ticks/edit-save behavior (`#929`). | 5 suites/223; G1–G6 all 0; O132 Not run. | #932/#933 -> P20; #935 sync; #934 -> develop `0def1663`; issue done. | Rule 2; see Section 11. | current request |
 | P29-U-R4 | P29 | P29-U | current | 2026-12-10 | Omit undated completions/Goals; totals Invested/XIRR/Gain/Overall (`#926`). | 3 suites/213; G1–G6 `0,0,0,0,0,0`; G1 133/1,774/1; O133 Not run. | `task/P29-U-R4-asset-totals-dates`; sync `d8fd41c`; uncommitted. | Rule 2; searched ledger, roadmap, memory, asset/portfolio code; related P29-U/R1–R3. | current request |
 | P35-C-R15 | P35 | P35-C | complete | 2026-12-08 | Keep Settings name in one input (`#913`); O131 Not run. | #913 closed/status:done. | #919/#921 task and phase merges; #923/#924 closeout. | Rule 2; related P35-C-R13/R14. | current request |
-| CR-245 | P20/P35 | P20-J-R2, P20-T-R3, P35-C-R15 | current | 2026-12-10 | UI revisions (`#911`–`#913`). | P20-T-R3/P35-C-R15 integrated; #911 open/status:planned; O129–O131 Not run. | #915–#924 reconciled; #912/#913 closed. | Rule 2; preserve #911 and unrun device checks. | current request |
+| CR-245 | P20/P35 | P20-J-R2, P20-T-R3, P35-C-R15 | complete | 2026-12-11 | UI revisions (`#910`–`#913`). | P20-J-R2/P20-T-R3/P35-C-R15 integrated; #911–#913 closed/done; #910 duplicate; O129–O131 Not run. | #915–#924 reconciled. | Rule 2; preserve unrun device checks. | current request |
 | CR-243 | P20/P6 | P20-J-R1, P20-L-R2, P20-T-R1, P6-A | complete | 2026-12-08 | Replace Home/Transactions due-action text with accessible ticks; add guarded top-right discard controls to data-entry forms; expire import Undo after 24 hours (`#889`, `#891`, `#893`, `#894`). | P20 and P6 focused regressions pass; all six ordered gates pass. P20 PR #895/#896 and P6 PR #898/#899 merged to develop; O125/O126/O127 remain Not run. | P20/P6 issues #891/#893/#894/#889. | Old: visible due action labels, no explicit form discard icon, and Undo import snapshots persist indefinitely. New: P20 uses centered accessible ticks and guarded discard; P6-A uses an injected-time exact 24-hour expiry window. Placement: rule 2 for P20 revisions; rule 4 for P6-A. | current request |
 
 ## 7. Change-request register
@@ -1181,7 +1181,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-244 | P20-T-R2 due-confirmation dismissal and edit-form close controls (`#902`). | Complete in develop; PR #906 merged to develop at `f447838f`; local G1–G6 exit `0,0,0,0,0,0`; CI run `48095941463` and GitGuardian passed. Issue #902 closed/status:done. O126/O128 remain Not run. | Task commit `21876f835400a67298a1206cfae61eaa3090a494`; PR #903/#904/#905/#906. | Placement: rule 2; revision of completed P20-T-R1; related P20-J-R1 and #902. | 2026-12-08 |
 | CR-245 | P20/P35 UI revisions (#910–#913). | #911–#913 done; #910 dup; O129–O131 Not run. | #915–#924 reconciled. | Rule 2. | 2026-12-11 |
 | CR-246 | Forms/totals/linking/passphrases/detection. | Done: #929(#934), #926(#936/#937), #930(#938/#939), #925(#940/#941), #931(#942/#943); O132–O136 Not run. | GitHub 2026-12-11. | Rules 2/4. | 2026-12-11 |
-| CR-247 | Budget recurrence/sorting/scope & yearly income. | Done in develop via PR #948 (`c6d274bf`); G1–G6 `0,0,0,0,0,0`; #944/#945/#914 closed; O137–O138 Not run. | PR #946/#947/#948; #944–#945. | Rule 2. | 2026-12-11 |
+| CR-247 | Budget recurrence/sorting/scope & yearly income. | Done in develop via PR #948 (`c6d274bf`); G1–G6 `0,0,0,0,0,0`; #944/#945/#914 closed; docs closeout PR #949 (`abe53807`) -> #950 (`9acf2d1c`); O137–O138 Not run. | PR #946–#950; #944–#945. | Rule 2. | 2026-12-11 |
 
 ## 8. Known issues and risks
 
@@ -1963,6 +1963,7 @@ G2=2 were corrected before final reruns. Removed exports/coverage; reclaimed
 Live API and local first-parent evidence verified #909/#915–#924 merged; exact
 SHAs, subjects, entities and classifications are in the history map.
 #912/#913 are closed/status:done; #911 remains open/status:planned. No issue
+state was inferred or changed. (2026-12-11: #911/#914 closed/done; #910 dup.)
 state was changed and no device outcome was inferred.
 
 ### P35-C-R11 develop promotion (2026-12-05)
