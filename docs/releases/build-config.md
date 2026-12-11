@@ -6,10 +6,10 @@
 
 | Profile | Purpose | Configuration |
 |---|---|---|
-| `development` | Development-client builds for local development and device testing. | `developmentClient: true`; internal distribution. |
-| `preview` | Internal QA builds before store submission. Used for historical v1.0.0 and v1.1.0 preview build APK releases. | Internal distribution. |
-| `production` | Store-ready Android App Bundle (AAB) for Google Play and iOS build for TestFlight/App Store. | Automatic build-number increment enabled. |
-| `android-apk` | Installable APK attached to the GitHub release as a direct Android download. Used starting with v1.1.1. | Extends `production`, sets Android `buildType: apk`; not submitted to a store. |
+| `development` | Development-client builds for local development and device testing. | `environment: development`; `developmentClient: true`; internal distribution. |
+| `preview` | Internal QA builds before store submission. Used for historical v1.0.0 and v1.1.0 preview build APK releases. | `environment: preview`; internal distribution. |
+| `production` | Store-ready Android App Bundle (AAB) for Google Play and iOS build for TestFlight/App Store. | `environment: production`; automatic build-number increment enabled. |
+| `android-apk` | Installable APK attached to the GitHub release as a direct Android download. Used starting with v1.1.1. | Extends `production`; `environment: production`; sets Android `buildType: apk`; not submitted to a store. |
 
 EAS uses `appVersionSource: remote`. The authoritative app build version is
 maintained by EAS rather than committed to the repository. Production
@@ -46,6 +46,24 @@ credentials, private keys, provisioning profiles, tokens, or other secrets to
 the repository. The Play Store signs/distributes its store build; direct APK
 downloads are not Play Store-signed. iOS builds are distributed only through
 TestFlight or the App Store.
+
+### Google Drive OAuth environment variables (`P7-C-R2`)
+
+- Local development reads `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` from the
+  gitignored root `.env` file (never staged or committed).
+- In Expo's EAS dashboard, the same variable name
+  `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` can hold environment-specific
+  values per EAS environment (`development`, `preview`, `production`).
+- Each environment's Android OAuth client ID must match Android package
+  `com.begawo.WealthWise` and the signing certificate SHA-1 of that build's
+  keystore.
+- Because `EXPO_PUBLIC_` variables are embedded in the client bundle and readable
+  by users, configure `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` with
+  non-Secret visibility in EAS and never store or add an OAuth client secret.
+- Note: `src/lib/googleDriveClient.ts` still uses
+  `AuthSession.makeRedirectUri({ scheme: 'wealthwise' })`; migrating Android OAuth
+  away from custom URI scheme redirects is tracked separately in Planned issue
+  `#1001` (`P7-C-R3`).
 
 ## Store tracks
 
