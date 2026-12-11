@@ -198,7 +198,7 @@ export default function BudgetItemFormScreen() {
   };
 
   const save = handleSubmit((values) => {
-    if (values.frequency === 'once') {
+    if (values.frequency === 'once' || !item) {
       applySave('following', values);
       return;
     }
