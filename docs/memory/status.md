@@ -2,10 +2,16 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — Complete in progress.**
-  P20-T-R4 (#929), P29-U-R4 (#926), P25-B-R2 (#930), and P9-A (#925) are
-  complete in develop; P35-C-R16 (#931) is in progress (concurrent pending
-  detected transaction review regression; O136 Not run).
+- **P20-V-R3 (`#944`) & P20-A-R6 (`#945`) — In progress on `phase/20-budget`.**
+  P20-V-R3 (#944) merged to `phase/20-budget` via PR #946 (`9371fa4a`; G1–G6
+  `0,0,0,0,0,0`; O137 Not run). P20-A-R6 (#945) fixes yearly custom-category
+  income dues (including optional day) and transaction-form custom Income
+  category validation (`O138` Not run).
+- **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — Complete in develop.**
+  P20-T-R4 (#929, PR #934), P29-U-R4 (#926, PR #936/#937), P25-B-R2 (#930,
+  PR #938/#939), P9-A (#925, PR #940/#941), and P35-C-R16 (#931, PR #942/#943)
+  are merged to develop and closed. P20-J-R2 (#911) is closed as complete
+  (PR #916/#920); #910 closed as duplicate of #911.
 - **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#911`–`#913`) — Integrated; #911 and O129–O131 remain open.**
   P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
   focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits

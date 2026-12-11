@@ -750,4 +750,51 @@ describe('transaction add form', () => {
       }
     }
   });
+
+  it('validates custom Income categories without showing Choose a category', async () => {
+    const previousMonthBudgets = mockData.monthBudgets;
+    mockData.monthBudgets = [monthBudgetFromLines('2026-12', [], {
+      incomes: [{
+        id: 'yearly-bonus',
+        name: 'Annual Bonus',
+        category: 'Year-End Bonus',
+        amount: 25_000,
+        frequency: 'yearly',
+        firstDueMonth: '2026-12',
+      }],
+    })];
+    mockParams = { type: 'income', date: '2026-12-15' };
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      await act(async () => {
+        renderer = TestRenderer.create(<TransactionFormScreen />);
+      });
+      if (!renderer) throw new Error('Transaction form renderer was not created.');
+      const dropdown = renderer.root.findAll((node) => String(node.type) === 'dropdown')[0];
+      if (!dropdown) throw new Error('Income category dropdown was not rendered.');
+      const optionValues = (dropdown.props.options as { value: string }[]).map((opt) => opt.value);
+      expect(optionValues).toContain('Year-End Bonus');
+
+      await act(async () => {
+        dropdown.props.onChange('Year-End Bonus');
+      });
+      const amount = renderer.root.findAll((node) => String(node.type) === 'moneyfield')[0];
+      if (!amount) throw new Error('Amount input was not rendered.');
+      await act(async () => {
+        amount.props.onChangeText('25000');
+      });
+      await act(async () => {
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save transaction' }).props.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(JSON.stringify(renderer.toJSON())).not.toContain('Choose a category');
+      expect(mockAddTransaction).toHaveBeenCalledWith(expect.objectContaining({
+        type: 'income',
+        category: 'Year-End Bonus',
+        amount: 25_000,
+      }));
+    } finally {
+      mockData.monthBudgets = previousMonthBudgets;
+    }
+  });
 });

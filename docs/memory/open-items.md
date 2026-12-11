@@ -52,6 +52,29 @@
   closed/status:done and assigned to `sahilsheikh-dev`, with `bug`, `type:fix`,
   `phase:p29`, and milestone `Planned`.
 
+## O138 Android yearly custom-category income due & transaction category validation check (Not run)
+
+- Verify that a yearly December income with a custom Income category (with or
+  without a due day) appears in the due/payment section when due, and that
+  built-in and custom categories validate in TransactionForm without showing
+  `Choose a category`.
+- O138 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
+## O137 Android Budget recurrence, Income layout, item-only sorting, and create scope check (Not run)
+
+- Verify in Budget that December one-time items do not appear in January+,
+  non-due recurring items omit Next due / Not due this month text, Income
+  displays normally without a Recurring income collapse toggle, sorting reorders
+  items within each category without reordering categories, and adding a new
+  item skips the scope popup while editing a recurring item retains it.
+- Replaced assertions recorded in `budget.test.ts`, `budgetFormRoundtrip.test.tsx`,
+  and `RouteRenderSmoke.test.tsx` (non-due recurring rows in `budgetOverview`,
+  add-form `apply-scope-dialog`, and `budget-recurring-income-toggle` / `Next due`
+  labels).
+- O137 is not physically verified. Only an owner-observed result may change
+  its `Not run` status.
+
 ## O136 Android concurrent detected transaction review check (Not run)
 
 - Verify that when one detected transaction is pending review, a second
