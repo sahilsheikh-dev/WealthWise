@@ -1,8 +1,9 @@
 import * as BackgroundTask from 'expo-background-task';
 import * as Crypto from 'expo-crypto';
-import * as TaskManager from 'expo-task-manager';
 
 import { DEFAULT_CLOUD_BACKUP_META, type BackupMeta } from '../data/metaStore';
+import { stateStorage } from '../data/stateStorage';
+import { metaStore as appMetaStore, useAppStore } from '../data/store';
 import {
   evaluateCloudBackupDue,
   markCloudBackupFailure,
@@ -11,22 +12,30 @@ import {
   prepareEncryptedCloudBackup,
   selectCloudBackupsToPrune,
   type CloudBackupDueReason,
-  type CloudBackupFrequency,
 } from '../domain/cloudBackup';
+import { appDataSchema } from '../domain/schemas';
 import type { AppData } from '../domain/types';
+import { getCloudBackupPassphrase } from './cloudBackupPassphrase';
+import {
+  CLOUD_BACKUP_TASK_NAME,
+  isCloudBackupScheduleConfigured,
+  syncCloudBackupScheduleRegistration,
+  type ScheduleSyncResult,
+} from './cloudBackupSchedule';
 import {
   GoogleDriveOfflineError,
   GoogleDriveTokenRevokedError,
+  createGoogleDriveClient,
   type GoogleDriveBackupClient,
 } from './googleDriveClient';
 
-export const CLOUD_BACKUP_TASK_NAME = 'wealthwise-cloud-backup-task';
-
-const INTERVAL_MINUTES: Record<Exclude<CloudBackupFrequency, 'manual'>, number> = {
-  daily: 60 * 24,
-  weekly: 60 * 24 * 7,
-  monthly: 60 * 24 * 30,
+export {
+  CLOUD_BACKUP_TASK_NAME,
+  isCloudBackupScheduleConfigured,
+  syncCloudBackupScheduleRegistration,
+  type ScheduleSyncResult,
 };
+const PERSISTED_STORE_KEY = 'wealthwise.app.v1';
 
 export type CloudBackupMetaStoreLike = {
   getMeta: () => Promise<BackupMeta>;
@@ -49,6 +58,24 @@ export type ScheduledCloudBackupDeps = {
 
 const defaultDigest = (text: string) =>
   Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text);
+
+/** Read current AppData from store when ready, or fall back to persisted storage in headless runs. */
+export async function readPersistedAppData(): Promise<AppData | null> {
+  const storeState = useAppStore.getState();
+  if (storeState.status === 'ready') {
+    return storeState.data;
+  }
+  try {
+    const raw = await stateStorage.getItem(PERSISTED_STORE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { state?: { data?: unknown } };
+    const candidate = parsed?.state?.data;
+    const validated = appDataSchema.safeParse(candidate);
+    return validated.success ? (validated.data as AppData) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Execute one scheduled cloud backup check with offline fallback, retry preservation, and revocation handling. */
 export async function runScheduledCloudBackupCheck({
@@ -130,24 +157,42 @@ export async function runScheduledCloudBackupCheck({
   }
 }
 
-/** Register or unregister the Expo background cloud-backup task based on config. */
-export async function syncCloudBackupScheduleRegistration(
-  enabled: boolean,
-  frequency: CloudBackupFrequency,
-): Promise<boolean> {
+/** Production background-task handler connected to app data, metadata, Drive client, and SecureStore. */
+export async function executeProductionCloudBackupTask(
+  overrides?: Partial<Omit<ScheduledCloudBackupDeps, 'getData'>> & {
+    readData?: () => Promise<AppData | null>;
+  },
+): Promise<BackgroundTask.BackgroundTaskResult> {
   try {
-    const registered = await TaskManager.isTaskRegisteredAsync(CLOUD_BACKUP_TASK_NAME);
-    if (!enabled || frequency === 'manual') {
-      if (registered) {
-        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
-      }
-      return false;
+    const data = overrides?.readData
+      ? await overrides.readData()
+      : await readPersistedAppData();
+    if (!data) {
+      return BackgroundTask.BackgroundTaskResult.Failed;
     }
-    await BackgroundTask.registerTaskAsync(CLOUD_BACKUP_TASK_NAME, {
-      minimumInterval: INTERVAL_MINUTES[frequency],
+
+    const result = await runScheduledCloudBackupCheck({
+      metaStore: overrides?.metaStore ?? appMetaStore,
+      client: overrides?.client ?? createGoogleDriveClient(),
+      getData: () => data,
+      getPassphrase: overrides?.getPassphrase ?? getCloudBackupPassphrase,
+      nowMs: overrides?.nowMs,
+      digest: overrides?.digest,
+      getRandomBytes: overrides?.getRandomBytes,
     });
-    return true;
+
+    if (result.ran) {
+      return BackgroundTask.BackgroundTaskResult.Success;
+    }
+    if (
+      result.reason === 'error'
+      || result.reason === 'revoked'
+      || result.reason === 'no_passphrase'
+    ) {
+      return BackgroundTask.BackgroundTaskResult.Failed;
+    }
+    return BackgroundTask.BackgroundTaskResult.Success;
   } catch {
-    return false;
+    return BackgroundTask.BackgroundTaskResult.Failed;
   }
 }

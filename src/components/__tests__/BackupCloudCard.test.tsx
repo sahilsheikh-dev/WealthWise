@@ -1,7 +1,7 @@
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 
-import { BackupCloudCard } from '../BackupCloudCard';
+import { BackupCloudCard, type BackupCloudScheduleAdapter } from '../BackupCloudCard';
 import { DEFAULT_CLOUD_BACKUP_META, type PersistedCloudBackupMeta } from '../../data/metaStore';
 import {
   connectCloudBackup,
@@ -20,6 +20,25 @@ jest.mock('react-native-safe-area-context', () => {
       ReactModule.createElement('SafeAreaView', props, children),
   };
 });
+
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => undefined),
+  deleteItemAsync: jest.fn(async () => undefined),
+}));
+
+jest.mock('expo-background-task', () => ({
+  BackgroundTaskStatus: { Restricted: 1, Available: 2 },
+  BackgroundTaskResult: { Success: 1, Failed: 2 },
+  getStatusAsync: jest.fn(async () => 2),
+  registerTaskAsync: jest.fn(async () => undefined),
+  unregisterTaskAsync: jest.fn(async () => undefined),
+}));
+
+jest.mock('expo-task-manager', () => ({
+  isTaskRegisteredAsync: jest.fn(async () => false),
+  defineTask: jest.fn(),
+}));
 
 jest.mock('expo-crypto', () => ({
   CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
@@ -124,6 +143,19 @@ function createMockClient(overrides: Partial<GoogleDriveBackupClient> = {}): Goo
     })),
     downloadBackup: jest.fn(async () => '{"format":"wealthwise-encrypted-backup"}'),
     deleteBackup: jest.fn(async () => undefined),
+    ...overrides,
+  };
+}
+
+function createMockScheduleAdapter(
+  overrides: Partial<BackupCloudScheduleAdapter> = {},
+): BackupCloudScheduleAdapter {
+  return {
+    isConfigured: jest.fn(async () => false),
+    syncRegistration: jest.fn(async () => ({ registered: true })),
+    hasPassphrase: jest.fn(async () => false),
+    savePassphrase: jest.fn(async () => undefined),
+    clearPassphrase: jest.fn(async () => undefined),
     ...overrides,
   };
 }
@@ -280,5 +312,79 @@ describe('BackupCloudCard', () => {
     expect(client.downloadBackup).toHaveBeenCalledWith('drive-9');
     expect(onRestorePreview).toHaveBeenCalledTimes(1);
     expect(collectText(tree.root)).toContain('Cloud backup unlocked');
+  });
+
+  it('registers on enable with passphrase, keeps switch off when unconfigured, and unregisters on manual/disable', async () => {
+    const connectedMeta: PersistedCloudBackupMeta = {
+      config: normalizeCloudBackupConfig({ enabled: true, frequency: 'daily' }),
+      state: connectCloudBackup(createInitialCloudBackupState(), 'owner@example.com'),
+    };
+    const onUpdateCloudMeta = jest.fn(async () => undefined);
+    const client = createMockClient();
+    const scheduleAdapter = createMockScheduleAdapter({
+      isConfigured: jest.fn(async () => false),
+      hasPassphrase: jest.fn(async () => false),
+      savePassphrase: jest.fn(async (pass: string) => {
+        if (pass.length < 10) throw new Error('Passphrase must be at least 10 characters.');
+      }),
+    });
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(
+        <BackupCloudCard
+          data={emptyAppData('2026-12-11')}
+          cloudMeta={connectedMeta}
+          busy={false}
+          onUpdateCloudMeta={onUpdateCloudMeta}
+          onRestorePreview={jest.fn()}
+          client={client}
+          scheduleAdapter={scheduleAdapter}
+          nowMs={() => 1_700_000_000_000}
+        />,
+      );
+    });
+
+    // Even though config.enabled is true, isConfigured()=false keeps the displayed switch false
+    const autoSwitch = tree.root.findByProps({ accessibilityLabel: 'Automatic cloud backup' });
+    expect(autoSwitch.props.value).toBe(false);
+
+    // Enabling without passphrase fails and keeps enabled=false
+    await act(async () => {
+      await autoSwitch.props.onValueChange(true);
+    });
+    expect(onUpdateCloudMeta).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({ enabled: false }),
+      }),
+    );
+
+    // Entering valid passphrase and enabling saves passphrase and registers background task
+    const passphraseInput = tree.root.findByProps({ accessibilityLabel: 'Cloud encryption passphrase' });
+    await act(async () => {
+      passphraseInput.props.onChangeText('very-secure-passphrase');
+    });
+    await act(async () => {
+      await autoSwitch.props.onValueChange(true);
+    });
+    expect(scheduleAdapter.savePassphrase).toHaveBeenCalledWith('very-secure-passphrase');
+    expect(scheduleAdapter.syncRegistration).toHaveBeenCalledWith(true, 'daily');
+    expect(onUpdateCloudMeta).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({ enabled: true, frequency: 'daily' }),
+      }),
+    );
+
+    // Disabling unregisters background task and clears SecureStore passphrase
+    await act(async () => {
+      await autoSwitch.props.onValueChange(false);
+    });
+    expect(scheduleAdapter.syncRegistration).toHaveBeenLastCalledWith(false, 'daily');
+    expect(scheduleAdapter.clearPassphrase).toHaveBeenCalledTimes(1);
+    expect(onUpdateCloudMeta).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({ enabled: false }),
+      }),
+    );
   });
 });
