@@ -202,6 +202,8 @@ describe('Backup import confirmation', () => {
     expect(passphraseInput().props.secureTextEntry).toBe(true);
     expect(confirmInput().props.secureTextEntry).toBe(true);
     expect(showButtons()).toHaveLength(2);
+    expect(showButtons().map((btn) => btn.find((node) => typeof node.props.name === 'string').props.name)).toEqual(['eye', 'eye']);
+    expect(tree.root.findAllByType('text').some((n) => n.children.join('') === 'Show' || n.children.join('') === 'Hide')).toBe(false);
 
     // Toggle only the first (Passphrase) visibility button
     await act(async () => {
@@ -211,6 +213,8 @@ describe('Backup import confirmation', () => {
     expect(confirmInput().props.secureTextEntry).toBe(true);
     expect(hideButtons()).toHaveLength(1);
     expect(showButtons()).toHaveLength(1);
+    expect(hideButtons()[0].find((node) => typeof node.props.name === 'string').props.name).toBe('eye-off');
+    expect(showButtons()[0].find((node) => typeof node.props.name === 'string').props.name).toBe('eye');
 
     // Toggle the remaining Show button (Confirm passphrase)
     await act(async () => {
@@ -219,6 +223,7 @@ describe('Backup import confirmation', () => {
     expect(passphraseInput().props.secureTextEntry).toBe(false);
     expect(confirmInput().props.secureTextEntry).toBe(false);
     expect(hideButtons()).toHaveLength(2);
+    expect(hideButtons().map((btn) => btn.find((node) => typeof node.props.name === 'string').props.name)).toEqual(['eye-off', 'eye-off']);
 
     // Hide only the first (Passphrase)
     await act(async () => {
@@ -226,5 +231,7 @@ describe('Backup import confirmation', () => {
     });
     expect(passphraseInput().props.secureTextEntry).toBe(true);
     expect(confirmInput().props.secureTextEntry).toBe(false);
+    expect(showButtons()[0].find((node) => typeof node.props.name === 'string').props.name).toBe('eye');
+    expect(hideButtons()[0].find((node) => typeof node.props.name === 'string').props.name).toBe('eye-off');
   });
 });
