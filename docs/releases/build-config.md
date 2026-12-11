@@ -8,6 +8,7 @@
 |---|---|---|
 | `development` | Development-client builds for local development and device testing. | `environment: development`; `developmentClient: true`; internal distribution. |
 | `preview` | Internal QA builds before store submission. Used for historical v1.0.0 and v1.1.0 preview build APK releases. | `environment: preview`; internal distribution. |
+| `testing` | Internal testing builds sharing Preview's EAS environment variables (no separate `testing` EAS environment). | Extends `preview`; `environment: preview`. |
 | `production` | Store-ready Android App Bundle (AAB) for Google Play and iOS build for TestFlight/App Store. | `environment: production`; automatic build-number increment enabled. |
 | `android-apk` | Installable APK attached to the GitHub release as a direct Android download. Used starting with v1.1.1. | Extends `production`; `environment: production`; sets Android `buildType: apk`; not submitted to a store. |
 
@@ -56,14 +57,19 @@ TestFlight or the App Store.
   values per EAS environment (`development`, `preview`, `production`).
 - Each environment's Android OAuth client ID must match Android package
   `com.begawo.WealthWise` and the signing certificate SHA-1 of that build's
-  keystore.
+  keystore (`development`, `preview`/`testing`, and `production`/`android-apk`
+  require distinct Android OAuth Client IDs whenever they use different signing
+  certificates).
 - Because `EXPO_PUBLIC_` variables are embedded in the client bundle and readable
   by users, configure `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` with
   non-Secret visibility in EAS and never store or add an OAuth client secret.
-- Note: `src/lib/googleDriveClient.ts` still uses
-  `AuthSession.makeRedirectUri({ scheme: 'wealthwise' })`; migrating Android OAuth
-  away from custom URI scheme redirects is tracked separately in Planned issue
-  `#1001` (`P7-C-R3`).
+- On Android, `src/lib/googleDriveClient.ts` (`P7-C-R3`, `#1001`) uses the
+  package-based native redirect URI `com.begawo.WealthWise:/oauthredirect` (with
+  `android.intentFilters` for `com.begawo.WealthWise` `/oauthredirect` in
+  `app.json`), preserving `wealthwise://` on iOS. Live Google Drive sign-in
+  still requires matching SHA-1 fingerprints per EAS environment and enabling
+  the compatible redirect setting in Google Cloud Console for the Android OAuth
+  client.
 
 ## Store tracks
 

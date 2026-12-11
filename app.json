@@ -25,7 +25,19 @@
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE"
       ],
-      "package": "com.begawo.WealthWise"
+      "package": "com.begawo.WealthWise",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            {
+              "scheme": "com.begawo.WealthWise",
+              "pathPrefix": "/oauthredirect"
+            }
+          ]
+        }
+      ]
     },
     "web": {
       "output": "static",
