@@ -259,6 +259,9 @@ describe('emergency-fund allocation form', () => {
     expect(renderer.root.findByProps({ accessibilityRole: 'checkbox' }).props.accessibilityState.checked).toBe(true);
     expect(renderer.root.findAllByProps({ label: 'Done linking investments' })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ accessibilityLabel: 'Done linking investments' })).toHaveLength(0);
+    const bucketTitles = renderer.root.findAll((node) => node.type === 'text' && node.children.includes('Safe box'));
+    const bucketTitle = bucketTitles[bucketTitles.length - 1];
+    expect(bucketTitle?.props.style).toEqual(expect.arrayContaining([expect.objectContaining({ textAlign: 'center' })]));
     const closeLink = renderer.root.findByProps({ label: 'Close link investments' });
     const saveLink = renderer.root.findByProps({ label: 'Save linked investments' });
     expect(closeLink.props.icon).toBe('x');

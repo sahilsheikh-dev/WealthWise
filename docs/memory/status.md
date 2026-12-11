@@ -2,7 +2,9 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P29-Q-R3 (`#980`) / CR-250 — Complete on `task/P29-Q-R3-settings-load-stress`:**
+- **P20-T-R9 (`#983`) / CR-250 — Complete on `task/P20-T-R9-goal-ef-asset-link-ui`:**
+  Removed `Choose assets to link to this goal.` from Goal asset-link modal (`app/goal-form.tsx`), centered the goal/option title above the asset list in both Goal (`app/goal-form.tsx`) and Emergency Fund (`app/ef-allocation-form.tsx`) asset-link modals, and aligned Goal's asset-link modal UI with Emergency Fund. Focused 2 suites (11 link tests) pass; `O147` added as `Not run`.
+- **P29-Q-R3 (`#980`) / CR-250 — Complete in `develop` via PR #982 (`728e26cc`):**
   Extracted shared `HeaderMenuSelectionDialog` from `src/components/HeaderMenu.tsx` and wired `item.selection` in `app/settings.tsx` so tapping `Load stress data (50y/100y/126y/dense)` in Settings opens the stress-tier selection dialog. Focused 3 suites (21 tests) pass; `O146` added as `Not run`.
 - **P29-Q-R2 (`#972`) / CR-250 — Complete in `develop` via PR #979 (`4783ae87`):**
   Fixed `HeaderMenu` (`src/components/HeaderMenu.tsx`) so tapping `Load stress data (50y/100y/126y/dense)` keeps the host menu Modal open (with menu rows hidden) while presenting the `TopAnchoredSheet` selection dialog, preventing Android's simultaneous modal dismiss/present race, and closes both on cancel or tier selection. Focused 2 suites (13 tests) pass; `O145` added as `Not run`.

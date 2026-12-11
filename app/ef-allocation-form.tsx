@@ -299,7 +299,7 @@ export default function EfAllocationFormScreen() {
                 onPress={saveLinkingModal}
               />
             </View>
-            <AppText style={typography.meta}>{linkedBucketName ?? 'Choose holdings for this option.'}</AppText>
+            <AppText style={[typography.meta, styles.modalSubtitle]}>{linkedBucketName ?? 'Choose holdings for this option.'}</AppText>
             <ScrollView style={styles.holdingPickerList}>
               {data.holdings.map((holding) => {
                 const value = holdingValue(holding, todayISO());
@@ -353,6 +353,7 @@ const styles = StyleSheet.create({
   modalCard: { maxHeight: '90%', gap: 12 },
   modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   modalTitle: { flex: 1, textAlign: 'center' },
+  modalSubtitle: { textAlign: 'center' },
   holdingPickerList: { maxHeight: 360 },
   holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
