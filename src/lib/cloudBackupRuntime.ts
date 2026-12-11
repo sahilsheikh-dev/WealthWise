@@ -3,6 +3,8 @@ import * as Crypto from 'expo-crypto';
 import * as TaskManager from 'expo-task-manager';
 
 import { DEFAULT_CLOUD_BACKUP_META, type BackupMeta } from '../data/metaStore';
+import { stateStorage } from '../data/stateStorage';
+import { metaStore as appMetaStore, useAppStore } from '../data/store';
 import {
   evaluateCloudBackupDue,
   markCloudBackupFailure,
@@ -13,14 +15,21 @@ import {
   type CloudBackupDueReason,
   type CloudBackupFrequency,
 } from '../domain/cloudBackup';
+import { appDataSchema } from '../domain/schemas';
 import type { AppData } from '../domain/types';
+import {
+  getCloudBackupPassphrase,
+  hasCloudBackupPassphrase,
+} from './cloudBackupPassphrase';
 import {
   GoogleDriveOfflineError,
   GoogleDriveTokenRevokedError,
+  createGoogleDriveClient,
   type GoogleDriveBackupClient,
 } from './googleDriveClient';
 
 export const CLOUD_BACKUP_TASK_NAME = 'wealthwise-cloud-backup-task';
+const PERSISTED_STORE_KEY = 'wealthwise.app.v1';
 
 const INTERVAL_MINUTES: Record<Exclude<CloudBackupFrequency, 'manual'>, number> = {
   daily: 60 * 24,
@@ -47,8 +56,31 @@ export type ScheduledCloudBackupDeps = {
   getRandomBytes?: (length: number) => Promise<Uint8Array>;
 };
 
+export type ScheduleSyncResult = {
+  registered: boolean;
+  reason?: 'unavailable' | 'missing_passphrase' | 'disabled' | 'manual_only' | 'error';
+};
+
 const defaultDigest = (text: string) =>
   Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text);
+
+/** Read current AppData from store when ready, or fall back to persisted storage in headless runs. */
+export async function readPersistedAppData(): Promise<AppData | null> {
+  const storeState = useAppStore.getState();
+  if (storeState.status === 'ready') {
+    return storeState.data;
+  }
+  try {
+    const raw = await stateStorage.getItem(PERSISTED_STORE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { state?: { data?: unknown } };
+    const candidate = parsed?.state?.data;
+    const validated = appDataSchema.safeParse(candidate);
+    return validated.success ? (validated.data as AppData) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Execute one scheduled cloud backup check with offline fallback, retry preservation, and revocation handling. */
 export async function runScheduledCloudBackupCheck({
@@ -130,24 +162,105 @@ export async function runScheduledCloudBackupCheck({
   }
 }
 
-/** Register or unregister the Expo background cloud-backup task based on config. */
+/** Production background-task handler connected to app data, metadata, Drive client, and SecureStore. */
+export async function executeProductionCloudBackupTask(
+  overrides?: Partial<Omit<ScheduledCloudBackupDeps, 'getData'>> & {
+    readData?: () => Promise<AppData | null>;
+  },
+): Promise<BackgroundTask.BackgroundTaskResult> {
+  try {
+    const data = overrides?.readData
+      ? await overrides.readData()
+      : await readPersistedAppData();
+    if (!data) {
+      return BackgroundTask.BackgroundTaskResult.Failed;
+    }
+
+    const result = await runScheduledCloudBackupCheck({
+      metaStore: overrides?.metaStore ?? appMetaStore,
+      client: overrides?.client ?? createGoogleDriveClient(),
+      getData: () => data,
+      getPassphrase: overrides?.getPassphrase ?? getCloudBackupPassphrase,
+      nowMs: overrides?.nowMs,
+      digest: overrides?.digest,
+      getRandomBytes: overrides?.getRandomBytes,
+    });
+
+    if (result.ran) {
+      return BackgroundTask.BackgroundTaskResult.Success;
+    }
+    if (
+      result.reason === 'error'
+      || result.reason === 'revoked'
+      || result.reason === 'no_passphrase'
+    ) {
+      return BackgroundTask.BackgroundTaskResult.Failed;
+    }
+    return BackgroundTask.BackgroundTaskResult.Success;
+  } catch {
+    return BackgroundTask.BackgroundTaskResult.Failed;
+  }
+}
+
+/** Return true only when background execution is available, the task is registered, and a passphrase exists. */
+export async function isCloudBackupScheduleConfigured(): Promise<boolean> {
+  try {
+    const [status, registered, hasPassphrase] = await Promise.all([
+      BackgroundTask.getStatusAsync(),
+      TaskManager.isTaskRegisteredAsync(CLOUD_BACKUP_TASK_NAME),
+      hasCloudBackupPassphrase(),
+    ]);
+    return (
+      status === BackgroundTask.BackgroundTaskStatus.Available
+      && registered
+      && hasPassphrase
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Register or unregister the Expo background cloud-backup task based on config and SecureStore passphrase. */
 export async function syncCloudBackupScheduleRegistration(
   enabled: boolean,
   frequency: CloudBackupFrequency,
-): Promise<boolean> {
+): Promise<ScheduleSyncResult> {
   try {
     const registered = await TaskManager.isTaskRegisteredAsync(CLOUD_BACKUP_TASK_NAME);
-    if (!enabled || frequency === 'manual') {
+    if (!enabled) {
       if (registered) {
         await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
       }
-      return false;
+      return { registered: false, reason: 'disabled' };
     }
+    if (frequency === 'manual') {
+      if (registered) {
+        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
+      }
+      return { registered: false, reason: 'manual_only' };
+    }
+
+    const status = await BackgroundTask.getStatusAsync();
+    if (status !== BackgroundTask.BackgroundTaskStatus.Available) {
+      if (registered) {
+        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
+      }
+      return { registered: false, reason: 'unavailable' };
+    }
+
+    const hasPassphrase = await hasCloudBackupPassphrase();
+    if (!hasPassphrase) {
+      if (registered) {
+        await BackgroundTask.unregisterTaskAsync(CLOUD_BACKUP_TASK_NAME);
+      }
+      return { registered: false, reason: 'missing_passphrase' };
+    }
+
     await BackgroundTask.registerTaskAsync(CLOUD_BACKUP_TASK_NAME, {
       minimumInterval: INTERVAL_MINUTES[frequency],
     });
-    return true;
+    return { registered: true };
   } catch {
-    return false;
+    return { registered: false, reason: 'error' };
   }
 }

@@ -10,6 +10,8 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import '../src/lib/cloudBackupBackgroundTask';
+
 import { RecoveryScreen } from '../src/components/RecoveryScreen';
 import { LockGate } from '../src/components/LockGate';
 import { ActionToastHost } from '../src/components/ActionToastHost';

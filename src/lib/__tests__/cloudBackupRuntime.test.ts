@@ -1,17 +1,28 @@
 import * as BackgroundTask from 'expo-background-task';
+import * as SecureStore from 'expo-secure-store';
 import * as TaskManager from 'expo-task-manager';
 
 import { createMetaStore, type BackupMeta } from '../../data/metaStore';
+import { emptyAppData } from '../../domain/actions';
+import { PassphraseTooShort } from '../../domain/backupCrypto';
 import {
   connectCloudBackup,
   createInitialCloudBackupState,
   normalizeCloudBackupConfig,
   type CloudBackupRecord,
 } from '../../domain/cloudBackup';
-import { emptyAppData } from '../../domain/actions';
 import { DEMO_CLOUD_BACKUP_META, DEMO_CLOUD_BACKUP_RECORDS } from '../../mock/cloudBackup';
 import {
+  CLOUD_BACKUP_PASSPHRASE_KEY,
+  clearCloudBackupPassphrase,
+  getCloudBackupPassphrase,
+  hasCloudBackupPassphrase,
+  setCloudBackupPassphrase,
+} from '../cloudBackupPassphrase';
+import {
   CLOUD_BACKUP_TASK_NAME,
+  executeProductionCloudBackupTask,
+  isCloudBackupScheduleConfigured,
   runScheduledCloudBackupCheck,
   syncCloudBackupScheduleRegistration,
 } from '../cloudBackupRuntime';
@@ -21,19 +32,42 @@ import {
   type GoogleDriveBackupClient,
 } from '../googleDriveClient';
 
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: { getItem: jest.fn(async () => null), setItem: jest.fn(), removeItem: jest.fn() },
+}));
+
+jest.mock('expo-sqlite/kv-store', () => ({
+  SQLiteStorage: jest.fn().mockImplementation(() => ({
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => undefined),
+    removeItem: jest.fn(async () => undefined),
+  })),
+}));
+
 jest.mock('expo-crypto', () => ({
   CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
   digestStringAsync: jest.fn(async () => 'sha256-digest'),
   getRandomBytesAsync: jest.fn(async (n: number) => new Uint8Array(n)),
 }));
 
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => undefined),
+  deleteItemAsync: jest.fn(async () => undefined),
+}));
+
 jest.mock('expo-background-task', () => ({
+  BackgroundTaskStatus: { Restricted: 1, Available: 2 },
+  BackgroundTaskResult: { Success: 1, Failed: 2 },
+  getStatusAsync: jest.fn(async () => 2),
   registerTaskAsync: jest.fn(async () => undefined),
   unregisterTaskAsync: jest.fn(async () => undefined),
 }));
 
 jest.mock('expo-task-manager', () => ({
   isTaskRegisteredAsync: jest.fn(async () => false),
+  defineTask: jest.fn(),
 }));
 
 const { createHash } = jest.requireActual<{
@@ -77,6 +111,8 @@ function createStubClient(overrides: Partial<GoogleDriveBackupClient> = {}): Goo
 describe('cloudBackupRuntime and deterministic demo fixtures', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (BackgroundTask.getStatusAsync as jest.Mock).mockResolvedValue(2);
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
   });
 
   it('provides deterministic demo cloud backup metadata and records', () => {
@@ -86,6 +122,24 @@ describe('cloudBackupRuntime and deterministic demo fixtures', () => {
     expect(DEMO_CLOUD_BACKUP_RECORDS[0].createdAtMs).toBeGreaterThan(
       DEMO_CLOUD_BACKUP_RECORDS[1].createdAtMs,
     );
+  });
+
+  it('validates and stores cloud backup passphrase exclusively in SecureStore', async () => {
+    await expect(setCloudBackupPassphrase('short')).rejects.toBeInstanceOf(PassphraseTooShort);
+    await setCloudBackupPassphrase('valid-cloud-passphrase');
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
+      CLOUD_BACKUP_PASSPHRASE_KEY,
+      'valid-cloud-passphrase',
+    );
+
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce('valid-cloud-passphrase');
+    await expect(getCloudBackupPassphrase()).resolves.toBe('valid-cloud-passphrase');
+
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce('valid-cloud-passphrase');
+    await expect(hasCloudBackupPassphrase()).resolves.toBe(true);
+
+    await clearCloudBackupPassphrase();
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith(CLOUD_BACKUP_PASSPHRASE_KEY);
   });
 
   it('skips when offline or cellular-only and retries cleanly when Wi-Fi returns', async () => {
@@ -117,17 +171,14 @@ describe('cloudBackupRuntime and deterministic demo fixtures', () => {
       digest: realDigest,
     };
 
-    // 1. Offline -> skipped without upload
     const offlineRun = await runScheduledCloudBackupCheck(baseDeps);
     expect(offlineRun).toEqual({ ran: false, reason: 'offline' });
     expect(client.uploadBackup).not.toHaveBeenCalled();
 
-    // 2. Cellular with wifiOnly -> skipped without upload
     const cellularRun = await runScheduledCloudBackupCheck(baseDeps);
     expect(cellularRun).toEqual({ ran: false, reason: 'wifi_required' });
     expect(client.uploadBackup).not.toHaveBeenCalled();
 
-    // 3. Wi-Fi returns -> retries, uploads encrypted backup, and prunes older backup
     const wifiRun = await runScheduledCloudBackupCheck(baseDeps);
     expect(wifiRun).toEqual({
       ran: true,
@@ -175,20 +226,77 @@ describe('cloudBackupRuntime and deterministic demo fixtures', () => {
     expect(revoked).toMatchObject({ ran: false, reason: 'revoked' });
     expect((await metaStore.getMeta()).cloudBackup?.state.status).toBe('revoked');
 
-    // Subsequent check skips immediately because status is revoked
     const skipped = await runScheduledCloudBackupCheck(runDeps);
     expect(skipped).toEqual({ ran: false, reason: 'revoked' });
   });
 
-  it('registers and unregisters background task schedule cleanly', async () => {
-    (TaskManager.isTaskRegisteredAsync as jest.Mock).mockResolvedValueOnce(false);
-    await expect(syncCloudBackupScheduleRegistration(true, 'weekly')).resolves.toBe(true);
+  it('requires Available status and SecureStore passphrase to register and unregisters on disable/manual', async () => {
+    (TaskManager.isTaskRegisteredAsync as jest.Mock).mockResolvedValue(false);
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce(null);
+    await expect(syncCloudBackupScheduleRegistration(true, 'weekly')).resolves.toEqual({
+      registered: false,
+      reason: 'missing_passphrase',
+    });
+
+    (BackgroundTask.getStatusAsync as jest.Mock).mockResolvedValueOnce(1);
+    await expect(syncCloudBackupScheduleRegistration(true, 'weekly')).resolves.toEqual({
+      registered: false,
+      reason: 'unavailable',
+    });
+
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce('valid-cloud-passphrase');
+    await expect(syncCloudBackupScheduleRegistration(true, 'weekly')).resolves.toEqual({
+      registered: true,
+    });
     expect(BackgroundTask.registerTaskAsync).toHaveBeenCalledWith(CLOUD_BACKUP_TASK_NAME, {
       minimumInterval: 60 * 24 * 7,
     });
 
     (TaskManager.isTaskRegisteredAsync as jest.Mock).mockResolvedValueOnce(true);
-    await expect(syncCloudBackupScheduleRegistration(false, 'weekly')).resolves.toBe(false);
+    await expect(syncCloudBackupScheduleRegistration(true, 'manual')).resolves.toEqual({
+      registered: false,
+      reason: 'manual_only',
+    });
     expect(BackgroundTask.unregisterTaskAsync).toHaveBeenCalledWith(CLOUD_BACKUP_TASK_NAME);
+
+    (TaskManager.isTaskRegisteredAsync as jest.Mock).mockResolvedValueOnce(true);
+    await expect(syncCloudBackupScheduleRegistration(false, 'weekly')).resolves.toEqual({
+      registered: false,
+      reason: 'disabled',
+    });
+    expect(BackgroundTask.unregisterTaskAsync).toHaveBeenCalledTimes(2);
+
+    (TaskManager.isTaskRegisteredAsync as jest.Mock).mockResolvedValueOnce(true);
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce('valid-cloud-passphrase');
+    await expect(isCloudBackupScheduleConfigured()).resolves.toBe(true);
+  });
+
+  it('executes production task handler and maps outcomes to BackgroundTaskResult', async () => {
+    const metaStore = createMetaStore(createMemoryStorage());
+    await metaStore.updateMeta({
+      cloudBackup: {
+        config: normalizeCloudBackupConfig({ enabled: true, frequency: 'daily', wifiOnly: false }),
+        state: connectCloudBackup(createInitialCloudBackupState(), 'owner@example.com'),
+      },
+    });
+    const client = createStubClient();
+
+    const successResult = await executeProductionCloudBackupTask({
+      metaStore,
+      client,
+      readData: async () => emptyAppData('2026-12-11'),
+      getPassphrase: async () => 'valid-cloud-passphrase',
+      nowMs: () => 1_700_000_000_000,
+      digest: realDigest,
+    });
+    expect(successResult).toBe(BackgroundTask.BackgroundTaskResult.Success);
+    expect(client.uploadBackup).toHaveBeenCalledTimes(1);
+
+    const missingDataResult = await executeProductionCloudBackupTask({
+      metaStore,
+      client,
+      readData: async () => null,
+    });
+    expect(missingDataResult).toBe(BackgroundTask.BackgroundTaskResult.Failed);
   });
 });
