@@ -2947,9 +2947,7 @@ describe('route render smoke audit', () => {
       form = renderScreen(React.createElement(GoalFormScreen));
       act(() => form?.root.findByProps({ accessibilityLabel: 'Link an asset' }).props.onPress());
       const picker = form.root.findByProps({ testID: 'goal-asset-picker-sheet' });
-      expect(picker.props.style).toEqual(expect.arrayContaining([
-        expect.objectContaining({ maxHeight: 506.4 }),
-      ]));
+      expect(picker.props.style).toEqual(expect.objectContaining({ maxHeight: '90%' }));
       expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-modal' }).props.visible).toBe(true);
       expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-backdrop' })).toBeDefined();
 
@@ -2960,8 +2958,10 @@ describe('route render smoke audit', () => {
       )[0];
       if (!availableAsset) throw new Error('An asset linked to another goal was unavailable.');
       act(() => availableAsset.props.onPress());
+      act(() => form?.root.findByProps({ accessibilityLabel: 'Done linking investments' }).props.onPress());
 
-      expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Test plan'))).toHaveLength(1);
+      expect(form.root.findByProps({ testID: 'goal-asset-picker-sheet-modal' }).props.visible).toBe(false);
+      expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Test plan'))).toHaveLength(2);
       expect(form.root.findAll((node) => node.type === 'button' && node.children.includes('Link an asset'))).toHaveLength(1);
       expect(form.root.findAll((node) => node.type === 'text' && node.children.includes('Share of asset (%)'))).toHaveLength(0);
       const linked = storeState.data.goals.find((item) => item.id === goal.id);

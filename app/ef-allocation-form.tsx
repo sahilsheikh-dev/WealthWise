@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AmountText } from '../src/components/AmountText';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
@@ -268,7 +268,7 @@ export default function EfAllocationFormScreen() {
           <Card style={styles.modalCard}>
             <AppText weight="bold" style={typography.name}>Link investments</AppText>
             <AppText style={typography.meta}>{linkedBucketName ?? 'Choose holdings for this option.'}</AppText>
-            <View style={styles.holdingPickerList}>
+            <ScrollView style={styles.holdingPickerList}>
               {data.holdings.map((holding) => {
                 const value = holdingValue(holding, todayISO());
                 const selected = linkingBucketId !== null && (links[linkingBucketId] ?? []).includes(holding.id);
@@ -300,7 +300,7 @@ export default function EfAllocationFormScreen() {
                   </Pressable>
                 );
               })}
-            </View>
+            </ScrollView>
             {formError ? <FormErrorBanner message={formError} /> : null}
             <Button label="Done linking investments" icon="check" variant="primary" onPress={() => setLinkingBucketId(null)} />
           </Card>
