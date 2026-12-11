@@ -1,4 +1,4 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-10 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-11 | Updates: owner and AI agents -->
 
 # Open items
 
@@ -191,7 +191,7 @@
   metadata is owner-confirmed: realme Narzo 60 Pro 5g, Android 15 Vanilla
   Ice Cream, `sahilsheikh-dev`, 2026-12-08.
 
-## CR-245 Settings and due-action revisions (#911 remains open; O129–O131 Not run)
+## CR-245 Settings and due-action revisions (#911 closed; O129–O131 Not run)
 
 - Placement: rule 2 revisions of completed P20-J, P20-T and P35-C; searched
   dashboard, register, phase history, roadmap, memory, and affected UI/tests.
@@ -205,7 +205,7 @@
   exports and coverage were removed (26,960 KiB reclaimed). Task PR #916 merged
   to P20 at `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed;
   PR #920 promoted P20 to develop at `516eaf9a699a08f702777474ca17edfc5499b8c9`.
-  Issue #911 remains open/status:planned; do not infer closure from the merge.
+  Issue #911 was closed/status:done on 2026-12-11 after live verification of PR #916 and PR #920 (#910 closed as duplicate).
 - P20-T-R3 / #912: complete on `task/P20-T-R3-hide-redundant-add-form-close`.
   Removed the route-derived app-header Close while preserving FormScreen's
   guarded discard and edit-form Back. The new route regression failed before
@@ -2093,7 +2093,7 @@ Not adopted in CR-106:
 
 The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, and memory are:
 
-1. **P7 (Cloud Backup — Google Drive):** Research, pure domain scheduling model, Settings UI, Wi-Fi gating, offline handling, and tests (P7-A through P7-D).
+1. **P7 (Cloud Backup — Google Drive & Optional Google Sheets):** Research, pure domain scheduling model, Settings UI, Wi-Fi gating, offline handling, and tests (`P7-A` through `P7-D`), plus optional Google Sheets integration, multi-sheet export/dashboard/import, real-time sync/offline queue, and backup/restore (`P7-E`, `#953`).
 2. **P33 (Widgets):** Platform widget research and implementation planning for Android and iOS (P33-A through P33-C).
 3. **P34 (Quick Capture):** Quick-capture platform research, home-screen shortcuts, and gesture features (P34-A through P34-C).
 4. **P35 (Transaction Auto-Detection):** SMS/notification transaction detection permissions/platform research, scope validation, and implementation planning (P35-A through P35-C).
@@ -2113,6 +2113,26 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 - **P7-B (Pure Domain Model):** Pure domain model for cloud backup scheduling (frequency: daily, weekly, monthly, manual; retention policy: keep latest N backups; zero-knowledge AES-GCM local passphrase encryption before upload). Dependencies: P7-A. Evidence: not started.
 - **P7-C (UI & Settings):** UI & settings in Backup / Security screen (Connect/Disconnect Google Drive account, last backup status/timestamp, frequency picker, Wi-Fi only toggle, "Back up now", and "Restore from Google Drive" flow). Dependencies: P7-B. Evidence: not started.
 - **P7-D (Fixtures, Tests & Device Verification):** Deterministic demo data, offline fallback, token revocation handling, unit tests, and device checklist rows. Dependencies: P7-C. Evidence: not started.
+- **P7-E (Optional Google Sheets Integration — `#953`, Planned):** See section below. Dependencies: P7-A (#283). Evidence: not started.
+
+## P7-E Optional Google Sheets integration (`#953`; planned)
+
+- **Placement:** `Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, P7-A–P7-D, Google auth/config, and GitHub issues; related P6, P7-A–P7-D; reason: optional Google Sheets sync and backup/restore extends the adjacent P7 cloud-backup area without altering P7-A–P7-D (#283–#286).`
+- **Requested capability (Planned only; no implementation started, no version assigned):**
+  - Connect a Google account and select a Google spreadsheet for WealthWise data management and review.
+  - Keep different data domains in separate sheets, with both organized raw data and a dashboard containing appropriate charts, graphs, and projections.
+  - Import spreadsheet data into WealthWise, validate it, and restore it as normal local app data.
+  - Optionally enable real-time Google Sheets updates from Settings.
+  - Always save locally as the required behavior: when online and Sheets real-time sync is enabled, sync changes to the selected spreadsheet; when offline, save locally and queue changes for Sheets, retrying when connectivity returns.
+- **Backup/restore & policy tension:** Owner stated that Google Sheets should be usable as a backup/restore option in relation to existing local (`P6`) and planned Google Drive (`P7-A`–`P7-D`) backup/restore. Local saving remains mandatory while Google Sheets sync is optional; whether Sheets replaces or supplements Google Drive backup is retained as an unresolved owner decision.
+- **Unresolved planning & research questions (do not answer by assumption):**
+  1. Google OAuth scopes, spreadsheet permissions, credential storage, revocation, and least-privilege access.
+  2. Which app data domains map to separate sheets and which fields are appropriate to export.
+  3. Dashboard charts, pie views, projections, and whether users can customize them.
+  4. Import validation, preview/confirmation, duplicates, schema compatibility, and recovery behavior.
+  5. Source-of-truth and conflict handling when spreadsheet data changes outside the app.
+  6. Offline queueing, retries, idempotency, sync status/errors, and deletion propagation.
+  7. How this relates to existing local and planned Google Drive (`P7-A`–`P7-D`) backup/restore.
 
 ## P20-Z Dynamic budget category filter (Done; Revised by P20-Z-R1; CR-144)
 
