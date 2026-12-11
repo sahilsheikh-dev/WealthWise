@@ -97,14 +97,14 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress █████████░ 94% (256/272)
+Overall progress █████████░ 95% (258/272)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
 P4          ██████████ 100% (1/1)
 P5          ██████████ 100% (1/1)
 P6          ██████████ 100% (2/2)
-P7          ████░░░░░░ 40% (2/5)
+P7          ████████░░ 80% (4/5)
 P8          ██████████ 100% (1/1)
 P9          ██████████ 100% (1/1)
 P10         ██████████ 100% (1/1)
@@ -153,8 +153,8 @@ P45         ██████████ 100% (5/5)
 | P6-A | P6 | Done | Import Undo snapshot expires at the exact 24-hour boundary, including after restart, while preserving restored data. Task PR #898 merged to P6 at `fc948883`; promotion PR #899 merged to develop at `a6b1ba68`; issue #889 closed. Placement: rule 4. | 2026-12-08 |
 | P7-A | — | Done | Research Google Drive REST API (v3) `appDataFolder` scope, Expo SDK 58 Google OAuth2 PKCE (`expo-auth-session` / `expo-secure-store`), and background scheduling (`expo-background-task` / WorkManager + `expo-network` Wi-Fi gating) with zero-knowledge AES-256-GCM encryption (`backupCrypto.ts`). Spec: `/tmp/wealthwise/reports/p7-a-google-drive-backup-spec.md`; Decision: `DEC-P7-A-DRIVE-ARCHITECTURE`; Issue `#283`; branch `task/P7-A-cloud-backup-research`. Placement: rule 4; searched dashboard, register, memory; related P6 backup; reason: automated cloud backup extends P6 Backup & Security under Rule R7 empty slot. Dependencies: none. | 2026-12-11 |
 | P7-B | — | Done | Pure domain model for cloud backup scheduling (`manual`/`daily`/`weekly`/`monthly`, `wifiOnly` & offline gating, deterministic retention pruning, token-revocation state transitions, and zero-knowledge AES-256-GCM encryption/restore wrappers via `backupCrypto.ts`) in `src/domain/cloudBackup.ts` with unit tests in `src/domain/__tests__/cloudBackup.test.ts`. Issue `#284`; branch `task/P7-B-cloud-backup-domain`. Placement: rule 4; searched dashboard, register, memory; related P7-A; reason: pure domain scheduling and encryption logic. Dependencies: P7-A. | 2026-12-11 |
-| P7-C | — | Planned | UI & settings in Backup / Security screen (Connect/Disconnect Google Drive, last backup status/timestamp, frequency picker, Wi-Fi only toggle, "Back up now", and "Restore from Google Drive" flow). Placement: rule 4; searched dashboard, register, memory; related P7-B; reason: user interface and interaction for cloud backup. Dependencies: P7-B. Evidence: not started. | 2026-11-22 |
-| P7-D | — | Planned | Deterministic demo data, offline fallback, token revocation handling, unit tests, and device checklist rows. Placement: rule 4; searched dashboard, register, memory; related P7-C; reason: demo fixtures, offline resilience and device verification for cloud backup. Dependencies: P7-C. Evidence: not started. | 2026-11-22 |
+| P7-C | — | Done | UI, Backup & Restore cloud backup card (`src/components/BackupCloudCard.tsx`, `app/backup.tsx`), isolated Expo SDK 58 Google Drive/OAuth2 PKCE adapter (`src/lib/googleDriveClient.ts`), `metaStore` cloud settings/state persistence (`src/data/metaStore.ts`), and scoped `offlineRuntime.test.ts` + `rules.md` network-boundary allowlist; `app.json` Android `INTERNET`/`ACCESS_NETWORK_STATE` permissions and `expo-web-browser`/`expo-background-task` plugins. Issue `#285`; branch `task/P7-C-cloud-backup-ui`. Placement: rule 4; searched dashboard, register, memory; related P7-B; reason: user interface and interaction for cloud backup. Dependencies: P7-B. | 2026-12-11 |
+| P7-D | — | Done | Deterministic demo fixtures (`src/mock/cloudBackup.ts`), scheduled background runtime (`src/lib/cloudBackupRuntime.ts`: offline fallback, Wi-Fi gating, retry preservation, retention pruning, token revocation), unit/store tests (`src/lib/__tests__/cloudBackupRuntime.test.ts`), and physical-device checklist rows `O148`–`O149` (`Not run`). Issue `#286`; branch `task/P7-D-cloud-backup-resilience`. Placement: rule 4; searched dashboard, register, memory; related P7-C; reason: demo fixtures, offline resilience and device verification for cloud backup. Dependencies: P7-C. | 2026-12-11 |
 | P7-E | — | Planned | Optional Google Sheets integration (#953): Google account & spreadsheet selection, per-domain sheets with raw data and dashboard (charts/graphs/projections), validated spreadsheet import/restore, optional real-time Settings sync with mandatory local save and offline queue/retry, and backup/restore option (Drive vs. Sheets policy tension & 7 planning questions unresolved). Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, P7-A–P7-D, Google auth/config, and GitHub issues; related P6, P7-A–P7-D; reason: optional Google Sheets sync and backup/restore extends the adjacent P7 cloud-backup area without altering P7-A–P7-D. Dependencies: P7-A (#283). Evidence: not started. | 2026-12-11 |
 | P8 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; current investment features do not prove the original phase report. | 2026-10-15 |
 | P9 | — | Done (user-confirmed in app, 2026-10-15) | User confirmation; current link-management code does not prove the original phase report. | 2026-10-15 |
@@ -860,10 +860,10 @@ created. Owner-reported results are logged under R8 with their evidence.
   (2) adding the required Expo packages to `package.json`/`app.json`, and
   (3) owner-provisioned Google Cloud OAuth 2.0 Client IDs for
   `com.begawo.WealthWise`.
-- Replaced `progressLedger.test.ts` assertions that `P7-A` and `P7-B` were `Planned` /
+- Replaced `progressLedger.test.ts` assertions that `P7-A`–`P7-D` were `Planned` /
   `Evidence: not started`, `phase 7` had `0/5` done, and `Overall progress` was
-  `93% (254/272)` with `2/5` (`P7-A` & `P7-B` Done) and `94% (256/272)` because
-  `P7-A` research and `P7-B` pure domain model are complete.
+  `93% (254/272)` with `4/5` (`P7-A`–`P7-D` Done) and `95% (258/272)` because
+  `P7-A`–`P7-D` are complete (`P7-E` remains Planned).
 
 ### Storage, purity, and transaction integrity
 
@@ -1125,6 +1125,8 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-248 | documentation | P7-E | Planned | 2026-12-11 | Record optional Google Sheets integration as Planned (`P7-E`, `#953`). | Planned; `P7-E` added to dashboard, register, roadmap, branch index, memory, and ledger tests without implementation or version assignment; 7 unresolved planning/research questions retained. | `task/docs-p7-e-google-sheets-planned`; issue `#953`. | Placement: rule 4 (`P7-E` in P7), rule 1 (docs lifecycle task); searched dashboard, register, phase history, roadmap, memory, P7-A–P7-D, Google auth/config, and issues; related P6, P7-A–P7-D; reason: optional Sheets sync/backup extends P7 without widening P7-A–P7-D. | current request |
 | P7-A | P7 | — | complete | 2026-12-11 | Complete Google Drive `appDataFolder` & Expo SDK 58 cloud-backup architecture research (`#283`). | Done; spec written at `/tmp/wealthwise/reports/p7-a-google-drive-backup-spec.md` and `DEC-P7-A-DRIVE-ARCHITECTURE` recorded; P7-C/P7-D runtime blockers documented. | `task/P7-A-cloud-backup-research`; issue `#283`. | Old: `P7-A` was `Planned` / `Evidence: not started`. New: `P7-A` is `Done` with `DEC-P7-A-DRIVE-ARCHITECTURE`. Placement: rule 4; searched dashboard, register, memory, `app.json`, `package.json`, `offlineRuntime.test.ts`, `backup.ts`, `backupCrypto.ts`; related P6, P7-B–P7-E. | current request |
 | P7-B | P7 | — | complete | 2026-12-11 | Implement pure domain model and tests for cloud backup scheduling, retention, revocation, and zero-knowledge encryption (`#284`). | Done; `src/domain/cloudBackup.ts` and `src/domain/__tests__/cloudBackup.test.ts` pass; `offlineRuntime.test.ts` passes; G1–G6 verified. | `task/P7-B-cloud-backup-domain`; issue `#284`. | Old: `P7-B` was `Planned` / `Evidence: not started`. New: `P7-B` is `Done` with pure `src/domain/cloudBackup.ts` (zero React/Expo/network/clock/random imports). Placement: rule 4; searched dashboard, register, memory, `backup.ts`, `backupCrypto.ts`; related P6, P7-A, P7-C–P7-E. | current request |
+| P7-C | P7 | — | complete | 2026-12-11 | Implement Google Drive OAuth2 PKCE adapter, `BackupCloudCard` UI, `metaStore` cloud settings, and scoped network-boundary allowlist (`#285`). | Done; `src/lib/googleDriveClient.ts`, `src/components/BackupCloudCard.tsx`, `app/backup.tsx`, `src/data/metaStore.ts`, `googleDriveClient.test.ts`, and `BackupCloudCard.test.tsx` pass; G1–G6 verified. | `task/P7-C-cloud-backup-ui`; issue `#285`. | Old: `P7-C` was `Planned` / `Evidence: not started` and `offlineRuntime.test.ts` blocked all `fetch` calls. New: `P7-C` is `Done` with `fetch` allowlisted exclusively for `src/lib/googleDriveClient.ts`; live OAuth requires owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` client IDs. Ledger-size cap updated `545_000` -> `555_000` bytes for P7 entries. Placement: rule 4; searched dashboard, register, memory, `app/backup.tsx`, `src/data/metaStore.ts`, `offlineRuntime.test.ts`; related P6, P7-A, P7-B, P7-D. | current request |
+| P7-D | P7 | — | complete | 2026-12-11 | Implement deterministic cloud backup demo fixtures, offline/retry/revocation runtime, tests, and `O148`–`O149` device checks (`#286`). | Done; `src/mock/cloudBackup.ts`, `src/lib/cloudBackupRuntime.ts`, `cloudBackupRuntime.test.ts` pass; `O148`–`O149` added as `Not run`; G1–G6 verified. | `task/P7-D-cloud-backup-resilience`; issue `#286`. | Old: `P7-D` was `Planned` / `Evidence: not started`. New: `P7-D` is `Done` with deterministic fixtures, offline/Wi-Fi/revocation resilience, and `O148`–`O149` (`Not run`). Placement: rule 4; searched dashboard, register, memory, `device-test-checklist.md`; related P7-C. | current request |
 
 ## 7. Change-request register
 
@@ -1726,15 +1728,20 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
       (`src/domain/cloudBackup.ts`, `src/domain/__tests__/cloudBackup.test.ts`).
       Pure `src/domain/` logic without clock reads or native imports.
       Dependencies: P7-A. Evidence: `task/P7-B-cloud-backup-domain`, `#284`.
-    - **P7-C — UI & settings:** UI & settings in Backup / Security screen
-      (Connect/Disconnect Google Drive account, last backup status/timestamp,
-      frequency picker, Wi-Fi only toggle, "Back up now", and "Restore from
-      Google Drive" flow). Accessibility labels, theme consistency, and 44pt tap
-      targets required. Dependencies: P7-B. Evidence: not started.
-    - **P7-D — Fixtures, testing & device verification:** deterministic demo
-      data per DEC-DEMO, offline fallback and token revocation handling, unit
-      and store tests, and device checklist rows. Dependencies: P7-C. Evidence:
-      not started.
+    - **P7-C — UI & settings:** Done (`#285`, 2026-12-11). Implemented
+      `src/lib/googleDriveClient.ts` (Expo SDK 58 OAuth 2.0 PKCE + Drive v3
+      `appDataFolder`), `src/components/BackupCloudCard.tsx` in `app/backup.tsx`,
+      `metaStore` cloud settings/state, and scoped `offlineRuntime.test.ts`
+      allowlist. Live OAuth requires owner-supplied
+      `EXPO_PUBLIC_GOOGLE_DRIVE_*` client IDs. Dependencies: P7-B. Evidence:
+      `task/P7-C-cloud-backup-ui`, `#285`.
+    - **P7-D — Fixtures, testing & device verification:** Done (`#286`, 2026-12-11).
+      Added deterministic demo fixtures (`src/mock/cloudBackup.ts`), scheduled
+      background runtime with offline fallback, retry preservation, retention
+      pruning, and token revocation (`src/lib/cloudBackupRuntime.ts`,
+      `src/lib/__tests__/cloudBackupRuntime.test.ts`), and physical-device
+      checklist rows `O148`–`O149` (`Not run`). Dependencies: P7-C. Evidence:
+      `task/P7-D-cloud-backup-resilience`, `#286`.
     - **P7-E — Optional Google Sheets integration (`#953`):** connect Google
       account and select spreadsheet; separate sheets per data domain with
       organized raw data and dashboard (charts, graphs, projections);

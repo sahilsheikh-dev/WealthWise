@@ -2,16 +2,16 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P7-A (`#283`) & P7-B (`#284`) — Complete on `phase/07-cloud-backup`:**
+- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), & P7-D (`#286`) — Complete on `phase/07-cloud-backup`:**
   Completed Google Drive REST API v3 `appDataFolder` & Expo SDK 58 architecture
-  research (`P7-A`, `DEC-P7-A-DRIVE-ARCHITECTURE`; spec at
-  `/tmp/wealthwise/reports/p7-a-google-drive-backup-spec.md`) and the pure
-  domain cloud-backup scheduling, retention, revocation, and zero-knowledge
-  encryption model (`P7-B`, `src/domain/cloudBackup.ts`,
-  `src/domain/__tests__/cloudBackup.test.ts`). `P7-C` (`#285`) and `P7-D`
-  (`#286`) remain Planned/Blocked pending owner approval for the
-  `offlineRuntime.test.ts` network-boundary exception, Expo OAuth/network/
-  background packages, and Google Cloud OAuth 2.0 Client IDs; `P7-E` (`#953`)
+  research (`P7-A`), pure domain scheduling/retention/encryption model (`P7-B`,
+  `src/domain/cloudBackup.ts`), `BackupCloudCard` UI + isolated
+  `googleDriveClient.ts` adapter + `metaStore` persistence + scoped
+  `offlineRuntime.test.ts` allowlist (`P7-C`), and deterministic demo fixtures
+  (`src/mock/cloudBackup.ts`) + offline/retry/revocation background runtime
+  (`src/lib/cloudBackupRuntime.ts`) + `O148`–`O149` (`Not run`) (`P7-D`). Live
+  Google Drive sign-in and physical-device checks `O148`–`O149` require
+  owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` OAuth client IDs. `P7-E` (`#953`)
   remains Planned with its 7 unresolved planning questions.
 - **P20-T-R9 (`#983`) / CR-250 — Complete on `task/P20-T-R9-goal-ef-asset-link-ui`:**
   Removed `Choose assets to link to this goal.` from Goal asset-link modal (`app/goal-form.tsx`), centered the goal/option title above the asset list in both Goal (`app/goal-form.tsx`) and Emergency Fund (`app/ef-allocation-form.tsx`) asset-link modals, and aligned Goal's asset-link modal UI with Emergency Fund. Focused 2 suites (11 link tests) pass; `O147` added as `Not run`.
