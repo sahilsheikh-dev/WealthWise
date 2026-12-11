@@ -2,6 +2,7 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-E (`#953`) / CR-248 — Planned (no implementation):** Recorded optional Google Sheets integration (Google account & spreadsheet selection, per-domain sheets with raw data & dashboard charts/graphs/projections, validated import/restore, optional real-time Settings sync with mandatory local save and offline queue/retry, and backup/restore option) as Planned under P7 (`phase/07-cloud-backup`), retaining the Drive vs. Sheets policy tension and 7 unresolved planning questions. No release version assigned.
 - **P20-V-R3 (`#944`) & P20-A-R6 (`#945`) / CR-247 — Complete in develop via PR #948.**
   P20-V-R3 (#944, PR #946 `9371fa4a`) and P20-A-R6 (#945, PR #947 `8f9a16dc`)
   merged to `phase/20-budget` and promoted to `develop` via PR #948 at
