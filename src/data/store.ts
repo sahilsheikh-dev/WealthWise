@@ -5,6 +5,7 @@ import { DevSettings } from 'react-native';
 import type { StateStorage } from 'zustand/middleware';
 
 import { todayISO } from '../lib/clock';
+import { clearCloudBackupPassphrase } from '../lib/cloudBackupPassphrase';
 import { LOCK_SETTINGS_KEY } from '../lib/securitySettings';
 import { createAppStore } from './createAppStore';
 import { createMetaStore } from './metaStore';
@@ -31,7 +32,9 @@ export const useAppStore = createAppStore(stateStorage, {
   reload: () => DevSettings.reload(),
   isDev: __DEV__,
   removeLockSettings: () => SecureStore.deleteItemAsync(LOCK_SETTINGS_KEY),
-  clearUiMeta: metaStore.clearMeta,
+  clearUiMeta: async () => {
+    await Promise.all([metaStore.clearMeta(), clearCloudBackupPassphrase()]);
+  },
   cancelReminders: () => reminderScheduler.cancel(),
 });
 
