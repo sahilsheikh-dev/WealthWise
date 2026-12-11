@@ -44,6 +44,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O144 | On Home, tap a due/upcoming payment tick and verify the popup shows only the top-left close cross (`x`) and top-right styled save tick (`check`) without bottom `Paid`/`Not paid`, `Received`/`Not received`, or `Invested`/`Not invested` buttons, while preserving payment and Undo behavior. | Not run | P20-T-R8 / #971; metadata confirmed by the owner on 2026-12-11. |
 | O145 | In dev mode on Home, open the three-dot menu, tap `Load stress data (50y/100y/126y/dense)`, and verify the stress-tier selection dialog opens and lets you load a tier or cancel cleanly. | Not run | P29-Q-R2 / #972; metadata confirmed by the owner on 2026-12-11. |
 | O146 | In dev mode in Settings, tap `Load stress data (50y/100y/126y/dense)` and verify the stress-tier selection dialog opens and lets you load a tier or cancel cleanly. | Not run | P29-Q-R3 / #980; metadata confirmed by the owner on 2026-12-11. |
+| O147 | In Goal and Emergency Fund allocation asset-link modals, verify `Choose assets to link to this goal.` is removed in Goals, the goal/option title above the list (e.g., `Cash`, `Bank account`, `Home cash reserve`) is centered, and both asset-link modals share the same centered header title (`Link investments`), top-left close cross, top-right save tick, and row amount layout. | Not run | P20-T-R9 / #983; metadata confirmed by the owner on 2026-12-11. |
 
 ## v1.0.0 device checks
 

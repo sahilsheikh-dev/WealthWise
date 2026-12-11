@@ -2,6 +2,18 @@
 
 # Open items
 
+## O147 Android Goal and EF asset-link modal title and layout check (Not run)
+
+- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
+  tester `sahilsheikh-dev`, date 2026-12-11.
+- In Goal and Emergency Fund allocation asset-link modals, verify `Choose assets
+  to link to this goal.` is removed in Goals, the goal/option title above the
+  list (`Cash`, `Bank account`, `Home cash reserve`, etc.) is centered, and both
+  modals share the same centered header title (`Link investments`), top-left
+  close cross, top-right save tick, and row amount layout.
+- O147 is not physically verified. Only an owner-observed result may change its
+  `Not run` status.
+
 ## O146 Android Settings Load stress data selection dialog check (Not run)
 
 - Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
