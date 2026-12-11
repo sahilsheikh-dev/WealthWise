@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import * as Crypto from 'expo-crypto';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Dropdown } from './Dropdown';
@@ -36,6 +36,16 @@ import {
 import type { AppData } from '../domain/types';
 import { formatDate } from '../lib/format';
 import {
+  clearCloudBackupPassphrase,
+  hasCloudBackupPassphrase,
+  setCloudBackupPassphrase,
+} from '../lib/cloudBackupPassphrase';
+import {
+  isCloudBackupScheduleConfigured,
+  syncCloudBackupScheduleRegistration,
+  type ScheduleSyncResult,
+} from '../lib/cloudBackupSchedule';
+import {
   GoogleDriveNotConfiguredError,
   GoogleDriveOfflineError,
   GoogleDriveTokenRevokedError,
@@ -62,6 +72,22 @@ type CloudPassphraseForm = {
   cloudPassphrase: string;
 };
 
+export type BackupCloudScheduleAdapter = {
+  isConfigured: () => Promise<boolean>;
+  syncRegistration: (enabled: boolean, frequency: CloudBackupFrequency) => Promise<ScheduleSyncResult>;
+  hasPassphrase: () => Promise<boolean>;
+  savePassphrase: (passphrase: string) => Promise<void>;
+  clearPassphrase: () => Promise<void>;
+};
+
+const defaultScheduleAdapter: BackupCloudScheduleAdapter = {
+  isConfigured: isCloudBackupScheduleConfigured,
+  syncRegistration: syncCloudBackupScheduleRegistration,
+  hasPassphrase: hasCloudBackupPassphrase,
+  savePassphrase: setCloudBackupPassphrase,
+  clearPassphrase: clearCloudBackupPassphrase,
+};
+
 export type BackupCloudCardProps = {
   data: AppData;
   cloudMeta: PersistedCloudBackupMeta;
@@ -69,6 +95,7 @@ export type BackupCloudCardProps = {
   onUpdateCloudMeta: (next: PersistedCloudBackupMeta) => Promise<void>;
   onRestorePreview: (preview: Extract<ParseBackupResult, { ok: true }>) => void;
   client?: GoogleDriveBackupClient;
+  scheduleAdapter?: BackupCloudScheduleAdapter;
   nowMs?: () => number;
 };
 
@@ -107,6 +134,7 @@ export function BackupCloudCard({
   onUpdateCloudMeta,
   onRestorePreview,
   client = defaultClient,
+  scheduleAdapter = defaultScheduleAdapter,
   nowMs = () => Date.now(),
 }: BackupCloudCardProps) {
   const { colors } = useTheme();
@@ -116,6 +144,7 @@ export function BackupCloudCard({
   const [showPassphrase, setShowPassphrase] = useState(false);
   const [remoteBackups, setRemoteBackups] = useState<CloudBackupRecord[] | null>(null);
   const [selectedBackupId, setSelectedBackupId] = useState<string>('');
+  const [scheduleConfigured, setScheduleConfigured] = useState(false);
   const { control, setValue } = useForm<CloudPassphraseForm>({
     defaultValues: { cloudPassphrase: '' },
   });
@@ -128,11 +157,98 @@ export function BackupCloudCard({
   };
   const { config, state } = resolvedMeta;
   const oauthConfigured = client.isConfigured();
+  const effectiveAutoEnabled = config.enabled && scheduleConfigured;
+
+  useEffect(() => {
+    let active = true;
+    void scheduleAdapter.isConfigured().then((configured) => {
+      if (!active) return;
+      setScheduleConfigured(configured);
+    });
+    return () => {
+      active = false;
+    };
+  }, [config.enabled, config.frequency, scheduleAdapter]);
 
   const updateConfig = async (patch: Partial<CloudBackupConfig>) => {
     setErrorMessage(null);
     const nextConfig = normalizeCloudBackupConfig({ ...config, ...patch });
     await onUpdateCloudMeta({ config: nextConfig, state });
+  };
+
+  const handleToggleAutoBackup = async (enabled: boolean) => {
+    setLocalBusy(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      if (!enabled) {
+        await scheduleAdapter.syncRegistration(false, config.frequency);
+        await scheduleAdapter.clearPassphrase();
+        setScheduleConfigured(false);
+        await updateConfig({ enabled: false });
+        return;
+      }
+
+      const targetFrequency: CloudBackupFrequency =
+        config.frequency === 'manual' ? 'daily' : config.frequency;
+      const alreadyHasPassphrase = await scheduleAdapter.hasPassphrase();
+      if (!alreadyHasPassphrase) {
+        await scheduleAdapter.savePassphrase(cloudPassphrase);
+      }
+
+      const syncResult = await scheduleAdapter.syncRegistration(true, targetFrequency);
+      if (!syncResult.registered) {
+        setScheduleConfigured(false);
+        await updateConfig({ enabled: false });
+        setErrorMessage(
+          syncResult.reason === 'missing_passphrase'
+            ? 'Enter a cloud encryption passphrase (at least 10 characters) before enabling automatic backups.'
+            : 'Background task scheduling is unavailable on this platform.',
+        );
+        return;
+      }
+
+      setScheduleConfigured(true);
+      setValue('cloudPassphrase', '');
+      await updateConfig({ enabled: true, frequency: targetFrequency });
+      setStatusMessage('Automatic cloud backup scheduled.');
+    } catch (error) {
+      setScheduleConfigured(false);
+      await updateConfig({ enabled: false });
+      setErrorMessage(cloudErrorMessage(error));
+    } finally {
+      setLocalBusy(false);
+    }
+  };
+
+  const handleFrequencyChange = async (nextFrequency: CloudBackupFrequency) => {
+    setLocalBusy(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      if (nextFrequency === 'manual') {
+        await scheduleAdapter.syncRegistration(false, 'manual');
+        await scheduleAdapter.clearPassphrase();
+        setScheduleConfigured(false);
+        await updateConfig({ enabled: false, frequency: 'manual' });
+        return;
+      }
+      if (effectiveAutoEnabled) {
+        const syncResult = await scheduleAdapter.syncRegistration(true, nextFrequency);
+        if (!syncResult.registered) {
+          setScheduleConfigured(false);
+          await updateConfig({ enabled: false, frequency: nextFrequency });
+          setErrorMessage('Background task scheduling is unavailable on this platform.');
+          return;
+        }
+        setScheduleConfigured(true);
+      }
+      await updateConfig({ frequency: nextFrequency });
+    } catch (error) {
+      setErrorMessage(cloudErrorMessage(error));
+    } finally {
+      setLocalBusy(false);
+    }
   };
 
   const updateState = async (nextState: CloudBackupState) => {
@@ -164,6 +280,9 @@ export function BackupCloudCard({
     setErrorMessage(null);
     setStatusMessage(null);
     try {
+      await scheduleAdapter.syncRegistration(false, config.frequency);
+      await scheduleAdapter.clearPassphrase();
+      setScheduleConfigured(false);
       await client.disconnect();
       setRemoteBackups(null);
       setSelectedBackupId('');
@@ -333,10 +452,13 @@ export function BackupCloudCard({
       <View style={styles.controls}>
         <SwitchRow
           label="Automatic cloud backup"
-          value={config.enabled}
+          value={effectiveAutoEnabled}
           disabled={isDisabled || !state.connected}
-          onValueChange={(enabled) => void updateConfig({ enabled })}
+          onValueChange={(enabled) => void handleToggleAutoBackup(enabled)}
         />
+        <AppText style={[typography.meta, { color: colors.text3, lineHeight: 18 }]}>
+          Scheduled backups run opportunistically when the OS schedules background tasks; exact timing is controlled by Android/iOS.
+        </AppText>
         <Dropdown
           label="Backup frequency"
           accessibilityLabel="Backup frequency"
@@ -344,7 +466,7 @@ export function BackupCloudCard({
           value={config.frequency}
           onChange={(value) => {
             const next = CLOUD_BACKUP_FREQUENCIES.find((item) => item === value);
-            if (next) void updateConfig({ frequency: next });
+            if (next) void handleFrequencyChange(next);
           }}
         />
         <SwitchRow
