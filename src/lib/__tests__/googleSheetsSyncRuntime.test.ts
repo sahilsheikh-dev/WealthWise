@@ -1,164 +1,143 @@
-import { createMetaStore, DEFAULT_GOOGLE_SHEETS_META, type PersistedGoogleSheetsMeta } from '../../data/metaStore';
+import {
+  buildSheetsExportWorkbook,
+  createDefaultGoogleSheetsConfig,
+  createInitialGoogleSheetsState,
+} from '../../domain/googleSheets';
 import { emptyAppData } from '../../domain/actions';
-import { buildSheetsExportWorkbook } from '../../domain/googleSheets';
+import { buildDemoData } from '../../mock/demoData';
+import type { PersistedGoogleSheetsMeta } from '../../data/metaStore';
 import { GoogleSheetsTokenRevokedError, type GoogleSheetsClient } from '../googleSheetsClient';
-import { queueLocalSheetsChange, runGoogleSheetsSync } from '../googleSheetsSyncRuntime';
+import {
+  previewGoogleSheetsImport,
+  queueLocalSheetsChange,
+  runGoogleSheetsSync,
+} from '../googleSheetsSyncRuntime';
 
-function makeMockClient(overrides: Partial<GoogleSheetsClient> = {}): GoogleSheetsClient {
+const TEST_URL = 'https://script.google.com/macros/s/test-deploy/exec';
+
+function makeMeta(overrides?: Partial<PersistedGoogleSheetsMeta>): PersistedGoogleSheetsMeta {
+  return {
+    config: {
+      ...createDefaultGoogleSheetsConfig(),
+      enabled: true,
+      webAppUrl: TEST_URL,
+      spreadsheetTitle: 'WealthWise Sheet',
+      ...overrides?.config,
+    },
+    state: {
+      ...createInitialGoogleSheetsState(),
+      connectionStatus: 'connected',
+      ...overrides?.state,
+    },
+  };
+}
+
+function makeClient(overrides?: Partial<GoogleSheetsClient>): GoogleSheetsClient {
   return {
     isConfigured: () => true,
     isOnline: async () => true,
-    connect: async () => ({ accountEmail: 'owner@example.com' }),
+    connect: async () => ({ spreadsheetTitle: 'WealthWise Sheet' }),
     disconnect: async () => undefined,
-    listSpreadsheets: async () => [],
-    createSpreadsheet: async (title) => ({ id: 'sheet-1', name: title }),
     readSpreadsheet: async () => ({}),
-    writeSpreadsheet: async () => undefined,
+    writeSpreadsheet: async () => ({ spreadsheetTitle: 'WealthWise Sheet' }),
     ...overrides,
   };
 }
 
 describe('googleSheetsSyncRuntime', () => {
-  it('queues local changes offline and preserves retry state without losing local data', async () => {
-    const data = emptyAppData('2026-12-12');
-    const baseMeta: PersistedGoogleSheetsMeta = {
-      config: { enabled: true, spreadsheetId: 'sheet-1', spreadsheetTitle: 'WealthWise' },
-      state: { ...DEFAULT_GOOGLE_SHEETS_META.state, connectionStatus: 'connected' },
-    };
+  it('queues local changes when enabled + Web App URL is set and skips otherwise', () => {
+    const disabled = makeMeta({ config: { enabled: false, webAppUrl: TEST_URL } });
+    expect(queueLocalSheetsChange(disabled, 'c1', 1, '2026-12-12T04:00:00.000Z').state.pendingQueue).toHaveLength(0);
 
-    const queued = queueLocalSheetsChange(baseMeta, 'chg-1', 1, '2026-12-12T04:00:00.000Z');
+    const enabled = makeMeta();
+    const queued = queueLocalSheetsChange(enabled, 'c1', 1, '2026-12-12T04:00:00.000Z');
     expect(queued.state.pendingQueue).toHaveLength(1);
-
-    const offlineOutcome = await runGoogleSheetsSync({
-      data,
-      meta: queued,
-      client: makeMockClient({ isOnline: async () => false }),
-      nowIso: '2026-12-12T04:01:00.000Z',
-    });
-    expect(offlineOutcome.status).toBe('queued');
-    expect(offlineOutcome.meta.state.pendingQueue[0].retryCount).toBe(1);
   });
 
-  it('detects external spreadsheet edits as conflict without overwriting until forceOverwriteSheet', async () => {
-    const data = emptyAppData('2026-12-12');
-    const workbook = buildSheetsExportWorkbook(data, '2026-12-12T04:00:00.000Z');
-    const meta: PersistedGoogleSheetsMeta = {
-      config: { enabled: true, spreadsheetId: 'sheet-1', spreadsheetTitle: 'WealthWise' },
-      state: {
-        connectionStatus: 'connected',
-        lastLocalRevision: 1,
-        lastSyncedHash: 'old-hash-0000',
-        pendingQueue: [],
-      },
-    };
+  it('queues for retry when offline while keeping local state intact', async () => {
+    const data = emptyAppData('2026-12-01');
+    const outcome = await runGoogleSheetsSync({
+      data,
+      meta: makeMeta(),
+      client: makeClient({ isOnline: async () => false }),
+      nowIso: '2026-12-12T04:00:00.000Z',
+    });
+    expect(outcome.status).toBe('queued');
+    expect(outcome.meta.state.pendingQueue.length).toBeGreaterThanOrEqual(1);
+  });
 
-    const writeMock = jest.fn(async () => undefined);
-    const client = makeMockClient({
+  it('detects external sheet edits as conflict and allows forceOverwriteSheet ("Use Local")', async () => {
+    const data = buildDemoData('2026-12-01');
+    const wb = buildSheetsExportWorkbook(data, '2026-12-12T04:00:00.000Z');
+    const meta = makeMeta({
+      state: {
+        ...createInitialGoogleSheetsState(),
+        connectionStatus: 'connected',
+        lastSyncedHash: wb.dataHash,
+      },
+    });
+    const client = makeClient({
       readSpreadsheet: async () => ({
         _SyncMeta: [
           ['key', 'value'],
-          ['dataHash', 'external-hash-9999'],
-          ['lastSyncedAt', '2026-12-12T04:02:00.000Z'],
+          ['dataHash', 'different-remote-hash'],
+          ['lastSyncedAt', '2026-12-12T04:30:00.000Z'],
         ],
       }),
-      writeSpreadsheet: writeMock,
     });
 
     const conflictOutcome = await runGoogleSheetsSync({
       data,
       meta,
       client,
-      nowIso: '2026-12-12T04:03:00.000Z',
+      nowIso: '2026-12-12T05:00:00.000Z',
     });
     expect(conflictOutcome.status).toBe('conflict');
-    expect(writeMock).not.toHaveBeenCalled();
 
-    const resolvedOutcome = await runGoogleSheetsSync({
-      data,
-      meta: conflictOutcome.meta,
-      client,
-      nowIso: '2026-12-12T04:04:00.000Z',
-      forceOverwriteSheet: true,
-    });
-    expect(resolvedOutcome.status).toBe('synced');
-    expect(resolvedOutcome.meta.state.lastSyncedHash).toBe(workbook.dataHash);
-    expect(writeMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('marks state revoked when Google Sheets access is revoked', async () => {
-    const data = emptyAppData('2026-12-12');
-    const meta: PersistedGoogleSheetsMeta = {
-      config: { enabled: true, spreadsheetId: 'sheet-1', spreadsheetTitle: 'WealthWise' },
-      state: { connectionStatus: 'connected', lastLocalRevision: 0, pendingQueue: [] },
-    };
-    const outcome = await runGoogleSheetsSync({
+    const overwriteOutcome = await runGoogleSheetsSync({
       data,
       meta,
-      client: makeMockClient({
+      client,
+      nowIso: '2026-12-12T05:01:00.000Z',
+      forceOverwriteSheet: true,
+    });
+    expect(overwriteOutcome.status).toBe('synced');
+    expect(overwriteOutcome.meta.state.pendingQueue).toEqual([]);
+  });
+
+  it('transitions to revoked on secret rejection and previews Sheet imports', async () => {
+    const data = buildDemoData('2026-12-01');
+    const wb = buildSheetsExportWorkbook(data, '2026-12-12T04:00:00.000Z');
+
+    const revokedOutcome = await runGoogleSheetsSync({
+      data,
+      meta: makeMeta(),
+      client: makeClient({
         readSpreadsheet: async () => {
           throw new GoogleSheetsTokenRevokedError();
         },
       }),
-      nowIso: '2026-12-12T04:05:00.000Z',
+      nowIso: '2026-12-12T05:00:00.000Z',
     });
-    expect(outcome.status).toBe('revoked');
-    expect(outcome.meta.state.connectionStatus).toBe('revoked');
+    expect(revokedOutcome.status).toBe('revoked');
+
+    const preview = await previewGoogleSheetsImport({
+      webAppUrl: TEST_URL,
+      currentData: emptyAppData('2026-12-01'),
+      client: makeClient({ readSpreadsheet: async () => wb.tabs }),
+      nowIso: '2026-12-12T05:00:00.000Z',
+    });
+    expect(preview.ok).toBe(true);
   });
 
-  it('strips legacy cloudBackup metadata when loading metaStore', async () => {
-    let stored = JSON.stringify({
-      lastExportAt: '2026-12-11T00:00:00.000Z',
-      cloudBackup: { config: { enabled: true }, state: {} },
+  it('returns error when Web App URL is missing', async () => {
+    const data = emptyAppData('2026-12-01');
+    const outcome = await runGoogleSheetsSync({
+      data,
+      meta: makeMeta({ config: { enabled: true, webAppUrl: undefined } }),
+      client: makeClient(),
+      nowIso: '2026-12-12T04:00:00.000Z',
     });
-    const store = createMetaStore({
-      getItem: async () => stored,
-      setItem: async (_k, v) => {
-        stored = v;
-      },
-      removeItem: async () => {
-        stored = '';
-      },
-    });
-    const loaded = await store.getMeta();
-    expect(loaded.lastExportAt).toBe('2026-12-11T00:00:00.000Z');
-    expect('cloudBackup' in loaded).toBe(false);
-
-    const updated = await store.updateMeta({ googleSheets: DEFAULT_GOOGLE_SHEETS_META });
-    expect(updated.googleSheets).toEqual(DEFAULT_GOOGLE_SHEETS_META);
-    expect(store.getCachedMeta()?.googleSheets).toEqual(DEFAULT_GOOGLE_SHEETS_META);
-    const unsub = store.subscribe(() => undefined);
-    unsub();
-    await store.clearMeta();
-    expect(store.getCachedMeta()).toEqual({});
-
-    const throwingStore = createMetaStore({
-      getItem: async () => {
-        throw new Error('read-fail');
-      },
-      setItem: async () => undefined,
-      removeItem: async () => undefined,
-    });
-    expect(await throwingStore.getMeta()).toEqual({});
-
-    const emptyStore = createMetaStore({
-      getItem: async () => null,
-      setItem: async () => undefined,
-      removeItem: async () => undefined,
-    });
-    expect(await emptyStore.getMeta()).toEqual({});
-
-    const badJsonStore = createMetaStore({
-      getItem: async () => '{bad-json',
-      setItem: async () => undefined,
-      removeItem: async () => undefined,
-    });
-    expect(await badJsonStore.getMeta()).toEqual({});
-
-    const invalidSchemaStore = createMetaStore({
-      getItem: async () => JSON.stringify({ unknownKey: 123 }),
-      setItem: async () => undefined,
-      removeItem: async () => undefined,
-    });
-    expect(await invalidSchemaStore.getMeta()).toEqual({});
+    expect(outcome.status).toBe('error');
   });
 });

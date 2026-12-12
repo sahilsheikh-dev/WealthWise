@@ -48,26 +48,11 @@ the repository. The Play Store signs/distributes its store build; direct APK
 downloads are not Play Store-signed. iOS builds are distributed only through
 TestFlight or the App Store.
 
-### Google Sheets OAuth environment variables (`P7-E`)
+### Google Sheets integration (`P7-E-R2`)
 
-- Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`) and replaced
-  by optional Google Sheets integration using native Google Sign-In
-  (`@react-native-google-signin/google-signin`), eliminating custom URI scheme
-  redirects.
-- Local development reads `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID`,
-  `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID`, and/or
-  `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID` from the gitignored root `.env` file
-  (never staged or committed). The legacy `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID`
-  variable is not read by the Google Sheets integration.
-- In Google Cloud Console, enable both **Google Sheets API** (`sheets.googleapis.com`)
-  and **Google Drive API** (`drive.googleapis.com`, required for `drive.file`
-  spreadsheet listing/creation).
-- In Expo's EAS dashboard, these `EXPO_PUBLIC_GOOGLE_SHEETS_*` variables can hold
-  environment-specific values per EAS environment (`development`, `preview`,
-  `production`), using non-Secret visibility and matching `com.begawo.WealthWise`
-  and each build's signing certificate SHA-1. Never store or add an OAuth client
-  secret. Existing installed builds must be rebuilt/rebundled after adding or
-  changing `EXPO_PUBLIC_*` build-time environment values.
+- Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`), and `@react-native-google-signin/google-signin` OAuth was replaced in `P7-E-R2` (`#1023`) with a **zero-login Google Apps Script Web App URL** workflow.
+- No Google OAuth Client IDs, SHA-1 fingerprints, iOS URL schemes, `.env` variables, or EAS dashboard environment variables are required for Google Sheets sync or import; the same Apps Script `/exec` URL works identically across Android, iOS, and Expo Go.
+- Users optionally configure a device-local sync secret stored in OS-protected `SecureStore` (`wealthwise.gsheets.secret.v1`), never committed to Git.
 
 ## Store tracks
 
