@@ -45,7 +45,15 @@ const transactionSchema = z.strictObject({
   note,
   date: dateSchema,
   source: z.strictObject({
-    kind: z.enum(['holding-entry', 'liability-payment', 'liability-closure-charge', 'policy-payment', 'liability-origin']),
+    kind: z.enum([
+      'holding-entry',
+      'liability-payment',
+      'liability-closure-charge',
+      'policy-payment',
+      'liability-origin',
+      'budget-income',
+      'budget-item',
+    ]),
     parentId: idSchema,
     entryId: idSchema,
   }).optional(),

@@ -2,6 +2,11 @@
 
 # Open items
 
+## O155 Android budget item identity attribution check (Not run; checklist update awaiting owner metadata)
+
+- `O155`: Create three income items under custom category `Reimbursement` (`Health Reimbursement`: 2,000, `Exam Reimbursement`: 1,000, `Wifi Reimbursement`: 3,000), record 5,000 received on `Wifi Reimbursement`, and verify only `Wifi Reimbursement` shows 5,000 received and completed while `Health Reimbursement` and `Exam Reimbursement` remain unchanged (2,000 and 1,000 due); also verify Undo and same-category expense/investment items.
+- Adding `O155` to `docs/releases/device-test-checklist.md` and recording results awaits owner confirmation of device metadata (`Device model`, `Android version`, `Tester`, `Date`) and observed physical-device results.
+
 ## O150–O154 Android Google Sheets integration, sync & layout checks (Not run)
 
 - `O150`: In Backup & Restore (`Google Sheets integration`), verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched.

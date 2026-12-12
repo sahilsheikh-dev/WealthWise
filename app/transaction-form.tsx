@@ -25,7 +25,7 @@ import { budgetCategoryChoiceSections, budgetItemCategoriesForTransaction } from
 import { budgetGroupFor } from '../src/domain/budgetGroups';
 import { holdingCapabilities } from '../src/domain/holdingCapabilities';
 import { listInstruments } from '../src/domain/instruments';
-import { describeSource, investCategoryFor } from '../src/domain/links';
+import { describeSource, investCategoryFor, isEntityLedgerSource } from '../src/domain/links';
 import { suggestPolicyForTransaction } from '../src/domain/policySuggestions';
 import { holdingValue } from '../src/domain/portfolio';
 import { financialTypeLabel } from '../src/domain/typeLabels';
@@ -81,6 +81,9 @@ export default function TransactionFormScreen() {
     reviewLatest?: string;
     sourcePackage?: string;
     pending?: string;
+    sourceKind?: string;
+    sourceParentId?: string;
+    sourceEntryId?: string;
   }>();
   const { id } = params;
   const transactionId = Array.isArray(id) ? id[0] : id;
@@ -102,6 +105,9 @@ export default function TransactionFormScreen() {
   const effectiveSourcePackage = sourcePackageParam ?? hydratedSourcePackage;
   const pendingParam = Array.isArray(params.pending) ? params.pending[0] : params.pending;
   const pendingMode = pendingParam === '1';
+  const sourceKindParam = Array.isArray(params.sourceKind) ? params.sourceKind[0] : params.sourceKind;
+  const sourceParentIdParam = Array.isArray(params.sourceParentId) ? params.sourceParentId[0] : params.sourceParentId;
+  const sourceEntryIdParam = Array.isArray(params.sourceEntryId) ? params.sourceEntryId[0] : params.sourceEntryId;
   const data = useAppStore((state) => state.data);
   const customCategories = useMemo(() => customBudgetCategories(data), [data]);
   const lastError = useAppStore((state) => state.lastError);
@@ -319,7 +325,23 @@ export default function TransactionFormScreen() {
 
   const save = async (values: TransactionFormOutput) => {
     const { instrumentId, linkToPolicy: shouldLinkPolicy, ...transactionValues } = values;
-    const input: Omit<Transaction, 'id'> = transactionValues;
+    const input: Omit<Transaction, 'id'> = {
+      ...transactionValues,
+      ...(!editing && pendingMode
+        && (sourceKindParam === 'budget-income' || sourceKindParam === 'budget-item')
+        && sourceParentIdParam
+        && sourceEntryIdParam
+        && values.type === initialType
+        && values.category === requestedCategoryParam
+        ? {
+          source: {
+            kind: sourceKindParam,
+            parentId: sourceParentIdParam,
+            entryId: sourceEntryIdParam,
+          },
+        }
+        : {}),
+    };
     if (transactionId && linkedEditable) {
       actions.updateLinkedTransaction(transactionId, {
         amount: values.amount,
@@ -327,7 +349,7 @@ export default function TransactionFormScreen() {
         note: values.note,
         ...(instrumentId ? { instrumentId } : {}),
       });
-    } else if (transactionId && transaction?.source) {
+    } else if (transactionId && transaction?.source && isEntityLedgerSource(transaction.source)) {
       actions.updateTransaction(transactionId, { note: values.note });
     } else if (transactionId && transaction?.type === 'invest' && instrumentId) {
       actions.linkExistingTransaction(transactionId, instrumentId, values.note);

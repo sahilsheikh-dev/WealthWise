@@ -735,7 +735,7 @@ export function budgetCarryForward(
   if (!target) return zeroCarryForward();
 
   const targetBase = carryForwardBase(target, month);
-  const targetActual = budgetLineActual(data, month, target.item.name);
+  const targetActual = budgetLineActual(data, month, target.item.name, { budgetItemId: target.item.id });
   if (!carryForwardEligible(target)) {
     return {
       base: targetBase,
@@ -1880,7 +1880,11 @@ export function budgetLineActual(
   data: AppData,
   month: string,
   category: string,
-  options: { excludePolicyPayments?: boolean; customCategories?: ReadonlySet<string> } = {},
+  options: {
+    excludePolicyPayments?: boolean;
+    customCategories?: ReadonlySet<string>;
+    budgetItemId?: string;
+  } = {},
 ): number {
   const customCategories = options.customCategories ?? customBudgetCategories(data);
   const allBudgetItems = [
@@ -1897,6 +1901,10 @@ export function budgetLineActual(
     if (row.type !== 'expense' && row.type !== 'invest') return false;
     if (options.excludePolicyPayments && isInsuranceBudgetCategory(category) && row.source?.kind === 'policy-payment') {
       return false;
+    }
+    if (options.budgetItemId && row.source?.kind === 'budget-item') {
+      if (row.source.parentId === options.budgetItemId) return true;
+      if (allBudgetItems.some((item) => item.id === row.source?.parentId)) return false;
     }
     if (budgetCategoryForTransaction(row, customCategories) === category) return true;
     if (row.source?.kind === 'holding-entry' && linkedHoldingIds.has(row.source.parentId)) {
@@ -2322,11 +2330,20 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     ...EARNED_INCOME_CATEGORIES,
     ...budget.incomes.map((income) => income.category),
   ]);
+  const activeIncomeIds = new Set(budget.incomes.map((income) => income.id));
+  const actualEarnedByIncomeId = new Map<string, number>();
   const actualEarnedByCategory = new Map<string, number>();
   const actualOtherIncomeByCategory = new Map<string, number>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'income') continue;
     if (transaction.source?.kind === 'holding-entry' && maturityEntryIds.has(transaction.source.entryId)) {
+      continue;
+    }
+    if (transaction.source?.kind === 'budget-income' && activeIncomeIds.has(transaction.source.parentId)) {
+      actualEarnedByIncomeId.set(
+        transaction.source.parentId,
+        normalizeMoney((actualEarnedByIncomeId.get(transaction.source.parentId) ?? 0) + transaction.amount),
+      );
       continue;
     }
     const category = transaction.category;
@@ -2349,10 +2366,15 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     const planned = plannedIncomeOf({ incomes: [income] }, month);
     const incomeDue = planned > 0;
     if (!incomeDue) continue;
-    const actual = Math.min(planned, remainingEarned.get(income.category) ?? 0);
+    const linkedActual = actualEarnedByIncomeId.get(income.id) ?? 0;
+    const unlinkedApplied = Math.min(
+      Math.max(0, normalizeMoney(planned - linkedActual)),
+      remainingEarned.get(income.category) ?? 0,
+    );
     remainingEarned.set(income.category, normalizeMoney(
-      (remainingEarned.get(income.category) ?? 0) - actual,
+      (remainingEarned.get(income.category) ?? 0) - unlinkedApplied,
     ));
+    const actual = normalizeMoney(linkedActual + unlinkedApplied);
     itemsForSection(incomeSectionId).push({
       id: `income:${income.id}`,
       title: income.name,

@@ -722,6 +722,7 @@ describe('later due and planned item actions', () => {
       category: 'Salary',
       note: 'Scheduled item',
       date: '2026-10-12',
+      source: { kind: 'budget-income', parentId: 'salary-1', entryId: 'pending' },
     });
     expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
       message: 'Received ₹125',
@@ -755,6 +756,7 @@ describe('later due and planned item actions', () => {
       category: 'Freelance',
       note: 'Scheduled item',
       date: '2026-10-12',
+      source: { kind: 'budget-income', parentId: 'one-time-income', entryId: 'pending' },
     });
   });
 
