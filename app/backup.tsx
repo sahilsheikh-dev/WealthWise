@@ -283,6 +283,22 @@ export default function BackupScreen() {
   return (
     <Screen>
       <AppHeader title="Backup and restore" showBack />
+      <SectionTitle>Google Sheets integration</SectionTitle>
+      <GoogleSheetsCard
+        data={data}
+        sheetsMeta={meta.googleSheets ?? DEFAULT_GOOGLE_SHEETS_META}
+        busy={busy}
+        onUpdateSheetsMeta={async (googleSheets: PersistedGoogleSheetsMeta) => {
+          const updated = await metaStore.updateMeta({ googleSheets });
+          setMeta(updated);
+        }}
+        onImportPreview={(sheetsPreview) => {
+          setEncryptedImportText(null);
+          setPreview(sheetsPreview);
+          setMessage(null);
+          setIssues([]);
+        }}
+      />
       <SectionTitle>Export</SectionTitle>
       <Card>
         <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
@@ -397,22 +413,6 @@ export default function BackupScreen() {
           {issues.map((issue) => <AppText key={issue} style={[typography.meta, { color: colors.text2 }]}>{issue}</AppText>)}
         </Card>
       ) : null}
-      <SectionTitle>Google Sheets integration</SectionTitle>
-      <GoogleSheetsCard
-        data={data}
-        sheetsMeta={meta.googleSheets ?? DEFAULT_GOOGLE_SHEETS_META}
-        busy={busy}
-        onUpdateSheetsMeta={async (googleSheets: PersistedGoogleSheetsMeta) => {
-          const updated = await metaStore.updateMeta({ googleSheets });
-          setMeta(updated);
-        }}
-        onImportPreview={(sheetsPreview) => {
-          setEncryptedImportText(null);
-          setPreview(sheetsPreview);
-          setMessage(null);
-          setIssues([]);
-        }}
-      />
     </Screen>
   );
 }

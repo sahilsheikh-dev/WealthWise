@@ -378,4 +378,14 @@ describe('Settings screen and Home gear entry point', () => {
     expect(switchRow).toContain('testID="switch-row-control"');
     expect(switchRow).toContain('textAlignVertical: \'center\'');
   });
+
+  it('does not render a redundant Google Sheets sync row alongside Backup and restore', async () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).toContain('Backup and restore');
+    expect(rendered).not.toContain('Google Sheets sync');
+  });
 });

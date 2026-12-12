@@ -234,4 +234,18 @@ describe('Backup import confirmation', () => {
     expect(showButtons()[0].find((node) => typeof node.props.name === 'string').props.name).toBe('eye');
     expect(hideButtons()[0].find((node) => typeof node.props.name === 'string').props.name).toBe('eye-off');
   });
+
+  it('renders Google Sheets integration before Export and Import sections', async () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<BackupScreen />);
+    });
+    const serialized = JSON.stringify(tree.toJSON());
+    const sheetsIdx = serialized.indexOf('Google Sheets integration');
+    const exportIdx = serialized.indexOf('"Export"');
+    const importIdx = serialized.indexOf('"Import"');
+    expect(sheetsIdx).toBeGreaterThan(-1);
+    expect(exportIdx).toBeGreaterThan(sheetsIdx);
+    expect(importIdx).toBeGreaterThan(exportIdx);
+  });
 });
