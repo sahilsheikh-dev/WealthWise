@@ -2,13 +2,14 @@
 
 # Open items
 
-## O150–O153 Android Google Sheets integration, sync & layout checks (Not run)
+## O150–O154 Android Google Sheets integration, sync & layout checks (Not run)
 
 - `O150`: In Backup & Restore (`Google Sheets integration`), verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched.
 - `O151`: With Real-time Sheets sync enabled, verify local saves succeed immediately offline and queue for retry when connectivity returns, external spreadsheet edits trigger the conflict popup (`Use Local` / `Use Sheet`), and importing from a Google Sheet opens the preview and 24-hour Undo flow.
 - `O152`: Verify Settings has only one `Backup and restore` row navigating to `/backup` (no redundant `Google Sheets sync` row) and `Backup and restore` renders `Google Sheets integration` above `Export` and `Import` (`P7-E-R1`, `#1017`).
-- `O153`: Verify zero-login Google Apps Script Web App URL workflow (`P7-E-R2`, `#1023`): share/copy the Apps Script template, deploy `/exec`, connect with URL (and optional secret), sync cleanly without a `400` error, resolve conflict, import with 24-hour Undo, and disconnect without modifying the Sheet.
-- `O150`–`O153` are not physically verified and their device metadata is not yet confirmed. Only an owner-observed result may change their `Not run` status.
+- `O153`: Verify zero-login Google Apps Script Web App URL workflow (`P7-E-R2`, `#1023`): deploy `/exec`, connect with URL (and optional secret), sync cleanly without a `400` error, resolve conflict, import with 24-hour Undo, and disconnect without modifying the Sheet.
+- `O154`: Verify `Copy Script` copies the complete ~2.8 KB Apps Script without truncation on Android/iOS, `Share .gs File` shares `wealthwise-apps-script.gs` with the `.gs` filename, and the 5-step setup guide is clear (`P7-E-R3`, `#1026`).
+- `O150`–`O154` are not physically verified and their device metadata is not yet confirmed. Only an owner-observed result may change their `Not run` status.
 
 ## O148–O149 Android Google Drive cloud backup & resilience checks (Superseded by P7-E / #953)
 
@@ -2237,7 +2238,7 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
   4. **Import & recovery:** Full replace with preview confirmation + 24-hour Undo snapshot (matching `P6`).
   5. **Disconnect & deletions:** Leave the Google Sheet untouched on disconnect; propagate local deletions to sheet rows on sync.
   6. **Backup strategy:** Replaces Google Drive backup/restore (`P7-A`–`P7-D` Drive code removed); local persistence and `P6` encrypted/plain file backups remain mandatory.
-- **Pending verification:** Physical-device checks `O150`–`O153` (`Not run`) on a deployed Google Apps Script Web App `/exec` URL (`P7-E-R2`, `#1023`; no OAuth Client IDs or EAS env vars required).
+- **Pending verification:** Physical-device checks `O150`–`O154` (`Not run`) on a deployed Google Apps Script Web App `/exec` URL (`P7-E-R2` `#1023`, `P7-E-R3` `#1026`; no OAuth Client IDs or EAS env vars required).
 
 ## P20-Z Dynamic budget category filter (Done; Revised by P20-Z-R1; CR-144)
 
