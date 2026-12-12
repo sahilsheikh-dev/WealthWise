@@ -7,7 +7,7 @@
 - `O150`: In Backup & Restore (`Google Sheets integration`), connect a Google account via native Google Sign-In, create or select a spreadsheet, verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched. Requires owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs (legacy `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` is not read) and a rebuilt native app.
 - `O151`: With Real-time Sheets sync enabled, verify local saves succeed immediately offline and queue for retry when connectivity returns, external spreadsheet edits trigger the conflict popup (`Use Local` / `Use Sheet`), and importing from a Google Sheet opens the preview and 24-hour Undo flow.
 - `O152`: Verify Settings has only one `Backup and restore` row navigating to `/backup` (no redundant `Google Sheets sync` row) and `Backup and restore` renders `Google Sheets integration` above `Export` and `Import` (`P7-E-R1`, `#1017`).
-- `O150`–`O152` are not physically verified and their device metadata is not yet confirmed. Only an owner-observed result may change their `Not run` status.
+- `O150`–`O152` are not physically verified and their device metadata is not yet confirmed (updating `O150`'s `device-test-checklist.md` wording to remove the old `Settings (Google Sheets sync)` mention also awaits owner confirmation of device metadata). Only an owner-observed result may change their `Not run` status.
 
 ## O148–O149 Android Google Drive cloud backup & resilience checks (Superseded by P7-E / #953)
 
