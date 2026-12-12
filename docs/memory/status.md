@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-E-R9 (`#1056`) — Composite `entryId` import fix & device checklist update (2026-12-12):**
+  Updated `src/domain/backup.ts` (`sourceEntryIdSchema`, allowing `[A-Za-z0-9_:-]+` up to 128 chars) so Google Sheets and JSON backup imports accept `budget-income` and `budget-item` composite colon `entryId` values (e.g., `income:YYYY-MM:<id>`, `budget:YYYY-MM:<id>:YYYY-MM-DD`). Updated `docs/releases/device-test-checklist.md`: marked `O148` and `O149` `Pass` per owner confirmation and added `O156` and `O157` as `Not run`.
 - **P7-E-R8 (`#1053`) — Google Sheets 50,000-character cell-limit fix (2026-12-12):**
   Normalized `Budget` (`monthBudget` per month) and `EmergencyFund` (`efCustomBucket` / `efBucketLink` per entry) rows in `src/domain/googleSheets.ts` while preserving legacy single-cell import compatibility (`monthBudgets`, `efCustomBuckets`, `efBucketLinks`), split any cell payload exceeding `40,000` characters into bounded ordered chunks in `_DataChunks` with FNV-1a integrity checksums and `{"__wwChunked":1,...}` markers, added `assertWorkbookCellLimits` (`<= 40,000` export, `<= 50,000` client & Apps Script pre-write check), distinguished `GoogleSheetsPermanentError` from retryable errors in `googleSheetsClient.ts` / `googleSheetsSyncRuntime.ts`, and added regression tests. `O156` (`Not run`) awaits owner device-metadata confirmation before updating `docs/releases/device-test-checklist.md`.
 - **CR-256 (`#1050`) — Lifecycle rule alignment & remote GitHub reconciliation (2026-12-12):**
