@@ -49,7 +49,7 @@ export function queueLocalSheetsChange(
   revision: number,
   nowIso: string,
 ): PersistedGoogleSheetsMeta {
-  if (!meta.config.enabled || !meta.config.spreadsheetId) {
+  if (!meta.config.enabled || !meta.config.webAppUrl) {
     return meta;
   }
   return {
@@ -72,8 +72,8 @@ export async function runGoogleSheetsSync(params: {
   forceOverwriteSheet?: boolean;
 }): Promise<GoogleSheetsSyncOutcome> {
   const { data, meta, client, nowIso, forceOverwriteSheet = false } = params;
-  const spreadsheetId = meta.config.spreadsheetId;
-  if (!spreadsheetId) {
+  const webAppUrl = meta.config.webAppUrl;
+  if (!webAppUrl) {
     return {
       status: 'error',
       meta: {
@@ -81,10 +81,10 @@ export async function runGoogleSheetsSync(params: {
         state: {
           ...meta.state,
           connectionStatus: 'error',
-          lastError: 'Select or create a Google Spreadsheet first.',
+          lastError: 'Connect a Google Apps Script Web App URL first.',
         },
       },
-      error: 'Select or create a Google Spreadsheet first.',
+      error: 'Connect a Google Apps Script Web App URL first.',
     };
   }
 
@@ -113,7 +113,7 @@ export async function runGoogleSheetsSync(params: {
 
   try {
     if (!forceOverwriteSheet) {
-      const remoteTabs = await client.readSpreadsheet(spreadsheetId);
+      const remoteTabs = await client.readSpreadsheet(webAppUrl);
       const remoteMeta = parseSheetsSyncMeta(remoteTabs._SyncMeta);
       const conflict = detectSheetsConflict({
         localHash: workbook.dataHash,
@@ -137,11 +137,14 @@ export async function runGoogleSheetsSync(params: {
       }
     }
 
-    await client.writeSpreadsheet(spreadsheetId, workbook);
+    const writeRes = await client.writeSpreadsheet(webAppUrl, workbook);
     return {
       status: 'synced',
       meta: {
         ...meta,
+        config: writeRes.spreadsheetTitle
+          ? { ...meta.config, spreadsheetTitle: writeRes.spreadsheetTitle }
+          : meta.config,
         state: {
           ...meta.state,
           connectionStatus: 'connected',
@@ -192,12 +195,12 @@ export async function runGoogleSheetsSync(params: {
 
 /** Read and validate a Google Sheet into a standard BackupPreviewResult for user confirmation. */
 export async function previewGoogleSheetsImport(params: {
-  spreadsheetId: string;
+  webAppUrl: string;
   currentData: AppData;
   client: GoogleSheetsClient;
   nowIso: string;
 }): Promise<ParseBackupResult> {
-  const { spreadsheetId, currentData, client, nowIso } = params;
-  const tabs = await client.readSpreadsheet(spreadsheetId);
+  const { webAppUrl, currentData, client, nowIso } = params;
+  const tabs = await client.readSpreadsheet(webAppUrl);
   return await parseSheetsImportToBackupPreview(tabs, currentData, nowIso);
 }

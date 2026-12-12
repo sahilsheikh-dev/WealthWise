@@ -22,7 +22,7 @@ export function GoogleSheetsAutoSync() {
     try {
       const fullMeta = await metaStore.getMeta();
       const sheetsMeta = fullMeta.googleSheets;
-      if (!sheetsMeta || !sheetsMeta.config.enabled || !sheetsMeta.config.spreadsheetId) {
+      if (!sheetsMeta || !sheetsMeta.config.enabled || !sheetsMeta.config.webAppUrl) {
         return;
       }
       if (sheetsMeta.state.connectionStatus === 'conflict' || sheetsMeta.state.connectionStatus === 'revoked') {
@@ -73,7 +73,7 @@ export function GoogleSheetsAutoSync() {
     void (async () => {
       const fullMeta = await metaStore.getMeta();
       const sheetsMeta = fullMeta.googleSheets;
-      if (!sheetsMeta || !sheetsMeta.config.enabled || !sheetsMeta.config.spreadsheetId) {
+      if (!sheetsMeta || !sheetsMeta.config.enabled || !sheetsMeta.config.webAppUrl) {
         return;
       }
       const nowIso = new Date().toISOString();
