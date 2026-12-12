@@ -2,6 +2,11 @@
 
 # Open items
 
+## GitHub issue & remote task branch reconciliation (`CR-256` / `#1050` — Reconciled 2026-12-12)
+
+- Reconciled all 9 open `status:done` issues (`#956`–`#959`, `#970`–`#972`, `#980`, `#983`) by verifying merged PRs on `origin/develop` and `G1`–`G6` gate records in `docs/PROGRESS.md`, posting evidence-based completion comments, and closing each issue. Only the 12 `status:planned` roadmap issues (`#434`–`#436`, `#438`–`#439`, `#443`–`#449`) remain open alongside `CR-256` (`#1050`, closed upon merge to `develop`).
+- Deleted all 17 verified-merged `origin/task/*` branches (`git merge-base --is-ancestor` on `origin/develop`, `0` unmerged commits, `0` open PRs) while retaining all `phase/*`, standalone lifecycle (`documentation`, `cleanup`, `qa-and-release`, `schema-migration`, `history/by-phase`), `main`, `develop`, and `release/*` branches.
+
 ## O155 Android budget item identity attribution check (Pass — 2026-12-12)
 
 - `O155`: Create three income items under custom category `Reimbursement` (`Health Reimbursement`: 2,000, `Exam Reimbursement`: 1,000, `Wifi Reimbursement`: 3,000), record 5,000 received on `Wifi Reimbursement`, and verify only `Wifi Reimbursement` shows 5,000 received and completed while `Health Reimbursement` and `Exam Reimbursement` remain unchanged (2,000 and 1,000 due); also verify Undo and same-category expense/investment items.
