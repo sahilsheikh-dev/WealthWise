@@ -299,4 +299,19 @@ describe('googleSheets domain model', () => {
     expect(scriptWithSecret).toContain('function doGet(e)');
     expect(buildGoogleAppsScriptTemplate()).toContain('const REQUIRED_SECRET = "";');
   });
+
+  it('normalizes Google Sheets Date-serialized ISO timestamps on Transactions import', async () => {
+    const validData = buildDemoData('2026-12-01');
+    const wb = buildSheetsExportWorkbook(validData, '2026-12-12T04:00:00.000Z');
+    wb.tabs.Transactions[1][1] = '2026-12-11T18:30:00.000Z';
+    const preview = await parseSheetsImportToBackupPreview(
+      wb.tabs,
+      validData,
+      '2026-12-12T10:00:00.000Z',
+    );
+    expect(preview).toMatchObject({ ok: true });
+    if (preview.ok) {
+      expect(preview.data.transactions[0]?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
 });
