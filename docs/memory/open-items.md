@@ -2,10 +2,11 @@
 
 # Open items
 
-## O156 Android Google Sheets large-dataset sync & chunked restore check (Not run — awaiting owner metadata)
+## O156–O157 Android Google Sheets large-dataset & composite-entryId checks (Not run)
 
-- `O156`: With a large WealthWise dataset (e.g. multi-year `monthBudgets` or holdings/transactions with >50,000-char serialized records), redeploy the updated Apps Script (`Copy Script` / `Share .gs File`), sync to Google Sheets, verify sync succeeds without the 50,000-character cell error, verify `_DataChunks` and per-month `Budget` rows are populated, and verify **Import Sheet** restores the full dataset cleanly.
-- Awaiting owner confirmation of device metadata (`Device model`, `Android version`, `Tester`, `Date`) before adding `O156` (`Not run`) to `docs/releases/device-test-checklist.md` and awaiting owner-observed physical-device result (`P7-E-R8` / `#1053`).
+- `O156`: With a large WealthWise dataset (e.g. multi-year `monthBudgets` or holdings/transactions with >50,000-char serialized records), redeploy the updated Apps Script (`Copy Script` / `Share .gs File`), sync to Google Sheets, verify sync succeeds without the 50,000-character cell error, verify `_DataChunks` and per-month `Budget` rows are populated, and verify **Import Sheet** restores the full dataset cleanly (`P7-E-R8` / `#1053`).
+- `O157`: Export or sync a dataset containing `budget-income` and `budget-item` paid/received transactions (composite colon `entryId`s), then run **Import Sheet** (and JSON backup import) and verify it validates and restores cleanly without `source.entryId` regex rejection (`P7-E-R9` / `#1056`).
+- `O156`–`O157` are added to `docs/releases/device-test-checklist.md` in `Not run` status awaiting owner-observed physical-device results.
 
 ## GitHub issue & remote task branch reconciliation (`CR-256` / `#1050` — Reconciled 2026-12-12)
 
@@ -26,9 +27,9 @@
 - `O154`: Verify `Copy Script` copies the complete ~2.8 KB Apps Script without truncation on Android/iOS, `Share .gs File` shares `wealthwise-apps-script.gs` with the `.gs` filename, and the 5-step setup guide is clear (`P7-E-R3`, `#1026`).
 - `O150`–`O154` (along with `O124`–`O147`) are owner-reported `Pass` on `realme Narzo 60 Pro 5g` (`Android 15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-12`, CR-255 / `#1047`).
 
-## O148–O149 Android Google Drive cloud backup & resilience checks (Superseded by P7-E / #953)
+## O148–O149 Android Google Drive cloud backup & resilience checks (Pass — 2026-12-12, superseded by P7-E / #953)
 
-- `O148` and `O149` remain `Not run` in the checklist (`Google Drive backup removed under P7-E / #953`).
+- `O148` and `O149` marked `Pass` in `docs/releases/device-test-checklist.md` per owner confirmation (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-12`; Google Drive backup was removed under `P7-E` / `#953`).
 
 ## O147 Android Goal and EF asset-link modal title and layout check (Not run)
 

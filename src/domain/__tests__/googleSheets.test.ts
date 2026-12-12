@@ -490,4 +490,52 @@ describe('googleSheets domain model', () => {
       expect(preview.data.efBucketLinks).toEqual(demo.efBucketLinks);
     }
   });
+
+  it('round-trips Google Sheets imports containing budget-income and budget-item composite colon entryIds', async () => {
+    const data = buildDemoData('2026-12-01');
+    data.transactions.push(
+      {
+        id: 'tx-gs-income-colon',
+        type: 'income',
+        amount: 5000,
+        category: 'Reimbursement',
+        note: 'Wifi Reimbursement',
+        date: '2026-12-12',
+        source: {
+          kind: 'budget-income',
+          parentId: 'inc-wifi',
+          entryId: 'income:2026-12:inc-wifi',
+        },
+      },
+      {
+        id: 'tx-gs-item-colon',
+        type: 'expense',
+        amount: 1200,
+        category: 'Utilities',
+        note: 'Fiber bill',
+        date: '2026-12-12',
+        source: {
+          kind: 'budget-item',
+          parentId: 'item-fiber',
+          entryId: 'budget:2026-12:item-fiber:2026-12-15',
+        },
+      },
+    );
+
+    const wb = buildSheetsExportWorkbook(data, '2026-12-12T10:00:00.000Z');
+    const preview = await parseSheetsImportToBackupPreview(
+      wb.tabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-12T10:05:00.000Z',
+    );
+    expect(preview).toMatchObject({ ok: true });
+    if (preview.ok) {
+      expect(preview.data.transactions.find((t) => t.id === 'tx-gs-income-colon')?.source?.entryId).toBe(
+        'income:2026-12:inc-wifi',
+      );
+      expect(preview.data.transactions.find((t) => t.id === 'tx-gs-item-colon')?.source?.entryId).toBe(
+        'budget:2026-12:item-fiber:2026-12-15',
+      );
+    }
+  });
 });
