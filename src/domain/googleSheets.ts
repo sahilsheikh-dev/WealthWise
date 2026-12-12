@@ -453,6 +453,21 @@ export function parseSheetsSyncMeta(rows: unknown[][] | undefined): ParsedSheets
   };
 }
 
+function normalizeSheetsDate(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed) || !Number.isNaN(Date.parse(trimmed))) {
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) {
+      const year = String(parsed.getFullYear()).padStart(4, '0');
+      const month = String(parsed.getMonth() + 1).padStart(2, '0');
+      const day = String(parsed.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+  }
+  return trimmed;
+}
+
 /**
  * Validate and convert Google Sheets tab rows into a standard WealthWise BackupPreviewResult
  * (preserving local security/profile settings and enabling P6 preview + 24-hour Undo import).
@@ -471,7 +486,7 @@ export async function parseSheetsImportToBackupPreview(
         const source = sourceRaw ? safeParseJson<Transaction['source']>(sourceRaw, undefined) : undefined;
         return {
           id: cellStr(r, 0).trim(),
-          date: cellStr(r, 1).trim() as Transaction['date'],
+          date: normalizeSheetsDate(cellStr(r, 1)) as Transaction['date'],
           type: cellStr(r, 2).trim() as Transaction['type'],
           amount: cellNum(r, 3),
           category: cellStr(r, 4),
@@ -713,9 +728,13 @@ export function buildGoogleAppsScriptTemplate(syncSecret?: string): string {
     '}',
     '',
     'function readAllTabs(ss) {',
+    '  const tz = ss.getSpreadsheetTimeZone();',
     '  const tabs = {};',
     '  ss.getSheets().forEach((sheet) => {',
-    '    tabs[sheet.getName()] = sheet.getDataRange().getValues();',
+    '    const values = sheet.getDataRange().getValues();',
+    '    tabs[sheet.getName()] = values.map((row) =>',
+    '      row.map((cell) => (cell instanceof Date ? Utilities.formatDate(cell, tz, "yyyy-MM-dd") : cell))',
+    '    );',
     '  });',
     '  return tabs;',
     '}',
