@@ -1,7 +1,10 @@
+import * as Clipboard from 'expo-clipboard';
+import * as Sharing from 'expo-sharing';
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import {
+  buildGoogleAppsScriptTemplate,
   buildSheetsExportWorkbook,
   createDefaultGoogleSheetsConfig,
   createInitialGoogleSheetsState,
@@ -13,6 +16,27 @@ import type { GoogleSheetsClient } from '../../lib/googleSheetsClient';
 import { confirmAsync } from '../../lib/confirm';
 import { GoogleSheetsCard } from '../GoogleSheetsCard';
 
+const mockFileWrite = jest.fn();
+const mockFileCreate = jest.fn();
+const mockFileDelete = jest.fn();
+
+jest.mock('expo-clipboard', () => ({
+  setStringAsync: jest.fn(async () => true),
+}));
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn(async () => true),
+  shareAsync: jest.fn(async () => undefined),
+}));
+jest.mock('expo-file-system', () => ({
+  File: jest.fn().mockImplementation((_dir: unknown, name: string) => ({
+    uri: `file:///tmp/${name}`,
+    exists: true,
+    create: mockFileCreate,
+    write: mockFileWrite,
+    delete: mockFileDelete,
+  })),
+  Paths: { cache: 'file:///tmp' },
+}));
 jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: {} }));
 jest.mock('../../theme/useTheme', () => ({
   useTheme: () => ({
@@ -87,6 +111,25 @@ describe('GoogleSheetsCard (Apps Script Web App URL)', () => {
       urlInput.props.onChangeText(TEST_URL);
       secretInput.props.onChangeText('my-secret');
     });
+
+    const copyBtn = tree.root.findByProps({ testID: 'google-sheets-copy-script-btn' });
+    await act(async () => {
+      copyBtn.props.onPress();
+    });
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
+      buildGoogleAppsScriptTemplate('my-secret'),
+    );
+
+    const shareFileBtn = tree.root.findByProps({ testID: 'google-sheets-share-file-btn' });
+    await act(async () => {
+      shareFileBtn.props.onPress();
+    });
+    expect(mockFileWrite).toHaveBeenCalledWith(buildGoogleAppsScriptTemplate('my-secret'));
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(
+      'file:///tmp/wealthwise-apps-script.gs',
+      expect.objectContaining({ mimeType: 'text/plain' }),
+    );
+    expect(mockFileDelete).toHaveBeenCalled();
 
     const connectBtn = tree.root.findByProps({ testID: 'google-sheets-connect-btn' });
     await act(async () => {

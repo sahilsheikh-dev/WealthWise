@@ -14,3 +14,7 @@ if (!globalThis.expo.modules.ExpoModulesCoreJSLogger) {
   });
 }
 
+
+jest.mock('expo-clipboard', () => ({
+  setStringAsync: jest.fn(async () => true),
+}));

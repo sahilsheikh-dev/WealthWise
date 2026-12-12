@@ -53,6 +53,12 @@ TestFlight or the App Store.
 - Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`), and `@react-native-google-signin/google-signin` OAuth was replaced in `P7-E-R2` (`#1023`) with a **zero-login Google Apps Script Web App URL** workflow.
 - No Google OAuth Client IDs, SHA-1 fingerprints, iOS URL schemes, `.env` variables, or EAS dashboard environment variables are required for Google Sheets sync or import; the same Apps Script `/exec` URL works identically across Android, iOS, and Expo Go.
 - Users optionally configure a device-local sync secret stored in OS-protected `SecureStore` (`wealthwise.gsheets.secret.v1`), never committed to Git.
+- **Connecting a Google Sheet (`P7-E-R3`):**
+  1. Create or open a private Google Sheet and open **Extensions → Apps Script** (`Code.gs`).
+  2. Clear any default code in `Code.gs` (**Select All → Delete**).
+  3. In WealthWise (**Backup and restore → Google Sheets integration**), tap **Copy Script** (copies the complete ~2.8 KB script to clipboard) or **Share .gs File** (shares `wealthwise-apps-script.gs`), paste into `Code.gs`, and click **Save**.
+  4. Click **Deploy → New deployment → Web app** (`Execute as: Me`, `Who has access: Anyone`) and authorize permissions.
+  5. Paste the deployed `/exec` Web App URL (plus your matching optional sync secret if set) into WealthWise and tap **Connect Sheet**.
 
 ## Store tracks
 
