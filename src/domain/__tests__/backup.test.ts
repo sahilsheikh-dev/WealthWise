@@ -1375,4 +1375,48 @@ describe('backup validation and serialization', () => {
     });
     expect(BACKUP_FORMAT_VERSION).toBe(1);
   });
+
+  it('preserves budget-income and budget-item transactions with composite colon entryId values', async () => {
+    const data = JSON.parse(JSON.stringify(mockAppData)) as typeof mockAppData;
+    data.transactions.push(
+      {
+        id: 'tx-budget-income-colon',
+        type: 'income',
+        amount: 5000,
+        category: 'Reimbursement',
+        note: 'Wifi Reimbursement',
+        date: '2026-12-12',
+        source: {
+          kind: 'budget-income',
+          parentId: 'inc-wifi-1',
+          entryId: 'income:2026-12:inc-wifi-1',
+        },
+      },
+      {
+        id: 'tx-budget-item-colon',
+        type: 'expense',
+        amount: 2500,
+        category: 'Bills',
+        note: 'Internet bill',
+        date: '2026-12-12',
+        source: {
+          kind: 'budget-item',
+          parentId: 'item-net-1',
+          entryId: 'budget:2026-12:item-net-1:2026-12-15',
+        },
+      },
+    );
+
+    const envelope = await createBackup(data, { exportedAt: '2026-12-12T12:00:00.000Z', digest });
+    const parsed = await parseBackup(envelope, { digest, today: '2026-12-12' });
+    expect(parsed).toMatchObject({ ok: true });
+    if (parsed.ok) {
+      expect(parsed.data.transactions.find((t) => t.id === 'tx-budget-income-colon')?.source?.entryId).toBe(
+        'income:2026-12:inc-wifi-1',
+      );
+      expect(parsed.data.transactions.find((t) => t.id === 'tx-budget-item-colon')?.source?.entryId).toBe(
+        'budget:2026-12:item-net-1:2026-12-15',
+      );
+    }
+  });
 });
