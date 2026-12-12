@@ -16,6 +16,9 @@ import type {
   Transaction,
 } from './types';
 
+export const GOOGLE_SHEETS_CELL_MAX_CHARS = 50_000;
+export const GOOGLE_SHEETS_CHUNK_MAX_CHARS = 40_000;
+
 export const GOOGLE_SHEETS_TAB_NAMES = [
   'Dashboard',
   'Transactions',
@@ -25,6 +28,7 @@ export const GOOGLE_SHEETS_TAB_NAMES = [
   'Insurance',
   'Budget',
   'EmergencyFund',
+  '_DataChunks',
   '_SyncMeta',
 ] as const;
 
@@ -149,11 +153,70 @@ function liabilityOutstanding(l: Liability): number {
   return Math.max(0, l.principal - paid);
 }
 
+type SheetsChunkMarker = {
+  __wwChunked: 1;
+  groupId: string;
+  totalChunks: number;
+  totalLength: number;
+  checksum: string;
+};
+
+type ChunkRowTuple = [string, number, number, number, string, string];
+
+function encodeBoundedCell(
+  tabName: string,
+  rowKey: string,
+  value: string,
+  chunkRows: ChunkRowTuple[],
+): string {
+  if (value.length <= GOOGLE_SHEETS_CHUNK_MAX_CHARS) {
+    return value;
+  }
+  const checksum = computeSheetsContentHash(value);
+  const groupId = `${tabName}:${rowKey}:${checksum}`;
+  const totalChunks = Math.ceil(value.length / GOOGLE_SHEETS_CHUNK_MAX_CHARS);
+  for (let i = 0; i < totalChunks; i += 1) {
+    const start = i * GOOGLE_SHEETS_CHUNK_MAX_CHARS;
+    const slice = value.slice(start, start + GOOGLE_SHEETS_CHUNK_MAX_CHARS);
+    chunkRows.push([groupId, i, totalChunks, value.length, checksum, slice]);
+  }
+  const marker: SheetsChunkMarker = {
+    __wwChunked: 1,
+    groupId,
+    totalChunks,
+    totalLength: value.length,
+    checksum,
+  };
+  return JSON.stringify(marker);
+}
+
+/** Verify every cell in a workbook is safely below Google Sheets' 50,000-char limit. */
+export function assertWorkbookCellLimits(
+  workbook: Pick<GoogleSheetsWorkbook, 'tabs'>,
+  maxChars: number = GOOGLE_SHEETS_CELL_MAX_CHARS,
+): void {
+  for (const [tabName, rows] of Object.entries(workbook.tabs)) {
+    for (let r = 0; r < rows.length; r += 1) {
+      const row = rows[r];
+      if (!Array.isArray(row)) continue;
+      for (let c = 0; c < row.length; c += 1) {
+        const len = String(row[c] ?? '').length;
+        if (len > maxChars) {
+          throw new Error(
+            `Google Sheets cell limit exceeded in ${tabName}[${r}][${c}] (${len} > ${maxChars} characters).`,
+          );
+        }
+      }
+    }
+  }
+}
+
 /** Build all financial sheets and Dashboard KPIs/category breakdowns/12-month projections. */
 export function buildSheetsExportWorkbook(
   data: AppData,
   exportedAt: string,
 ): GoogleSheetsWorkbook {
+  const chunkRows: ChunkRowTuple[] = [];
   const totalAssets = data.holdings.reduce((sum, h) => sum + Math.max(0, holdingCurrentValue(h)), 0);
   const totalLiabilities = data.liabilities.reduce((sum, l) => sum + liabilityOutstanding(l), 0);
   const netWorth = totalAssets - totalLiabilities;
@@ -248,8 +311,8 @@ export function buildSheetsExportWorkbook(
       tx.type,
       tx.amount,
       tx.category,
-      tx.note,
-      tx.source ? JSON.stringify(tx.source) : '',
+      encodeBoundedCell('Transactions', `${tx.id}:note`, tx.note, chunkRows),
+      tx.source ? encodeBoundedCell('Transactions', `${tx.id}:source`, JSON.stringify(tx.source), chunkRows) : '',
     ]),
   ];
 
@@ -274,7 +337,7 @@ export function buildSheetsExportWorkbook(
       holdingInvestedValue(h),
       h.kind === 'plan' ? h.amount : 0,
       h.ratePct ?? '',
-      JSON.stringify(h),
+      encodeBoundedCell('Assets', h.id, JSON.stringify(h), chunkRows),
     ]),
   ];
 
@@ -289,7 +352,7 @@ export function buildSheetsExportWorkbook(
       liabilityOutstanding(l),
       l.kind === 'recurring' ? l.emi : 0,
       l.ratePct,
-      JSON.stringify(l),
+      encodeBoundedCell('Liabilities', l.id, JSON.stringify(l), chunkRows),
     ]),
   ];
 
@@ -302,7 +365,7 @@ export function buildSheetsExportWorkbook(
       g.saved,
       g.year,
       g.auto ?? '',
-      JSON.stringify(g.links),
+      encodeBoundedCell('Goals', g.id, JSON.stringify(g.links), chunkRows),
     ]),
   ];
 
@@ -316,22 +379,56 @@ export function buildSheetsExportWorkbook(
       p.premium,
       p.frequency,
       p.startDate,
-      JSON.stringify(p),
+      encodeBoundedCell('Insurance', p.id, JSON.stringify(p), chunkRows),
     ]),
   ];
 
   const budgetTab: (string | number | boolean)[][] = [
     ['section', 'key', 'valueJson'],
-    ['budget', 'current', data.budget ? JSON.stringify(data.budget) : 'null'],
-    ['budgetPlan', 'plan', data.budgetPlan ? JSON.stringify(data.budgetPlan) : 'null'],
-    ['monthBudgets', 'months', JSON.stringify(data.monthBudgets ?? [])],
+    [
+      'budget',
+      'current',
+      encodeBoundedCell('Budget', 'budget:current', data.budget ? JSON.stringify(data.budget) : 'null', chunkRows),
+    ],
+    [
+      'budgetPlan',
+      'plan',
+      encodeBoundedCell('Budget', 'budgetPlan:plan', data.budgetPlan ? JSON.stringify(data.budgetPlan) : 'null', chunkRows),
+    ],
+    ...(data.monthBudgets ?? []).map((mb) => [
+      'monthBudget',
+      mb.month,
+      encodeBoundedCell('Budget', `monthBudget:${mb.month}`, JSON.stringify(mb), chunkRows),
+    ]),
   ];
 
   const efTab: (string | number | boolean)[][] = [
     ['section', 'key', 'valueJson'],
-    ['efAllocation', 'allocation', data.efAllocation ? JSON.stringify(data.efAllocation) : 'null'],
-    ['efCustomBuckets', 'buckets', JSON.stringify(data.efCustomBuckets)],
-    ['efBucketLinks', 'links', JSON.stringify(data.efBucketLinks)],
+    [
+      'efAllocation',
+      'allocation',
+      encodeBoundedCell(
+        'EmergencyFund',
+        'efAllocation:allocation',
+        data.efAllocation ? JSON.stringify(data.efAllocation) : 'null',
+        chunkRows,
+      ),
+    ],
+    ...data.efCustomBuckets.map((bucket) => [
+      'efCustomBucket',
+      bucket.id,
+      encodeBoundedCell('EmergencyFund', `efCustomBucket:${bucket.id}`, JSON.stringify(bucket), chunkRows),
+    ]),
+    ...Object.entries(data.efBucketLinks).map(([bucketId, holdingIds]) => [
+      'efBucketLink',
+      bucketId,
+      encodeBoundedCell('EmergencyFund', `efBucketLink:${bucketId}`, JSON.stringify(holdingIds), chunkRows),
+    ]),
+  ];
+
+  const dataChunksTab: (string | number | boolean)[][] = [
+    ['chunkGroupId', 'chunkIndex', 'totalChunks', 'totalLength', 'checksum', 'payload'],
+    ...chunkRows,
   ];
 
   const financialTabs = {
@@ -342,6 +439,7 @@ export function buildSheetsExportWorkbook(
     Insurance: insuranceTab,
     Budget: budgetTab,
     EmergencyFund: efTab,
+    _DataChunks: dataChunksTab,
   };
 
   const dataHash = computeSheetsContentHash(financialTabs);
@@ -392,7 +490,7 @@ export function buildSheetsExportWorkbook(
     },
   ];
 
-  return {
+  const workbook: GoogleSheetsWorkbook = {
     schemaVersion: SCHEMA_VERSION,
     exportedAt,
     dataHash,
@@ -403,6 +501,8 @@ export function buildSheetsExportWorkbook(
     },
     charts,
   };
+  assertWorkbookCellLimits(workbook, GOOGLE_SHEETS_CHUNK_MAX_CHARS);
+  return workbook;
 }
 
 function cellStr(row: unknown[], index: number): string {
@@ -468,6 +568,102 @@ function normalizeSheetsDate(raw: string): string {
   return trimmed;
 }
 
+type ChunkGroupBucket = {
+  totalChunks: number;
+  totalLength: number;
+  checksum: string;
+  parts: Map<number, string>;
+};
+
+function buildChunkResolver(chunkRowsRaw: unknown[][] | undefined): (raw: string) => string {
+  const groups = new Map<string, ChunkGroupBucket>();
+  const rows = (chunkRowsRaw ?? []).slice(1);
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    if (!Array.isArray(row)) continue;
+    const groupId = cellStr(row, 0).trim();
+    if (!groupId) continue;
+    const chunkIndex = cellNum(row, 1);
+    const totalChunks = cellNum(row, 2);
+    const totalLength = cellNum(row, 3);
+    const checksum = cellStr(row, 4).trim();
+    const payload = cellStr(row, 5);
+
+    if (
+      !Number.isInteger(chunkIndex) ||
+      !Number.isInteger(totalChunks) ||
+      !Number.isInteger(totalLength) ||
+      totalChunks <= 0 ||
+      chunkIndex < 0 ||
+      chunkIndex >= totalChunks ||
+      totalLength < 0 ||
+      !checksum
+    ) {
+      throw new Error(`Invalid Google Sheets chunk metadata in _DataChunks row ${i + 2}.`);
+    }
+
+    let bucket = groups.get(groupId);
+    if (!bucket) {
+      bucket = { totalChunks, totalLength, checksum, parts: new Map<number, string>() };
+      groups.set(groupId, bucket);
+    } else if (
+      bucket.totalChunks !== totalChunks ||
+      bucket.totalLength !== totalLength ||
+      bucket.checksum !== checksum
+    ) {
+      throw new Error(`Inconsistent chunk metadata for group "${groupId}".`);
+    }
+
+    if (bucket.parts.has(chunkIndex)) {
+      throw new Error(`Duplicate chunk ${chunkIndex} found for group "${groupId}".`);
+    }
+    bucket.parts.set(chunkIndex, payload);
+  }
+
+  return (raw: string): string => {
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith('{') || !trimmed.includes('"__wwChunked"')) {
+      return raw;
+    }
+    let marker: Partial<SheetsChunkMarker>;
+    try {
+      marker = JSON.parse(trimmed) as Partial<SheetsChunkMarker>;
+    } catch {
+      return raw;
+    }
+    if (marker.__wwChunked !== 1 || typeof marker.groupId !== 'string') {
+      return raw;
+    }
+    const bucket = groups.get(marker.groupId);
+    if (!bucket) {
+      throw new Error(`Missing _DataChunks entries for chunk group "${marker.groupId}".`);
+    }
+    if (
+      bucket.totalChunks !== marker.totalChunks ||
+      bucket.totalLength !== marker.totalLength ||
+      bucket.checksum !== marker.checksum
+    ) {
+      throw new Error(`Chunk metadata mismatch for group "${marker.groupId}".`);
+    }
+    const ordered: string[] = [];
+    for (let idx = 0; idx < bucket.totalChunks; idx += 1) {
+      const part = bucket.parts.get(idx);
+      if (part === undefined) {
+        throw new Error(`Missing chunk ${idx} of ${bucket.totalChunks} for group "${marker.groupId}".`);
+      }
+      ordered.push(part);
+    }
+    const reassembled = ordered.join('');
+    if (reassembled.length !== marker.totalLength) {
+      throw new Error(`Chunk length mismatch for group "${marker.groupId}".`);
+    }
+    if (computeSheetsContentHash(reassembled) !== marker.checksum) {
+      throw new Error(`Chunk integrity checksum mismatch for group "${marker.groupId}".`);
+    }
+    return reassembled;
+  };
+}
+
 /**
  * Validate and convert Google Sheets tab rows into a standard WealthWise BackupPreviewResult
  * (preserving local security/profile settings and enabling P6 preview + 24-hour Undo import).
@@ -478,11 +674,13 @@ export async function parseSheetsImportToBackupPreview(
   importedAt: string,
 ): Promise<ParseBackupResult> {
   try {
+    const resolveCell = buildChunkResolver(tabs._DataChunks);
+
     const txRows = (tabs.Transactions ?? []).slice(1);
     const transactions: Transaction[] = txRows
       .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
       .map((r) => {
-        const sourceRaw = cellStr(r, 6);
+        const sourceRaw = resolveCell(cellStr(r, 6));
         const source = sourceRaw ? safeParseJson<Transaction['source']>(sourceRaw, undefined) : undefined;
         return {
           id: cellStr(r, 0).trim(),
@@ -490,7 +688,7 @@ export async function parseSheetsImportToBackupPreview(
           type: cellStr(r, 2).trim() as Transaction['type'],
           amount: cellNum(r, 3),
           category: cellStr(r, 4),
-          note: cellStr(r, 5),
+          note: resolveCell(cellStr(r, 5)),
           ...(source ? { source } : {}),
         };
       });
@@ -499,7 +697,7 @@ export async function parseSheetsImportToBackupPreview(
     const holdings: Holding[] = assetRows
       .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
       .map((r) => {
-        const parsed = JSON.parse(cellStr(r, 8)) as Holding;
+        const parsed = JSON.parse(resolveCell(cellStr(r, 8))) as Holding;
         // Reflect direct edits to name / currentValue / expectedReturnPct in human-readable columns
         const nameOverride = cellStr(r, 2).trim();
         if (nameOverride) parsed.name = nameOverride;
@@ -514,7 +712,7 @@ export async function parseSheetsImportToBackupPreview(
     const liabilities: Liability[] = liabilityRows
       .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
       .map((r) => {
-        const parsed = JSON.parse(cellStr(r, 8)) as Liability;
+        const parsed = JSON.parse(resolveCell(cellStr(r, 8))) as Liability;
         const nameOverride = cellStr(r, 2).trim();
         if (nameOverride) parsed.name = nameOverride;
         const outstandingOverride = cellNum(r, 5);
@@ -529,7 +727,7 @@ export async function parseSheetsImportToBackupPreview(
       .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
       .map((r) => {
         const autoRaw = cellStr(r, 5).trim();
-        const links = safeParseJson<Goal['links']>(cellStr(r, 6), []);
+        const links = safeParseJson<Goal['links']>(resolveCell(cellStr(r, 6)), []);
         return {
           id: cellStr(r, 0).trim(),
           name: cellStr(r, 1),
@@ -544,32 +742,51 @@ export async function parseSheetsImportToBackupPreview(
     const policyRows = (tabs.Insurance ?? []).slice(1);
     const policies: Policy[] = policyRows
       .filter((r) => Array.isArray(r) && cellStr(r, 7).trim().length > 0)
-      .map((r) => JSON.parse(cellStr(r, 7)) as Policy);
+      .map((r) => JSON.parse(resolveCell(cellStr(r, 7))) as Policy);
 
     const budgetRows = (tabs.Budget ?? []).slice(1);
     let budget: Budget | null = null;
     let budgetPlan: BudgetPlan | null = null;
-    let monthBudgets: MonthBudget[] = [];
+    const monthBudgets: MonthBudget[] = [];
     for (const r of budgetRows) {
       if (!Array.isArray(r)) continue;
       const section = cellStr(r, 0).trim();
-      const raw = cellStr(r, 2);
+      const raw = resolveCell(cellStr(r, 2));
       if (section === 'budget') budget = safeParseJson<Budget | null>(raw, null);
       if (section === 'budgetPlan') budgetPlan = safeParseJson<BudgetPlan | null>(raw, null);
-      if (section === 'monthBudgets') monthBudgets = safeParseJson<MonthBudget[]>(raw, []);
+      if (section === 'monthBudget') {
+        const parsedMonth = safeParseJson<MonthBudget | null>(raw, null);
+        if (parsedMonth) monthBudgets.push(parsedMonth);
+      }
+      if (section === 'monthBudgets') {
+        const legacyMonths = safeParseJson<MonthBudget[]>(raw, []);
+        monthBudgets.push(...legacyMonths);
+      }
     }
 
     const efRows = (tabs.EmergencyFund ?? []).slice(1);
     let efAllocation: EfAllocation | null = null;
-    let efCustomBuckets: EfCustomBucket[] = [];
-    let efBucketLinks: Record<string, string[]> = {};
+    const efCustomBuckets: EfCustomBucket[] = [];
+    const efBucketLinks: Record<string, string[]> = {};
     for (const r of efRows) {
       if (!Array.isArray(r)) continue;
       const section = cellStr(r, 0).trim();
-      const raw = cellStr(r, 2);
+      const key = cellStr(r, 1).trim();
+      const raw = resolveCell(cellStr(r, 2));
       if (section === 'efAllocation') efAllocation = safeParseJson<EfAllocation | null>(raw, null);
-      if (section === 'efCustomBuckets') efCustomBuckets = safeParseJson<EfCustomBucket[]>(raw, []);
-      if (section === 'efBucketLinks') efBucketLinks = safeParseJson<Record<string, string[]>>(raw, {});
+      if (section === 'efCustomBucket') {
+        const parsedBucket = safeParseJson<EfCustomBucket | null>(raw, null);
+        if (parsedBucket) efCustomBuckets.push(parsedBucket);
+      }
+      if (section === 'efCustomBuckets') {
+        efCustomBuckets.push(...safeParseJson<EfCustomBucket[]>(raw, []));
+      }
+      if (section === 'efBucketLink' && key) {
+        efBucketLinks[key] = safeParseJson<string[]>(raw, []);
+      }
+      if (section === 'efBucketLinks') {
+        Object.assign(efBucketLinks, safeParseJson<Record<string, string[]>>(raw, {}));
+      }
     }
 
     const candidateData: AppData = {
@@ -741,6 +958,17 @@ export function buildGoogleAppsScriptTemplate(syncSecret?: string): string {
     '',
     'function writeWorkbook(ss, workbook) {',
     '  const tabs = (workbook && workbook.tabs) || {};',
+    '  Object.keys(tabs).forEach((name) => {',
+    '    const rows = Array.isArray(tabs[name]) ? tabs[name] : [];',
+    '    rows.forEach((r, rIdx) => {',
+    '      if (!Array.isArray(r)) return;',
+    '      r.forEach((cell, cIdx) => {',
+    '        if (String(cell == null ? "" : cell).length > 50000) {',
+    '          throw new Error("Cell limit exceeded in " + name + "[" + rIdx + "][" + cIdx + "]");',
+    '        }',
+    '      });',
+    '    });',
+    '  });',
     '  Object.keys(tabs).forEach((name) => {',
     '    const rows = Array.isArray(tabs[name]) ? tabs[name] : [];',
     '    let sheet = ss.getSheetByName(name);',

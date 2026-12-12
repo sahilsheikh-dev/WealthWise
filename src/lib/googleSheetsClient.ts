@@ -2,6 +2,7 @@ import * as Network from 'expo-network';
 import * as SecureStore from 'expo-secure-store';
 
 import {
+  assertWorkbookCellLimits,
   validateAppsScriptWebAppUrl,
   type GoogleSheetsTabName,
   type GoogleSheetsWorkbook,
@@ -24,6 +25,13 @@ export class GoogleSheetsTokenRevokedError extends Error {
   ) {
     super(message);
     this.name = 'GoogleSheetsTokenRevokedError';
+  }
+}
+
+export class GoogleSheetsPermanentError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'GoogleSheetsPermanentError';
   }
 }
 
@@ -123,6 +131,12 @@ export function createGoogleSheetsClient(
     if (res.status === 401 || res.status === 403) {
       throw new GoogleSheetsTokenRevokedError();
     }
+    if (res.status === 400 || res.status === 404 || res.status === 422) {
+      const detail = await res.text().catch(() => '');
+      throw new GoogleSheetsPermanentError(
+        `Google Apps Script rejected request (${res.status})${detail ? `: ${detail}` : ''}`,
+      );
+    }
     if (!res.ok) {
       const detail = await res.text().catch(() => '');
       throw new Error(`Google Apps Script request failed: ${res.status}${detail ? ` ${detail}` : ''}`);
@@ -133,7 +147,11 @@ export function createGoogleSheetsClient(
       if (parsed?.error === 'unauthorized') {
         throw new GoogleSheetsTokenRevokedError();
       }
-      throw new Error(parsed?.error || 'Google Apps Script returned an error.');
+      const errMsg = parsed?.error || 'Google Apps Script returned an error.';
+      if (/50000|Cell limit exceeded|Unsupported action/i.test(errMsg)) {
+        throw new GoogleSheetsPermanentError(errMsg);
+      }
+      throw new Error(errMsg);
     }
     return parsed;
   };
@@ -174,6 +192,13 @@ export function createGoogleSheetsClient(
       webAppUrl: string,
       workbook: GoogleSheetsWorkbook,
     ): Promise<{ spreadsheetTitle?: string }> {
+      try {
+        assertWorkbookCellLimits(workbook);
+      } catch (error) {
+        throw new GoogleSheetsPermanentError(
+          error instanceof Error ? error.message : 'Google Sheets cell limit exceeded.',
+        );
+      }
       const response = await postToAppsScript(webAppUrl, {
         action: 'write',
         workbook: {

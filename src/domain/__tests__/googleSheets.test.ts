@@ -1,6 +1,7 @@
 import { buildDemoData } from '../../mock/demoData';
 import { emptyAppData } from '../actions';
 import {
+  assertWorkbookCellLimits,
   buildGoogleAppsScriptTemplate,
   buildSheetsExportWorkbook,
   createInitialGoogleSheetsState,
@@ -312,6 +313,181 @@ describe('googleSheets domain model', () => {
     expect(preview).toMatchObject({ ok: true });
     if (preview.ok) {
       expect(preview.data.transactions[0]?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('splits >50,000-character payloads into bounded ordered chunks with integrity checks and round-trips', async () => {
+    const data = buildDemoData('2026-12-01');
+    const templateMonth = data.monthBudgets?.[0];
+    expect(templateMonth).toBeDefined();
+
+    // 1. Large monthBudgets array (> 60 KB if monolithic)
+    data.monthBudgets = Array.from({ length: 120 }, (_, idx) => {
+      const year = 2016 + Math.floor(idx / 12);
+      const month = String((idx % 12) + 1).padStart(2, '0');
+      const ym = `${year}-${month}` as `${number}-${number}`;
+      return {
+        ...templateMonth!,
+        month: ym,
+      };
+    });
+
+    // 2. Single holding with > 60,000-char detailsJson (1,200 SIP logs)
+    const templatePlan = data.holdings.find((h) => h.kind === 'plan');
+    expect(templatePlan).toBeDefined();
+    const existingLogs = templatePlan && templatePlan.kind === 'plan' ? templatePlan.logs.length : 0;
+    if (templatePlan && templatePlan.kind === 'plan') {
+      templatePlan.logs = [
+        ...templatePlan.logs,
+        ...Array.from({ length: 1200 }, (_, i) => ({
+          id: `log-extra-${i}`,
+          date: '2026-01-01',
+          kind: 'Deposit' as const,
+          amount: 5000,
+          note: `Monthly contribution #${i} with extra padding text`,
+        })),
+      ];
+    }
+
+    // 3. Transaction with valid <=200-char note
+    data.transactions.push({
+      id: 'tx-long-note',
+      type: 'expense',
+      amount: 1999,
+      category: 'Other',
+      note: 'N'.repeat(180),
+      date: '2026-12-01',
+    });
+
+    const wb = buildSheetsExportWorkbook(data, '2026-12-12T04:00:00.000Z');
+    // Every single cell across every tab must be <= 40,000 chars (safely below 50,000)
+    for (const rows of Object.values(wb.tabs)) {
+      for (const row of rows) {
+        for (const cell of row) {
+          expect(String(cell).length).toBeLessThanOrEqual(40_000);
+        }
+      }
+    }
+
+    // monthBudgets must use per-month normalized rows instead of a monolithic single cell
+    expect(wb.tabs.Budget.some((r) => r[0] === 'monthBudget')).toBe(true);
+    expect(wb.tabs._DataChunks.length).toBeGreaterThan(2);
+
+    // Out-of-order _DataChunks must still reassemble cleanly
+    const shuffledTabs = {
+      ...wb.tabs,
+      _DataChunks: [wb.tabs._DataChunks[0], ...wb.tabs._DataChunks.slice(1).reverse()],
+    };
+    const preview = await parseSheetsImportToBackupPreview(
+      shuffledTabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-12T05:00:00.000Z',
+    );
+    expect(preview).toMatchObject({ ok: true });
+    if (preview.ok) {
+      expect(preview.data.monthBudgets).toHaveLength(120);
+      const restoredPlan = preview.data.holdings.find((h) => h.id === templatePlan?.id);
+      expect(restoredPlan?.kind === 'plan' ? restoredPlan.logs : []).toHaveLength(existingLogs + 1200);
+      const restoredLongTx = preview.data.transactions.find((t) => t.id === 'tx-long-note');
+      expect(restoredLongTx?.note).toHaveLength(180);
+    }
+
+    // Idempotent repeated export produces identical tabs and dataHash
+    const wbRepeat = buildSheetsExportWorkbook(data, '2026-12-12T04:00:00.000Z');
+    expect(wbRepeat.dataHash).toBe(wb.dataHash);
+    expect(wbRepeat.tabs).toEqual(wb.tabs);
+  });
+
+  it('rejects missing, duplicate, corrupted, or incomplete chunked imports without applying partial data', async () => {
+    const data = emptyAppData('2026-12-01');
+    data.transactions.push({
+      id: 'tx-chunk-fail',
+      type: 'expense',
+      amount: 500,
+      category: 'Other',
+      note: 'Z'.repeat(55000),
+      date: '2026-12-01',
+    });
+    const wb = buildSheetsExportWorkbook(data, '2026-12-12T04:00:00.000Z');
+
+    // Missing chunk
+    const missingChunkTabs = {
+      ...wb.tabs,
+      _DataChunks: wb.tabs._DataChunks.slice(0, -1),
+    };
+    expect((await parseSheetsImportToBackupPreview(missingChunkTabs, data, '2026-12-12T05:00:00.000Z')).ok).toBe(false);
+
+    // Duplicate chunk
+    const dupChunkTabs = {
+      ...wb.tabs,
+      _DataChunks: [...wb.tabs._DataChunks, wb.tabs._DataChunks[1]],
+    };
+    expect((await parseSheetsImportToBackupPreview(dupChunkTabs, data, '2026-12-12T05:00:00.000Z')).ok).toBe(false);
+
+    // Corrupted chunk checksum / payload
+    const corruptedRows = wb.tabs._DataChunks.map((row, idx) =>
+      idx === 1 ? [row[0], row[1], row[2], row[3], row[4], `${String(row[5]).slice(0, -1)}X`] : row,
+    );
+    expect(
+      (await parseSheetsImportToBackupPreview({ ...wb.tabs, _DataChunks: corruptedRows }, data, '2026-12-12T05:00:00.000Z')).ok,
+    ).toBe(false);
+
+    // Missing _DataChunks tab altogether
+    const { _DataChunks: _omitted, ...withoutChunksTab } = wb.tabs;
+    expect((await parseSheetsImportToBackupPreview(withoutChunksTab, data, '2026-12-12T05:00:00.000Z')).ok).toBe(false);
+
+    // Invalid chunk metadata row (-1 index) and assertWorkbookCellLimits guard
+    expect(
+      (
+        await parseSheetsImportToBackupPreview(
+          {
+            ...wb.tabs,
+            _DataChunks: [
+              wb.tabs._DataChunks[0],
+              ['bad-group', -1, 1, 10, 'abc', 'payload'],
+            ],
+          },
+          data,
+          '2026-12-12T05:00:00.000Z',
+        )
+      ).ok,
+    ).toBe(false);
+
+    expect(() =>
+      assertWorkbookCellLimits({
+        tabs: {
+          ...wb.tabs,
+          Transactions: [['id', 'note'], ['t1', 'X'.repeat(50_001)]],
+        },
+      }),
+    ).toThrow(/cell limit exceeded/i);
+  });
+
+  it('preserves compatibility with legacy single-cell Budget and EmergencyFund sheets', async () => {
+    const demo = buildDemoData('2026-12-01');
+    const wb = buildSheetsExportWorkbook(demo, '2026-12-12T04:00:00.000Z');
+    const legacyTabs = {
+      ...wb.tabs,
+      Budget: [
+        ['section', 'key', 'valueJson'],
+        ['budget', 'current', demo.budget ? JSON.stringify(demo.budget) : 'null'],
+        ['budgetPlan', 'plan', demo.budgetPlan ? JSON.stringify(demo.budgetPlan) : 'null'],
+        ['monthBudgets', 'months', JSON.stringify(demo.monthBudgets ?? [])],
+      ],
+      EmergencyFund: [
+        ['section', 'key', 'valueJson'],
+        ['efAllocation', 'allocation', demo.efAllocation ? JSON.stringify(demo.efAllocation) : 'null'],
+        ['efCustomBuckets', 'buckets', JSON.stringify(demo.efCustomBuckets)],
+        ['efBucketLinks', 'links', JSON.stringify(demo.efBucketLinks)],
+      ],
+    };
+
+    const preview = await parseSheetsImportToBackupPreview(legacyTabs, emptyAppData('2026-12-01'), '2026-12-12T05:00:00.000Z');
+    expect(preview).toMatchObject({ ok: true });
+    if (preview.ok) {
+      expect(preview.data.monthBudgets).toHaveLength(demo.monthBudgets?.length ?? 0);
+      expect(preview.data.efCustomBuckets).toEqual(demo.efCustomBuckets);
+      expect(preview.data.efBucketLinks).toEqual(demo.efBucketLinks);
     }
   });
 });
