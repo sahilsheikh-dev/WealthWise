@@ -1,4 +1,3 @@
-import * as Clipboard from 'expo-clipboard';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
@@ -67,16 +66,24 @@ export function GoogleSheetsCard({
     setStatusMessage(null);
     try {
       const script = buildGoogleAppsScriptTemplate(syncSecretInput);
+      // Load lazily so older native binaries without ExpoClipboard do not crash the backup route on load.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Clipboard = require('expo-clipboard') as typeof import('expo-clipboard');
+      if (typeof Clipboard.setStringAsync !== 'function') {
+        throw new Error('Clipboard native module is not in this build.');
+      }
       await Clipboard.setStringAsync(script);
       setStatusMessage(
         'Complete Apps Script copied. In Google Sheets -> Extensions -> Apps Script, clear Code.gs, paste, save, and deploy.',
       );
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? `${error.message} Try Share .gs File instead.`
-          : 'Could not copy the script. Try Share .gs File instead.',
-      );
+      const detail =
+        error instanceof Error && error.message.includes('ExpoClipboard')
+          ? 'Clipboard native module is not in this build (rebuild with npx expo run:ios or run:android).'
+          : error instanceof Error
+            ? error.message
+            : 'Could not copy the script.';
+      setErrorMessage(`${detail} Use Share .gs File instead.`);
     }
   };
 
