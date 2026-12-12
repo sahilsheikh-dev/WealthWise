@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-E-R10 (`#1059`) — Repair stale `efBucketLinks` on Google Sheets import (2026-12-12):**
+  Updated `parseSheetsImportToBackupPreview` (`src/domain/googleSheets.ts`) to run `repairEfLinkedHoldings` before `createBackup`/`parseBackup` (matching `createAppStore` hydration) so stale `efBucketLinks` referencing removed holdings do not block **Import Sheet** (`missing-ef-linked-holding`), while preserving strict `validateImportData` checks for JSON backups. Added `O158` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P7-E-R9 (`#1056`) — Composite `entryId` import fix & device checklist update (2026-12-12):**
   Updated `src/domain/backup.ts` (`sourceEntryIdSchema`, allowing `[A-Za-z0-9_:-]+` up to 128 chars) so Google Sheets and JSON backup imports accept `budget-income` and `budget-item` composite colon `entryId` values (e.g., `income:YYYY-MM:<id>`, `budget:YYYY-MM:<id>:YYYY-MM-DD`). Updated `docs/releases/device-test-checklist.md`: marked `O148` and `O149` `Pass` per owner confirmation and added `O156` and `O157` as `Not run`.
 - **P7-E-R8 (`#1053`) — Google Sheets 50,000-character cell-limit fix (2026-12-12):**

@@ -2,11 +2,12 @@
 
 # Open items
 
-## O156–O157 Android Google Sheets large-dataset & composite-entryId checks (Not run)
+## O156–O158 Android Google Sheets large-dataset, composite-entryId & EF-link checks (Not run)
 
 - `O156`: With a large WealthWise dataset (e.g. multi-year `monthBudgets` or holdings/transactions with >50,000-char serialized records), redeploy the updated Apps Script (`Copy Script` / `Share .gs File`), sync to Google Sheets, verify sync succeeds without the 50,000-character cell error, verify `_DataChunks` and per-month `Budget` rows are populated, and verify **Import Sheet** restores the full dataset cleanly (`P7-E-R8` / `#1053`).
 - `O157`: Export or sync a dataset containing `budget-income` and `budget-item` paid/received transactions (composite colon `entryId`s), then run **Import Sheet** (and JSON backup import) and verify it validates and restores cleanly without `source.entryId` regex rejection (`P7-E-R9` / `#1056`).
-- `O156`–`O157` are added to `docs/releases/device-test-checklist.md` in `Not run` status awaiting owner-observed physical-device results.
+- `O158`: With a Google Sheet whose `EmergencyFund` tab references a removed/stale holding ID in `efBucketLinks`, run **Import Sheet** and verify it repairs stale links cleanly and restores valid Emergency Fund links without `missing-ef-linked-holding` failure (`P7-E-R10` / `#1059`).
+- `O156`–`O158` are added to `docs/releases/device-test-checklist.md` in `Not run` status awaiting owner-observed physical-device results.
 
 ## GitHub issue & remote task branch reconciliation (`CR-256` / `#1050` — Reconciled 2026-12-12)
 
