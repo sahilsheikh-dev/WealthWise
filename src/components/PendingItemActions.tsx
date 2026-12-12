@@ -84,6 +84,19 @@ export function PendingItemActions({
         date: today,
         amount: String(item.amount),
         pending: '1',
+        ...(item.source.kind === 'income'
+          ? {
+            sourceKind: 'budget-income',
+            sourceParentId: item.source.incomeId,
+            sourceEntryId: item.id,
+          }
+          : item.source.kind === 'budget' && item.source.itemId
+            ? {
+              sourceKind: 'budget-item',
+              sourceParentId: item.source.itemId,
+              sourceEntryId: item.id,
+            }
+            : {}),
       },
     });
   };
@@ -163,12 +176,19 @@ export function PendingItemActions({
           if (error) Alert.alert('Could not undo planned item', error);
         };
       } else {
+        const source =
+          item.source.kind === 'income'
+            ? ({ kind: 'budget-income', parentId: item.source.incomeId, entryId: item.id } as const)
+            : item.source.kind === 'budget' && item.source.itemId
+              ? ({ kind: 'budget-item', parentId: item.source.itemId, entryId: item.id } as const)
+              : undefined;
         actions.addTransaction({
           type: pendingTransactionType(item),
           amount: actualAmount,
           category: item.category,
           note: item.source.kind === 'income' ? item.title : '',
           date: paymentDate,
+          ...(source ? { source } : {}),
         });
         const state = useAppStore.getState();
         if (state.lastError) {

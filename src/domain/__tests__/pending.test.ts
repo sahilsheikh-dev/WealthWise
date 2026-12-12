@@ -172,7 +172,7 @@ describe('pending item projection', () => {
         title: 'Quarterly bill',
         amount: 1_200,
         dueDate: '2026-04-30',
-        source: { kind: 'budget', category: 'Quarterly bill', type: 'expense', month: '2026-04' },
+        source: { kind: 'budget', itemId: 'fixture-item-1', category: 'Quarterly bill', type: 'expense', month: '2026-04' },
       }),
     ]));
     expect(pendingItems(data, '2026-05', '2026-03-15'))
@@ -562,6 +562,7 @@ describe('pending item projection', () => {
           category: 'Other investments',
           source: {
             kind: 'budget',
+            itemId: snapshotItem.id,
             category: 'Other investments',
             type: 'invest',
             month: '2026-02',
@@ -611,6 +612,7 @@ describe('pending item projection', () => {
         dueDate: '2026-04-10',
         source: {
           kind: 'budget',
+          itemId: 'savings-item',
           category: 'Emergency savings',
           type: 'invest',
           month: '2026-04',
@@ -762,6 +764,72 @@ describe('pending item projection', () => {
       }),
     ]);
     expect(pendingItems(decPlan, '2027-01', '2026-12-01')).toEqual([]);
+  });
+
+  it('isolates budget-income receipts by incomeId across reordered and repeated same-category items', () => {
+    const incomes = [
+      { id: 'inc-wifi', name: 'Wifi Reimbursement', category: 'Reimbursement', amount: 3_000, day: 15, frequency: 'monthly' as const },
+      { id: 'inc-health', name: 'Health Reimbursement', category: 'Reimbursement', amount: 2_000, day: 5, frequency: 'monthly' as const },
+      { id: 'inc-exam', name: 'Exam Reimbursement', category: 'Reimbursement', amount: 1_000, day: 10, frequency: 'monthly' as const },
+    ];
+    const data: AppData = {
+      ...emptyAppData('2026-12-12'),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], { incomes })],
+      transactions: [
+        {
+          id: 'tx-wifi-1',
+          type: 'income',
+          amount: 2_000,
+          category: 'Reimbursement',
+          note: 'Wifi Reimbursement',
+          date: '2026-12-10',
+          source: { kind: 'budget-income', parentId: 'inc-wifi', entryId: 'income:2026-12:inc-wifi' },
+        },
+        {
+          id: 'tx-wifi-2',
+          type: 'income',
+          amount: 3_000,
+          category: 'Reimbursement',
+          note: 'Wifi Reimbursement',
+          date: '2026-12-12',
+          source: { kind: 'budget-income', parentId: 'inc-wifi', entryId: 'income:2026-12:inc-wifi' },
+        },
+      ],
+    };
+
+    const dues = pendingItems(data, '2026-12', '2026-12-12');
+    expect(dues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-wifi')).toBeUndefined();
+    expect(dues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-health')?.amount).toBe(2_000);
+    expect(dues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-exam')?.amount).toBe(1_000);
+  });
+
+  it('isolates budget-item payments by itemId when another item shares the same category', () => {
+    const budget = monthBudgetFromLines('2026-12', [
+      { category: 'Reimbursement', planned: 2_000, dueDay: 5 },
+      { category: 'Reimbursement', planned: 3_000, dueDay: 15 },
+    ], { incomes: [] });
+    const [firstItem, secondItem] = budget.items;
+    if (!firstItem || !secondItem) throw new Error('Expected two budget items.');
+
+    const data: AppData = {
+      ...emptyAppData('2026-12-12'),
+      monthBudgets: [budget],
+      transactions: [{
+        id: 'tx-second-item',
+        type: 'expense',
+        amount: 3_000,
+        category: 'Reimbursement',
+        note: '',
+        date: '2026-12-12',
+        source: { kind: 'budget-item', parentId: secondItem.id, entryId: `budget:2026-12:${secondItem.id}:2026-12-15` },
+      }],
+    };
+
+    const dues = pendingItems(data, '2026-12', '2026-12-12');
+    expect(dues.find((row) => row.source.kind === 'budget' && row.source.itemId === secondItem.id)).toBeUndefined();
+    expect(dues.find((row) => row.source.kind === 'budget' && row.source.itemId === firstItem.id)).toMatchObject({
+      amount: 2_000,
+    });
   });
 
 });

@@ -26,7 +26,9 @@ export type Transaction = {
     | { kind: 'liability-payment'; parentId: string; entryId: string }
     | { kind: 'liability-closure-charge'; parentId: string; entryId: string }
     | { kind: 'policy-payment'; parentId: string; entryId: string }
-    | { kind: 'liability-origin'; parentId: string; entryId: string };
+    | { kind: 'liability-origin'; parentId: string; entryId: string }
+    | { kind: 'budget-income'; parentId: string; entryId: string }
+    | { kind: 'budget-item'; parentId: string; entryId: string };
 };
 
 export type GoalLink = {
