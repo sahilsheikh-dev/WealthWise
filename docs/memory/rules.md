@@ -373,8 +373,32 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
     open); if any approved work starts or completes without a corresponding GitHub
     issue, create and link it immediately before finishing.
   - Update issue and PR bodies with task commit links and PR references as implementation proceeds.
-  - Transition to `status:done` and close with verified commits, PRs, merge SHAs, and
-    gate evidence only after merge to `develop` via PR and all six ordered gates pass.
+  - Transition to `status:done` and close with a concise evidence-based
+    completion comment (task commit, PRs, merge SHAs, and actual gate exit
+    codes) only after acceptance criteria are verified, the task has merged
+    through the required PR path to `develop`, and all six ordered local gates
+    have passed (a task-to-phase or documentation-task-to-documentation merge
+    alone does not qualify). Preserve required labels and assignees;
+    `status:done` on an open issue is an inconsistent state and must be
+    corrected when completion is verified.
+  - Branch taxonomy & remote task branch deletion: distinguish local task
+    branches (`task/*`), remote task branches (`origin/task/*`), phase branches
+    (`phase/*`), and standalone lifecycle/core branches (`documentation`,
+    `cleanup`, `qa-and-release`, `schema-migration`, `history/by-phase`,
+    `main`, `develop`, `release/*`). Never interpret "branch cleanup" as
+    deleting retained phase or lifecycle branches. Delete a remote task branch
+    only after verifying it is merged into its required target, has zero
+    unmerged commits, and has no open PR depending on it; never delete a branch
+    merely because its issue says `status:done`. Verify the remote ref is gone
+    (`git ls-remote --heads origin`), refresh `/tmp/wealthwise/remote-snapshot/`
+    after remote changes, and never claim an issue closed or branch deleted
+    until live remote confirms it.
+  - Gate & device-check evidence: record only actual gate exit codes (never
+    infer from a prior summary). A device check may be recorded as `Pass` only
+    from an owner-observed or owner-reported result for that exact check using
+    owner-provided metadata only (never invent device model, OS, tester, date,
+    or result; if required metadata is missing, continue independent work and
+    report precisely what is needed).
   - Issue and PR bodies capture original ledger date, owning phase/lifecycle, deliverable
     description, dependencies, and verifiable commits/PRs. Server timestamps are never backdated.
   - Public safety: Zero user financial amounts, account numbers, secrets,

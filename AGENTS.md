@@ -187,9 +187,37 @@ Work-placement quick start:
   updating their own ledger rows in the same commit.
 - Merge task into phase, then phase into `develop`, with `--no-ff`. Merge
   release/hotfix to `main` with `--no-ff`. Agents never commit directly to
-  `main` or `develop`, except the explicitly authorized bootstrap. Delete
-  merged task branches and keep phase branches. Do not push unless asked;
+  `main` or `develop`, except the explicitly authorized bootstrap.
+- **Branch taxonomy and remote task branch cleanup:** Distinguish four
+  branch classes: (1) **local task branches** (`task/*`), (2) **remote task
+  branches** (`origin/task/*`), (3) **phase branches** (`phase/*`), and (4)
+  **standalone lifecycle & core branches** (`documentation`, `cleanup`,
+  `qa-and-release`, `schema-migration`, `history/by-phase`, `main`,
+  `develop`, `release/*`). Never interpret "branch cleanup" as deleting
+  retained `phase/*` or standalone lifecycle branches. Delete a local or remote
+  task branch only after verifying it is merged into its required target, has
+  zero unmerged commits, and has no open PR depending on it; never delete a
+  branch merely because its issue says `status:done`. After deleting a remote
+  task branch, verify its remote ref is gone (`git ls-remote --heads origin`)
+  and refresh `/tmp/wealthwise/remote-snapshot/`. Do not push unless asked;
   report merge commands in chat.
+- **Issue completion & live closure:** An issue is complete only after its
+  acceptance criteria are verified, its task has merged through the required PR
+  path to `develop`, and all six ordered local gates have passed (a
+  task-to-phase or documentation-task-to-documentation merge alone does not
+  qualify). At completion, verify the live issue state: set `status:done`,
+  preserve required labels and assignees, post a concise evidence-based
+  completion comment (task commit, PRs, merge SHAs, and actual gate exit codes),
+  then close the issue. `status:done` on an open issue is an inconsistent state
+  and must be corrected when completion is verified. Use fresh, verifiable
+  remote evidence, refresh `/tmp/wealthwise/remote-snapshot/` after remote
+  changes, and never claim an issue closed or branch deleted until live remote
+  confirms it. Record only actual gate exit codes (never infer from a prior
+  summary). A device check may be recorded as `Pass` only from an
+  owner-observed or owner-reported result for that exact check using
+  owner-provided metadata only (never invent device model, OS, tester, date, or
+  result; if required metadata is missing, continue independent work and report
+  precisely what is needed).
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
   After all approved changes have reached `develop` and CM-2 synchronization is
   complete, finish with the primary repository workspace on clean, up-to-date
