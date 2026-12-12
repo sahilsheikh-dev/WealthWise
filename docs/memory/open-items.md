@@ -1,4 +1,4 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-11 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-12 | Updates: owner and AI agents -->
 
 # Open items
 
@@ -2205,27 +2205,26 @@ Not adopted in CR-106:
 
 The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, and memory are:
 
-1. **P7 (Cloud Backup — Google Drive & Optional Google Sheets):** Research, pure domain scheduling model, Settings UI, Wi-Fi gating, offline handling, and tests (`P7-A` through `P7-D`), plus optional Google Sheets integration, multi-sheet export/dashboard/import, real-time sync/offline queue, and backup/restore (`P7-E`, `#953`).
-2. **P33 (Widgets):** Platform widget research and implementation planning for Android and iOS (P33-A through P33-C).
-3. **P34 (Quick Capture):** Quick-capture platform research, home-screen shortcuts, and gesture features (P34-A through P34-C).
-4. **P35 (Transaction Auto-Detection):** SMS/notification transaction detection permissions/platform research, scope validation, and implementation planning (P35-A through P35-C).
-5. **P36 (Notes):** Notes design and implementation, media, storage, backup compatibility, and demo data (P36-A through P36-D).
-6. **P37 (Tutorials):** Accessible, replayable in-app walkthroughs and feature introductions (P37-A through P37-C).
-7. **P38 (Skeleton Loaders):** Identify real asynchronous loading states, then implement and verify skeleton loaders (P38-A through P38-C).
-8. **P39 (Hardening & Audits):** Project audit covering security, privacy, permissions, recovery, dependencies, test debt, and onboarding, followed by remediation plan (P39-A through P39-H, with P39-C complete).
-9. **P40 (Context Hygiene):** Measure documentation size/read costs, then archive completed-phase narrative from main ledger (P40-A through P40-B).
-10. **P44 (Spending Heat Map):** Transactions spending heat map with selector, screen, demo data, accessibility, and device checks (P44-A through P44-D).
+1. **P33 (Widgets):** Platform widget research and implementation planning for Android and iOS (P33-A through P33-C).
+2. **P34 (Quick Capture):** Quick-capture platform research, home-screen shortcuts, and gesture features (P34-A through P34-C).
+3. **P35 (Transaction Auto-Detection):** SMS/notification transaction detection permissions/platform research, scope validation, and implementation planning (P35-A through P35-C).
+4. **P36 (Notes):** Notes design and implementation, media, storage, backup compatibility, and demo data (P36-A through P36-D).
+5. **P37 (Tutorials):** Accessible, replayable in-app walkthroughs and feature introductions (P37-A through P37-C).
+6. **P38 (Skeleton Loaders):** Identify real asynchronous loading states, then implement and verify skeleton loaders (P38-A through P38-C).
+7. **P39 (Hardening & Audits):** Project audit covering security, privacy, permissions, recovery, dependencies, test debt, and onboarding, followed by remediation plan (P39-A through P39-H, with P39-C complete).
+8. **P40 (Context Hygiene):** Measure documentation size/read costs, then archive completed-phase narrative from main ledger (P40-A through P40-B).
+9. **P44 (Spending Heat Map):** Transactions spending heat map with selector, screen, demo data, accessibility, and device checks (P44-A through P44-D).
 
-*(Note: P21-F, P31, P43-B, and P43-E are Done; P29-U-R1 is completed under CR-147; device checks O80, O81, and O82 are Pass; no release candidate or release lifecycle work is pending.)*
+*(Note: P7, P21-F, P31, P43-B, and P43-E are Done; P29-U-R1 is completed under CR-147; device checks O80, O81, and O82 are Pass; no release candidate or release lifecycle work is pending.)*
 
-## Phase P7 Google Drive automated backup (planned)
+## Phase P7 Google Drive automated backup (removed under P7-E / #953) & Google Sheets replacement (Done)
 
 - **Goal:** Provide automated periodic backups to Google Drive using the `appDataFolder` scope, keeping the app serverless and private with zero-knowledge local passphrase encryption before upload.
 - **P7-A (Research & Prototyping — `#283`, Done):** Completed Google Drive REST API (v3) `appDataFolder` scope, Expo SDK 58 OAuth 2.0 PKCE (`expo-auth-session`, `expo-secure-store`), and `expo-background-task` / `expo-network` Wi-Fi gating specification (`DEC-P7-A-DRIVE-ARCHITECTURE`, `/tmp/wealthwise/reports/p7-a-google-drive-backup-spec.md`).
 - **P7-B (Pure Domain Model — `#284`, Done):** Implemented pure domain cloud backup scheduling (`manual`/`daily`/`weekly`/`monthly`), `wifiOnly` and offline gating, deterministic retention pruning, token-revocation state transitions, and zero-knowledge AES-256-GCM encryption/restore wrappers (`src/domain/cloudBackup.ts`, `src/domain/__tests__/cloudBackup.test.ts`).
 - **P7-C (UI & Settings — `#285`, Done; Revised by `P7-C-R1` `#993`, `P7-C-R2` `#1000`, and `P7-C-R3` `#1001`):** Implemented `BackupCloudCard` in `app/backup.tsx`, `src/lib/googleDriveClient.ts`, `metaStore` cloud settings/state, scoped `offlineRuntime.test.ts` allowlist, `BackupCloudCard` scheduled-registration + `SecureStore` passphrase wiring (`P7-C-R1`), `eas.json` EAS environment mappings (`development` -> `development`, `preview` -> `preview`, `testing` -> `preview`, `production` -> `production`, `android-apk` -> `production`) + `docs/releases/build-config.md` guidance (`P7-C-R2`/`P7-C-R3`), and package-based Android OAuth redirect `com.begawo.WealthWise:/oauthredirect` with `android.intentFilters` in `app.json` while preserving `wealthwise://` on iOS (`P7-C-R3`). `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` is present in EAS `development`, `preview`, and `production` (currently sharing one value; distinct per-signer SHA-1 Client IDs and Google Cloud Console redirect compatibility remain owner-verified). Live Google Drive sign-in remains unverified.
 - **P7-D (Fixtures, Tests & Device Verification — `#286`, Done; Revised by `P7-D-R1` `#992`, `P7-D-R2` `#997`, and `P7-D-R3` `#1006`):** Added deterministic demo fixtures (`src/mock/cloudBackup.ts`), module-scope `TaskManager.defineTask` (`src/lib/cloudBackupBackgroundTask.ts`), OS-protected `SecureStore` passphrase helper (`src/lib/cloudBackupPassphrase.ts`), scheduled background runtime (`src/lib/cloudBackupRuntime.ts`, `src/lib/cloudBackupSchedule.ts`), `expo-build-properties` `android.extraProguardRules` keeping `RoomDatabase`/WorkManager constructors under Android R8 (`app.json`), unit/store tests, and physical-device checklist rows `O148`–`O149` (`Not run`). Live OAuth sign-in, upload, scheduled execution, restore, and device verification await owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` client IDs and physical-device testing.
-- **P7-E (Optional Google Sheets Integration — `#953`, Planned):** See section below. Dependencies: P7-A (#283). Evidence: not started.
+- **P7-E (Optional Google Sheets Integration — `#953`, Done):** Merged to `develop` via PR #1010 (`8d61dc2a`); removed Google Drive backup/restore and replaced it with optional Google Sheets integration (see section below). Physical-device checks `O150`–`O151` remain `Not run`.
 
 ## P7-E Optional Google Sheets integration (`#953`; Done)
 
