@@ -2,11 +2,12 @@
 
 # Open items
 
-## O150–O151 Android Google Sheets integration & sync checks (Not run)
+## O150–O152 Android Google Sheets integration, sync & layout checks (Not run)
 
-- `O150`: In Settings (`Google Sheets sync`) and Backup & Restore (`Google Sheets integration`), connect a Google account via native Google Sign-In, create or select a spreadsheet, verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched. Requires owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs.
+- `O150`: In Backup & Restore (`Google Sheets integration`), connect a Google account via native Google Sign-In, create or select a spreadsheet, verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched. Requires owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs (legacy `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` is not read) and a rebuilt native app.
 - `O151`: With Real-time Sheets sync enabled, verify local saves succeed immediately offline and queue for retry when connectivity returns, external spreadsheet edits trigger the conflict popup (`Use Local` / `Use Sheet`), and importing from a Google Sheet opens the preview and 24-hour Undo flow.
-- `O150` and `O151` are not physically verified. Only an owner-observed result may change their `Not run` status.
+- `O152`: Verify Settings has only one `Backup and restore` row navigating to `/backup` (no redundant `Google Sheets sync` row) and `Backup and restore` renders `Google Sheets integration` above `Export` and `Import` (`P7-E-R1`, `#1017`).
+- `O150`–`O152` are not physically verified and their device metadata is not yet confirmed. Only an owner-observed result may change their `Not run` status.
 
 ## O148–O149 Android Google Drive cloud backup & resilience checks (Superseded by P7-E / #953)
 
@@ -2235,7 +2236,7 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
   4. **Import & recovery:** Full replace with preview confirmation + 24-hour Undo snapshot (matching `P6`).
   5. **Disconnect & deletions:** Leave the Google Sheet untouched on disconnect; propagate local deletions to sheet rows on sync.
   6. **Backup strategy:** Replaces Google Drive backup/restore (`P7-A`–`P7-D` Drive code removed); local persistence and `P6` encrypted/plain file backups remain mandatory.
-- **Pending verification:** Physical-device checks `O150`–`O151` (`Not run`) and owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs.
+- **Pending verification & owner setup:** Physical-device checks `O150`–`O152` (`Not run`), Google Sheets API + Drive API enabled in Google Cloud Console, and owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID` in local `.env` and EAS (`development`, `preview`, `production`), followed by a native rebuild (legacy `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` in `.env` is not read by Sheets integration).
 
 ## P20-Z Dynamic budget category filter (Done; Revised by P20-Z-R1; CR-144)
 
