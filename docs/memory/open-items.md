@@ -2,19 +2,19 @@
 
 # Open items
 
-## O155 Android budget item identity attribution check (Not run; checklist update awaiting owner metadata)
+## O155 Android budget item identity attribution check (Pass — 2026-12-12)
 
 - `O155`: Create three income items under custom category `Reimbursement` (`Health Reimbursement`: 2,000, `Exam Reimbursement`: 1,000, `Wifi Reimbursement`: 3,000), record 5,000 received on `Wifi Reimbursement`, and verify only `Wifi Reimbursement` shows 5,000 received and completed while `Health Reimbursement` and `Exam Reimbursement` remain unchanged (2,000 and 1,000 due); also verify Undo and same-category expense/investment items.
-- Adding `O155` to `docs/releases/device-test-checklist.md` and recording results awaits owner confirmation of device metadata (`Device model`, `Android version`, `Tester`, `Date`) and observed physical-device results.
+- Owner-reported `Pass` on `realme Narzo 60 Pro 5g` (`Android 15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-12`, CR-255 / `#1047`).
 
-## O150–O154 Android Google Sheets integration, sync & layout checks (Not run)
+## O150–O154 Android Google Sheets integration, sync & layout checks (Pass — 2026-12-12)
 
 - `O150`: In Backup & Restore (`Google Sheets integration`), verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched.
 - `O151`: With Real-time Sheets sync enabled, verify local saves succeed immediately offline and queue for retry when connectivity returns, external spreadsheet edits trigger the conflict popup (`Use Local` / `Use Sheet`), and importing from a Google Sheet opens the preview and 24-hour Undo flow.
 - `O152`: Verify Settings has only one `Backup and restore` row navigating to `/backup` (no redundant `Google Sheets sync` row) and `Backup and restore` renders `Google Sheets integration` above `Export` and `Import` (`P7-E-R1`, `#1017`).
 - `O153`: Verify zero-login Google Apps Script Web App URL workflow (`P7-E-R2`, `#1023`): deploy `/exec`, connect with URL (and optional secret), sync cleanly without a `400` error, resolve conflict, import with 24-hour Undo, and disconnect without modifying the Sheet.
 - `O154`: Verify `Copy Script` copies the complete ~2.8 KB Apps Script without truncation on Android/iOS, `Share .gs File` shares `wealthwise-apps-script.gs` with the `.gs` filename, and the 5-step setup guide is clear (`P7-E-R3`, `#1026`).
-- `O150`–`O154` are not physically verified and their device metadata is not yet confirmed. Only an owner-observed result may change their `Not run` status.
+- `O150`–`O154` (along with `O124`–`O147`) are owner-reported `Pass` on `realme Narzo 60 Pro 5g` (`Android 15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-12`, CR-255 / `#1047`).
 
 ## O148–O149 Android Google Drive cloud backup & resilience checks (Superseded by P7-E / #953)
 
