@@ -2,6 +2,11 @@
 
 # Open items
 
+## O156 Android Google Sheets large-dataset sync & chunked restore check (Not run — awaiting owner metadata)
+
+- `O156`: With a large WealthWise dataset (e.g. multi-year `monthBudgets` or holdings/transactions with >50,000-char serialized records), redeploy the updated Apps Script (`Copy Script` / `Share .gs File`), sync to Google Sheets, verify sync succeeds without the 50,000-character cell error, verify `_DataChunks` and per-month `Budget` rows are populated, and verify **Import Sheet** restores the full dataset cleanly.
+- Awaiting owner confirmation of device metadata (`Device model`, `Android version`, `Tester`, `Date`) before adding `O156` (`Not run`) to `docs/releases/device-test-checklist.md` and awaiting owner-observed physical-device result (`P7-E-R8` / `#1053`).
+
 ## GitHub issue & remote task branch reconciliation (`CR-256` / `#1050` — Reconciled 2026-12-12)
 
 - Reconciled all 9 open `status:done` issues (`#956`–`#959`, `#970`–`#972`, `#980`, `#983`) by verifying merged PRs on `origin/develop` and `G1`–`G6` gate records in `docs/PROGRESS.md`, posting evidence-based completion comments, and closing each issue. Only the 12 `status:planned` roadmap issues (`#434`–`#436`, `#438`–`#439`, `#443`–`#449`) remain open alongside `CR-256` (`#1050`, closed upon merge to `develop`).

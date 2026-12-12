@@ -12,6 +12,7 @@ import type { AppData } from '../domain/types';
 import type { PersistedGoogleSheetsMeta } from '../data/metaStore';
 import {
   GoogleSheetsOfflineError,
+  GoogleSheetsPermanentError,
   GoogleSheetsTokenRevokedError,
   type GoogleSheetsClient,
 } from './googleSheetsClient';
@@ -179,6 +180,20 @@ export async function runGoogleSheetsSync(params: {
         status: 'queued',
         meta: nextMeta,
         reason: error.message,
+      };
+    }
+    if (error instanceof GoogleSheetsPermanentError) {
+      return {
+        status: 'error',
+        meta: {
+          ...meta,
+          state: {
+            ...meta.state,
+            connectionStatus: 'error',
+            lastError: error.message,
+          },
+        },
+        error: error.message,
       };
     }
     const message = error instanceof Error ? error.message : 'Google Sheets sync failed.';

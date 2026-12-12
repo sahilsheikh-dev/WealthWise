@@ -6,7 +6,11 @@ import {
 import { emptyAppData } from '../../domain/actions';
 import { buildDemoData } from '../../mock/demoData';
 import type { PersistedGoogleSheetsMeta } from '../../data/metaStore';
-import { GoogleSheetsTokenRevokedError, type GoogleSheetsClient } from '../googleSheetsClient';
+import {
+  GoogleSheetsPermanentError,
+  GoogleSheetsTokenRevokedError,
+  type GoogleSheetsClient,
+} from '../googleSheetsClient';
 import {
   previewGoogleSheetsImport,
   queueLocalSheetsChange,
@@ -139,5 +143,85 @@ describe('googleSheetsSyncRuntime', () => {
       nowIso: '2026-12-12T04:00:00.000Z',
     });
     expect(outcome.status).toBe('error');
+  });
+
+  it('flushes queued offline changes idempotently once back online and preserves state on partial/permanent failures', async () => {
+    const data = emptyAppData('2026-12-01');
+    data.transactions.push({
+      id: 'tx-big',
+      type: 'expense',
+      amount: 100,
+      category: 'Other',
+      note: 'Q'.repeat(60000),
+      date: '2026-12-01',
+    });
+
+    // 1. Offline save queues change
+    const queuedMeta = queueLocalSheetsChange(makeMeta(), 'rev-1', 1, '2026-12-12T04:00:00.000Z');
+    const offlineOutcome = await runGoogleSheetsSync({
+      data,
+      meta: queuedMeta,
+      client: makeClient({ isOnline: async () => false }),
+      nowIso: '2026-12-12T04:01:00.000Z',
+    });
+    expect(offlineOutcome.status).toBe('queued');
+    expect(offlineOutcome.meta.state.pendingQueue.length).toBeGreaterThanOrEqual(1);
+
+    // 2. Partial API failure (writeSpreadsheet throws after readSpreadsheet succeeds) preserves queue & does not update lastSyncedAt
+    const partialFailOutcome = await runGoogleSheetsSync({
+      data,
+      meta: offlineOutcome.meta,
+      client: makeClient({
+        writeSpreadsheet: async () => {
+          throw new Error('503 Service Unavailable');
+        },
+      }),
+      nowIso: '2026-12-12T04:02:00.000Z',
+    });
+    expect(partialFailOutcome.status).toBe('error');
+    expect(partialFailOutcome.meta.state.lastSyncedAt).toBeUndefined();
+    expect(partialFailOutcome.meta.state.pendingQueue[0].retryCount).toBe(2);
+
+    // 3. Reconnect flush succeeds and verifies every cell sent is <= 40,000 chars
+    let maxSentCellLen = 0;
+    const syncedOutcome = await runGoogleSheetsSync({
+      data,
+      meta: partialFailOutcome.meta,
+      client: makeClient({
+        writeSpreadsheet: async (_url, workbook) => {
+          for (const rows of Object.values(workbook.tabs)) {
+            for (const row of rows) {
+              for (const cell of row) {
+                maxSentCellLen = Math.max(maxSentCellLen, String(cell).length);
+              }
+            }
+          }
+          return { spreadsheetTitle: 'WealthWise Sheet' };
+        },
+      }),
+      nowIso: '2026-12-12T04:03:00.000Z',
+    });
+    expect(syncedOutcome.status).toBe('synced');
+    expect(syncedOutcome.meta.state.pendingQueue).toEqual([]);
+    expect(syncedOutcome.meta.state.lastSyncedAt).toBe('2026-12-12T04:03:00.000Z');
+    expect(maxSentCellLen).toBeLessThanOrEqual(40_000);
+
+    // 4. Permanent error does not increment retryCount or mark synced
+    const permanentOutcome = await runGoogleSheetsSync({
+      data,
+      meta: offlineOutcome.meta,
+      client: makeClient({
+        writeSpreadsheet: async () => {
+          throw new GoogleSheetsPermanentError('Cell limit exceeded');
+        },
+      }),
+      nowIso: '2026-12-12T04:04:00.000Z',
+    });
+    expect(permanentOutcome.status).toBe('error');
+    expect(permanentOutcome.meta.state.connectionStatus).toBe('error');
+    expect(permanentOutcome.meta.state.pendingQueue[0].retryCount).toBe(
+      offlineOutcome.meta.state.pendingQueue[0].retryCount,
+    );
+    expect(permanentOutcome.meta.state.lastSyncedAt).toBeUndefined();
   });
 });
