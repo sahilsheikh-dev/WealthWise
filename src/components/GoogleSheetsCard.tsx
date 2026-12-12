@@ -27,7 +27,9 @@ type GoogleSheetsCardProps = {
   sheetsMeta: PersistedGoogleSheetsMeta;
   busy?: boolean;
   onUpdateSheetsMeta: (next: PersistedGoogleSheetsMeta) => Promise<void>;
-  onImportPreview: (preview: Extract<ParseBackupResult, { ok: true }>) => void;
+  onImportPreview: (
+    preview: Extract<ParseBackupResult, { ok: true }>,
+  ) => boolean | void | Promise<boolean | void>;
   client?: GoogleSheetsClient;
 };
 
@@ -265,8 +267,14 @@ export function GoogleSheetsCard({
         setErrorMessage(preview.message);
         return;
       }
-      onImportPreview(preview);
-      setStatusMessage('Google Sheet validated. Review the Import preview below to replace local data.');
+      const imported = await onImportPreview(preview);
+      if (imported === true) {
+        setStatusMessage('Google Sheet data imported. You can undo this import below.');
+      } else if (imported === false) {
+        setStatusMessage('Google Sheet import cancelled. Local data was left unchanged.');
+      } else {
+        setStatusMessage('Google Sheet validated.');
+      }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Could not import from Google Sheets.');
     } finally {
