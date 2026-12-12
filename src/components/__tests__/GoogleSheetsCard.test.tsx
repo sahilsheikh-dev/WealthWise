@@ -237,4 +237,45 @@ describe('GoogleSheetsCard (Apps Script Web App URL)', () => {
       state: createInitialGoogleSheetsState(),
     });
   });
+
+  it('shows a rebuild/share fallback if ExpoClipboard is unavailable when copying', async () => {
+    const spy = jest
+      .spyOn(Clipboard, 'setStringAsync')
+      .mockRejectedValueOnce(new Error("Cannot find native module 'ExpoClipboard'"));
+
+    const client: GoogleSheetsClient = {
+      isConfigured: () => true,
+      isOnline: async () => true,
+      connect: async () => ({ spreadsheetTitle: 'Sheet' }),
+      disconnect: async () => undefined,
+      readSpreadsheet: async () => ({}),
+      writeSpreadsheet: async () => ({ spreadsheetTitle: 'Sheet' }),
+    };
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-01')}
+          sheetsMeta={makeMeta()}
+          onUpdateSheetsMeta={jest.fn(async () => undefined)}
+          onImportPreview={jest.fn()}
+          client={client}
+        />,
+      );
+    });
+
+    const copyBtn = tree.root.findByProps({ testID: 'google-sheets-copy-script-btn' });
+    await act(async () => {
+      await copyBtn.props.onPress();
+    });
+
+    const errorTexts = tree.root.findAll(
+      (node) =>
+        typeof node.props.children === 'string'
+        && node.props.children.includes('Share .gs File'),
+    );
+    expect(errorTexts.length).toBeGreaterThan(0);
+    spy.mockRestore();
+  });
 });
