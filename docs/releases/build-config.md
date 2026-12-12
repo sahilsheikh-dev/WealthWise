@@ -57,12 +57,17 @@ TestFlight or the App Store.
 - Local development reads `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID`,
   `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID`, and/or
   `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID` from the gitignored root `.env` file
-  (never staged or committed).
+  (never staged or committed). The legacy `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID`
+  variable is not read by the Google Sheets integration.
+- In Google Cloud Console, enable both **Google Sheets API** (`sheets.googleapis.com`)
+  and **Google Drive API** (`drive.googleapis.com`, required for `drive.file`
+  spreadsheet listing/creation).
 - In Expo's EAS dashboard, these `EXPO_PUBLIC_GOOGLE_SHEETS_*` variables can hold
   environment-specific values per EAS environment (`development`, `preview`,
   `production`), using non-Secret visibility and matching `com.begawo.WealthWise`
   and each build's signing certificate SHA-1. Never store or add an OAuth client
-  secret.
+  secret. Existing installed builds must be rebuilt/rebundled after adding or
+  changing `EXPO_PUBLIC_*` build-time environment values.
 
 ## Store tracks
 

@@ -49,6 +49,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O149 | (Superseded by `P7-E` / `#953`, which removed Google Drive backup.) | Not run | P7-D / #286; Drive backup removed under `P7-E` (#953). |
 | O150 | In Settings (`Google Sheets sync`) and Backup & Restore (`Google Sheets integration`), connect a Google account via native Google Sign-In, create or select a spreadsheet, verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched. | Not run | P7-E / #953; live Google Sheets verification requires owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs. |
 | O151 | With Real-time Sheets sync enabled, verify local saves succeed immediately offline and queue for retry when connectivity returns, external spreadsheet edits trigger the conflict popup (`Use Local` / `Use Sheet`), and importing from a Google Sheet opens the preview and 24-hour Undo flow. | Not run | P7-E / #953; physical-device verification pending. |
+| O152 | In Settings, verify only one `Backup and restore` row navigates to `/backup` (no redundant `Google Sheets sync` row). On Backup and restore, verify the `Google Sheets integration` section renders above both `Export` and `Import`. | Not run | P7-E-R1 / #1017; physical-device verification and metadata confirmation pending. |
 
 ## v1.0.0 device checks
 
