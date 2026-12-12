@@ -538,4 +538,22 @@ describe('googleSheets domain model', () => {
       );
     }
   });
+
+  it('repairs stale efBucketLinks referencing removed holdings during Google Sheets import', async () => {
+    const data = buildDemoData('2026-12-01');
+    const wb = buildSheetsExportWorkbook(data, '2026-12-12T10:00:00.000Z');
+    // Inject a stale holding ID into efBucketLinks.cash (mirroring removed asset / pre-hydration link)
+    wb.tabs.EmergencyFund.push(['efBucketLink', 'cash', JSON.stringify(['missing-holding-id'])]);
+
+    const preview = await parseSheetsImportToBackupPreview(
+      wb.tabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-12T10:05:00.000Z',
+    );
+    expect(preview).toMatchObject({ ok: true });
+    if (preview.ok) {
+      expect(preview.data.efBucketLinks.cash).toEqual([]);
+      expect(preview.data.efBucketLinks.bank).toEqual(data.efBucketLinks.bank);
+    }
+  });
 });

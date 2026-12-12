@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { createBackup, parseBackup, type ParseBackupResult } from './backup';
+import { repairEfLinkedHoldings } from './efAllocationActions';
 import { SCHEMA_VERSION } from './schemas';
 import type {
   AppData,
@@ -789,7 +790,7 @@ export async function parseSheetsImportToBackupPreview(
       }
     }
 
-    const candidateData: AppData = {
+    const candidateData: AppData = repairEfLinkedHoldings({
       // Preserve local settings (including security/lock/onboarded/monthlySalary)
       settings: { ...currentData.settings },
       transactions,
@@ -803,7 +804,7 @@ export async function parseSheetsImportToBackupPreview(
       efAllocation,
       efCustomBuckets,
       efBucketLinks,
-    };
+    }).data;
 
     const digest = async (text: string) => computeSheetsContentHash(text);
     const envelope = await createBackup(candidateData, {
