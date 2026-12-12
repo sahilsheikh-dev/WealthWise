@@ -204,6 +204,7 @@ describe('permanent progress ledger', () => {
     expectedIds.push('O152');
     expectedIds.push('O153');
     expectedIds.push('O154');
+    expectedIds.push('O155');
 
     expect(h1).toEqual(['# WealthWise Android Device Test Checklist']);
     expect(h2[0]).toBe('Next release device checks');
@@ -220,21 +221,21 @@ describe('permanent progress ledger', () => {
     expect(nextRelease).toContain('| Device model | realme Narzo 60 Pro 5g |');
     expect(nextRelease).toContain('| Android version | 15 Vanilla Ice Cream |');
     expect(nextRelease).toContain('| Tester | sahilsheikh-dev |');
-    expect(nextRelease).toContain('| Date | 2026-12-11 |');
+    expect(nextRelease).toContain('| Date | 2026-12-12 |');
     expect(nextRelease).toContain('| ID | Test | Result | Notes |');
     expect(nextRelease).toMatch(/^\| O121 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
     expect(nextRelease).toMatch(/^\| O122 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
     expect(nextRelease).toMatch(/^\| O123 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O124 \|.*\| Not run \| P29-U-R3 \/ CR-242; physical-device verification pending\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O125 \|.*\| Not run \| P20-J-R1 \/ P20-L-R2, CR-243; device model, Android version, tester, and date confirmed for this checklist\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O126 \|.*\| Not run \| P20-T-R1, CR-243; device model, Android version, tester, and date confirmed for this checklist\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O127 \|.*\| Not run \| P6-A \/ CR-243; device model, Android version, tester, and date confirmed for this checklist\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O128 \|.*\| Not run \| P20-T-R2 \/ CR-244; device model, Android version, tester, and date confirmed for this checklist\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O129 \|.*\| Not run \| P20-J-R2 \/ CR-245 \/ #911; device model, Android version, tester, and date confirmed for this checklist\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O130 \|.*\| Not run \| P20-T-R3 \/ CR-245 \/ #912; device model, Android version, tester, and date confirmed for this checklist\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O131 \|.*\| Not run \| P35-C-R15 \/ CR-245 \/ #913; device model, Android version, tester, and date confirmed for this checklist\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O132 \|.*\| Not run \| P20-T-R4 \/ #929; metadata confirmed by the owner on 2026-12-10\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O133 \|.*\| Not run \| P29-U-R4 \/ #926; metadata confirmed by the owner on 2026-12-10\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O124 \|.*\| Pass \| P29-U-R3 \/ CR-242; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O125 \|.*\| Pass \| P20-J-R1 \/ P20-L-R2, CR-243; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O126 \|.*\| Pass \| P20-T-R1, CR-243; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O127 \|.*\| Pass \| P6-A \/ CR-243; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O128 \|.*\| Pass \| P20-T-R2 \/ CR-244; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O129 \|.*\| Pass \| P20-J-R2 \/ CR-245 \/ #911; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O130 \|.*\| Pass \| P20-T-R3 \/ CR-245 \/ #912; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O131 \|.*\| Pass \| P35-C-R15 \/ CR-245 \/ #913; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O132 \|.*\| Pass \| P20-T-R4 \/ #929; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).toMatch(/^\| O133 \|.*\| Pass \| P29-U-R4 \/ #926; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
 
     for (const heading of expectedSections) {
       const start = checklist.indexOf(`## ${heading}`);
@@ -248,7 +249,7 @@ describe('permanent progress ledger', () => {
 
       const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
       if (heading === 'Next release device checks') {
-        expect(results).toHaveLength(34);
+        expect(results).toHaveLength(35);
         expect(results[0]?.[1]).toBe('O121');
         expect(results[0]?.[2]).toBe('Pass');
         expect(results[1]?.[1]).toBe('O122');
@@ -256,25 +257,25 @@ describe('permanent progress ledger', () => {
         expect(results[2]?.[1]).toBe('O123');
         expect(results[2]?.[2]).toBe('Pass');
         expect(results[3]?.[1]).toBe('O124');
-        expect(results[3]?.[2]).toBe('Not run');
+        expect(results[3]?.[2]).toBe('Pass');
         expect(results[4]?.[1]).toBe('O125');
-        expect(results[4]?.[2]).toBe('Not run');
+        expect(results[4]?.[2]).toBe('Pass');
         expect(results[5]?.[1]).toBe('O126');
-        expect(results[5]?.[2]).toBe('Not run');
+        expect(results[5]?.[2]).toBe('Pass');
         expect(results[6]?.[1]).toBe('O127');
-        expect(results[6]?.[2]).toBe('Not run');
+        expect(results[6]?.[2]).toBe('Pass');
         expect(results[7]?.[1]).toBe('O128');
-        expect(results[7]?.[2]).toBe('Not run');
+        expect(results[7]?.[2]).toBe('Pass');
         expect(results[8]?.[1]).toBe('O129');
-        expect(results[8]?.[2]).toBe('Not run');
+        expect(results[8]?.[2]).toBe('Pass');
         expect(results[9]?.[1]).toBe('O130');
-        expect(results[9]?.[2]).toBe('Not run');
+        expect(results[9]?.[2]).toBe('Pass');
         expect(results[10]?.[1]).toBe('O131');
-        expect(results[10]?.[2]).toBe('Not run');
+        expect(results[10]?.[2]).toBe('Pass');
         expect(results[11]?.[1]).toBe('O132');
-        expect(results[11]?.[2]).toBe('Not run');
+        expect(results[11]?.[2]).toBe('Pass');
         expect(results[12]?.[1]).toBe('O133');
-        expect(results[12]?.[2]).toBe('Not run');
+        expect(results[12]?.[2]).toBe('Pass');
         continue;
       }
 
@@ -503,9 +504,9 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('Complete in develop');
     expect(openItems).toContain('## P20-T-R2 / #902');
     expect(openItems).toContain('PR #906 merged to `develop`');
-    expect(checklist).toMatch(/^\| O126 \|.*\| Not run \|/m);
-    expect(checklist).toMatch(/^\| O128 \|.*\| Not run \| P20-T-R2 \/ CR-244;/m);
-    expect(checklist).toMatch(/^\| O130 \|.*\| Not run \| P20-T-R3 \/ CR-245 \/ #912;/m);
+    expect(checklist).toMatch(/^\| O126 \|.*\| Pass \|/m);
+    expect(checklist).toMatch(/^\| O128 \|.*\| Pass \| P20-T-R2 \/ CR-244;/m);
+    expect(checklist).toMatch(/^\| O130 \|.*\| Pass \| P20-T-R3 \/ CR-245 \/ #912;/m);
   });
 
   it('records the CR-245 UI revisions and keeps O129-O131 Not run', () => {
@@ -526,7 +527,7 @@ describe('permanent progress ledger', () => {
       expect(promptLog.split('\n').filter((line) => line.startsWith(`| ${id} |`))).toHaveLength(1);
       expect(dashboard).toContain(issue);
       const deviceCheck = checklist.split('\n').find((line) => line.startsWith(`| ${deviceId} |`));
-      expect(deviceCheck).toContain('| Not run |');
+      expect(deviceCheck).toContain('| Pass |');
     }
 
     expect(register.split('\n').filter((line) => line.startsWith('| CR-245 |'))).toHaveLength(1);
@@ -4260,7 +4261,7 @@ describe('permanent progress ledger', () => {
     expect(ledger).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
     expect(checklist).toContain('| O118 | Verify undated one-time Budget income');
     expect(checklist).toMatch(/\| O118 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
-    expect(checklist).toContain('| Date | 2026-12-11 |');
+    expect(checklist).toContain('| Date | 2026-12-12 |');
     expect(status).toContain('P20-A-R5 / #782');
     expect(status).toContain('complete in develop');
     expect(status).toContain('O118 is owner-reported');
@@ -4548,7 +4549,7 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('P29-U-R3 / CR-242 (`#883`, 2026-12-08)');
     expect(openItems).toContain('## O124 Android backup export device check (Not run)');
     expect(checklist).toContain('| O124 |');
-    expect(checklist).toMatch(/^\| O124 \|.*\| Not run \| P29-U-R3 \/ CR-242; physical-device verification pending\. \|$/m);
+    expect(checklist).toMatch(/^\| O124 \|.*\| Pass \| P29-U-R3 \/ CR-242; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
   });
 
   it('records P29-U-R4 asset summary and O133 device verification', () => {
@@ -4574,7 +4575,7 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('P29-U-R4 / CR-246 (`#926`)');
     expect(openItems).toContain('## O133 Android asset-summary and portfolio-total check (Not run)');
     expect(openItems).toContain('## P29-U-R4 / CR-246 asset dates and portfolio totals (`#926`; in progress)');
-    expect(checklist).toMatch(/^\| O133 \|.*\| Not run \| P29-U-R4 \/ #926; metadata confirmed by the owner on 2026-12-10\. \|$/m);
+    expect(checklist).toMatch(/^\| O133 \|.*\| Pass \| P29-U-R4 \/ #926; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
     expect(p20Revision).toContain('| Done; Revised by P20-T-R5 |');
     expect(p20Revision).toContain('#934 -> develop');
     expect(p20Revision).toContain('#929 closed/status:done');
