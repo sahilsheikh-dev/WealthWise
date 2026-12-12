@@ -2213,9 +2213,8 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 6. **P38 (Skeleton Loaders):** Identify real asynchronous loading states, then implement and verify skeleton loaders (P38-A through P38-C).
 7. **P39 (Hardening & Audits):** Project audit covering security, privacy, permissions, recovery, dependencies, test debt, and onboarding, followed by remediation plan (P39-A through P39-H, with P39-C complete).
 8. **P40 (Context Hygiene):** Measure documentation size/read costs, then archive completed-phase narrative from main ledger (P40-A through P40-B).
-9. **P44 (Spending Heat Map):** Transactions spending heat map with selector, screen, demo data, accessibility, and device checks (P44-A through P44-D).
 
-*(Note: P7, P21-F, P31, P43-B, and P43-E are Done; P29-U-R1 is completed under CR-147; device checks O80, O81, and O82 are Pass; no release candidate or release lifecycle work is pending.)*
+*(Note: P7, P21-F, P31, P43-B, P43-E, and P44 are Done; P29-U-R1 is completed under CR-147; device checks O80, O81, and O82 are Pass; no release candidate or release lifecycle work is pending.)*
 
 ## Phase P7 Google Drive automated backup (removed under P7-E / #953) & Google Sheets replacement (Done)
 
