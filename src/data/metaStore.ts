@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import type { StateStorage } from 'zustand/middleware';
 import {
-  cloudBackupConfigSchema,
-  cloudBackupStateSchema,
-  createInitialCloudBackupState,
-  normalizeCloudBackupConfig,
-} from '../domain/cloudBackup';
+  createDefaultGoogleSheetsConfig,
+  createInitialGoogleSheetsState,
+  googleSheetsConfigSchema,
+  googleSheetsStateSchema,
+} from '../domain/googleSheets';
 import {
   resolveSortSpec,
   type SortOption,
@@ -48,9 +48,9 @@ const transactionDetectionPreferencesSchema = z.strictObject({
   pendingDrafts: z.array(pendingTransactionDraftSchema),
   seenFingerprints: z.array(seenDetectionFingerprintSchema),
 });
-const cloudBackupMetaSchema = z.strictObject({
-  config: cloudBackupConfigSchema,
-  state: cloudBackupStateSchema,
+const googleSheetsMetaSchema = z.strictObject({
+  config: googleSheetsConfigSchema,
+  state: googleSheetsStateSchema,
 });
 const metaSchema = z.strictObject({
   lastExportAt: z.string().datetime().optional(),
@@ -60,17 +60,17 @@ const metaSchema = z.strictObject({
   sortSpecs: z.record(z.string(), sortSpecSchema).optional(),
   reminders: reminderPreferencesSchema.optional(),
   transactionDetection: transactionDetectionPreferencesSchema.optional(),
-  cloudBackup: cloudBackupMetaSchema.optional(),
+  googleSheets: googleSheetsMetaSchema.optional(),
 });
 
 export type BackupMeta = z.infer<typeof metaSchema>;
 export type PersistedReminderPreferences = z.infer<typeof reminderPreferencesSchema>;
 export type PersistedTransactionDetection = z.infer<typeof transactionDetectionPreferencesSchema>;
-export type PersistedCloudBackupMeta = z.infer<typeof cloudBackupMetaSchema>;
+export type PersistedGoogleSheetsMeta = z.infer<typeof googleSheetsMetaSchema>;
 
-export const DEFAULT_CLOUD_BACKUP_META: PersistedCloudBackupMeta = {
-  config: normalizeCloudBackupConfig(),
-  state: createInitialCloudBackupState(),
+export const DEFAULT_GOOGLE_SHEETS_META: PersistedGoogleSheetsMeta = {
+  config: createDefaultGoogleSheetsConfig(),
+  state: createInitialGoogleSheetsState(),
 };
 
 export const DEFAULT_REMINDER_PREFERENCES: PersistedReminderPreferences = {
@@ -99,17 +99,20 @@ export function createMetaStore(storage: StateStorage) {
     for (const listener of listeners) listener(meta);
   }
 
+  function parseStoredMeta(raw: string | null): BackupMeta | null {
+    if (raw === null) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && 'cloudBackup' in parsed) {
+      delete (parsed as Record<string, unknown>).cloudBackup;
+    }
+    const validated = metaSchema.safeParse(parsed);
+    return validated.success ? validated.data : null;
+  }
+
   async function getMeta(): Promise<BackupMeta> {
-    let raw: string | null;
     try {
-      raw = await storage.getItem(META_KEY);
-      if (raw === null) {
-        cachedMeta = {};
-        return {};
-      }
-      const parsed: unknown = JSON.parse(raw);
-      const validated = metaSchema.safeParse(parsed);
-      const data = validated.success ? validated.data : {};
+      const raw = await storage.getItem(META_KEY);
+      const data = parseStoredMeta(raw) ?? {};
       cachedMeta = data;
       return data;
     } catch {
@@ -126,14 +129,8 @@ export function createMetaStore(storage: StateStorage) {
     const operation = async () => {
       let current = cachedMeta;
       if (current === null) {
-        let raw: string | null;
         try {
-          raw = await storage.getItem(META_KEY);
-          if (raw !== null) {
-            const parsed: unknown = JSON.parse(raw);
-            const validated = metaSchema.safeParse(parsed);
-            if (validated.success) current = validated.data;
-          }
+          current = parseStoredMeta(await storage.getItem(META_KEY));
         } catch {
           // ignore
         }

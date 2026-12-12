@@ -180,7 +180,7 @@
   and upload/verify the result. Other EAS builds and local Gradle builds need
   explicit authorization.
 - Offline-first financial runtime: `fetch` is permitted exclusively inside the
-  isolated Google Drive/OAuth adapter (`src/lib/googleDriveClient.ts`) for
+  isolated Google Sheets/OAuth adapter (`src/lib/googleSheetsClient.ts`) for
   explicitly opted-in P7 cloud backup/restore; all other `app/` and `src/`
   modules remain strictly offline (`offlineRuntime.test.ts`). Keep `src/domain/`
   pure: no React/Expo, ambient clock or randomness; inject dates, IDs and

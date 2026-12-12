@@ -1,0 +1,660 @@
+import { z } from 'zod';
+
+import { createBackup, parseBackup, type ParseBackupResult } from './backup';
+import { SCHEMA_VERSION } from './schemas';
+import type {
+  AppData,
+  Budget,
+  BudgetPlan,
+  EfAllocation,
+  EfCustomBucket,
+  Goal,
+  Holding,
+  Liability,
+  MonthBudget,
+  Policy,
+  Transaction,
+} from './types';
+
+export const GOOGLE_SHEETS_TAB_NAMES = [
+  'Dashboard',
+  'Transactions',
+  'Assets',
+  'Liabilities',
+  'Goals',
+  'Insurance',
+  'Budget',
+  'EmergencyFund',
+  '_SyncMeta',
+] as const;
+
+export type GoogleSheetsTabName = (typeof GOOGLE_SHEETS_TAB_NAMES)[number];
+
+export const googleSheetsConnectionStatusSchema = z.enum([
+  'disconnected',
+  'connected',
+  'syncing',
+  'error',
+  'conflict',
+  'revoked',
+]);
+
+export type GoogleSheetsConnectionStatus = z.infer<typeof googleSheetsConnectionStatusSchema>;
+
+export const googleSheetsSyncQueueItemSchema = z.strictObject({
+  changeId: z.string().min(1).max(120),
+  revision: z.number().int().nonnegative(),
+  queuedAt: z.string().datetime(),
+  retryCount: z.number().int().nonnegative(),
+});
+
+export type GoogleSheetsSyncQueueItem = z.infer<typeof googleSheetsSyncQueueItemSchema>;
+
+export const googleSheetsConfigSchema = z.strictObject({
+  enabled: z.boolean(),
+  spreadsheetId: z.string().min(1).max(200).optional(),
+  spreadsheetTitle: z.string().min(1).max(160).optional(),
+});
+
+export type GoogleSheetsConfig = z.infer<typeof googleSheetsConfigSchema>;
+
+export const googleSheetsStateSchema = z.strictObject({
+  connectionStatus: googleSheetsConnectionStatusSchema,
+  accountEmail: z.string().email().optional(),
+  lastSyncedAt: z.string().datetime().optional(),
+  lastSyncedHash: z.string().min(1).max(128).optional(),
+  lastLocalRevision: z.number().int().nonnegative(),
+  pendingQueue: z.array(googleSheetsSyncQueueItemSchema),
+  lastError: z.string().max(400).optional(),
+});
+
+export type GoogleSheetsState = z.infer<typeof googleSheetsStateSchema>;
+
+export type GoogleSheetsConflict = {
+  localHash: string;
+  remoteHash: string;
+  lastSyncedHash?: string;
+  remoteUpdatedAt?: string;
+  message: string;
+};
+
+export type GoogleSheetsChartSpec = {
+  sheetName: 'Dashboard';
+  title: string;
+  chartType: 'PIE' | 'COLUMN' | 'BAR';
+  domainRange: { startRow: number; endRow: number; col: number };
+  seriesRanges: { startRow: number; endRow: number; col: number; label: string }[];
+  anchorRow: number;
+  anchorCol: number;
+};
+
+export type GoogleSheetsWorkbook = {
+  schemaVersion: number;
+  exportedAt: string;
+  dataHash: string;
+  tabs: Record<GoogleSheetsTabName, (string | number | boolean)[][]>;
+  charts: GoogleSheetsChartSpec[];
+};
+
+export function createDefaultGoogleSheetsConfig(): GoogleSheetsConfig {
+  return { enabled: false };
+}
+
+export function createInitialGoogleSheetsState(): GoogleSheetsState {
+  return {
+    connectionStatus: 'disconnected',
+    lastLocalRevision: 0,
+    pendingQueue: [],
+  };
+}
+
+/** Deterministic FNV-1a 64-bit hex hash of exported financial sheet content. */
+export function computeSheetsContentHash(payload: unknown): string {
+  const text = JSON.stringify(payload);
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    h1 ^= code;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= code + (i & 0xff);
+    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
+function holdingCurrentValue(h: Holding): number {
+  if (h.kind === 'manual') return h.value;
+  if (h.actualValue !== null) return h.actualValue;
+  return h.opening + h.logs.reduce(
+    (sum, e) => (e.kind === 'Deposit' ? sum + e.amount : sum - e.amount),
+    0,
+  );
+}
+
+function holdingInvestedValue(h: Holding): number {
+  if (h.kind === 'manual') return h.invested;
+  return h.opening + h.logs.reduce(
+    (sum, e) => (e.kind === 'Deposit' ? sum + e.amount : sum - e.amount),
+    0,
+  );
+}
+
+function liabilityOutstanding(l: Liability): number {
+  if (l.kind === 'recurring' && l.settlement) {
+    return Math.max(0, l.settlement.balance);
+  }
+  const paid = l.payments.reduce((sum, p) => sum + p.amount, 0);
+  return Math.max(0, l.principal - paid);
+}
+
+/** Build all financial sheets and Dashboard KPIs/category breakdowns/12-month projections. */
+export function buildSheetsExportWorkbook(
+  data: AppData,
+  exportedAt: string,
+): GoogleSheetsWorkbook {
+  const totalAssets = data.holdings.reduce((sum, h) => sum + Math.max(0, holdingCurrentValue(h)), 0);
+  const totalLiabilities = data.liabilities.reduce((sum, l) => sum + liabilityOutstanding(l), 0);
+  const netWorth = totalAssets - totalLiabilities;
+
+  const totalIncome = data.transactions
+    .filter((t) => t.type === 'income')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const totalExpenses = data.transactions
+    .filter((t) => t.type === 'expense')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const totalInvestedTx = data.transactions
+    .filter((t) => t.type === 'invest')
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const efGoal = data.goals.find((g) => g.auto === 'ef');
+  const totalGoalsTarget = data.goals.reduce((sum, g) => sum + g.target, 0);
+  const totalGoalsSaved = data.goals.reduce((sum, g) => sum + g.saved, 0);
+
+  // Category breakdown (expenses)
+  const expenseByCategory = new Map<string, number>();
+  for (const tx of data.transactions) {
+    if (tx.type !== 'expense') continue;
+    expenseByCategory.set(tx.category, (expenseByCategory.get(tx.category) ?? 0) + tx.amount);
+  }
+  const categoryRows = Array.from(expenseByCategory.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 12);
+  if (categoryRows.length === 0) {
+    categoryRows.push(['No expenses recorded', 0]);
+  }
+
+  // 12-month projection using recurring budget items + monthly salary baseline
+  const monthlySalary = data.settings.monthlySalary ?? 0;
+  const planIncomes = (data.budgetPlan?.incomes ?? []).reduce((sum, item) => sum + item.amount, 0);
+  const recurringMonthlyIncome = monthlySalary + planIncomes;
+  const recurringMonthlyExpense = (data.budget?.lines ?? []).reduce(
+    (sum, line) => sum + line.planned,
+    0,
+  );
+  const recurringMonthlyEmi = data.liabilities
+    .filter(
+      (l): l is Extract<Liability, { kind: 'recurring' }> =>
+        l.kind === 'recurring' && liabilityOutstanding(l) > 0,
+    )
+    .reduce((sum, l) => sum + l.emi, 0);
+  const projectedMonthlyOutflow = recurringMonthlyExpense + recurringMonthlyEmi;
+
+  const baseYear = Number(exportedAt.slice(0, 4)) || 2026;
+  const baseMonth = Number(exportedAt.slice(5, 7)) || 1;
+  const projectionRows: [string, number, number, number, number][] = [];
+  let cumulativeSavings = netWorth;
+  for (let offset = 0; offset < 12; offset += 1) {
+    const mZero = (baseMonth - 1 + offset) % 12;
+    const y = baseYear + Math.floor((baseMonth - 1 + offset) / 12);
+    const label = `${y}-${String(mZero + 1).padStart(2, '0')}`;
+    const netMonthly = recurringMonthlyIncome - projectedMonthlyOutflow;
+    cumulativeSavings += netMonthly;
+    projectionRows.push([
+      label,
+      Math.round(recurringMonthlyIncome),
+      Math.round(projectedMonthlyOutflow),
+      Math.round(netMonthly),
+      Math.round(cumulativeSavings),
+    ]);
+  }
+
+  const dashboardRows: (string | number | boolean)[][] = [
+    ['WealthWise Financial Dashboard', `Exported: ${exportedAt}`, '', '', ''],
+    ['Metric', 'Value', 'Notes', '', ''],
+    ['Net Worth', Math.round(netWorth), 'Total Assets minus Total Liabilities', '', ''],
+    ['Total Assets', Math.round(totalAssets), `${data.holdings.length} holdings`, '', ''],
+    ['Total Liabilities', Math.round(totalLiabilities), `${data.liabilities.length} liabilities`, '', ''],
+    ['Recorded Income (All)', Math.round(totalIncome), 'Sum of income transactions', '', ''],
+    ['Recorded Expenses (All)', Math.round(totalExpenses), 'Sum of expense transactions', '', ''],
+    ['Recorded Investments (All)', Math.round(totalInvestedTx), 'Sum of invest transactions', '', ''],
+    ['Goals Progress', Math.round(totalGoalsSaved), `Target: ${Math.round(totalGoalsTarget)}`, '', ''],
+    ['Emergency Fund', Math.round(efGoal?.saved ?? 0), `Target: ${Math.round(efGoal?.target ?? 0)}`, '', ''],
+    ['Active Insurance Policies', data.policies.length, 'Policies tracked locally', '', ''],
+    ['', '', '', '', ''],
+    ['Expense Category Breakdown', 'Amount', '', '', ''],
+    ...categoryRows.map(([cat, amt]) => [cat, Math.round(amt), '', '', '']),
+    ['', '', '', '', ''],
+    ['Month', 'Projected Income', 'Projected Outflow', 'Net Cash Flow', 'Projected Net Worth'],
+    ...projectionRows,
+  ];
+
+  const transactionsTab: (string | number | boolean)[][] = [
+    ['id', 'date', 'type', 'amount', 'category', 'note', 'sourceJson'],
+    ...data.transactions.map((tx) => [
+      tx.id,
+      tx.date,
+      tx.type,
+      tx.amount,
+      tx.category,
+      tx.note,
+      tx.source ? JSON.stringify(tx.source) : '',
+    ]),
+  ];
+
+  const assetsTab: (string | number | boolean)[][] = [
+    [
+      'id',
+      'kind',
+      'name',
+      'type',
+      'currentValue',
+      'investedAmount',
+      'monthlyAmount',
+      'expectedReturnPct',
+      'detailsJson',
+    ],
+    ...data.holdings.map((h) => [
+      h.id,
+      h.kind,
+      h.name,
+      h.type,
+      holdingCurrentValue(h),
+      holdingInvestedValue(h),
+      h.kind === 'plan' ? h.amount : 0,
+      h.ratePct ?? '',
+      JSON.stringify(h),
+    ]),
+  ];
+
+  const liabilitiesTab: (string | number | boolean)[][] = [
+    ['id', 'kind', 'name', 'type', 'principal', 'outstanding', 'emi', 'interestRatePct', 'detailsJson'],
+    ...data.liabilities.map((l) => [
+      l.id,
+      l.kind,
+      l.name,
+      l.type,
+      l.principal,
+      liabilityOutstanding(l),
+      l.kind === 'recurring' ? l.emi : 0,
+      l.ratePct,
+      JSON.stringify(l),
+    ]),
+  ];
+
+  const goalsTab: (string | number | boolean)[][] = [
+    ['id', 'name', 'target', 'saved', 'year', 'auto', 'linksJson'],
+    ...data.goals.map((g) => [
+      g.id,
+      g.name,
+      g.target,
+      g.saved,
+      g.year,
+      g.auto ?? '',
+      JSON.stringify(g.links),
+    ]),
+  ];
+
+  const insuranceTab: (string | number | boolean)[][] = [
+    ['id', 'name', 'category', 'sumAssured', 'premium', 'frequency', 'nextDueDate', 'detailsJson'],
+    ...data.policies.map((p) => [
+      p.id,
+      p.name,
+      p.kind,
+      p.sumAssured ?? '',
+      p.premium,
+      p.frequency,
+      p.startDate,
+      JSON.stringify(p),
+    ]),
+  ];
+
+  const budgetTab: (string | number | boolean)[][] = [
+    ['section', 'key', 'valueJson'],
+    ['budget', 'current', data.budget ? JSON.stringify(data.budget) : 'null'],
+    ['budgetPlan', 'plan', data.budgetPlan ? JSON.stringify(data.budgetPlan) : 'null'],
+    ['monthBudgets', 'months', JSON.stringify(data.monthBudgets ?? [])],
+  ];
+
+  const efTab: (string | number | boolean)[][] = [
+    ['section', 'key', 'valueJson'],
+    ['efAllocation', 'allocation', data.efAllocation ? JSON.stringify(data.efAllocation) : 'null'],
+    ['efCustomBuckets', 'buckets', JSON.stringify(data.efCustomBuckets)],
+    ['efBucketLinks', 'links', JSON.stringify(data.efBucketLinks)],
+  ];
+
+  const financialTabs = {
+    Transactions: transactionsTab,
+    Assets: assetsTab,
+    Liabilities: liabilitiesTab,
+    Goals: goalsTab,
+    Insurance: insuranceTab,
+    Budget: budgetTab,
+    EmergencyFund: efTab,
+  };
+
+  const dataHash = computeSheetsContentHash(financialTabs);
+
+  const syncMetaTab: (string | number | boolean)[][] = [
+    ['key', 'value'],
+    ['schemaVersion', SCHEMA_VERSION],
+    ['lastSyncedAt', exportedAt],
+    ['dataHash', dataHash],
+    ['excludedDomains', 'settings.security,notes,detectedTransactions'],
+  ];
+
+  const categoryStartRow = 13; // 0-indexed header is row 12, data starts row 13
+  const categoryEndRow = categoryStartRow + categoryRows.length;
+  const projStartRow = categoryEndRow + 2;
+  const projEndRow = projStartRow + projectionRows.length;
+
+  const charts: GoogleSheetsChartSpec[] = [
+    {
+      sheetName: 'Dashboard',
+      title: 'Expense Category Breakdown',
+      chartType: 'PIE',
+      domainRange: { startRow: categoryStartRow, endRow: categoryEndRow, col: 0 },
+      seriesRanges: [{ startRow: categoryStartRow, endRow: categoryEndRow, col: 1, label: 'Amount' }],
+      anchorRow: 1,
+      anchorCol: 6,
+    },
+    {
+      sheetName: 'Dashboard',
+      title: '12-Month Income vs Outflow Projection',
+      chartType: 'COLUMN',
+      domainRange: { startRow: projStartRow, endRow: projEndRow, col: 0 },
+      seriesRanges: [
+        { startRow: projStartRow, endRow: projEndRow, col: 1, label: 'Projected Income' },
+        { startRow: projStartRow, endRow: projEndRow, col: 2, label: 'Projected Outflow' },
+      ],
+      anchorRow: 17,
+      anchorCol: 6,
+    },
+    {
+      sheetName: 'Dashboard',
+      title: 'Assets vs Liabilities',
+      chartType: 'BAR',
+      domainRange: { startRow: 3, endRow: 5, col: 0 },
+      seriesRanges: [{ startRow: 3, endRow: 5, col: 1, label: 'Value' }],
+      anchorRow: 33,
+      anchorCol: 6,
+    },
+  ];
+
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt,
+    dataHash,
+    tabs: {
+      Dashboard: dashboardRows,
+      ...financialTabs,
+      _SyncMeta: syncMetaTab,
+    },
+    charts,
+  };
+}
+
+function cellStr(row: unknown[], index: number): string {
+  const val = row[index];
+  if (val === null || val === undefined) return '';
+  return String(val);
+}
+
+function cellNum(row: unknown[], index: number): number {
+  const val = row[index];
+  if (typeof val === 'number') return val;
+  const parsed = Number(val);
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+function safeParseJson<T>(raw: string, fallback: T): T {
+  if (!raw.trim()) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export type ParsedSheetsMeta = {
+  schemaVersion?: number;
+  lastSyncedAt?: string;
+  dataHash?: string;
+};
+
+/** Read `_SyncMeta` key-value rows from a Google Sheet. */
+export function parseSheetsSyncMeta(rows: unknown[][] | undefined): ParsedSheetsMeta {
+  if (!rows || rows.length < 2) return {};
+  const map = new Map<string, string>();
+  for (let i = 1; i < rows.length; i += 1) {
+    const row = rows[i];
+    if (!Array.isArray(row)) continue;
+    const key = cellStr(row, 0).trim();
+    const val = cellStr(row, 1).trim();
+    if (key) map.set(key, val);
+  }
+  const schemaRaw = map.get('schemaVersion');
+  const schemaVersion = schemaRaw ? Number(schemaRaw) : undefined;
+  return {
+    schemaVersion: Number.isFinite(schemaVersion) ? schemaVersion : undefined,
+    lastSyncedAt: map.get('lastSyncedAt') || undefined,
+    dataHash: map.get('dataHash') || undefined,
+  };
+}
+
+/**
+ * Validate and convert Google Sheets tab rows into a standard WealthWise BackupPreviewResult
+ * (preserving local security/profile settings and enabling P6 preview + 24-hour Undo import).
+ */
+export async function parseSheetsImportToBackupPreview(
+  tabs: Partial<Record<GoogleSheetsTabName, unknown[][]>>,
+  currentData: AppData,
+  importedAt: string,
+): Promise<ParseBackupResult> {
+  try {
+    const txRows = (tabs.Transactions ?? []).slice(1);
+    const transactions: Transaction[] = txRows
+      .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
+      .map((r) => {
+        const sourceRaw = cellStr(r, 6);
+        const source = sourceRaw ? safeParseJson<Transaction['source']>(sourceRaw, undefined) : undefined;
+        return {
+          id: cellStr(r, 0).trim(),
+          date: cellStr(r, 1).trim() as Transaction['date'],
+          type: cellStr(r, 2).trim() as Transaction['type'],
+          amount: cellNum(r, 3),
+          category: cellStr(r, 4),
+          note: cellStr(r, 5),
+          ...(source ? { source } : {}),
+        };
+      });
+
+    const assetRows = (tabs.Assets ?? []).slice(1);
+    const holdings: Holding[] = assetRows
+      .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
+      .map((r) => {
+        const parsed = JSON.parse(cellStr(r, 8)) as Holding;
+        // Reflect direct edits to name / currentValue / expectedReturnPct in human-readable columns
+        const nameOverride = cellStr(r, 2).trim();
+        if (nameOverride) parsed.name = nameOverride;
+        const valOverride = cellNum(r, 4);
+        if (parsed.kind === 'manual' && Number.isFinite(valOverride)) {
+          parsed.value = valOverride;
+        }
+        return parsed;
+      });
+
+    const liabilityRows = (tabs.Liabilities ?? []).slice(1);
+    const liabilities: Liability[] = liabilityRows
+      .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
+      .map((r) => {
+        const parsed = JSON.parse(cellStr(r, 8)) as Liability;
+        const nameOverride = cellStr(r, 2).trim();
+        if (nameOverride) parsed.name = nameOverride;
+        const outstandingOverride = cellNum(r, 5);
+        if (parsed.kind === 'recurring' && parsed.settlement && Number.isFinite(outstandingOverride)) {
+          parsed.settlement = { ...parsed.settlement, balance: outstandingOverride };
+        }
+        return parsed;
+      });
+
+    const goalRows = (tabs.Goals ?? []).slice(1);
+    const goals: Goal[] = goalRows
+      .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
+      .map((r) => {
+        const autoRaw = cellStr(r, 5).trim();
+        const links = safeParseJson<Goal['links']>(cellStr(r, 6), []);
+        return {
+          id: cellStr(r, 0).trim(),
+          name: cellStr(r, 1),
+          target: cellNum(r, 2),
+          saved: cellNum(r, 3),
+          year: cellNum(r, 4),
+          ...(autoRaw === 'ef' ? { auto: 'ef' as const } : {}),
+          links,
+        };
+      });
+
+    const policyRows = (tabs.Insurance ?? []).slice(1);
+    const policies: Policy[] = policyRows
+      .filter((r) => Array.isArray(r) && cellStr(r, 7).trim().length > 0)
+      .map((r) => JSON.parse(cellStr(r, 7)) as Policy);
+
+    const budgetRows = (tabs.Budget ?? []).slice(1);
+    let budget: Budget | null = null;
+    let budgetPlan: BudgetPlan | null = null;
+    let monthBudgets: MonthBudget[] = [];
+    for (const r of budgetRows) {
+      if (!Array.isArray(r)) continue;
+      const section = cellStr(r, 0).trim();
+      const raw = cellStr(r, 2);
+      if (section === 'budget') budget = safeParseJson<Budget | null>(raw, null);
+      if (section === 'budgetPlan') budgetPlan = safeParseJson<BudgetPlan | null>(raw, null);
+      if (section === 'monthBudgets') monthBudgets = safeParseJson<MonthBudget[]>(raw, []);
+    }
+
+    const efRows = (tabs.EmergencyFund ?? []).slice(1);
+    let efAllocation: EfAllocation | null = null;
+    let efCustomBuckets: EfCustomBucket[] = [];
+    let efBucketLinks: Record<string, string[]> = {};
+    for (const r of efRows) {
+      if (!Array.isArray(r)) continue;
+      const section = cellStr(r, 0).trim();
+      const raw = cellStr(r, 2);
+      if (section === 'efAllocation') efAllocation = safeParseJson<EfAllocation | null>(raw, null);
+      if (section === 'efCustomBuckets') efCustomBuckets = safeParseJson<EfCustomBucket[]>(raw, []);
+      if (section === 'efBucketLinks') efBucketLinks = safeParseJson<Record<string, string[]>>(raw, {});
+    }
+
+    const candidateData: AppData = {
+      // Preserve local settings (including security/lock/onboarded/monthlySalary)
+      settings: { ...currentData.settings },
+      transactions,
+      goals,
+      holdings,
+      liabilities,
+      policies,
+      budget,
+      budgetPlan,
+      monthBudgets,
+      efAllocation,
+      efCustomBuckets,
+      efBucketLinks,
+    };
+
+    const digest = async (text: string) => computeSheetsContentHash(text);
+    const envelope = await createBackup(candidateData, {
+      exportedAt: importedAt,
+      digest,
+    });
+    return await parseBackup(envelope, {
+      digest,
+      today: importedAt.slice(0, 10) as AppData['settings'] extends never ? never : `${number}-${number}-${number}`,
+    });
+  } catch (error) {
+    return {
+      ok: false,
+      reason: 'not-json',
+      message: error instanceof Error ? error.message : 'Could not parse Google Sheet data.',
+    };
+  }
+}
+
+/** Queue a local change for Google Sheets sync without duplicating the same revision. */
+export function enqueueSheetsSyncChange(
+  state: GoogleSheetsState,
+  changeId: string,
+  revision: number,
+  queuedAt: string,
+): GoogleSheetsState {
+  const alreadyQueued = state.pendingQueue.some(
+    (item) => item.changeId === changeId || item.revision === revision,
+  );
+  if (alreadyQueued) {
+    return {
+      ...state,
+      lastLocalRevision: Math.max(state.lastLocalRevision, revision),
+    };
+  }
+  return {
+    ...state,
+    lastLocalRevision: Math.max(state.lastLocalRevision, revision),
+    pendingQueue: [
+      ...state.pendingQueue,
+      { changeId, revision, queuedAt, retryCount: 0 },
+    ],
+  };
+}
+
+/** Increment retry counts on queued items when offline or transient failure occurs. */
+export function markSheetsQueueRetry(
+  state: GoogleSheetsState,
+  errorMessage: string,
+): GoogleSheetsState {
+  return {
+    ...state,
+    connectionStatus: state.connectionStatus === 'revoked' ? 'revoked' : 'error',
+    lastError: errorMessage,
+    pendingQueue: state.pendingQueue.map((item) => ({
+      ...item,
+      retryCount: item.retryCount + 1,
+    })),
+  };
+}
+
+/** Detect external spreadsheet edits made outside WealthWise before overwriting. */
+export function detectSheetsConflict(params: {
+  localHash: string;
+  lastSyncedHash?: string;
+  remoteHash?: string;
+  remoteUpdatedAt?: string;
+}): GoogleSheetsConflict | null {
+  const { localHash, lastSyncedHash, remoteHash, remoteUpdatedAt } = params;
+  if (!remoteHash || !lastSyncedHash) return null;
+  if (remoteHash !== lastSyncedHash && localHash !== remoteHash) {
+    return {
+      localHash,
+      remoteHash,
+      lastSyncedHash,
+      remoteUpdatedAt,
+      message:
+        'This Google Sheet was modified outside WealthWise since your last sync. Choose whether to keep your local WealthWise data or import the Sheet data.',
+    };
+  }
+  return null;
+}
+
+/** Reset connection & sync state on explicit disconnect while leaving the remote Sheet untouched. */
+export function resetGoogleSheetsOnDisconnect(): GoogleSheetsState {
+  return createInitialGoogleSheetsState();
+}
