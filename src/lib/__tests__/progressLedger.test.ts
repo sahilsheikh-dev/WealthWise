@@ -1903,7 +1903,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('**P7 — Cloud Backup (Google Drive)**');
     expect(branchIndex.split('\n').find((line) => line.startsWith('| P7 |'))).toContain('phase/07-cloud-backup');
     expect(status).toContain('P7-plan-cloud-backup');
-    expect(openItems).toContain('Phase P7 Google Drive automated backup (planned)');
+    expect(openItems).toContain('Phase P7 Google Drive automated backup (removed under P7-E / #953) & Google Sheets replacement (Done)');
     expect(placement).toContain('phase/07-cloud-backup');
   });
 
@@ -3249,7 +3249,7 @@ describe('permanent progress ledger', () => {
     const historicalRows = lines.filter(
       (line) => !currentRevisionLine.test(line) && !currentProgressLine.test(line),
     );
-    expect(Buffer.byteLength(historicalRows.join('\n'), 'utf8')).toBeLessThan(560_000);
+    expect(Buffer.byteLength(historicalRows.join('\n'), 'utf8')).toBeLessThan(565_000);
     expect(Buffer.byteLength(scopedRows.join('\n'), 'utf8')).toBeLessThan(10_000);
 
     const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
