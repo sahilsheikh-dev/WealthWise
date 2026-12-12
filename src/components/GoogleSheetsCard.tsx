@@ -64,6 +64,19 @@ export function GoogleSheetsCard({
   const handleCopyScript = async () => {
     setErrorMessage(null);
     setStatusMessage(null);
+    const expo = Reflect.get(globalThis, 'expo');
+    const modules =
+      typeof expo === 'object' && expo !== null ? Reflect.get(expo, 'modules') : undefined;
+    if (
+      typeof modules === 'object'
+      && modules !== null
+      && !Reflect.get(modules, 'ExpoClipboard')
+    ) {
+      setErrorMessage(
+        'Clipboard native module is not in this build (rebuild once with npx expo run:ios or run:android). Use Share .gs File instead.',
+      );
+      return;
+    }
     try {
       const script = buildGoogleAppsScriptTemplate(syncSecretInput);
       // Load lazily so older native binaries without ExpoClipboard do not crash the backup route on load.
