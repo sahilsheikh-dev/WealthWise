@@ -9,15 +9,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppHeader } from '../src/components/AppHeader';
-import { BackupCloudCard } from '../src/components/BackupCloudCard';
+import { GoogleSheetsCard } from '../src/components/GoogleSheetsCard';
 import { SkeletonGroup } from '../src/components/Skeleton';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import {
-  DEFAULT_CLOUD_BACKUP_META,
+  DEFAULT_GOOGLE_SHEETS_META,
   createMetaStore,
   type BackupMeta,
-  type PersistedCloudBackupMeta,
+  type PersistedGoogleSheetsMeta,
 } from '../src/data/metaStore';
 import { useAppStore } from '../src/data/store';
 import { BackupExportError, backupFileName, createBackup, encryptedBackupFileName, parseBackup, type ParseBackupResult } from '../src/domain/backup';
@@ -397,18 +397,18 @@ export default function BackupScreen() {
           {issues.map((issue) => <AppText key={issue} style={[typography.meta, { color: colors.text2 }]}>{issue}</AppText>)}
         </Card>
       ) : null}
-      <SectionTitle>Google Drive cloud backup</SectionTitle>
-      <BackupCloudCard
+      <SectionTitle>Google Sheets integration</SectionTitle>
+      <GoogleSheetsCard
         data={data}
-        cloudMeta={meta.cloudBackup ?? DEFAULT_CLOUD_BACKUP_META}
+        sheetsMeta={meta.googleSheets ?? DEFAULT_GOOGLE_SHEETS_META}
         busy={busy}
-        onUpdateCloudMeta={async (cloudBackup: PersistedCloudBackupMeta) => {
-          const updated = await metaStore.updateMeta({ cloudBackup });
+        onUpdateSheetsMeta={async (googleSheets: PersistedGoogleSheetsMeta) => {
+          const updated = await metaStore.updateMeta({ googleSheets });
           setMeta(updated);
         }}
-        onRestorePreview={(cloudPreview) => {
+        onImportPreview={(sheetsPreview) => {
           setEncryptedImportText(null);
-          setPreview(cloudPreview);
+          setPreview(sheetsPreview);
           setMessage(null);
           setIssues([]);
         }}

@@ -10,8 +10,6 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import '../src/lib/cloudBackupBackgroundTask';
-
 import { RecoveryScreen } from '../src/components/RecoveryScreen';
 import { LockGate } from '../src/components/LockGate';
 import { ActionToastHost } from '../src/components/ActionToastHost';
@@ -24,6 +22,7 @@ import {
   ReminderRuntime,
   TransactionDetectionRuntime,
 } from '../src/components/ReminderRuntime';
+import { GoogleSheetsAutoSync } from '../src/components/GoogleSheetsAutoSync';
 import { FirstLaunchReminderPrompt } from '../src/components/FirstLaunchReminderPrompt';
 import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
@@ -58,6 +57,7 @@ function AppContent() {
         <>
           <ReminderRuntime />
           <TransactionDetectionRuntime />
+          <GoogleSheetsAutoSync />
           <StorageErrorBanner />
           <LockGate>
             {onboarded ? (

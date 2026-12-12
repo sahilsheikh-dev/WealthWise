@@ -48,28 +48,21 @@ the repository. The Play Store signs/distributes its store build; direct APK
 downloads are not Play Store-signed. iOS builds are distributed only through
 TestFlight or the App Store.
 
-### Google Drive OAuth environment variables (`P7-C-R2`)
+### Google Sheets OAuth environment variables (`P7-E`)
 
-- Local development reads `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` from the
-  gitignored root `.env` file (never staged or committed).
-- In Expo's EAS dashboard, the same variable name
-  `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` can hold environment-specific
-  values per EAS environment (`development`, `preview`, `production`).
-- Each environment's Android OAuth client ID must match Android package
-  `com.begawo.WealthWise` and the signing certificate SHA-1 of that build's
-  keystore (`development`, `preview`/`testing`, and `production`/`android-apk`
-  require distinct Android OAuth Client IDs whenever they use different signing
-  certificates).
-- Because `EXPO_PUBLIC_` variables are embedded in the client bundle and readable
-  by users, configure `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` with
-  non-Secret visibility in EAS and never store or add an OAuth client secret.
-- On Android, `src/lib/googleDriveClient.ts` (`P7-C-R3`, `#1001`) uses the
-  package-based native redirect URI `com.begawo.WealthWise:/oauthredirect` (with
-  `android.intentFilters` for `com.begawo.WealthWise` `/oauthredirect` in
-  `app.json`), preserving `wealthwise://` on iOS. Live Google Drive sign-in
-  still requires matching SHA-1 fingerprints per EAS environment and enabling
-  the compatible redirect setting in Google Cloud Console for the Android OAuth
-  client.
+- Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`) and replaced
+  by optional Google Sheets integration using native Google Sign-In
+  (`@react-native-google-signin/google-signin`), eliminating custom URI scheme
+  redirects.
+- Local development reads `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID`,
+  `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID`, and/or
+  `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID` from the gitignored root `.env` file
+  (never staged or committed).
+- In Expo's EAS dashboard, these `EXPO_PUBLIC_GOOGLE_SHEETS_*` variables can hold
+  environment-specific values per EAS environment (`development`, `preview`,
+  `production`), using non-Secret visibility and matching `com.begawo.WealthWise`
+  and each build's signing certificate SHA-1. Never store or add an OAuth client
+  secret.
 
 ## Store tracks
 

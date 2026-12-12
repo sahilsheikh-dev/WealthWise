@@ -87,17 +87,21 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() },
 }));
 
-jest.mock('expo-background-task', () => ({
-  BackgroundTaskStatus: { Restricted: 1, Available: 2 },
-  BackgroundTaskResult: { Success: 1, Failed: 2 },
-  getStatusAsync: jest.fn(async () => 2),
-  registerTaskAsync: jest.fn(async () => undefined),
-  unregisterTaskAsync: jest.fn(async () => undefined),
-}));
-
-jest.mock('expo-task-manager', () => ({
-  isTaskRegisteredAsync: jest.fn(async () => false),
-  defineTask: jest.fn(),
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(async () => true),
+    signIn: jest.fn(async () => ({ type: 'cancelled', data: null })),
+    getTokens: jest.fn(async () => ({ accessToken: 'mock-token', idToken: null })),
+    clearCachedAccessToken: jest.fn(async () => undefined),
+    revokeAccess: jest.fn(async () => undefined),
+    signOut: jest.fn(async () => undefined),
+  },
+  isErrorWithCode: jest.fn(() => false),
+  statusCodes: {
+    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
+    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
+  },
 }));
 
 jest.mock('expo-secure-store', () => ({
@@ -109,18 +113,6 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: { expoConfig: { extra: {} } },
-}));
-
-jest.mock('expo-auth-session', () => ({
-  makeRedirectUri: jest.fn(() => 'wealthwise://redirect'),
-  AuthRequest: jest.fn(),
-  exchangeCodeAsync: jest.fn(),
-  refreshAsync: jest.fn(),
-  revokeAsync: jest.fn(),
-}));
-
-jest.mock('expo-web-browser', () => ({
-  maybeCompleteAuthSession: jest.fn(),
 }));
 
 jest.mock('expo-network', () => ({

@@ -25,19 +25,7 @@
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE"
       ],
-      "package": "com.begawo.WealthWise",
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "category": ["BROWSABLE", "DEFAULT"],
-          "data": [
-            {
-              "scheme": "com.begawo.WealthWise",
-              "pathPrefix": "/oauthredirect"
-            }
-          ]
-        }
-      ]
+      "package": "com.begawo.WealthWise"
     },
     "web": {
       "output": "static",
@@ -60,9 +48,6 @@
       [
         "expo-build-properties",
         {
-          "android": {
-            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase {\n    <init>();\n}\n-keep class * extends androidx.work.InputMerger {\n    <init>();\n}\n-keep class * extends androidx.work.ListenableWorker {\n    public <init>(android.content.Context, androidx.work.WorkerParameters);\n}"
-          },
           "ios": {
             "enableSceneSupport": true
           }
@@ -82,8 +67,7 @@
       "expo-font",
       "expo-status-bar",
       "./plugins/withNotificationListener",
-      "expo-web-browser",
-      "expo-background-task"
+      "@react-native-google-signin/google-signin"
     ],
     "experiments": {
       "typedRoutes": true,
