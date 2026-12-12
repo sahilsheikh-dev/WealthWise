@@ -52,6 +52,7 @@ export type GoogleSheetsSyncQueueItem = z.infer<typeof googleSheetsSyncQueueItem
 
 export const googleSheetsConfigSchema = z.strictObject({
   enabled: z.boolean(),
+  webAppUrl: z.string().min(1).max(500).optional(),
   spreadsheetId: z.string().min(1).max(200).optional(),
   spreadsheetTitle: z.string().min(1).max(160).optional(),
 });
@@ -657,4 +658,137 @@ export function detectSheetsConflict(params: {
 /** Reset connection & sync state on explicit disconnect while leaving the remote Sheet untouched. */
 export function resetGoogleSheetsOnDisconnect(): GoogleSheetsState {
   return createInitialGoogleSheetsState();
+}
+
+/** Validate a deployed Google Apps Script Web App URL. */
+export function validateAppsScriptWebAppUrl(
+  rawUrl: string,
+): { ok: true; url: string } | { ok: false; message: string } {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return { ok: false, message: 'Paste your Google Apps Script Web App URL first.' };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      ok: false,
+      message: 'Enter a valid HTTPS Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec).',
+    };
+  }
+  if (parsed.protocol !== 'https:') {
+    return { ok: false, message: 'Apps Script Web App URL must use HTTPS.' };
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (host !== 'script.google.com' && host !== 'script.googleusercontent.com') {
+    return {
+      ok: false,
+      message: 'URL must be a Google Apps Script Web App URL (script.google.com).',
+    };
+  }
+  if (!parsed.pathname.endsWith('/exec')) {
+    return {
+      ok: false,
+      message: 'Use the deployed Web App /exec URL from Deploy -> Web app (not /dev or /edit).',
+    };
+  }
+  return { ok: true, url: parsed.toString() };
+}
+
+/** Generate the zero-login Google Apps Script to paste into Extensions -> Apps Script. */
+export function buildGoogleAppsScriptTemplate(syncSecret?: string): string {
+  const secretLiteral = JSON.stringify((syncSecret ?? '').trim());
+  return [
+    `const REQUIRED_SECRET = ${secretLiteral};`,
+    '',
+    'function jsonResponse(payload) {',
+    '  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);',
+    '}',
+    '',
+    'function checkSecret(secret) {',
+    '  if (REQUIRED_SECRET && String(secret || "") !== REQUIRED_SECRET) {',
+    '    throw new Error("unauthorized");',
+    '  }',
+    '}',
+    '',
+    'function readAllTabs(ss) {',
+    '  const tabs = {};',
+    '  ss.getSheets().forEach((sheet) => {',
+    '    tabs[sheet.getName()] = sheet.getDataRange().getValues();',
+    '  });',
+    '  return tabs;',
+    '}',
+    '',
+    'function writeWorkbook(ss, workbook) {',
+    '  const tabs = (workbook && workbook.tabs) || {};',
+    '  Object.keys(tabs).forEach((name) => {',
+    '    const rows = Array.isArray(tabs[name]) ? tabs[name] : [];',
+    '    let sheet = ss.getSheetByName(name);',
+    '    if (!sheet) sheet = ss.insertSheet(name);',
+    '    sheet.clear();',
+    '    if (rows.length > 0 && Array.isArray(rows[0]) && rows[0].length > 0) {',
+    '      const width = Math.max(...rows.map((r) => (Array.isArray(r) ? r.length : 0)));',
+    '      const normalized = rows.map((r) => {',
+    '        const arr = Array.isArray(r) ? r.slice() : [];',
+    '        while (arr.length < width) arr.push("");',
+    '        return arr;',
+    '      });',
+    '      sheet.getRange(1, 1, normalized.length, width).setValues(normalized);',
+    '    }',
+    '  });',
+    '  const dashboard = ss.getSheetByName("Dashboard");',
+    '  if (dashboard && workbook && Array.isArray(workbook.charts)) {',
+    '    dashboard.getCharts().forEach((c) => dashboard.removeChart(c));',
+    '    workbook.charts.forEach((spec, idx) => {',
+    '      try {',
+    '        const builder = dashboard.newChart()',
+    '          .setChartType(spec.chartType === "PIE" ? Charts.ChartType.PIE : Charts.ChartType.COLUMN)',
+    '          .addRange(dashboard.getRange(spec.startRow + 1, spec.domainCol + 1, spec.endRow - spec.startRow, 1));',
+    '        (spec.seriesRanges || []).forEach((s) => {',
+    '          builder.addRange(dashboard.getRange(spec.startRow + 1, s.col + 1, spec.endRow - spec.startRow, 1));',
+    '        });',
+    '        builder.setOption("title", spec.title || "WealthWise");',
+    '        builder.setPosition(spec.anchorRow + 1, spec.anchorCol + 1, 0, 0);',
+    '        dashboard.insertChart(builder.build());',
+    '      } catch (_) {}',
+    '    });',
+    '  }',
+    '}',
+    '',
+    'function doGet(e) {',
+    '  try {',
+    '    const p = (e && e.parameter) || {};',
+    '    checkSecret(p.syncSecret);',
+    '    const ss = SpreadsheetApp.getActiveSpreadsheet();',
+    '    if (p.action === "read") {',
+    '      return jsonResponse({ ok: true, spreadsheetTitle: ss.getName(), tabs: readAllTabs(ss) });',
+    '    }',
+    '    return jsonResponse({ ok: true, spreadsheetTitle: ss.getName() });',
+    '  } catch (err) {',
+    '    return jsonResponse({ ok: false, error: String(err && err.message || err) });',
+    '  }',
+    '}',
+    '',
+    'function doPost(e) {',
+    '  try {',
+    '    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
+    '    checkSecret(body.syncSecret);',
+    '    const ss = SpreadsheetApp.getActiveSpreadsheet();',
+    '    if (body.action === "ping") {',
+    '      return jsonResponse({ ok: true, spreadsheetTitle: ss.getName() });',
+    '    }',
+    '    if (body.action === "read") {',
+    '      return jsonResponse({ ok: true, spreadsheetTitle: ss.getName(), tabs: readAllTabs(ss) });',
+    '    }',
+    '    if (body.action === "write") {',
+    '      writeWorkbook(ss, body.workbook);',
+    '      return jsonResponse({ ok: true, spreadsheetTitle: ss.getName() });',
+    '    }',
+    '    return jsonResponse({ ok: false, error: "Unsupported action" });',
+    '  } catch (err) {',
+    '    return jsonResponse({ ok: false, error: String(err && err.message || err) });',
+    '  }',
+    '}',
+  ].join('\n');
 }

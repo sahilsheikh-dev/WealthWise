@@ -66,8 +66,7 @@
       "expo-sqlite",
       "expo-font",
       "expo-status-bar",
-      "./plugins/withNotificationListener",
-      "@react-native-google-signin/google-signin"
+      "./plugins/withNotificationListener"
     ],
     "experiments": {
       "typedRoutes": true,

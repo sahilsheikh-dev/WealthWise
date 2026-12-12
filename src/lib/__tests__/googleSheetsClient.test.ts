@@ -1,40 +1,14 @@
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import * as Network from 'expo-network';
 import * as SecureStore from 'expo-secure-store';
 
-import { emptyAppData } from '../../domain/actions';
 import { buildSheetsExportWorkbook } from '../../domain/googleSheets';
+import { emptyAppData } from '../../domain/actions';
 import {
-  GOOGLE_SHEETS_TOKEN_STORAGE_KEY,
-  GoogleSheetsNotConfiguredError,
+  createGoogleSheetsClient,
+  GOOGLE_SHEETS_SECRET_STORAGE_KEY,
   GoogleSheetsOfflineError,
   GoogleSheetsTokenRevokedError,
-  createGoogleSheetsClient,
-  isGoogleSheetsOAuthConfigured,
-  resolveSheetsClientIdForPlatform,
 } from '../googleSheetsClient';
-
-jest.mock('@react-native-google-signin/google-signin', () => ({
-  GoogleSignin: {
-    configure: jest.fn(),
-    hasPlayServices: jest.fn(async () => true),
-    signIn: jest.fn(),
-    getTokens: jest.fn(),
-    clearCachedAccessToken: jest.fn(async () => undefined),
-    revokeAccess: jest.fn(async () => undefined),
-    signOut: jest.fn(async () => undefined),
-  },
-  isErrorWithCode: jest.fn(() => false),
-  statusCodes: {
-    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
-    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
-  },
-}));
-
-jest.mock('expo-constants', () => ({
-  __esModule: true,
-  default: { expoConfig: { extra: {} } },
-}));
 
 jest.mock('expo-network', () => ({
   getNetworkStateAsync: jest.fn(async () => ({
@@ -49,122 +23,114 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => undefined),
 }));
 
-describe('googleSheetsClient', () => {
+const VALID_URL = 'https://script.google.com/macros/s/AKfycbTestDeploy/exec';
+type HttpFn = NonNullable<Parameters<typeof createGoogleSheetsClient>[0]>;
+
+describe('googleSheetsClient (Apps Script Web App URL)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (Network.getNetworkStateAsync as jest.Mock).mockResolvedValue({
       isConnected: true,
       isInternetReachable: true,
     });
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(null);
   });
 
-  it('checks platform client IDs and throws GoogleSheetsNotConfiguredError when unconfigured', async () => {
-    expect(isGoogleSheetsOAuthConfigured({}, 'android')).toBe(false);
-    expect(resolveSheetsClientIdForPlatform({ androidClientId: 'a-id' }, 'android')).toBe('a-id');
-    expect(resolveSheetsClientIdForPlatform({ iosClientId: 'i-id' }, 'ios')).toBe('i-id');
+  it('connects by pinging the Web App URL and stores optional secret in SecureStore', async () => {
+    const mockHttp = jest.fn<Promise<unknown>, [string, { body: string }]>(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, spreadsheetTitle: 'WealthWise Sheet' }),
+    }));
 
-    const client = createGoogleSheetsClient({});
-    expect(client.isConfigured()).toBe(false);
-    await expect(client.connect()).rejects.toBeInstanceOf(GoogleSheetsNotConfiguredError);
+    const client = createGoogleSheetsClient(mockHttp as unknown as HttpFn);
+    expect(client.isConfigured()).toBe(true);
+
+    const res = await client.connect(VALID_URL, 'top-secret');
+    expect(res).toEqual({ spreadsheetTitle: 'WealthWise Sheet' });
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
+      GOOGLE_SHEETS_SECRET_STORAGE_KEY,
+      'top-secret',
+    );
+
+    const firstInit = mockHttp.mock.calls[0]?.[1];
+    expect(firstInit).toBeDefined();
+    const callBody = JSON.parse(firstInit?.body ?? '{}');
+    expect(callBody).toEqual({ action: 'ping', syncSecret: 'top-secret' });
+
+    await client.disconnect();
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith(GOOGLE_SHEETS_SECRET_STORAGE_KEY);
   });
 
-  it('throws GoogleSheetsOfflineError when offline', async () => {
-    (Network.getNetworkStateAsync as jest.Mock).mockResolvedValueOnce({
+  it('reads and writes workbook payloads via Apps Script POST without OAuth', async () => {
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue('stored-secret');
+    const mockHttp = jest
+      .fn<Promise<unknown>, [string, { body: string }]>()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          spreadsheetTitle: 'WealthWise Sheet',
+          tabs: { Transactions: [['id', 'type'], ['t1', 'expense']] },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, spreadsheetTitle: 'WealthWise Sheet' }),
+      });
+
+    const client = createGoogleSheetsClient(mockHttp as unknown as HttpFn);
+    const tabs = await client.readSpreadsheet(VALID_URL);
+    expect(tabs.Transactions).toHaveLength(2);
+
+    const wb = buildSheetsExportWorkbook(emptyAppData('2026-12-01'), '2026-12-12T04:00:00.000Z');
+    const writeRes = await client.writeSpreadsheet(VALID_URL, wb);
+    expect(writeRes).toEqual({ spreadsheetTitle: 'WealthWise Sheet' });
+    const writePayload = JSON.parse(mockHttp.mock.calls[1]?.[1]?.body ?? '{}');
+    expect(writePayload.action).toBe('write');
+    expect(writePayload.syncSecret).toBe('stored-secret');
+    expect(writePayload.workbook.dataHash).toBe(wb.dataHash);
+  });
+
+  it('throws offline, invalid-URL, unauthorized, and HTTP failure errors cleanly', async () => {
+    const mockHttp = jest
+      .fn<Promise<unknown>, [string, { body: string }]>()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: false, error: 'unauthorized' }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        text: async () => 'Server error',
+      });
+
+    const client = createGoogleSheetsClient(mockHttp as unknown as HttpFn);
+    await expect(client.connect('https://example.com/bad')).rejects.toThrow(
+      'Google Apps Script Web App URL',
+    );
+
+    (Network.getNetworkStateAsync as jest.Mock).mockResolvedValue({
       isConnected: false,
       isInternetReachable: false,
     });
-    const client = createGoogleSheetsClient({ androidClientId: 'a-id', iosClientId: 'i-id', webClientId: 'w-id' });
-    await expect(client.connect()).rejects.toBeInstanceOf(GoogleSheetsOfflineError);
-  });
+    await expect(client.readSpreadsheet(VALID_URL)).rejects.toBeInstanceOf(
+      GoogleSheetsOfflineError,
+    );
 
-  it('connects with native Google Sign-In, creates/reads/writes Sheets, refreshes 401, handles 403 revocation, and disconnects', async () => {
-    (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
-      type: 'success',
-      data: { user: { email: 'owner@example.com' } },
-    });
-    (GoogleSignin.getTokens as jest.Mock).mockResolvedValue({
-      accessToken: 'token-1',
+    (Network.getNetworkStateAsync as jest.Mock).mockResolvedValue({
+      isConnected: true,
+      isInternetReachable: true,
     });
 
-    const workbook = buildSheetsExportWorkbook(emptyAppData('2026-12-12'), '2026-12-12T04:00:00.000Z');
-    const fetchMock = jest
-      .fn()
-      // listSpreadsheets
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({ files: [{ id: 'sheet-1', name: 'WealthWise Sheet' }] }),
-      })
-      // createSpreadsheet -> POST /v4/spreadsheets
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({ spreadsheetId: 'sheet-new', properties: { title: 'WealthWise' } }),
-      })
-      // writeWorkbookToSpreadsheet -> GET metadata
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          sheets: [{ properties: { sheetId: 1, title: 'Dashboard' }, charts: [] }],
-        }),
-      })
-      // batchUpdate (add missing tabs)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({ replies: [] }),
-      })
-      // values:batchClear
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({}) })
-      // values:batchUpdate
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({}) })
-      // addChart batchUpdate
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({}) })
-      // readSpreadsheet -> 401 triggers refresh + retry
-      .mockResolvedValueOnce({ ok: false, status: 401 })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          valueRanges: [{ range: 'Transactions!A1:Z10', values: workbook.tabs.Transactions }],
-        }),
-      })
-      // revoked 403
-      .mockResolvedValueOnce({ ok: false, status: 403 });
-
-    const spy = jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock as never);
-    try {
-      const client = createGoogleSheetsClient({ androidClientId: 'a-id', iosClientId: 'i-id', webClientId: 'w-id' });
-      const connectRes = await client.connect();
-      expect(connectRes.accountEmail).toBe('owner@example.com');
-      expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
-        GOOGLE_SHEETS_TOKEN_STORAGE_KEY,
-        expect.stringContaining('token-1'),
-      );
-
-      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(
-        JSON.stringify({ accessToken: 'token-1', accountEmail: 'owner@example.com' }),
-      );
-
-      const sheets = await client.listSpreadsheets();
-      expect(sheets).toHaveLength(1);
-
-      const created = await client.createSpreadsheet('WealthWise', workbook);
-      expect(created.id).toBe('sheet-new');
-
-      const read = await client.readSpreadsheet('sheet-new');
-      expect(read.Transactions).toBeDefined();
-      expect(GoogleSignin.clearCachedAccessToken).toHaveBeenCalled();
-
-      await expect(client.listSpreadsheets()).rejects.toBeInstanceOf(GoogleSheetsTokenRevokedError);
-      expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith(GOOGLE_SHEETS_TOKEN_STORAGE_KEY);
-
-      await client.disconnect();
-      expect(GoogleSignin.revokeAccess).toHaveBeenCalled();
-      expect(GoogleSignin.signOut).toHaveBeenCalled();
-    } finally {
-      spy.mockRestore();
-    }
+    await expect(client.readSpreadsheet(VALID_URL)).rejects.toBeInstanceOf(
+      GoogleSheetsTokenRevokedError,
+    );
+    await expect(client.readSpreadsheet(VALID_URL)).rejects.toThrow(
+      'Google Apps Script request failed: 500 Server error',
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { buildDemoData } from '../../mock/demoData';
 import { emptyAppData } from '../actions';
 import {
+  buildGoogleAppsScriptTemplate,
   buildSheetsExportWorkbook,
   createInitialGoogleSheetsState,
   detectSheetsConflict,
@@ -9,6 +10,7 @@ import {
   parseSheetsImportToBackupPreview,
   parseSheetsSyncMeta,
   resetGoogleSheetsOnDisconnect,
+  validateAppsScriptWebAppUrl,
 } from '../googleSheets';
 
 describe('googleSheets domain model', () => {
@@ -278,5 +280,23 @@ describe('googleSheets domain model', () => {
         '2026-12-12T04:01:00.000Z',
       ).pendingQueue,
     ).toHaveLength(2);
+  });
+
+  it('validates Google Apps Script Web App URLs and builds Apps Script template', () => {
+    expect(validateAppsScriptWebAppUrl('').ok).toBe(false);
+    expect(validateAppsScriptWebAppUrl('not a url').ok).toBe(false);
+    expect(validateAppsScriptWebAppUrl('http://script.google.com/macros/s/abc/exec').ok).toBe(false);
+    expect(validateAppsScriptWebAppUrl('https://example.com/macros/s/abc/exec').ok).toBe(false);
+    expect(validateAppsScriptWebAppUrl('https://script.google.com/macros/s/abc/dev').ok).toBe(false);
+    expect(validateAppsScriptWebAppUrl('https://script.google.com/macros/s/abc/exec')).toEqual({
+      ok: true,
+      url: 'https://script.google.com/macros/s/abc/exec',
+    });
+
+    const scriptWithSecret = buildGoogleAppsScriptTemplate('my-secret');
+    expect(scriptWithSecret).toContain('const REQUIRED_SECRET = "my-secret";');
+    expect(scriptWithSecret).toContain('function doPost(e)');
+    expect(scriptWithSecret).toContain('function doGet(e)');
+    expect(buildGoogleAppsScriptTemplate()).toContain('const REQUIRED_SECRET = "";');
   });
 });
