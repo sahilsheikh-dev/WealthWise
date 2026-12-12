@@ -2,28 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **P7-A (`#283`), P7-B (`#284`), P7-C (`#285`), P7-D (`#286`), P7-D-R1 (`#992`), P7-C-R1 (`#993`), P7-D-R2 (`#997`), P7-C-R2 (`#1000`), P7-C-R3 (`#1001`), & P7-D-R3 (`#1006`) — P7-A–P7-C-R3 in `develop` (`e8ff258c`); P7-D-R3 on `task/P7-D-R3-android-workmanager-proguard`; P7-E (`#953`) Planned:**
-  Completed Google Drive REST API v3 `appDataFolder` & Expo SDK 58 architecture
-  research (`P7-A`), pure domain scheduling/retention/encryption model (`P7-B`),
-  `BackupCloudCard` UI + isolated `googleDriveClient.ts` adapter (`P7-C`),
-  deterministic demo fixtures + offline/retry/revocation runtime + `O148`–`O149`
-  (`Not run`) (`P7-D`), module-scope `TaskManager.defineTask` + OS-protected
-  `SecureStore` passphrase storage + headless execution (`P7-D-R1`),
-  `BackupCloudCard` scheduled-registration + passphrase UI wiring (`P7-C-R1`),
-  OS-protected `SecureStore` wording clarification (`P7-D-R2`), EAS build
-  profile environment mappings (`development`/`preview`/`production`/`android-apk`)
-  plus local `.env` and `build-config.md` documentation (`P7-C-R2`),
-  `testing` profile (`extends: preview`, `environment: preview`) + package-based
-  Android OAuth redirect `com.begawo.WealthWise:/oauthredirect` (`P7-C-R3`), and
-  `expo-build-properties` `android.extraProguardRules` keeping `RoomDatabase` /
-  WorkManager constructors under Android R8 (`P7-D-R3`).
-  EAS `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` is present in `development`,
-  `preview`, and `production` (all three currently share one value; distinct
-  per-signer SHA-1 Client IDs and Google Cloud Console redirect verification
-  remain owner-managed). Live Google Drive sign-in, upload, scheduled execution,
-  and restore—along with physical-device checks `O148`–`O149`—remain
-  unverified. `P7-E` (`#953`) remains Planned with its 7 unresolved planning
-  questions.
+- **P7-A–P7-D (`#283`–`#286`, `#992`, `#993`, `#997`, `#1000`, `#1001`, `#1006`) & P7-E (`#953`) — P7-E replacing Google Drive on `task/P7-E-google-sheets-integration`:**
+  Removed Google Drive backup/restore (`P7-A`–`P7-D` Drive code, UI, background tasks, and `expo-auth-session`/`expo-web-browser`/`expo-background-task`/`expo-task-manager`) and replaced it with optional **Google Sheets integration** (`P7-E`, `#953`) using native `@react-native-google-signin/google-signin`, `src/domain/googleSheets.ts`, `src/lib/googleSheetsClient.ts`, `src/lib/googleSheetsSyncRuntime.ts`, `GoogleSheetsCard`, and `GoogleSheetsAutoSync` (`app/backup.tsx`, `app/settings.tsx`, `app/_layout.tsx`). Local persistence remains mandatory; `O150`–`O151` added as `Not run` (`O148`–`O149` superseded by Drive removal). Live Google Sheets sign-in, sync, conflict popup, and import remain unverified until owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs and physical-device testing.
 - **P20-T-R9 (`#983`) / CR-250 — Complete on `task/P20-T-R9-goal-ef-asset-link-ui`:**
   Removed `Choose assets to link to this goal.` from Goal asset-link modal (`app/goal-form.tsx`), centered the goal/option title above the asset list in both Goal (`app/goal-form.tsx`) and Emergency Fund (`app/ef-allocation-form.tsx`) asset-link modals, and aligned Goal's asset-link modal UI with Emergency Fund. Focused 2 suites (11 link tests) pass; `O147` added as `Not run`.
 - **P29-Q-R3 (`#980`) / CR-250 — Complete in `develop` via PR #982 (`728e26cc`):**

@@ -4,7 +4,7 @@ import * as ts from 'typescript';
 
 const forbiddenApis = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon']);
 const fetchAllowedFiles = new Set([
-  join('src', 'lib', 'googleDriveClient.ts'),
+  join('src', 'lib', 'googleSheetsClient.ts'),
 ]);
 
 function sourceFiles(directory: string): string[] {
@@ -17,7 +17,7 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe('offline runtime boundary', () => {
-  it('does not use network request APIs outside the isolated Google Drive client', () => {
+  it('does not use network request APIs outside the isolated Google Sheets client', () => {
     const usages: string[] = [];
     const root = process.cwd();
     for (const path of ['app', 'src'].flatMap((directory) => sourceFiles(join(root, directory)))) {

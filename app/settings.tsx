@@ -130,10 +130,18 @@ export default function SettingsScreen() {
             label="Automatically detect transactions"
             icon="bell"
             destructive={false}
-            divider={generalItems.length > 0}
+            divider
             onPress={() => router.push('/transaction-detection' as Href)}
           />
         ) : null}
+        <SettingsRow
+          label="Google Sheets sync"
+          description="Optional spreadsheet sync and import (local saves stay mandatory)"
+          icon="table"
+          destructive={false}
+          divider={generalItems.length > 0}
+          onPress={() => router.push('/backup' as Href)}
+        />
         {generalItems.map((item, index) => (
           <SettingsRow
             key={item.label}

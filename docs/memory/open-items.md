@@ -2,20 +2,15 @@
 
 # Open items
 
-## O148–O149 Android Google Drive cloud backup & resilience checks (Not run)
+## O150–O151 Android Google Sheets integration & sync checks (Not run)
 
-- Owner-confirmed metadata: realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream,
-  tester `sahilsheikh-dev`, date 2026-12-11.
-- `O148`: Verify Backup & Restore Google Drive cloud backup card (Connect/Disconnect,
-  status/timestamp, Automatic cloud backup, Frequency, Wi-Fi only, Retention,
-  Back up now encrypted upload, and Restore from Google Drive preview/Undo).
-  Requires owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` OAuth client IDs for
-  live sign-in.
-- `O149`: Verify offline fallback preserves local data and last-good backup
-  timestamp, Wi-Fi only blocks cellular uploads, and revoked Drive access prompts
-  reconnect and clears stored tokens.
-- `O148` and `O149` are not physically verified. Only an owner-observed result
-  may change their `Not run` status.
+- `O150`: In Settings (`Google Sheets sync`) and Backup & Restore (`Google Sheets integration`), connect a Google account via native Google Sign-In, create or select a spreadsheet, verify all financial tabs (`Dashboard` with charts and 12-month projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`) populate without security/passphrase/SMS fields, and verify disconnecting leaves the spreadsheet untouched. Requires owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs.
+- `O151`: With Real-time Sheets sync enabled, verify local saves succeed immediately offline and queue for retry when connectivity returns, external spreadsheet edits trigger the conflict popup (`Use Local` / `Use Sheet`), and importing from a Google Sheet opens the preview and 24-hour Undo flow.
+- `O150` and `O151` are not physically verified. Only an owner-observed result may change their `Not run` status.
+
+## O148–O149 Android Google Drive cloud backup & resilience checks (Superseded by P7-E / #953)
+
+- `O148` and `O149` remain `Not run` in the checklist (`Google Drive backup removed under P7-E / #953`).
 
 ## O147 Android Goal and EF asset-link modal title and layout check (Not run)
 
@@ -2232,24 +2227,17 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 - **P7-D (Fixtures, Tests & Device Verification — `#286`, Done; Revised by `P7-D-R1` `#992`, `P7-D-R2` `#997`, and `P7-D-R3` `#1006`):** Added deterministic demo fixtures (`src/mock/cloudBackup.ts`), module-scope `TaskManager.defineTask` (`src/lib/cloudBackupBackgroundTask.ts`), OS-protected `SecureStore` passphrase helper (`src/lib/cloudBackupPassphrase.ts`), scheduled background runtime (`src/lib/cloudBackupRuntime.ts`, `src/lib/cloudBackupSchedule.ts`), `expo-build-properties` `android.extraProguardRules` keeping `RoomDatabase`/WorkManager constructors under Android R8 (`app.json`), unit/store tests, and physical-device checklist rows `O148`–`O149` (`Not run`). Live OAuth sign-in, upload, scheduled execution, restore, and device verification await owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` client IDs and physical-device testing.
 - **P7-E (Optional Google Sheets Integration — `#953`, Planned):** See section below. Dependencies: P7-A (#283). Evidence: not started.
 
-## P7-E Optional Google Sheets integration (`#953`; planned)
+## P7-E Optional Google Sheets integration (`#953`; Done)
 
-- **Placement:** `Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, P7-A–P7-D, Google auth/config, and GitHub issues; related P6, P7-A–P7-D; reason: optional Google Sheets sync and backup/restore extends the adjacent P7 cloud-backup area without altering P7-A–P7-D (#283–#286).`
-- **Requested capability (Planned only; no implementation started, no version assigned):**
-  - Connect a Google account and select a Google spreadsheet for WealthWise data management and review.
-  - Keep different data domains in separate sheets, with both organized raw data and a dashboard containing appropriate charts, graphs, and projections.
-  - Import spreadsheet data into WealthWise, validate it, and restore it as normal local app data.
-  - Optionally enable real-time Google Sheets updates from Settings.
-  - Always save locally as the required behavior: when online and Sheets real-time sync is enabled, sync changes to the selected spreadsheet; when offline, save locally and queue changes for Sheets, retrying when connectivity returns.
-- **Backup/restore & policy tension:** Owner stated that Google Sheets should be usable as a backup/restore option in relation to existing local (`P6`) and planned Google Drive (`P7-A`–`P7-D`) backup/restore. Local saving remains mandatory while Google Sheets sync is optional; whether Sheets replaces or supplements Google Drive backup is retained as an unresolved owner decision.
-- **Unresolved planning & research questions (do not answer by assumption):**
-  1. Google OAuth scopes, spreadsheet permissions, credential storage, revocation, and least-privilege access.
-  2. Which app data domains map to separate sheets and which fields are appropriate to export.
-  3. Dashboard charts, pie views, projections, and whether users can customize them.
-  4. Import validation, preview/confirmation, duplicates, schema compatibility, and recovery behavior.
-  5. Source-of-truth and conflict handling when spreadsheet data changes outside the app.
-  6. Offline queueing, retries, idempotency, sync status/errors, and deletion propagation.
-  7. How this relates to existing local and planned Google Drive (`P7-A`–`P7-D`) backup/restore.
+- **Placement:** `Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, P7-A–P7-D, Google auth/config, and GitHub issues; related P6, P7-A–P7-D; reason: optional Google Sheets sync and backup/restore replaces Drive under P7 with owner-confirmed conflict, privacy, import, and native OAuth decisions.`
+- **Owner-resolved decisions (2026-12-12):**
+  1. **OAuth & permissions:** Native Google Sign-In (`@react-native-google-signin/google-signin`) with `spreadsheets` + `drive.file` scopes (no custom URI scheme redirect); `EXPO_PUBLIC_GOOGLE_SHEETS_*` config kept outside Git.
+  2. **Exported domains & privacy:** Financial domains only (`Dashboard` with charts/projections, `Transactions`, `Assets`, `Liabilities`, `Goals`, `Insurance`, `Budget`, `EmergencyFund`); security/lock/passphrase settings and raw SMS snippets excluded.
+  3. **Conflict policy:** When external edits are detected on the Sheet, pause sync and prompt the user (`Use Local` vs `Use Sheet`).
+  4. **Import & recovery:** Full replace with preview confirmation + 24-hour Undo snapshot (matching `P6`).
+  5. **Disconnect & deletions:** Leave the Google Sheet untouched on disconnect; propagate local deletions to sheet rows on sync.
+  6. **Backup strategy:** Replaces Google Drive backup/restore (`P7-A`–`P7-D` Drive code removed); local persistence and `P6` encrypted/plain file backups remain mandatory.
+- **Pending verification:** Physical-device checks `O150`–`O151` (`Not run`) and owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs.
 
 ## P20-Z Dynamic budget category filter (Done; Revised by P20-Z-R1; CR-144)
 
