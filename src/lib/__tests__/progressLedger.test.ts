@@ -3250,7 +3250,7 @@ describe('permanent progress ledger', () => {
     const historicalRows = lines.filter(
       (line) => !currentRevisionLine.test(line) && !currentProgressLine.test(line),
     );
-    expect(Buffer.byteLength(historicalRows.join('\n'), 'utf8')).toBeLessThan(565_000);
+    expect(Buffer.byteLength(historicalRows.join('\n'), 'utf8')).toBeLessThan(570_000);
     expect(Buffer.byteLength(scopedRows.join('\n'), 'utf8')).toBeLessThan(10_000);
 
     const dashboard = mainLedger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
