@@ -230,7 +230,10 @@ export default function BackupScreen() {
     }
   };
 
-  const confirmAndImportBackup = async (parsed: Extract<ParseBackupResult, { ok: true }>) => {
+  const confirmAndImportBackup = async (
+    parsed: Extract<ParseBackupResult, { ok: true }>,
+    options?: { keepPreviewOnCancel?: boolean },
+  ): Promise<boolean> => {
     const confirmed = await confirmAsync({
       title: 'Import backup?',
       message: 'Importing this backup will replace ALL data currently on this phone.',
@@ -238,16 +241,17 @@ export default function BackupScreen() {
       destructive: true,
     });
     if (!confirmed) {
-      setPreview(parsed);
-      return;
+      setPreview(options?.keepPreviewOnCancel === false ? null : parsed);
+      return false;
     }
     const result = await replaceAllData(parsed.data);
     if (!result.ok) {
       setMessage(result.message);
-      return;
+      return false;
     }
     setMessage('Your data was imported. You can undo this import below.');
     setPreview(null);
+    return true;
   };
 
   const replaceImport = async () => {
@@ -292,11 +296,19 @@ export default function BackupScreen() {
           const updated = await metaStore.updateMeta({ googleSheets });
           setMeta(updated);
         }}
-        onImportPreview={(sheetsPreview) => {
+        onImportPreview={async (sheetsPreview) => {
           setEncryptedImportText(null);
-          setPreview(sheetsPreview);
           setMessage(null);
           setIssues([]);
+          if (!begin('Importing backup…')) return false;
+          try {
+            return await confirmAndImportBackup(sheetsPreview, { keepPreviewOnCancel: false });
+          } catch {
+            setMessage('The data could not be imported. Nothing was replaced.');
+            return false;
+          } finally {
+            finish();
+          }
         }}
       />
       <SectionTitle>Export</SectionTitle>

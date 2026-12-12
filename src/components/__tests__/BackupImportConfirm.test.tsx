@@ -248,4 +248,43 @@ describe('Backup import confirmation', () => {
     expect(exportIdx).toBeGreaterThan(sheetsIdx);
     expect(importIdx).toBeGreaterThan(exportIdx);
   });
+
+  it('prompts directly with confirmation alert on Google Sheet import and skips bottom preview', async () => {
+    mockConfirmAsync.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<BackupScreen />);
+    });
+
+    const sheetsCard = tree.root.find((node) => typeof node.props.onImportPreview === 'function');
+    const sheetsPreview = {
+      ok: true as const,
+      exportedAt: '2026-12-12T00:00:00.000Z',
+      data: { ...mockData, settings: { ...mockData.settings, name: 'Sheet Owner' } },
+      summary: { transactions: 2, goals: 1, holdings: 0, plans: 0, liabilities: 0 },
+    };
+
+    let cancelledResult: unknown;
+    await act(async () => {
+      cancelledResult = await sheetsCard.props.onImportPreview(sheetsPreview);
+    });
+    expect(cancelledResult).toBe(false);
+    expect(mockConfirmAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Import backup?',
+        confirmLabel: 'Import backup',
+        destructive: true,
+      }),
+    );
+    expect(mockReplaceAllData).not.toHaveBeenCalled();
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Backup from ');
+
+    let confirmedResult: unknown;
+    await act(async () => {
+      confirmedResult = await sheetsCard.props.onImportPreview(sheetsPreview);
+    });
+    expect(confirmedResult).toBe(true);
+    expect(mockReplaceAllData).toHaveBeenCalledWith(sheetsPreview.data);
+    expect(JSON.stringify(tree.toJSON())).toContain('Your data was imported. You can undo this import below.');
+  });
 });
