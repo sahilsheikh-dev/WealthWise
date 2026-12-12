@@ -740,7 +740,7 @@ export function buildGoogleAppsScriptTemplate(syncSecret?: string): string {
     '  const dashboard = ss.getSheetByName("Dashboard");',
     '  if (dashboard && workbook && Array.isArray(workbook.charts)) {',
     '    dashboard.getCharts().forEach((c) => dashboard.removeChart(c));',
-    '    workbook.charts.forEach((spec, idx) => {',
+    '    workbook.charts.forEach((spec) => {',
     '      try {',
     '        const builder = dashboard.newChart()',
     '          .setChartType(spec.chartType === "PIE" ? Charts.ChartType.PIE : Charts.ChartType.COLUMN)',

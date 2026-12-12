@@ -1,5 +1,8 @@
+import * as Clipboard from 'expo-clipboard';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
-import { Modal, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Modal, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import {
   buildGoogleAppsScriptTemplate,
@@ -59,19 +62,56 @@ export function GoogleSheetsCard({
   const controlsDisabled = busy || working;
   const displayedError = errorMessage ?? sheetsMeta.state.lastError ?? null;
 
-  const handleShareScript = async () => {
+  const handleCopyScript = async () => {
     setErrorMessage(null);
+    setStatusMessage(null);
     try {
       const script = buildGoogleAppsScriptTemplate(syncSecretInput);
-      await Share.share({
-        title: 'WealthWise Google Apps Script',
-        message: script,
-      });
-      setStatusMessage('Paste the shared script into Extensions -> Apps Script in your Google Sheet.');
+      await Clipboard.setStringAsync(script);
+      setStatusMessage(
+        'Complete Apps Script copied. In Google Sheets -> Extensions -> Apps Script, clear Code.gs, paste, save, and deploy.',
+      );
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : 'Could not share the Google Apps Script template.',
+        error instanceof Error
+          ? `${error.message} Try Share .gs File instead.`
+          : 'Could not copy the script. Try Share .gs File instead.',
       );
+    }
+  };
+
+  const handleShareScriptFile = async () => {
+    setErrorMessage(null);
+    setStatusMessage(null);
+    let file: File | null = null;
+    try {
+      if (!(await Sharing.isAvailableAsync())) {
+        setErrorMessage('File sharing is not available on this device. Use Copy Script instead.');
+        return;
+      }
+      const script = buildGoogleAppsScriptTemplate(syncSecretInput);
+      file = new File(Paths.cache, 'wealthwise-apps-script.gs');
+      file.create({ overwrite: true });
+      file.write(script);
+      await Sharing.shareAsync(file.uri, {
+        mimeType: 'text/plain',
+        dialogTitle: 'Save wealthwise-apps-script.gs',
+      });
+      setStatusMessage(
+        'Shared wealthwise-apps-script.gs. Paste its contents into Code.gs in Extensions -> Apps Script.',
+      );
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Could not share wealthwise-apps-script.gs.',
+      );
+    } finally {
+      if (file?.exists) {
+        try {
+          file.delete();
+        } catch {
+          // Ignore temp cache cleanup error.
+        }
+      }
     }
   };
 
@@ -256,11 +296,32 @@ export function GoogleSheetsCard({
           {!isConnected ? (
             <View style={styles.setupBox}>
               <AppText style={[typography.meta, { color: colors.text2, lineHeight: 18 }]}>
-                1. Open your Google Sheet → Extensions → Apps Script.{'\n'}
-                2. Tap Share Apps Script below, paste it, and save.{'\n'}
-                3. Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).{'\n'}
-                4. Paste the /exec Web App URL below and tap Connect Sheet.
+                1. Open your Google Sheet → Extensions → Apps Script (Code.gs).{'\n'}
+                2. Clear any default code in Code.gs (Select All → Delete).{'\n'}
+                3. Tap Copy Script below (or Share .gs File for wealthwise-apps-script.gs), paste the full script into Code.gs, and Save.{'\n'}
+                4. Click Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone) and authorize permissions.{'\n'}
+                5. Copy the /exec Web App URL, paste it below (plus optional secret if set), and tap Connect Sheet.
               </AppText>
+              <View style={styles.buttonRow}>
+                <Button
+                  testID="google-sheets-copy-script-btn"
+                  label="Copy Script"
+                  icon="copy"
+                  variant="soft"
+                  disabled={controlsDisabled}
+                  style={styles.flexButton}
+                  onPress={() => void handleCopyScript()}
+                />
+                <Button
+                  testID="google-sheets-share-file-btn"
+                  label="Share .gs File"
+                  icon="share-2"
+                  variant="soft"
+                  disabled={controlsDisabled}
+                  style={styles.flexButton}
+                  onPress={() => void handleShareScriptFile()}
+                />
+              </View>
               <TextInput
                 testID="google-sheets-url-input"
                 accessibilityLabel="Google Apps Script Web App URL"
@@ -300,26 +361,14 @@ export function GoogleSheetsCard({
                   },
                 ]}
               />
-              <View style={styles.buttonRow}>
-                <Button
-                  testID="google-sheets-share-script-btn"
-                  label="Share Script"
-                  icon="code"
-                  variant="soft"
-                  disabled={controlsDisabled}
-                  style={styles.flexButton}
-                  onPress={() => void handleShareScript()}
-                />
-                <Button
-                  testID="google-sheets-connect-btn"
-                  label={working ? 'Connecting...' : 'Connect Sheet'}
-                  icon="link"
-                  variant="primary"
-                  disabled={controlsDisabled}
-                  style={styles.flexButton}
-                  onPress={() => void handleConnect()}
-                />
-              </View>
+              <Button
+                testID="google-sheets-connect-btn"
+                label={working ? 'Connecting...' : 'Connect Sheet'}
+                icon="link"
+                variant="primary"
+                disabled={controlsDisabled}
+                onPress={() => void handleConnect()}
+              />
             </View>
           ) : (
             <>
