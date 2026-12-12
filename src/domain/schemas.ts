@@ -79,7 +79,15 @@ const transactionSchema = z.object({
   note: z.string(),
   date: isoDateSchema,
   source: z.object({
-    kind: z.enum(['holding-entry', 'liability-payment', 'liability-closure-charge', 'policy-payment', 'liability-origin']),
+    kind: z.enum([
+      'holding-entry',
+      'liability-payment',
+      'liability-closure-charge',
+      'policy-payment',
+      'liability-origin',
+      'budget-income',
+      'budget-item',
+    ]),
     parentId: idSchema,
     entryId: idSchema,
   }).optional(),
