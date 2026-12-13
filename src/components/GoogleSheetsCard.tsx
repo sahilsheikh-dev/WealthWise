@@ -1,14 +1,13 @@
-import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
-import { useState } from 'react';
-import { Modal, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Modal, StyleSheet, Switch, View } from 'react-native';
 
 import {
-  buildGoogleAppsScriptTemplate,
+  buildSheetsExportWorkbook,
+  clearLegacyAppsScriptConfig,
   createDefaultGoogleSheetsConfig,
   createInitialGoogleSheetsState,
+  hasLegacyAppsScriptConfig,
   resetGoogleSheetsOnDisconnect,
-  validateAppsScriptWebAppUrl,
   type GoogleSheetsConflict,
 } from '../domain/googleSheets';
 import type { ParseBackupResult } from '../domain/backup';
@@ -16,7 +15,13 @@ import type { AppData } from '../domain/types';
 import type { PersistedGoogleSheetsMeta } from '../data/metaStore';
 import { confirmAsync } from '../lib/confirm';
 import { formatDate } from '../lib/format';
-import { createGoogleSheetsClient, type GoogleSheetsClient } from '../lib/googleSheetsClient';
+import {
+  createGoogleSheetsClient,
+  getMissingGoogleSheetsConfigMessage,
+  GoogleSheetsTokenRevokedError,
+  type GoogleSheetsClient,
+  type GoogleSheetsSummary,
+} from '../lib/googleSheetsClient';
 import { previewGoogleSheetsImport, runGoogleSheetsSync } from '../lib/googleSheetsSyncRuntime';
 import { radii, typography } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
@@ -44,10 +49,8 @@ export function GoogleSheetsCard({
   const { colors } = useTheme();
   const [client] = useState<GoogleSheetsClient>(() => injectedClient ?? createGoogleSheetsClient());
   const [working, setWorking] = useState(false);
-  const [webAppUrlInput, setWebAppUrlInput] = useState(
-    () => incomingSheetsMeta?.config.webAppUrl ?? '',
-  );
-  const [syncSecretInput, setSyncSecretInput] = useState('');
+  const [sheetsList, setSheetsList] = useState<GoogleSheetsSummary[]>([]);
+  const [showPicker, setShowPicker] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [conflict, setConflict] = useState<GoogleSheetsConflict | null>(null);
@@ -56,171 +59,185 @@ export function GoogleSheetsCard({
     config: createDefaultGoogleSheetsConfig(),
     state: createInitialGoogleSheetsState(),
   };
-  const isConnected =
+
+  const oauthConfigured = client.isConfigured();
+  const missingConfigMessage = oauthConfigured ? null : getMissingGoogleSheetsConfigMessage();
+  const hasLegacyAppsScript = hasLegacyAppsScriptConfig(sheetsMeta.config);
+  const isSignedIn =
     sheetsMeta.state.connectionStatus !== 'disconnected'
-    && sheetsMeta.state.connectionStatus !== 'revoked'
-    && Boolean(sheetsMeta.config.webAppUrl);
+    && sheetsMeta.state.connectionStatus !== 'revoked';
+  const hasSpreadsheet = Boolean(sheetsMeta.config.spreadsheetId);
   const controlsDisabled = busy || working;
   const displayedError = errorMessage ?? sheetsMeta.state.lastError ?? null;
 
-  const handleCopyScript = async () => {
-    setErrorMessage(null);
-    setStatusMessage(null);
-    const expo = Reflect.get(globalThis, 'expo');
-    const modules =
-      typeof expo === 'object' && expo !== null ? Reflect.get(expo, 'modules') : undefined;
-    if (
-      typeof modules === 'object'
-      && modules !== null
-      && !Reflect.get(modules, 'ExpoClipboard')
-    ) {
-      setErrorMessage(
-        'Clipboard native module is not in this build (rebuild once with npx expo run:ios or run:android). Use Share .gs File instead.',
-      );
-      return;
-    }
-    try {
-      const script = buildGoogleAppsScriptTemplate(syncSecretInput);
-      // Load lazily so older native binaries without ExpoClipboard do not crash the backup route on load.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const Clipboard = require('expo-clipboard') as typeof import('expo-clipboard');
-      if (typeof Clipboard.setStringAsync !== 'function') {
-        throw new Error('Clipboard native module is not in this build.');
+  useEffect(() => {
+    if (!isSignedIn || hasSpreadsheet || !oauthConfigured) return;
+    let active = true;
+    void (async () => {
+      try {
+        const files = await client.listSpreadsheets();
+        if (active) setSheetsList(files);
+      } catch {
+        // Defer error reporting to explicit user actions.
       }
-      await Clipboard.setStringAsync(script);
-      setStatusMessage(
-        'Complete Apps Script copied. In Google Sheets -> Extensions -> Apps Script, clear Code.gs, paste, save, and deploy.',
-      );
-    } catch (error) {
-      const detail =
-        error instanceof Error && error.message.includes('ExpoClipboard')
-          ? 'Clipboard native module is not in this build (rebuild with npx expo run:ios or run:android).'
-          : error instanceof Error
-            ? error.message
-            : 'Could not copy the script.';
-      setErrorMessage(`${detail} Use Share .gs File instead.`);
-    }
-  };
-
-  const handleShareScriptFile = async () => {
-    setErrorMessage(null);
-    setStatusMessage(null);
-    let file: File | null = null;
-    try {
-      if (!(await Sharing.isAvailableAsync())) {
-        setErrorMessage('File sharing is not available on this device. Use Copy Script instead.');
-        return;
-      }
-      const script = buildGoogleAppsScriptTemplate(syncSecretInput);
-      file = new File(Paths.cache, 'wealthwise-apps-script.gs');
-      file.create({ overwrite: true });
-      file.write(script);
-      await Sharing.shareAsync(file.uri, {
-        mimeType: 'text/plain',
-        dialogTitle: 'Save wealthwise-apps-script.gs',
-      });
-      setStatusMessage(
-        'Shared wealthwise-apps-script.gs. Paste its contents into Code.gs in Extensions -> Apps Script.',
-      );
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Could not share wealthwise-apps-script.gs.',
-      );
-    } finally {
-      if (file?.exists) {
-        try {
-          file.delete();
-        } catch {
-          // Ignore temp cache cleanup error.
-        }
-      }
-    }
-  };
+    })();
+    return () => {
+      active = false;
+    };
+  }, [client, hasSpreadsheet, isSignedIn, oauthConfigured]);
 
   const handleConnect = async () => {
-    const validated = validateAppsScriptWebAppUrl(webAppUrlInput);
-    if (!validated.ok) {
-      setErrorMessage(validated.message);
+    if (!oauthConfigured) {
+      setErrorMessage(
+        missingConfigMessage
+        ?? 'Google Sheets OAuth client ID is not configured in this build.',
+      );
       return;
     }
     setWorking(true);
     setErrorMessage(null);
     setStatusMessage(null);
     try {
-      const result = await client.connect(validated.url, syncSecretInput);
-      const nextMeta: PersistedGoogleSheetsMeta = {
+      const result = await client.connect();
+      let files: GoogleSheetsSummary[] = [];
+      try {
+        files = await client.listSpreadsheets();
+      } catch {
+        // Account connected; spreadsheet list can be refreshed below.
+      }
+      setSheetsList(files);
+      setShowPicker(true);
+      await onUpdateSheetsMeta({
+        config: clearLegacyAppsScriptConfig(sheetsMeta.config),
+        state: {
+          ...sheetsMeta.state,
+          connectionStatus: 'connected',
+          accountEmail: result.accountEmail ?? sheetsMeta.state.accountEmail,
+          lastError: undefined,
+        },
+      });
+      setStatusMessage(
+        result.accountEmail
+          ? `Signed in as ${result.accountEmail}. Create a new WealthWise Sheet or select an existing one.`
+          : 'Google account connected. Create a new WealthWise Sheet or select an existing one.',
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not sign in with Google.';
+      if (error instanceof GoogleSheetsTokenRevokedError) {
+        await onUpdateSheetsMeta({
+          ...sheetsMeta,
+          state: {
+            ...sheetsMeta.state,
+            connectionStatus: 'revoked',
+            lastError: message,
+          },
+        });
+      }
+      setErrorMessage(message);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleRefreshList = async () => {
+    setWorking(true);
+    setErrorMessage(null);
+    try {
+      const files = await client.listSpreadsheets();
+      setSheetsList(files);
+      setShowPicker(true);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not load spreadsheets.';
+      if (error instanceof GoogleSheetsTokenRevokedError) {
+        await onUpdateSheetsMeta({
+          ...sheetsMeta,
+          state: { ...sheetsMeta.state, connectionStatus: 'revoked', lastError: message },
+        });
+      }
+      setErrorMessage(message);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleCreateSpreadsheet = async () => {
+    setWorking(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      const nowIso = new Date().toISOString();
+      const workbook = buildSheetsExportWorkbook(data, nowIso);
+      const created = await client.createSpreadsheet('WealthWise Finance', workbook);
+      await onUpdateSheetsMeta({
         config: {
-          ...sheetsMeta.config,
-          webAppUrl: validated.url,
-          spreadsheetTitle: result.spreadsheetTitle ?? 'WealthWise Google Sheet',
+          ...clearLegacyAppsScriptConfig(sheetsMeta.config),
+          spreadsheetId: created.id,
+          spreadsheetTitle: created.name,
+        },
+        state: {
+          ...sheetsMeta.state,
+          connectionStatus: 'connected',
+          lastSyncedAt: nowIso,
+          lastSyncedHash: workbook.dataHash,
+          pendingQueue: [],
+          lastError: undefined,
+        },
+      });
+      setShowPicker(false);
+      setStatusMessage(`Created "${created.name}" and synced your financial workbook.`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not create Google Sheet.';
+      if (error instanceof GoogleSheetsTokenRevokedError) {
+        await onUpdateSheetsMeta({
+          ...sheetsMeta,
+          state: { ...sheetsMeta.state, connectionStatus: 'revoked', lastError: message },
+        });
+      }
+      setErrorMessage(message);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleSelectSpreadsheet = async (sheet: GoogleSheetsSummary) => {
+    setWorking(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      await onUpdateSheetsMeta({
+        config: {
+          ...clearLegacyAppsScriptConfig(sheetsMeta.config),
+          spreadsheetId: sheet.id,
+          spreadsheetTitle: sheet.name,
         },
         state: {
           ...sheetsMeta.state,
           connectionStatus: 'connected',
           lastError: undefined,
         },
-      };
-      await onUpdateSheetsMeta(nextMeta);
+      });
+      setShowPicker(false);
       setStatusMessage(
-        result.spreadsheetTitle
-          ? `Connected to ${result.spreadsheetTitle}.`
-          : 'Connected to your Google Sheet.',
-      );
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Could not connect to the Google Apps Script URL.',
+        `Selected "${sheet.name}". Use Sync Now to push local data or Import Sheet to restore from it.`,
       );
     } finally {
       setWorking(false);
     }
   };
 
-  const handleDisconnect = async () => {
-    const confirmed = await confirmAsync({
-      title: 'Disconnect Google Sheet?',
-      message:
-        'WealthWise will stop syncing and clear the saved Web App URL on this device. Your Google Sheet will be left untouched.',
-      confirmLabel: 'Disconnect',
-    });
-    if (!confirmed) return;
-
-    setWorking(true);
+  const handleToggleEnabled = async (enabled: boolean) => {
     setErrorMessage(null);
     setStatusMessage(null);
-    try {
-      await client.disconnect();
-      setWebAppUrlInput('');
-      setSyncSecretInput('');
-      await onUpdateSheetsMeta({
-        config: {
-          enabled: false,
-        },
-        state: resetGoogleSheetsOnDisconnect(),
-      });
-      setStatusMessage('Google Sheet disconnected. Your spreadsheet was left untouched.');
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Could not disconnect Google Sheet.');
-    } finally {
-      setWorking(false);
-    }
-  };
-
-  const handleToggleRealTimeSync = async (enabled: boolean) => {
-    setErrorMessage(null);
     await onUpdateSheetsMeta({
       ...sheetsMeta,
-      config: {
-        ...sheetsMeta.config,
-        enabled,
-      },
+      config: { ...sheetsMeta.config, enabled },
     });
   };
 
-  const handleSyncNow = async (forceOverwriteSheet = false) => {
+  const handleSync = async (forceOverwriteSheet = false) => {
     setWorking(true);
     setErrorMessage(null);
     setStatusMessage(null);
-    setConflict(null);
     try {
       const outcome = await runGoogleSheetsSync({
         data,
@@ -231,7 +248,8 @@ export function GoogleSheetsCard({
       });
       await onUpdateSheetsMeta(outcome.meta);
       if (outcome.status === 'synced') {
-        setStatusMessage('Synced to Google Sheets.');
+        setConflict(null);
+        setStatusMessage('Synced all financial tabs and Dashboard charts to Google Sheets.');
       } else if (outcome.status === 'queued') {
         setStatusMessage(outcome.reason);
       } else if (outcome.status === 'conflict') {
@@ -239,26 +257,23 @@ export function GoogleSheetsCard({
       } else {
         setErrorMessage(outcome.error);
       }
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Google Sheets sync failed.');
     } finally {
       setWorking(false);
     }
   };
 
   const handleImportFromSheet = async () => {
-    const webAppUrl = sheetsMeta.config.webAppUrl;
-    if (!webAppUrl) {
-      setErrorMessage('Connect a Google Apps Script Web App URL first.');
+    const spreadsheetId = sheetsMeta.config.spreadsheetId;
+    if (!spreadsheetId) {
+      setErrorMessage('Select or create a Google Sheet first.');
       return;
     }
     setWorking(true);
     setErrorMessage(null);
     setStatusMessage(null);
-    setConflict(null);
     try {
       const preview = await previewGoogleSheetsImport({
-        webAppUrl,
+        spreadsheetId,
         currentData: data,
         client,
         nowIso: new Date().toISOString(),
@@ -267,270 +282,312 @@ export function GoogleSheetsCard({
         setErrorMessage(preview.message);
         return;
       }
+      setConflict(null);
       const imported = await onImportPreview(preview);
-      if (imported === true) {
-        setStatusMessage('Google Sheet data imported. You can undo this import below.');
-      } else if (imported === false) {
-        setStatusMessage('Google Sheet import cancelled. Local data was left unchanged.');
-      } else {
-        setStatusMessage('Google Sheet validated.');
-      }
+      setStatusMessage(
+        imported === true
+          ? 'Google Sheet data imported cleanly.'
+          : 'Confirm Google Sheet import in the prompt to restore.',
+      );
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Could not import from Google Sheets.');
+      const message = error instanceof Error ? error.message : 'Could not read Google Sheet.';
+      if (error instanceof GoogleSheetsTokenRevokedError) {
+        await onUpdateSheetsMeta({
+          ...sheetsMeta,
+          state: { ...sheetsMeta.state, connectionStatus: 'revoked', lastError: message },
+        });
+      }
+      setErrorMessage(message);
     } finally {
       setWorking(false);
     }
   };
 
-  const statusLabel = (() => {
-    if (sheetsMeta.state.connectionStatus === 'revoked') {
-      return 'Access rejected — reconnect with matching Web App URL and secret.';
-    }
-    if (sheetsMeta.state.connectionStatus === 'conflict') {
-      return 'Conflict detected — choose Use Local or Use Sheet.';
-    }
-    if (!isConnected) {
-      return 'Not connected — paste a deployed Google Apps Script Web App URL from your Sheet.';
-    }
-    return `Connected to ${sheetsMeta.config.spreadsheetTitle ?? 'Google Sheet'}`;
-  })();
+  const handleDisconnect = async () => {
+    const confirmed = await confirmAsync({
+      title: 'Disconnect Google Sheets?',
+      message:
+        'Your WealthWise app data and your existing Google Sheet will stay untouched. Real-time sync will stop.',
+      confirmLabel: 'Disconnect',
+      cancelLabel: 'Keep connected',
+      destructive: true,
+    });
+    if (!confirmed) return;
 
-  const pendingCount = sheetsMeta.state.pendingQueue.length;
+    setWorking(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      await client.disconnect();
+      setSheetsList([]);
+      setShowPicker(false);
+      await onUpdateSheetsMeta({
+        config: createDefaultGoogleSheetsConfig(),
+        state: resetGoogleSheetsOnDisconnect(),
+      });
+      setStatusMessage('Google Sheets disconnected. Local saves remain active.');
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const statusText = !oauthConfigured
+    ? `Not configured — ${missingConfigMessage ?? 'OAuth client ID missing'}`
+    : sheetsMeta.state.connectionStatus === 'revoked'
+      ? 'Permission revoked — reconnect your Google account'
+      : sheetsMeta.state.connectionStatus === 'conflict'
+        ? 'Conflict detected — choose Local or Sheet'
+        : isSignedIn && hasSpreadsheet
+          ? `Connected: ${sheetsMeta.config.spreadsheetTitle ?? 'WealthWise Sheet'}`
+          : isSignedIn
+            ? 'Signed in — select or create a spreadsheet'
+            : 'Not connected';
 
   return (
-    <>
-      <Card>
-        <View style={styles.section}>
-          <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
-            Syncs your financial tabs (Dashboard with charts & 12-month projections, Transactions, Assets, Liabilities, Goals, Insurance, Budget, EmergencyFund) via your own Google Apps Script Web App URL. Security settings and raw SMS text are never exported. Local saves always stay mandatory.
-          </AppText>
+    <Card>
+      <View style={styles.content}>
+        <AppText style={[typography.label, { color: colors.text2 }]}>
+          Google Sheets integration
+        </AppText>
+        <AppText style={[typography.meta, { color: colors.text2 }]}>
+          Syncs your financial tabs (Dashboard with charts & 12-month projections, Transactions, Assets, Liabilities, Goals, Insurance, Budget, EmergencyFund) directly via the Google Sheets API. Security settings and raw SMS text are never exported. Local saves always stay mandatory.
+        </AppText>
 
-          <AppText testID="google-sheets-status" style={[typography.meta, { color: colors.text1 }]}>
-            Status: {statusLabel}
+        <View
+          style={[
+            styles.statusBox,
+            { backgroundColor: colors.surface2, borderColor: colors.border },
+          ]}
+        >
+          <AppText style={[typography.name, { color: colors.text1 }]} testID="google-sheets-status">
+            {statusText}
           </AppText>
-
+          {sheetsMeta.state.accountEmail ? (
+            <AppText style={[typography.meta, { color: colors.text3 }]} testID="google-sheets-account">
+              Account: {sheetsMeta.state.accountEmail}
+            </AppText>
+          ) : null}
           {sheetsMeta.state.lastSyncedAt ? (
             <AppText style={[typography.meta, { color: colors.text3 }]}>
               Last synced: {formatDate(sheetsMeta.state.lastSyncedAt.slice(0, 10))}
             </AppText>
           ) : null}
-
-          {pendingCount > 0 ? (
-            <AppText style={[typography.meta, { color: colors.text2 }]}>
-              Queued offline changes: {pendingCount}
-            </AppText>
-          ) : null}
-
-          {!isConnected ? (
-            <View style={styles.setupBox}>
-              <AppText style={[typography.meta, { color: colors.text2, lineHeight: 18 }]}>
-                1. Open your Google Sheet → Extensions → Apps Script (Code.gs).{'\n'}
-                2. Clear any default code in Code.gs (Select All → Delete).{'\n'}
-                3. Tap Copy Script below (or Share .gs File for wealthwise-apps-script.gs), paste the full script into Code.gs, and Save.{'\n'}
-                4. Click Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone) and authorize permissions.{'\n'}
-                5. Copy the /exec Web App URL, paste it below (plus optional secret if set), and tap Connect Sheet.
-              </AppText>
-              <View style={styles.buttonRow}>
-                <Button
-                  testID="google-sheets-copy-script-btn"
-                  label="Copy Script"
-                  icon="copy"
-                  variant="soft"
-                  disabled={controlsDisabled}
-                  style={styles.flexButton}
-                  onPress={() => void handleCopyScript()}
-                />
-                <Button
-                  testID="google-sheets-share-file-btn"
-                  label="Share .gs File"
-                  icon="share-2"
-                  variant="soft"
-                  disabled={controlsDisabled}
-                  style={styles.flexButton}
-                  onPress={() => void handleShareScriptFile()}
-                />
-              </View>
-              <TextInput
-                testID="google-sheets-url-input"
-                accessibilityLabel="Google Apps Script Web App URL"
-                autoCapitalize="none"
-                autoCorrect={false}
-                placeholder="https://script.google.com/macros/s/.../exec"
-                placeholderTextColor={colors.text3}
-                value={webAppUrlInput}
-                onChangeText={setWebAppUrlInput}
-                editable={!controlsDisabled}
-                style={[
-                  styles.input,
-                  {
-                    color: colors.text1,
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              />
-              <TextInput
-                testID="google-sheets-secret-input"
-                accessibilityLabel="Optional sync secret"
-                autoCapitalize="none"
-                autoCorrect={false}
-                secureTextEntry
-                placeholder="Optional sync secret (recommended)"
-                placeholderTextColor={colors.text3}
-                value={syncSecretInput}
-                onChangeText={setSyncSecretInput}
-                editable={!controlsDisabled}
-                style={[
-                  styles.input,
-                  {
-                    color: colors.text1,
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              />
-              <Button
-                testID="google-sheets-connect-btn"
-                label={working ? 'Connecting...' : 'Connect Sheet'}
-                icon="link"
-                variant="primary"
-                disabled={controlsDisabled}
-                onPress={() => void handleConnect()}
-              />
-            </View>
-          ) : (
-            <>
-              <View style={styles.toggleRow}>
-                <View style={styles.toggleLabelWrap}>
-                  <AppText style={[typography.name, { color: colors.text1 }]}>Real-time Sheets sync</AppText>
-                  <AppText style={[typography.meta, { color: colors.text3 }]}>
-                    Automatically queue local edits and sync when online
-                  </AppText>
-                </View>
-                <Switch
-                  testID="google-sheets-realtime-switch"
-                  accessibilityLabel="Real-time Sheets sync"
-                  value={sheetsMeta.config.enabled}
-                  disabled={controlsDisabled}
-                  onValueChange={(value) => void handleToggleRealTimeSync(value)}
-                />
-              </View>
-
-              <View style={styles.buttonRow}>
-                <Button
-                  testID="google-sheets-sync-now-btn"
-                  label={working ? 'Syncing...' : 'Sync now'}
-                  icon="refresh-cw"
-                  variant="primary"
-                  disabled={controlsDisabled}
-                  style={styles.flexButton}
-                  onPress={() => void handleSyncNow(false)}
-                />
-                <Button
-                  testID="google-sheets-import-btn"
-                  label="Import Sheet"
-                  icon="download"
-                  variant="soft"
-                  disabled={controlsDisabled}
-                  style={styles.flexButton}
-                  onPress={() => void handleImportFromSheet()}
-                />
-              </View>
-
-              <Button
-                testID="google-sheets-disconnect-btn"
-                label="Disconnect Sheet"
-                icon="log-out"
-                variant="soft"
-                disabled={controlsDisabled}
-                onPress={() => void handleDisconnect()}
-              />
-            </>
-          )}
-
-          {statusMessage ? (
-            <AppText style={[typography.meta, { color: colors.text2 }]}>{statusMessage}</AppText>
-          ) : null}
-          {displayedError ? (
-            <AppText accessibilityRole="alert" style={[typography.meta, { color: colors.err }]}>
-              {displayedError}
+          {sheetsMeta.state.pendingQueue.length > 0 ? (
+            <AppText style={[typography.meta, { color: colors.info }]}>
+              Queued changes waiting for sync: {sheetsMeta.state.pendingQueue.length}
             </AppText>
           ) : null}
         </View>
-      </Card>
 
-      <Modal visible={Boolean(conflict)} transparent animationType="fade" onRequestClose={() => setConflict(null)}>
-        <View style={styles.modalBackdrop}>
-          <View style={[styles.modalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        {hasLegacyAppsScript ? (
+          <View
+            style={[
+              styles.noticeBox,
+              { backgroundColor: colors.surface2, borderColor: colors.border },
+            ]}
+          >
             <AppText style={[typography.name, { color: colors.text1 }]}>
-              Google Sheet conflict detected
+              Apps Script sync upgraded
+            </AppText>
+            <AppText style={[typography.meta, { color: colors.text2 }]} testID="google-sheets-legacy-notice">
+              WealthWise now connects directly through the Google Sheets API instead of Apps Script URLs. Your local data is safe—sign in with Google below and select your existing WealthWise spreadsheet (or create a new one) to transition cleanly.
+            </AppText>
+          </View>
+        ) : null}
+
+        {!isSignedIn ? (
+          <Button
+            label={
+              sheetsMeta.state.connectionStatus === 'revoked'
+                ? 'Reconnect Google Account'
+                : 'Sign in with Google'
+            }
+            onPress={() => void handleConnect()}
+            disabled={controlsDisabled || !oauthConfigured}
+            variant="primary"
+            testID="google-sheets-connect-btn"
+          />
+        ) : null}
+
+        {isSignedIn && (!hasSpreadsheet || showPicker) ? (
+          <View style={styles.pickerSection}>
+            <View style={styles.buttonRow}>
+              <Button
+                label="Create WealthWise Sheet"
+                onPress={() => void handleCreateSpreadsheet()}
+                disabled={controlsDisabled}
+                variant="primary"
+                style={styles.halfBtn}
+                testID="google-sheets-create-btn"
+              />
+              <Button
+                label="Refresh List"
+                onPress={() => void handleRefreshList()}
+                disabled={controlsDisabled}
+                style={styles.halfBtn}
+                testID="google-sheets-refresh-btn"
+              />
+            </View>
+
+            {sheetsList.length > 0 ? (
+              <View style={styles.sheetList}>
+                <AppText style={[typography.meta, { color: colors.text3 }]}>
+                  Select an existing Google Sheet:
+                </AppText>
+                {sheetsList.map((sheet) => (
+                  <Button
+                    key={sheet.id}
+                    label={sheet.name}
+                    onPress={() => void handleSelectSpreadsheet(sheet)}
+                    disabled={controlsDisabled}
+                    testID={`google-sheets-pick-${sheet.id}`}
+                  />
+                ))}
+              </View>
+            ) : (
+              <AppText style={[typography.meta, { color: colors.text3 }]}>
+                No WealthWise-accessible spreadsheets found yet. Tap Create WealthWise Sheet to start.
+              </AppText>
+            )}
+          </View>
+        ) : null}
+
+        {isSignedIn && hasSpreadsheet ? (
+          <>
+            <View style={styles.switchRow}>
+              <View style={styles.switchCopy}>
+                <AppText style={[typography.name, { color: colors.text1 }]}>
+                  Real-time Sheets sync
+                </AppText>
+                <AppText style={[typography.meta, { color: colors.text3 }]}>
+                  Sync local saves automatically when online; queue safely when offline
+                </AppText>
+              </View>
+              <Switch
+                value={sheetsMeta.config.enabled}
+                onValueChange={(value) => void handleToggleEnabled(value)}
+                disabled={controlsDisabled}
+                accessibilityLabel="Real-time Sheets sync"
+                testID="google-sheets-realtime-switch"
+              />
+            </View>
+
+            <View style={styles.buttonRow}>
+              <Button
+                label="Sync Now"
+                onPress={() => void handleSync(false)}
+                disabled={controlsDisabled}
+                variant="primary"
+                style={styles.halfBtn}
+                testID="google-sheets-sync-btn"
+              />
+              <Button
+                label="Import Sheet"
+                onPress={() => void handleImportFromSheet()}
+                disabled={controlsDisabled}
+                style={styles.halfBtn}
+                testID="google-sheets-import-btn"
+              />
+            </View>
+
+            <View style={styles.buttonRow}>
+              <Button
+                label={showPicker ? 'Hide Sheets' : 'Change Sheet'}
+                onPress={() => (showPicker ? setShowPicker(false) : void handleRefreshList())}
+                disabled={controlsDisabled}
+                style={styles.halfBtn}
+                testID="google-sheets-change-btn"
+              />
+              <Button
+                label="Disconnect"
+                onPress={() => void handleDisconnect()}
+                disabled={controlsDisabled}
+                variant="danger-text"
+                style={styles.halfBtn}
+                testID="google-sheets-disconnect-btn"
+              />
+            </View>
+          </>
+        ) : null}
+
+        {isSignedIn && !hasSpreadsheet ? (
+          <Button
+            label="Disconnect"
+            onPress={() => void handleDisconnect()}
+            disabled={controlsDisabled}
+            variant="danger-text"
+            testID="google-sheets-disconnect-btn"
+          />
+        ) : null}
+
+        {statusMessage ? (
+          <AppText style={[typography.meta, { color: colors.ok }]} testID="google-sheets-feedback">
+            {statusMessage}
+          </AppText>
+        ) : null}
+        {displayedError ? (
+          <AppText style={[typography.meta, { color: colors.err }]} testID="google-sheets-error">
+            {displayedError}
+          </AppText>
+        ) : null}
+      </View>
+
+      <Modal
+        visible={conflict !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setConflict(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View
+            style={[
+              styles.modalCard,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <AppText style={[typography.h1, { color: colors.text1 }]}>
+              Google Sheet modified externally
             </AppText>
             <AppText style={[typography.meta, { color: colors.text2 }]}>
               {conflict?.message}
             </AppText>
             <View style={styles.buttonRow}>
               <Button
-                testID="google-sheets-conflict-use-local"
                 label="Use Local"
+                onPress={() => void handleSync(true)}
                 variant="primary"
-                disabled={controlsDisabled}
-                style={styles.flexButton}
-                onPress={() => void handleSyncNow(true)}
+                style={styles.halfBtn}
+                testID="google-sheets-conflict-local-btn"
               />
               <Button
-                testID="google-sheets-conflict-use-sheet"
                 label="Use Sheet"
-                variant="soft"
-                disabled={controlsDisabled}
-                style={styles.flexButton}
                 onPress={() => void handleImportFromSheet()}
+                style={styles.halfBtn}
+                testID="google-sheets-conflict-sheet-btn"
               />
             </View>
             <Button
               label="Cancel"
-              variant="soft"
-              disabled={controlsDisabled}
               onPress={() => setConflict(null)}
+              testID="google-sheets-conflict-cancel-btn"
             />
           </View>
         </View>
       </Modal>
-    </>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: 10,
-  },
-  setupBox: {
-    gap: 8,
-  },
-  input: {
-    minHeight: 44,
-    borderWidth: 0.5,
-    borderRadius: radii.item,
-    paddingHorizontal: 12,
-    fontFamily: 'Montserrat_500Medium',
-    fontSize: 13,
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  toggleLabelWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  flexButton: {
-    flex: 1,
-  },
+  content: { gap: 12 },
+  statusBox: { borderWidth: 1, borderRadius: radii.item, padding: 12, gap: 4 },
+  noticeBox: { borderWidth: 1, borderRadius: radii.item, padding: 12, gap: 4 },
+  pickerSection: { gap: 10 },
+  sheetList: { gap: 8 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  switchCopy: { flex: 1, gap: 2 },
+  buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  halfBtn: { flex: 1 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -538,7 +595,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalCard: {
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderRadius: radii.card,
     padding: 18,
     gap: 12,

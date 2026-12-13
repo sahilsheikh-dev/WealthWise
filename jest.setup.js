@@ -21,3 +21,21 @@ jest.mock('expo-clipboard', () => ({
 if (globalThis.expo?.modules) {
   globalThis.expo.modules.ExpoClipboard = {};
 }
+
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(async () => true),
+    signIn: jest.fn(async () => ({ type: 'success', data: { user: { email: 'user@example.com' } } })),
+    getTokens: jest.fn(async () => ({ accessToken: 'mock-access-token', idToken: 'mock-id-token' })),
+    clearCachedAccessToken: jest.fn(async () => undefined),
+    signOut: jest.fn(async () => undefined),
+  },
+  isErrorWithCode: jest.fn(() => false),
+  statusCodes: {
+    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
+    IN_PROGRESS: 'IN_PROGRESS',
+    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
+    SIGN_IN_REQUIRED: 'SIGN_IN_REQUIRED',
+  },
+}));

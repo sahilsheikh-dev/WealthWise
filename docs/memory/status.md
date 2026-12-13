@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-E-R11 (`#1062`) — Direct Google Sheets API v4 & native OAuth migration (2026-12-13):**
+  Replaced the Apps Script Web App URL + sync-secret flow with native `@react-native-google-signin/google-signin` OAuth (`drive.file` + `spreadsheets`), dynamic `app.config.js` (deriving iOS reversed client-ID `iosUrlScheme` from `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID`), and direct Sheets API v4 requests in `src/lib/googleSheetsClient.ts` (create/select sheet, preserve unrelated user tabs, write `RAW`/`USER_ENTERED` before clearing trailing rows, frozen headers, filters, currency/date formatting, and fixed `BAR` `BOTTOM_AXIS` / `PIE` / `COLUMN` charts without swallowing chart errors). Removed Apps Script UI/template generation while keeping a legacy `webAppUrl` transition notice. `O159` (`Not run`) awaits owner device-metadata confirmation before updating `docs/releases/device-test-checklist.md`; live OAuth/device behavior remains unverified until tested on device.
 - **P7-E-R10 (`#1059`) — Repair stale `efBucketLinks` on Google Sheets import (2026-12-12):**
   Updated `parseSheetsImportToBackupPreview` (`src/domain/googleSheets.ts`) to run `repairEfLinkedHoldings` before `createBackup`/`parseBackup` (matching `createAppStore` hydration) so stale `efBucketLinks` referencing removed holdings do not block **Import Sheet** (`missing-ef-linked-holding`), while preserving strict `validateImportData` checks for JSON backups. Added `O158` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P7-E-R9 (`#1056`) — Composite `entryId` import fix & device checklist update (2026-12-12):**
