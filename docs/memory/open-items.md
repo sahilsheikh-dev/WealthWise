@@ -2,6 +2,11 @@
 
 # Open items
 
+## O159 Android/iOS direct Google Sheets API & native OAuth check (Not run — awaiting owner metadata)
+
+- `O159`: With `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID` configured in a native build, sign in with Google, create or select a WealthWise spreadsheet (`drive.file`), sync financial tabs + formatted Dashboard (`PIE`/`COLUMN`/`BAR` charts, frozen headers, raw-table filters) while preserving unrelated user tabs, test offline queue/retry and conflict resolution (`Use Local`/`Use Sheet`), import back into WealthWise, and disconnect cleanly (`P7-E-R11` / `#1062`).
+- Awaiting owner confirmation of device metadata (`Device model`, `Android version`, `Tester`, `Date`) before adding `O159` (`Not run`) to `docs/releases/device-test-checklist.md`, and awaiting owner-observed physical-device verification (Note: `.env` currently has `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID`; `EXPO_PUBLIC_GOOGLE_PICKER_API_KEY` / `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER` are not set in `.env`, so in-app `drive.file` spreadsheet listing/creation is used unless Picker keys are added).
+
 ## O156–O158 Android Google Sheets large-dataset, composite-entryId & EF-link checks (Not run)
 
 - `O156`: With a large WealthWise dataset (e.g. multi-year `monthBudgets` or holdings/transactions with >50,000-char serialized records), redeploy the updated Apps Script (`Copy Script` / `Share .gs File`), sync to Google Sheets, verify sync succeeds without the 50,000-character cell error, verify `_DataChunks` and per-month `Budget` rows are populated, and verify **Import Sheet** restores the full dataset cleanly (`P7-E-R8` / `#1053`).
