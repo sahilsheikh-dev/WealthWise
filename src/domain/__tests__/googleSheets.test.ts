@@ -2,16 +2,17 @@ import { buildDemoData } from '../../mock/demoData';
 import { emptyAppData } from '../actions';
 import {
   assertWorkbookCellLimits,
-  buildGoogleAppsScriptTemplate,
   buildSheetsExportWorkbook,
+  clearLegacyAppsScriptConfig,
+  createDefaultGoogleSheetsConfig,
   createInitialGoogleSheetsState,
   detectSheetsConflict,
   enqueueSheetsSyncChange,
+  hasLegacyAppsScriptConfig,
   markSheetsQueueRetry,
   parseSheetsImportToBackupPreview,
   parseSheetsSyncMeta,
   resetGoogleSheetsOnDisconnect,
-  validateAppsScriptWebAppUrl,
 } from '../googleSheets';
 
 describe('googleSheets domain model', () => {
@@ -283,22 +284,18 @@ describe('googleSheets domain model', () => {
     ).toHaveLength(2);
   });
 
-  it('validates Google Apps Script Web App URLs and builds Apps Script template', () => {
-    expect(validateAppsScriptWebAppUrl('').ok).toBe(false);
-    expect(validateAppsScriptWebAppUrl('not a url').ok).toBe(false);
-    expect(validateAppsScriptWebAppUrl('http://script.google.com/macros/s/abc/exec').ok).toBe(false);
-    expect(validateAppsScriptWebAppUrl('https://example.com/macros/s/abc/exec').ok).toBe(false);
-    expect(validateAppsScriptWebAppUrl('https://script.google.com/macros/s/abc/dev').ok).toBe(false);
-    expect(validateAppsScriptWebAppUrl('https://script.google.com/macros/s/abc/exec')).toEqual({
-      ok: true,
-      url: 'https://script.google.com/macros/s/abc/exec',
-    });
+  it('detects and clears legacy Apps Script config cleanly on migration', () => {
+    const legacy = {
+      ...createDefaultGoogleSheetsConfig(),
+      enabled: true,
+      webAppUrl: 'https://script.google.com/macros/s/legacy/exec',
+    };
+    expect(hasLegacyAppsScriptConfig(legacy)).toBe(true);
 
-    const scriptWithSecret = buildGoogleAppsScriptTemplate('my-secret');
-    expect(scriptWithSecret).toContain('const REQUIRED_SECRET = "my-secret";');
-    expect(scriptWithSecret).toContain('function doPost(e)');
-    expect(scriptWithSecret).toContain('function doGet(e)');
-    expect(buildGoogleAppsScriptTemplate()).toContain('const REQUIRED_SECRET = "";');
+    const cleared = clearLegacyAppsScriptConfig(legacy);
+    expect(cleared.webAppUrl).toBeUndefined();
+    expect(hasLegacyAppsScriptConfig(cleared)).toBe(false);
+    expect(cleared.enabled).toBe(true);
   });
 
   it('normalizes Google Sheets Date-serialized ISO timestamps on Transactions import', async () => {

@@ -17,14 +17,14 @@ import {
   runGoogleSheetsSync,
 } from '../googleSheetsSyncRuntime';
 
-const TEST_URL = 'https://script.google.com/macros/s/test-deploy/exec';
+const TEST_SHEET_ID = 'sheet-123';
 
 function makeMeta(overrides?: Partial<PersistedGoogleSheetsMeta>): PersistedGoogleSheetsMeta {
   return {
     config: {
       ...createDefaultGoogleSheetsConfig(),
       enabled: true,
-      webAppUrl: TEST_URL,
+      spreadsheetId: TEST_SHEET_ID,
       spreadsheetTitle: 'WealthWise Sheet',
       ...overrides?.config,
     },
@@ -40,8 +40,10 @@ function makeClient(overrides?: Partial<GoogleSheetsClient>): GoogleSheetsClient
   return {
     isConfigured: () => true,
     isOnline: async () => true,
-    connect: async () => ({ spreadsheetTitle: 'WealthWise Sheet' }),
+    connect: async () => ({ accountEmail: 'user@example.com' }),
     disconnect: async () => undefined,
+    listSpreadsheets: async () => [{ id: TEST_SHEET_ID, name: 'WealthWise Sheet' }],
+    createSpreadsheet: async (title) => ({ id: TEST_SHEET_ID, name: title }),
     readSpreadsheet: async () => ({}),
     writeSpreadsheet: async () => ({ spreadsheetTitle: 'WealthWise Sheet' }),
     ...overrides,
@@ -49,8 +51,8 @@ function makeClient(overrides?: Partial<GoogleSheetsClient>): GoogleSheetsClient
 }
 
 describe('googleSheetsSyncRuntime', () => {
-  it('queues local changes when enabled + Web App URL is set and skips otherwise', () => {
-    const disabled = makeMeta({ config: { enabled: false, webAppUrl: TEST_URL } });
+  it('queues local changes when enabled + spreadsheetId is set and skips otherwise', () => {
+    const disabled = makeMeta({ config: { enabled: false, spreadsheetId: TEST_SHEET_ID } });
     expect(queueLocalSheetsChange(disabled, 'c1', 1, '2026-12-12T04:00:00.000Z').state.pendingQueue).toHaveLength(0);
 
     const enabled = makeMeta();
@@ -126,7 +128,7 @@ describe('googleSheetsSyncRuntime', () => {
     expect(revokedOutcome.status).toBe('revoked');
 
     const preview = await previewGoogleSheetsImport({
-      webAppUrl: TEST_URL,
+      spreadsheetId: TEST_SHEET_ID,
       currentData: emptyAppData('2026-12-01'),
       client: makeClient({ readSpreadsheet: async () => wb.tabs }),
       nowIso: '2026-12-12T05:00:00.000Z',
@@ -134,11 +136,11 @@ describe('googleSheetsSyncRuntime', () => {
     expect(preview.ok).toBe(true);
   });
 
-  it('returns error when Web App URL is missing', async () => {
+  it('returns error when spreadsheetId is missing', async () => {
     const data = emptyAppData('2026-12-01');
     const outcome = await runGoogleSheetsSync({
       data,
-      meta: makeMeta({ config: { enabled: true, webAppUrl: undefined } }),
+      meta: makeMeta({ config: { enabled: true, spreadsheetId: undefined } }),
       client: makeClient(),
       nowIso: '2026-12-12T04:00:00.000Z',
     });

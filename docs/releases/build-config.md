@@ -48,17 +48,14 @@ the repository. The Play Store signs/distributes its store build; direct APK
 downloads are not Play Store-signed. iOS builds are distributed only through
 TestFlight or the App Store.
 
-### Google Sheets integration (`P7-E-R2`)
+### Google Sheets integration (`P7-E-R11`)
 
-- Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`), and `@react-native-google-signin/google-signin` OAuth was replaced in `P7-E-R2` (`#1023`) with a **zero-login Google Apps Script Web App URL** workflow.
-- No Google OAuth Client IDs, SHA-1 fingerprints, iOS URL schemes, `.env` variables, or EAS dashboard environment variables are required for Google Sheets sync or import; the same Apps Script `/exec` URL works identically across Android, iOS, and Expo Go.
-- Users optionally configure a device-local sync secret stored in OS-protected `SecureStore` (`wealthwise.gsheets.secret.v1`), never committed to Git.
-- **Connecting a Google Sheet (`P7-E-R3`):**
-  1. Create or open a private Google Sheet and open **Extensions → Apps Script** (`Code.gs`).
-  2. Clear any default code in `Code.gs` (**Select All → Delete**).
-  3. In WealthWise (**Backup and restore → Google Sheets integration**), tap **Copy Script** (copies the complete ~2.8 KB script to clipboard) or **Share .gs File** (shares `wealthwise-apps-script.gs`), paste into `Code.gs`, and click **Save**.
-  4. Click **Deploy → New deployment → Web app** (`Execute as: Me`, `Who has access: Anyone`) and authorize permissions.
-  5. Paste the deployed `/exec` Web App URL (plus your matching optional sync secret if set) into WealthWise and tap **Connect Sheet**.
+- Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`), and `P7-E-R11` (`#1062`) migrated Google Sheets sync from Apps Script Web App URLs to **direct Google Sheets API v4 + narrow-scope Drive `drive.file`** with native Google Sign-In (`@react-native-google-signin/google-signin`).
+- Public OAuth configuration (never commit values or client secrets to Git):
+  - `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` (matching `com.begawo.WealthWise` and the build's SHA-1 signing certificate)
+  - `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID` (matching `com.begawo.WealthWise`; `app.config.js` derives the reversed client-ID `iosUrlScheme` for `@react-native-google-signin/google-signin` while keeping `wealthwise` deep-link scheme)
+  - Optional: `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_PICKER_API_KEY`, `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER`
+- OAuth access tokens and connected account email are stored in OS-protected `SecureStore` (`wealthwise.gsheets.tokens.v1`). Local saves remain mandatory and authoritative.
 
 ## Store tracks
 
