@@ -2,7 +2,16 @@
 
 # Open items
 
-## O160 Android/iOS drive.file OAuth, sheet selection/URL/.xlsx conversion, and profile restore check (Not run — awaiting owner metadata)
+## O161 Android Change sheet placement & bordered picker buttons check (Not run)
+
+- `O161`: In Backup & Restore (`Google Sheets integration`), tap `Change sheet` when connected and verify the sheet-selection panel appears below the `Real-time Sheets sync` toggle, `Sync Now`/`Import Sheet`, and `Change sheet`/`Disconnect` rows; tap `Select existing sheet`, `Enter sheet URL`, and `New Sheet` and confirm every sheet row and action button renders with a clear bordered button style (`P7-E-R13` / `#1068`). Added to `docs/releases/device-test-checklist.md` as `Not run` awaiting owner-observed physical-device verification.
+
+## O156–O160 Android Google Sheets integration, OAuth, `.xlsx` conversion & profile restore checks (Pass — 2026-12-14)
+
+- `O156`–`O160` marked `Pass` in `docs/releases/device-test-checklist.md` per owner confirmation (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-14`).
+- Note on Google OAuth warning: WealthWise no longer requests the sensitive `spreadsheets` scope (`drive.file` only). If Google still displays an unverified-app consent warning for external users, Google Cloud Console **Google Auth Platform → Branding / Verification** approval remains an owner-side console action.
+
+## O160 Android/iOS drive.file OAuth, sheet selection/URL/.xlsx conversion, and profile restore check (Pass — 2026-12-14)
 
 - `O160`: Sign in with Google (`drive.file` scope), verify first-time choices (**Select existing sheet**, **Enter sheet URL**, **New Sheet**, **Cancel**), verify returning sign-in auto-reconnects without re-prompting, verify `.xlsx` selection confirms and converts a copy while leaving the original `.xlsx` untouched, verify `Export backup` / `Restore backup` labels, and verify user `name` / `monthlySalary` / `theme` round-trip cleanly on Google Sheets restore without exposing credentials or security settings (`P7-E-R12` / `#1065`).
 - Note on Google OAuth warning: WealthWise no longer requests the sensitive `spreadsheets` scope (`drive.file` only). If Google still displays an unverified-app consent warning for external users, Google Cloud Console **Google Auth Platform → Branding / Verification** approval remains an owner-side console action.

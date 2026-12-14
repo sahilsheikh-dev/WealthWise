@@ -80,6 +80,17 @@ export function GoogleSheetsCard({
       : isSignedIn && !hasSpreadsheet && !setupDismissed
         ? 'menu'
         : 'none';
+  const primaryPanelButtonStyle = { borderWidth: 1, borderColor: colors.primary };
+  const secondaryPanelButtonStyle = {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  };
+  const sheetChoiceButtonStyle = {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  };
 
   const handleRevokedOrError = async (error: unknown, fallbackMessage: string) => {
     const message = error instanceof Error ? error.message : fallbackMessage;
@@ -559,6 +570,67 @@ export function GoogleSheetsCard({
           />
         ) : null}
 
+        {isSignedIn && hasSpreadsheet ? (
+          <>
+            <View style={styles.switchRow}>
+              <View style={styles.switchCopy}>
+                <AppText style={[typography.name, { color: colors.text1 }]}>
+                  Real-time Sheets sync
+                </AppText>
+                <AppText style={[typography.meta, { color: colors.text3 }]}>
+                  Sync local saves automatically when online; queue safely when offline
+                </AppText>
+              </View>
+              <Switch
+                value={sheetsMeta.config.enabled}
+                onValueChange={(value) => void handleToggleEnabled(value)}
+                disabled={controlsDisabled}
+                accessibilityLabel="Real-time Sheets sync"
+                testID="google-sheets-realtime-switch"
+              />
+            </View>
+
+            <View style={styles.buttonRow}>
+              <Button
+                label="Sync Now"
+                onPress={() => void handleSync(false)}
+                disabled={controlsDisabled}
+                variant="primary"
+                style={[styles.halfBtn, primaryPanelButtonStyle]}
+                testID="google-sheets-sync-btn"
+              />
+              <Button
+                label="Import Sheet"
+                onPress={() => void handleImportFromSheet()}
+                disabled={controlsDisabled}
+                style={[styles.halfBtn, secondaryPanelButtonStyle]}
+                testID="google-sheets-import-btn"
+              />
+            </View>
+
+            <View style={styles.buttonRow}>
+              <Button
+                label={effectivePickerMode !== 'none' ? 'Hide Sheets' : 'Change sheet'}
+                onPress={() => {
+                  setErrorMessage(null);
+                  setPickerMode((prev) => (prev === 'none' ? 'menu' : 'none'));
+                }}
+                disabled={controlsDisabled}
+                style={[styles.halfBtn, secondaryPanelButtonStyle]}
+                testID="google-sheets-change-btn"
+              />
+              <Button
+                label="Disconnect"
+                onPress={() => void handleDisconnect()}
+                disabled={controlsDisabled}
+                variant="danger-text"
+                style={styles.halfBtn}
+                testID="google-sheets-disconnect-btn"
+              />
+            </View>
+          </>
+        ) : null}
+
         {isSignedIn && effectivePickerMode !== 'none' ? (
           <View
             style={[
@@ -582,7 +654,7 @@ export function GoogleSheetsCard({
                     onPress={() => void handleOpenExistingList()}
                     disabled={controlsDisabled}
                     variant="primary"
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, primaryPanelButtonStyle]}
                     testID="google-sheets-select-existing-btn"
                   />
                   <Button
@@ -592,7 +664,7 @@ export function GoogleSheetsCard({
                       setPickerMode('url');
                     }}
                     disabled={controlsDisabled}
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, secondaryPanelButtonStyle]}
                     testID="google-sheets-enter-url-btn"
                   />
                 </View>
@@ -601,14 +673,14 @@ export function GoogleSheetsCard({
                     label="New Sheet"
                     onPress={() => void handleCreateSpreadsheet()}
                     disabled={controlsDisabled}
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, secondaryPanelButtonStyle]}
                     testID="google-sheets-create-btn"
                   />
                   <Button
                     label="Cancel"
                     onPress={handleCancelSetup}
                     disabled={controlsDisabled}
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, secondaryPanelButtonStyle]}
                     testID="google-sheets-setup-cancel-btn"
                   />
                 </View>
@@ -625,6 +697,7 @@ export function GoogleSheetsCard({
                     {sheetsList.map((sheet) => (
                       <Button
                         key={sheet.id}
+                        icon="file-text"
                         label={
                           sheet.isExcelWorkbook && !/\.xlsx$/i.test(sheet.name)
                             ? `${sheet.name} (.xlsx)`
@@ -632,6 +705,7 @@ export function GoogleSheetsCard({
                         }
                         onPress={() => void handleSelectSpreadsheet(sheet)}
                         disabled={controlsDisabled}
+                        style={sheetChoiceButtonStyle}
                         testID={`google-sheets-pick-${sheet.id}`}
                       />
                     ))}
@@ -646,14 +720,14 @@ export function GoogleSheetsCard({
                     label="Refresh List"
                     onPress={() => void handleOpenExistingList()}
                     disabled={controlsDisabled}
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, secondaryPanelButtonStyle]}
                     testID="google-sheets-refresh-btn"
                   />
                   <Button
                     label="Cancel"
                     onPress={handleCancelSetup}
                     disabled={controlsDisabled}
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, secondaryPanelButtonStyle]}
                     testID="google-sheets-list-cancel-btn"
                   />
                 </View>
@@ -688,81 +762,20 @@ export function GoogleSheetsCard({
                     onPress={() => void handleSubmitUrl()}
                     disabled={controlsDisabled}
                     variant="primary"
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, primaryPanelButtonStyle]}
                     testID="google-sheets-url-submit-btn"
                   />
                   <Button
                     label="Cancel"
                     onPress={handleCancelSetup}
                     disabled={controlsDisabled}
-                    style={styles.halfBtn}
+                    style={[styles.halfBtn, secondaryPanelButtonStyle]}
                     testID="google-sheets-url-cancel-btn"
                   />
                 </View>
               </View>
             ) : null}
           </View>
-        ) : null}
-
-        {isSignedIn && hasSpreadsheet ? (
-          <>
-            <View style={styles.switchRow}>
-              <View style={styles.switchCopy}>
-                <AppText style={[typography.name, { color: colors.text1 }]}>
-                  Real-time Sheets sync
-                </AppText>
-                <AppText style={[typography.meta, { color: colors.text3 }]}>
-                  Sync local saves automatically when online; queue safely when offline
-                </AppText>
-              </View>
-              <Switch
-                value={sheetsMeta.config.enabled}
-                onValueChange={(value) => void handleToggleEnabled(value)}
-                disabled={controlsDisabled}
-                accessibilityLabel="Real-time Sheets sync"
-                testID="google-sheets-realtime-switch"
-              />
-            </View>
-
-            <View style={styles.buttonRow}>
-              <Button
-                label="Sync Now"
-                onPress={() => void handleSync(false)}
-                disabled={controlsDisabled}
-                variant="primary"
-                style={styles.halfBtn}
-                testID="google-sheets-sync-btn"
-              />
-              <Button
-                label="Import Sheet"
-                onPress={() => void handleImportFromSheet()}
-                disabled={controlsDisabled}
-                style={styles.halfBtn}
-                testID="google-sheets-import-btn"
-              />
-            </View>
-
-            <View style={styles.buttonRow}>
-              <Button
-                label={effectivePickerMode !== 'none' ? 'Hide Sheets' : 'Change sheet'}
-                onPress={() => {
-                  setErrorMessage(null);
-                  setPickerMode((prev) => (prev === 'none' ? 'menu' : 'none'));
-                }}
-                disabled={controlsDisabled}
-                style={styles.halfBtn}
-                testID="google-sheets-change-btn"
-              />
-              <Button
-                label="Disconnect"
-                onPress={() => void handleDisconnect()}
-                disabled={controlsDisabled}
-                variant="danger-text"
-                style={styles.halfBtn}
-                testID="google-sheets-disconnect-btn"
-              />
-            </View>
-          </>
         ) : null}
 
         {isSignedIn && !hasSpreadsheet ? (
