@@ -10,6 +10,7 @@ import {
   enqueueSheetsSyncChange,
   hasLegacyAppsScriptConfig,
   markSheetsQueueRetry,
+  parseGoogleSpreadsheetUrlOrId,
   parseSheetsImportToBackupPreview,
   parseSheetsSyncMeta,
   resetGoogleSheetsOnDisconnect,
@@ -552,5 +553,91 @@ describe('googleSheets domain model', () => {
       expect(preview.data.efBucketLinks.cash).toEqual([]);
       expect(preview.data.efBucketLinks.bank).toEqual(data.efBucketLinks.bank);
     }
+  });
+
+  it('validates and extracts spreadsheet IDs from Google Sheets/Drive URLs and raw IDs', () => {
+    expect(
+      parseGoogleSpreadsheetUrlOrId('https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0'),
+    ).toEqual({
+      ok: true,
+      spreadsheetId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+    });
+    expect(
+      parseGoogleSpreadsheetUrlOrId('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=sharing'),
+    ).toEqual({
+      ok: true,
+      spreadsheetId: '1AbCdEfGhIjKlMnOpQrStUvWxYz012345',
+    });
+    expect(
+      parseGoogleSpreadsheetUrlOrId('https://drive.google.com/open?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345'),
+    ).toEqual({
+      ok: true,
+      spreadsheetId: '1AbCdEfGhIjKlMnOpQrStUvWxYz012345',
+    });
+    expect(parseGoogleSpreadsheetUrlOrId('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms')).toEqual({
+      ok: true,
+      spreadsheetId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+    });
+    expect(parseGoogleSpreadsheetUrlOrId('').ok).toBe(false);
+    expect(parseGoogleSpreadsheetUrlOrId('http://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms').ok).toBe(false);
+    expect(parseGoogleSpreadsheetUrlOrId('https://example.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms').ok).toBe(false);
+  });
+
+  it('exports and restores basic profile details (name, monthlySalary, theme) while preserving legacy sheets', async () => {
+    const source = buildDemoData('2026-12-01');
+    source.settings = {
+      name: 'Sahil Sheikh',
+      monthlySalary: 125000,
+      theme: 'dark',
+      onboarded: true,
+    };
+
+    const wb = buildSheetsExportWorkbook(source, '2026-12-14T04:00:00.000Z');
+    const localBeforeImport = emptyAppData('2026-12-01');
+    localBeforeImport.settings = {
+      name: 'Old Local Name',
+      monthlySalary: 50000,
+      theme: 'light',
+      onboarded: false,
+    };
+
+    const preview = await parseSheetsImportToBackupPreview(
+      wb.tabs,
+      localBeforeImport,
+      '2026-12-14T04:05:00.000Z',
+    );
+    expect(preview.ok).toBe(true);
+    if (preview.ok) {
+      expect(preview.data.settings.name).toBe('Sahil Sheikh');
+      expect(preview.data.settings.monthlySalary).toBe(125000);
+      expect(preview.data.settings.theme).toBe('dark');
+      expect(preview.data.settings.onboarded).toBe(true);
+    }
+
+    // Legacy sheet without profile fields preserves current settings
+    const legacySyncMeta = (wb.tabs._SyncMeta ?? []).filter(
+      (row) => !['profileName', 'profileMonthlySalary', 'profileTheme'].includes(String(row[0])),
+    );
+    const legacyPreview = await parseSheetsImportToBackupPreview(
+      { ...wb.tabs, _SyncMeta: legacySyncMeta },
+      localBeforeImport,
+      '2026-12-14T04:05:00.000Z',
+    );
+    expect(legacyPreview.ok).toBe(true);
+    if (legacyPreview.ok) {
+      expect(legacyPreview.data.settings).toEqual(localBeforeImport.settings);
+    }
+
+    // Invalid profile data is rejected atomically before applying
+    const invalidProfileMeta = [
+      ...legacySyncMeta,
+      ['profileName', 'x'.repeat(45)],
+    ];
+    const invalidPreview = await parseSheetsImportToBackupPreview(
+      { ...wb.tabs, _SyncMeta: invalidProfileMeta },
+      localBeforeImport,
+      '2026-12-14T04:05:00.000Z',
+    );
+    expect(invalidPreview.ok).toBe(false);
   });
 });

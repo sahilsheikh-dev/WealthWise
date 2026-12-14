@@ -39,7 +39,10 @@ jest.mock('../../lib/confirm', () => ({
   confirmAsync: jest.fn(async () => true),
 }));
 
-function makeMeta(overrides?: Partial<PersistedGoogleSheetsMeta>): PersistedGoogleSheetsMeta {
+function makeMeta(overrides?: {
+  config?: Partial<PersistedGoogleSheetsMeta['config']>;
+  state?: Partial<PersistedGoogleSheetsMeta['state']>;
+}): PersistedGoogleSheetsMeta {
   return {
     config: {
       ...createDefaultGoogleSheetsConfig(),
@@ -235,5 +238,214 @@ describe('GoogleSheetsCard (direct Google Sheets API & native OAuth)', () => {
       tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' }).props.onPress();
     });
     expect(confirmAsync).toHaveBeenCalled();
+  });
+
+  it('shows first-time setup choices (Select existing sheet, Enter sheet URL, New Sheet, Cancel) and handles Cancel', async () => {
+    const client = makeMockClient();
+    let meta = makeMeta();
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-01')}
+          sheetsMeta={meta}
+          onUpdateSheetsMeta={async (next) => {
+            meta = next;
+          }}
+          onImportPreview={jest.fn()}
+          client={client}
+        />,
+      );
+    });
+
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-connect-btn' }).props.onPress();
+    });
+
+    await act(async () => {
+      tree.update(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-01')}
+          sheetsMeta={meta}
+          onUpdateSheetsMeta={async (next) => {
+            meta = next;
+          }}
+          onImportPreview={jest.fn()}
+          client={client}
+        />,
+      );
+    });
+
+    expect(tree.root.findByProps({ testID: 'google-sheets-select-existing-btn' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'google-sheets-enter-url-btn' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'google-sheets-create-btn' }).props.label).toBe('New Sheet');
+    expect(tree.root.findByProps({ testID: 'google-sheets-setup-cancel-btn' })).toBeTruthy();
+
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-setup-cancel-btn' }).props.onPress();
+    });
+    expect(meta.config.spreadsheetId).toBeUndefined();
+    expect(tree.root.findAllByProps({ testID: 'google-sheets-setup-panel' })).toHaveLength(0);
+  });
+
+  it('reconnects returning user to linked spreadsheet without prompting, and confirms on account switch', async () => {
+    const connectMock = jest
+      .fn()
+      .mockResolvedValueOnce({ accountEmail: 'owner@example.com' })
+      .mockResolvedValueOnce({ accountEmail: 'other@example.com' });
+    const client = makeMockClient({ connect: connectMock });
+
+    let meta = makeMeta({
+      config: {
+        enabled: true,
+        spreadsheetId: 'sheet-saved-1',
+        spreadsheetTitle: 'Saved Finance',
+      },
+      state: {
+        connectionStatus: 'revoked',
+        accountEmail: 'owner@example.com',
+      },
+    });
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-01')}
+          sheetsMeta={meta}
+          onUpdateSheetsMeta={async (next) => {
+            meta = next;
+          }}
+          onImportPreview={jest.fn()}
+          client={client}
+        />,
+      );
+    });
+
+    // Returning sign-in with same account does not open setup panel
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-connect-btn' }).props.onPress();
+    });
+    expect(meta.config.spreadsheetId).toBe('sheet-saved-1');
+    expect(tree.root.findAllByProps({ testID: 'google-sheets-setup-panel' })).toHaveLength(0);
+
+    // Account switch triggers confirmation and clears old spreadsheet link
+    meta = {
+      ...meta,
+      state: { ...meta.state, connectionStatus: 'revoked' },
+    };
+    await act(async () => {
+      tree.update(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-01')}
+          sheetsMeta={meta}
+          onUpdateSheetsMeta={async (next) => {
+            meta = next;
+          }}
+          onImportPreview={jest.fn()}
+          client={client}
+        />,
+      );
+    });
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-connect-btn' }).props.onPress();
+    });
+    expect(confirmAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Switch Google account?' }),
+    );
+    expect(meta.state.accountEmail).toBe('other@example.com');
+    expect(meta.config.spreadsheetId).toBeUndefined();
+  });
+
+  it('supports Enter sheet URL, Change sheet menu, and user-confirmed .xlsx conversion', async () => {
+    const getMetadataMock = jest.fn(async (id: string) => ({
+      id,
+      name: 'Url Linked Sheet',
+    }));
+    const convertMock = jest.fn(async (_id: string, _name?: string) => ({
+      id: 'converted-copy-1',
+      name: 'Legacy (WealthWise)',
+      isExcelWorkbook: false,
+    }));
+    const listMock = jest.fn(async () => [
+      { id: 'xlsx-99', name: 'Legacy.xlsx', isExcelWorkbook: true },
+    ]);
+    const client = makeMockClient({
+      getSpreadsheetMetadata: getMetadataMock,
+      convertExcelToGoogleSheet: convertMock,
+      listSpreadsheets: listMock,
+    });
+
+    let meta = makeMeta({
+      config: { enabled: false, spreadsheetId: 'initial-1', spreadsheetTitle: 'Initial' },
+      state: { connectionStatus: 'connected', accountEmail: 'owner@example.com' },
+    });
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    const renderCard = () => (
+      <GoogleSheetsCard
+        data={emptyAppData('2026-12-01')}
+        sheetsMeta={meta}
+        onUpdateSheetsMeta={async (next) => {
+          meta = next;
+        }}
+        onImportPreview={jest.fn()}
+        client={client}
+      />
+    );
+
+    await act(async () => {
+      tree = TestRenderer.create(renderCard());
+    });
+
+    // Change sheet opens menu with New Sheet, Select existing sheet, Enter sheet URL
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.onPress();
+    });
+    expect(tree.root.findByProps({ testID: 'google-sheets-select-existing-btn' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'google-sheets-enter-url-btn' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'google-sheets-create-btn' }).props.label).toBe('New Sheet');
+
+    // Enter sheet URL flow
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-enter-url-btn' }).props.onPress();
+    });
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-url-input' }).props.onChangeText(
+        'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit',
+      );
+    });
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-url-submit-btn' }).props.onPress();
+    });
+    expect(getMetadataMock).toHaveBeenCalledWith('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms');
+    expect(meta.config.spreadsheetId).toBe('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms');
+
+    await act(async () => {
+      tree.update(renderCard());
+    });
+
+    // Select .xlsx -> Cancel leaves sheet unchanged
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.onPress();
+    });
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-select-existing-btn' }).props.onPress();
+    });
+    (confirmAsync as jest.Mock).mockResolvedValueOnce(false);
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-pick-xlsx-99' }).props.onPress();
+    });
+    expect(convertMock).not.toHaveBeenCalled();
+    expect(meta.config.spreadsheetId).toBe('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms');
+
+    // Select .xlsx -> Confirm converts copy and links converted sheet
+    (confirmAsync as jest.Mock).mockResolvedValueOnce(true);
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-pick-xlsx-99' }).props.onPress();
+    });
+    expect(convertMock).toHaveBeenCalledWith('xlsx-99', 'Legacy.xlsx');
+    expect(meta.config.spreadsheetId).toBe('converted-copy-1');
   });
 });

@@ -128,7 +128,7 @@ describe('Backup import confirmation', () => {
       tree = TestRenderer.create(<BackupScreen />);
     });
 
-    const importBtn = tree.root.findByProps({ accessibilityLabel: 'Import from file' });
+    const importBtn = tree.root.findByProps({ accessibilityLabel: 'Restore backup' });
     await act(async () => {
       await importBtn.props.onPress();
     });
@@ -136,17 +136,20 @@ describe('Backup import confirmation', () => {
     expect(mockDeleteFile).toHaveBeenCalledTimes(1);
     expect(mockConfirmAsync).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Import backup?',
-        confirmLabel: 'Import backup',
+        title: 'Restore backup?',
+        confirmLabel: 'Restore backup',
         destructive: true,
         message: expect.stringContaining('replace ALL data'),
       }),
     );
     expect(mockReplaceAllData).not.toHaveBeenCalled();
 
-    // Preview button uses "Import backup" wording instead of "Replace my data"
+    // Preview button uses "Restore backup" wording instead of "Replace my data"
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Replace my data' })).toHaveLength(0);
-    const previewImportBtn = tree.root.findByProps({ accessibilityLabel: 'Import backup' });
+    const previewRestoreBtns = tree.root.findAll(
+      (node) => typeof node.props.onPress === 'function' && node.props.accessibilityLabel === 'Restore backup',
+    );
+    const previewImportBtn = previewRestoreBtns[previewRestoreBtns.length - 1];
     mockConfirmAsync.mockResolvedValueOnce(true);
     await act(async () => {
       await previewImportBtn.props.onPress();
@@ -162,7 +165,7 @@ describe('Backup import confirmation', () => {
       tree = TestRenderer.create(<BackupScreen />);
     });
 
-    const importBtn = tree.root.findByProps({ accessibilityLabel: 'Import from file' });
+    const importBtn = tree.root.findByProps({ accessibilityLabel: 'Restore backup' });
     await act(async () => {
       await importBtn.props.onPress();
     });
@@ -175,8 +178,8 @@ describe('Backup import confirmation', () => {
 
     expect(mockConfirmAsync).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Import backup?',
-        confirmLabel: 'Import backup',
+        title: 'Restore backup?',
+        confirmLabel: 'Restore backup',
       }),
     );
     expect(mockReplaceAllData).toHaveBeenCalledTimes(1);
@@ -235,15 +238,15 @@ describe('Backup import confirmation', () => {
     expect(hideButtons()[0].find((node) => typeof node.props.name === 'string').props.name).toBe('eye-off');
   });
 
-  it('renders Google Sheets integration before Export and Import sections', async () => {
+  it('renders Google Sheets integration before Export backup and Restore backup sections', async () => {
     let tree!: TestRenderer.ReactTestRenderer;
     await act(async () => {
       tree = TestRenderer.create(<BackupScreen />);
     });
     const serialized = JSON.stringify(tree.toJSON());
     const sheetsIdx = serialized.indexOf('Google Sheets integration');
-    const exportIdx = serialized.indexOf('"Export"');
-    const importIdx = serialized.indexOf('"Import"');
+    const exportIdx = serialized.indexOf('"Export backup"');
+    const importIdx = serialized.indexOf('"Restore backup"');
     expect(sheetsIdx).toBeGreaterThan(-1);
     expect(exportIdx).toBeGreaterThan(sheetsIdx);
     expect(importIdx).toBeGreaterThan(exportIdx);
@@ -271,8 +274,8 @@ describe('Backup import confirmation', () => {
     expect(cancelledResult).toBe(false);
     expect(mockConfirmAsync).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Import backup?',
-        confirmLabel: 'Import backup',
+        title: 'Restore backup?',
+        confirmLabel: 'Restore backup',
         destructive: true,
       }),
     );
