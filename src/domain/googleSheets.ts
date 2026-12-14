@@ -3,18 +3,19 @@ import { z } from 'zod';
 import { createBackup, parseBackup, type ParseBackupResult } from './backup';
 import { repairEfLinkedHoldings } from './efAllocationActions';
 import { SCHEMA_VERSION } from './schemas';
-import type {
-  AppData,
-  Budget,
-  BudgetPlan,
-  EfAllocation,
-  EfCustomBucket,
-  Goal,
-  Holding,
-  Liability,
-  MonthBudget,
-  Policy,
-  Transaction,
+import {
+  THEME_IDS,
+  type AppData,
+  type Budget,
+  type BudgetPlan,
+  type EfAllocation,
+  type EfCustomBucket,
+  type Goal,
+  type Holding,
+  type Liability,
+  type MonthBudget,
+  type Policy,
+  type Transaction,
 } from './types';
 
 export const GOOGLE_SHEETS_CELL_MAX_CHARS = 50_000;
@@ -443,14 +444,26 @@ export function buildSheetsExportWorkbook(
     _DataChunks: dataChunksTab,
   };
 
-  const dataHash = computeSheetsContentHash(financialTabs);
+  const profileSnapshot = {
+    name: data.settings.name,
+    monthlySalary: data.settings.monthlySalary,
+    theme: data.settings.theme,
+  };
+
+  const dataHash = computeSheetsContentHash({
+    ...financialTabs,
+    profile: profileSnapshot,
+  });
 
   const syncMetaTab: (string | number | boolean)[][] = [
     ['key', 'value'],
     ['schemaVersion', SCHEMA_VERSION],
     ['lastSyncedAt', exportedAt],
     ['dataHash', dataHash],
-    ['excludedDomains', 'settings.security,notes,detectedTransactions'],
+    ['excludedDomains', 'settings.security,notes,detectedTransactions,oauthTokens,credentials'],
+    ['profileName', data.settings.name],
+    ['profileMonthlySalary', data.settings.monthlySalary === null ? '' : data.settings.monthlySalary],
+    ['profileTheme', data.settings.theme],
   ];
 
   const categoryStartRow = 13; // 0-indexed header is row 12, data starts row 13
@@ -532,6 +545,9 @@ export type ParsedSheetsMeta = {
   schemaVersion?: number;
   lastSyncedAt?: string;
   dataHash?: string;
+  profileName?: string;
+  profileMonthlySalaryRaw?: string;
+  profileThemeRaw?: string;
 };
 
 /** Read `_SyncMeta` key-value rows from a Google Sheet. */
@@ -551,6 +567,9 @@ export function parseSheetsSyncMeta(rows: unknown[][] | undefined): ParsedSheets
     schemaVersion: Number.isFinite(schemaVersion) ? schemaVersion : undefined,
     lastSyncedAt: map.get('lastSyncedAt') || undefined,
     dataHash: map.get('dataHash') || undefined,
+    ...(map.has('profileName') ? { profileName: map.get('profileName') } : {}),
+    ...(map.has('profileMonthlySalary') ? { profileMonthlySalaryRaw: map.get('profileMonthlySalary') } : {}),
+    ...(map.has('profileTheme') ? { profileThemeRaw: map.get('profileTheme') } : {}),
   };
 }
 
@@ -790,9 +809,60 @@ export async function parseSheetsImportToBackupPreview(
       }
     }
 
+    const syncMeta = parseSheetsSyncMeta(tabs._SyncMeta);
+    let restoredName = currentData.settings.name;
+    if (syncMeta.profileName !== undefined) {
+      const trimmedName = syncMeta.profileName.trim();
+      if (trimmedName.length > 40) {
+        return {
+          ok: false,
+          reason: 'invalid-data',
+          message: 'Imported profile name must be 40 characters or fewer.',
+        };
+      }
+      restoredName = trimmedName;
+    }
+
+    let restoredMonthlySalary = currentData.settings.monthlySalary;
+    if (syncMeta.profileMonthlySalaryRaw !== undefined) {
+      const rawSalary = syncMeta.profileMonthlySalaryRaw.trim();
+      if (rawSalary === '' || rawSalary.toLowerCase() === 'null') {
+        restoredMonthlySalary = null;
+      } else {
+        const parsedSalary = Number(rawSalary);
+        if (!Number.isFinite(parsedSalary) || parsedSalary < 0.01 || parsedSalary > 1_000_000_000) {
+          return {
+            ok: false,
+            reason: 'invalid-data',
+            message: 'Imported monthly salary must be between 0.01 and 1,000,000,000.',
+          };
+        }
+        restoredMonthlySalary = parsedSalary;
+      }
+    }
+
+    let restoredTheme = currentData.settings.theme;
+    if (syncMeta.profileThemeRaw !== undefined && syncMeta.profileThemeRaw !== '') {
+      const matchedTheme = THEME_IDS.find((id) => id === syncMeta.profileThemeRaw);
+      if (!matchedTheme) {
+        return {
+          ok: false,
+          reason: 'invalid-data',
+          message: 'Imported profile theme is invalid.',
+        };
+      }
+      restoredTheme = matchedTheme;
+    }
+
     const candidateData: AppData = repairEfLinkedHoldings({
-      // Preserve local settings (including security/lock/onboarded/monthlySalary)
-      settings: { ...currentData.settings },
+      settings: {
+        name: restoredName,
+        monthlySalary: restoredMonthlySalary,
+        theme: restoredTheme,
+        onboarded:
+          currentData.settings.onboarded
+          || (syncMeta.profileName !== undefined && restoredName.length > 0),
+      },
       transactions,
       goals,
       holdings,
@@ -902,4 +972,53 @@ export function hasLegacyAppsScriptConfig(config: GoogleSheetsConfig): boolean {
 export function clearLegacyAppsScriptConfig(config: GoogleSheetsConfig): GoogleSheetsConfig {
   const { webAppUrl: _removed, ...rest } = config;
   return rest;
+}
+
+const SPREADSHEET_ID_PATTERN = /^[A-Za-z0-9_-]{20,128}$/;
+
+/** Validate a pasted Google Sheets/Drive URL or spreadsheet ID and extract the file ID safely. */
+export function parseGoogleSpreadsheetUrlOrId(
+  input: string,
+): { ok: true; spreadsheetId: string } | { ok: false; error: string } {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return { ok: false, error: 'Paste a Google Sheets URL or spreadsheet ID.' };
+  }
+
+  if (SPREADSHEET_ID_PATTERN.test(trimmed)) {
+    return { ok: true, spreadsheetId: trimmed };
+  }
+
+  if (!/^https:\/\//i.test(trimmed)) {
+    return {
+      ok: false,
+      error: 'Enter a valid HTTPS Google Sheets or Google Drive URL, or a spreadsheet ID.',
+    };
+  }
+
+  try {
+    const url = new URL(trimmed);
+    const host = url.hostname.toLowerCase();
+    if (host === 'docs.google.com') {
+      const match = url.pathname.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{20,128})/);
+      if (match?.[1]) {
+        return { ok: true, spreadsheetId: match[1] };
+      }
+    } else if (host === 'drive.google.com') {
+      const pathMatch = url.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{20,128})/);
+      if (pathMatch?.[1]) {
+        return { ok: true, spreadsheetId: pathMatch[1] };
+      }
+      const queryId = url.searchParams.get('id')?.trim();
+      if (queryId && SPREADSHEET_ID_PATTERN.test(queryId)) {
+        return { ok: true, spreadsheetId: queryId };
+      }
+    }
+    return {
+      ok: false,
+      error: 'Could not find a valid Google Sheets or Google Drive file ID in that URL.',
+    };
+  } catch {
+    return { ok: false, error: 'Enter a valid Google Sheets or Google Drive URL.' };
+  }
 }

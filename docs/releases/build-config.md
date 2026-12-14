@@ -48,13 +48,18 @@ the repository. The Play Store signs/distributes its store build; direct APK
 downloads are not Play Store-signed. iOS builds are distributed only through
 TestFlight or the App Store.
 
-### Google Sheets integration (`P7-E-R11`)
+### Google Sheets integration (`P7-E-R11` / `P7-E-R12`)
 
 - Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`), and `P7-E-R11` (`#1062`) migrated Google Sheets sync from Apps Script Web App URLs to **direct Google Sheets API v4 + narrow-scope Drive `drive.file`** with native Google Sign-In (`@react-native-google-signin/google-signin`).
+- **OAuth scope & verification (`P7-E-R12`, `#1065`):**
+  - WealthWise requests only the non-sensitive `https://www.googleapis.com/auth/drive.file` scope (per-file access to spreadsheets created by WealthWise or explicitly selected/opened by the user); the broader sensitive `https://www.googleapis.com/auth/spreadsheets` scope is not requested.
+  - Because `drive.file` only grants access to app-created or user-selected files, `.xlsx` workbooks in Drive are converted to a new native Google Sheet copy only after explicit user confirmation (preserving the original `.xlsx` untouched).
+  - Removing the sensitive `spreadsheets` scope avoids sensitive-scope verification, but if Google Cloud Console still shows an unverified-app warning for public external users, the owner must complete **Google Auth Platform → Branding / Verification** in Google Cloud Console; never advise users to click "unsafe" as a production solution.
 - Public OAuth configuration (never commit values or client secrets to Git):
   - `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` (matching `com.begawo.WealthWise` and the build's SHA-1 signing certificate)
   - `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID` (matching `com.begawo.WealthWise`; `app.config.js` derives the reversed client-ID `iosUrlScheme` for `@react-native-google-signin/google-signin` while keeping `wealthwise` deep-link scheme)
-  - Optional: `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_PICKER_API_KEY`, `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER`
+  - Optional Picker config: `EXPO_PUBLIC_GOOGLE_PICKER_API_KEY` (restricted to Google Picker API + app identifiers) and `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER`
+  - Optional: `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID`
 - OAuth access tokens and connected account email are stored in OS-protected `SecureStore` (`wealthwise.gsheets.tokens.v1`). Local saves remain mandatory and authoritative.
 
 ## Store tracks

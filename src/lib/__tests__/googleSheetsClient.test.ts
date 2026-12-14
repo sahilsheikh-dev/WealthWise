@@ -61,7 +61,6 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
       'EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID',
     );
     expect(GOOGLE_SHEETS_SCOPES).toEqual([
-      'https://www.googleapis.com/auth/spreadsheets',
       'https://www.googleapis.com/auth/drive.file',
     ]);
   });
@@ -267,5 +266,55 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
       isInternetReachable: false,
     });
     await expect(client.listSpreadsheets()).rejects.toBeInstanceOf(GoogleSheetsOfflineError);
+  });
+
+  it('detects .xlsx metadata and converts a copy to native Google Sheet via Drive upload conversion', async () => {
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(
+      JSON.stringify({ accessToken: 'access-123', accountEmail: 'user@example.com' }),
+    );
+    const xlsxFetch = jest
+      .fn<Promise<unknown>, [string, RequestInit?]>()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'xlsx-1',
+          name: 'LegacyBudget.xlsx',
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        arrayBuffer: async () => new Uint8Array([80, 75, 3, 4]).buffer,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'converted-sheet-1',
+          name: 'LegacyBudget (WealthWise)',
+          mimeType: 'application/vnd.google-apps.spreadsheet',
+        }),
+      });
+
+    const client = createGoogleSheetsClient(OAUTH_CONFIG, xlsxFetch as unknown as FetchMock);
+    const meta = await client.getSpreadsheetMetadata?.('xlsx-1');
+    expect(meta).toMatchObject({
+      id: 'xlsx-1',
+      name: 'LegacyBudget.xlsx',
+      isExcelWorkbook: true,
+    });
+
+    const converted = await client.convertExcelToGoogleSheet?.('xlsx-1', 'LegacyBudget.xlsx');
+    expect(converted).toMatchObject({
+      id: 'converted-sheet-1',
+      name: 'LegacyBudget (WealthWise)',
+      isExcelWorkbook: false,
+    });
+    expect(xlsxFetch).toHaveBeenCalledWith(
+      expect.stringContaining('/upload/drive/v3/files?uploadType=multipart'),
+      expect.objectContaining({ method: 'POST' }),
+    );
   });
 });
