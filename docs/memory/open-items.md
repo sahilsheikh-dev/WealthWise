@@ -2,6 +2,12 @@
 
 # Open items
 
+## O160 Android/iOS drive.file OAuth, sheet selection/URL/.xlsx conversion, and profile restore check (Not run — awaiting owner metadata)
+
+- `O160`: Sign in with Google (`drive.file` scope), verify first-time choices (**Select existing sheet**, **Enter sheet URL**, **New Sheet**, **Cancel**), verify returning sign-in auto-reconnects without re-prompting, verify `.xlsx` selection confirms and converts a copy while leaving the original `.xlsx` untouched, verify `Export backup` / `Restore backup` labels, and verify user `name` / `monthlySalary` / `theme` round-trip cleanly on Google Sheets restore without exposing credentials or security settings (`P7-E-R12` / `#1065`).
+- Note on Google OAuth warning: WealthWise no longer requests the sensitive `spreadsheets` scope (`drive.file` only). If Google still displays an unverified-app consent warning for external users, Google Cloud Console **Google Auth Platform → Branding / Verification** approval remains an owner-side console action.
+- Awaiting owner confirmation of device metadata (`Device model`, `Android version`, `Tester`, `Date`) before adding `O159` and `O160` (`Not run`) to `docs/releases/device-test-checklist.md`.
+
 ## O159 Android/iOS direct Google Sheets API & native OAuth check (Not run — awaiting owner metadata)
 
 - `O159`: With `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID` configured in a native build, sign in with Google, create or select a WealthWise spreadsheet (`drive.file`), sync financial tabs + formatted Dashboard (`PIE`/`COLUMN`/`BAR` charts, frozen headers, raw-table filters) while preserving unrelated user tabs, test offline queue/retry and conflict resolution (`Use Local`/`Use Sheet`), import back into WealthWise, and disconnect cleanly (`P7-E-R11` / `#1062`).

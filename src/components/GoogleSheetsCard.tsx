@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Modal, StyleSheet, Switch, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import {
   buildSheetsExportWorkbook,
@@ -7,6 +7,7 @@ import {
   createDefaultGoogleSheetsConfig,
   createInitialGoogleSheetsState,
   hasLegacyAppsScriptConfig,
+  parseGoogleSpreadsheetUrlOrId,
   resetGoogleSheetsOnDisconnect,
   type GoogleSheetsConflict,
 } from '../domain/googleSheets';
@@ -26,6 +27,8 @@ import { previewGoogleSheetsImport, runGoogleSheetsSync } from '../lib/googleShe
 import { radii, typography } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
 import { AppText, Button, Card } from './ui';
+
+type PickerMode = 'none' | 'menu' | 'list' | 'url';
 
 type GoogleSheetsCardProps = {
   data: AppData;
@@ -50,7 +53,9 @@ export function GoogleSheetsCard({
   const [client] = useState<GoogleSheetsClient>(() => injectedClient ?? createGoogleSheetsClient());
   const [working, setWorking] = useState(false);
   const [sheetsList, setSheetsList] = useState<GoogleSheetsSummary[]>([]);
-  const [showPicker, setShowPicker] = useState(false);
+  const [pickerMode, setPickerMode] = useState<PickerMode>('none');
+  const [setupDismissed, setSetupDismissed] = useState(false);
+  const [urlInput, setUrlInput] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [conflict, setConflict] = useState<GoogleSheetsConflict | null>(null);
@@ -69,22 +74,27 @@ export function GoogleSheetsCard({
   const hasSpreadsheet = Boolean(sheetsMeta.config.spreadsheetId);
   const controlsDisabled = busy || working;
   const displayedError = errorMessage ?? sheetsMeta.state.lastError ?? null;
+  const effectivePickerMode: PickerMode =
+    pickerMode !== 'none'
+      ? pickerMode
+      : isSignedIn && !hasSpreadsheet && !setupDismissed
+        ? 'menu'
+        : 'none';
 
-  useEffect(() => {
-    if (!isSignedIn || hasSpreadsheet || !oauthConfigured) return;
-    let active = true;
-    void (async () => {
-      try {
-        const files = await client.listSpreadsheets();
-        if (active) setSheetsList(files);
-      } catch {
-        // Defer error reporting to explicit user actions.
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [client, hasSpreadsheet, isSignedIn, oauthConfigured]);
+  const handleRevokedOrError = async (error: unknown, fallbackMessage: string) => {
+    const message = error instanceof Error ? error.message : fallbackMessage;
+    if (error instanceof GoogleSheetsTokenRevokedError) {
+      await onUpdateSheetsMeta({
+        ...sheetsMeta,
+        state: {
+          ...sheetsMeta.state,
+          connectionStatus: 'revoked',
+          lastError: message,
+        },
+      });
+    }
+    setErrorMessage(message);
+  };
 
   const handleConnect = async () => {
     if (!oauthConfigured) {
@@ -99,68 +109,232 @@ export function GoogleSheetsCard({
     setStatusMessage(null);
     try {
       const result = await client.connect();
-      let files: GoogleSheetsSummary[] = [];
-      try {
-        files = await client.listSpreadsheets();
-      } catch {
-        // Account connected; spreadsheet list can be refreshed below.
+      const previousEmail = sheetsMeta.state.accountEmail;
+      const nextEmail = result.accountEmail ?? previousEmail;
+      const accountChanged = Boolean(
+        previousEmail
+        && result.accountEmail
+        && previousEmail.toLowerCase() !== result.accountEmail.toLowerCase(),
+      );
+
+      if (accountChanged && sheetsMeta.config.spreadsheetId) {
+        const confirmedSwitch = await confirmAsync({
+          title: 'Switch Google account?',
+          message: `You signed in as ${result.accountEmail}, which differs from ${previousEmail}. Choose a spreadsheet for this account?`,
+          confirmLabel: 'Switch account',
+          cancelLabel: 'Cancel',
+        });
+        if (!confirmedSwitch) {
+          await client.disconnect();
+          setStatusMessage('Kept previous account settings. Local saves remain active.');
+          return;
+        }
+        await onUpdateSheetsMeta({
+          config: {
+            ...clearLegacyAppsScriptConfig(sheetsMeta.config),
+            spreadsheetId: undefined,
+            spreadsheetTitle: undefined,
+          },
+          state: {
+            ...sheetsMeta.state,
+            connectionStatus: 'connected',
+            accountEmail: nextEmail,
+            lastSyncedAt: undefined,
+            lastSyncedHash: undefined,
+            lastError: undefined,
+          },
+        });
+        setSetupDismissed(false);
+        setPickerMode('menu');
+        setStatusMessage(
+          `Signed in as ${nextEmail}. Choose Select existing sheet, Enter sheet URL, or New Sheet.`,
+        );
+        return;
       }
-      setSheetsList(files);
-      setShowPicker(true);
+
       await onUpdateSheetsMeta({
         config: clearLegacyAppsScriptConfig(sheetsMeta.config),
         state: {
           ...sheetsMeta.state,
           connectionStatus: 'connected',
-          accountEmail: result.accountEmail ?? sheetsMeta.state.accountEmail,
+          accountEmail: nextEmail,
           lastError: undefined,
         },
       });
-      setStatusMessage(
-        result.accountEmail
-          ? `Signed in as ${result.accountEmail}. Create a new WealthWise Sheet or select an existing one.`
-          : 'Google account connected. Create a new WealthWise Sheet or select an existing one.',
-      );
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not sign in with Google.';
-      if (error instanceof GoogleSheetsTokenRevokedError) {
-        await onUpdateSheetsMeta({
-          ...sheetsMeta,
-          state: {
-            ...sheetsMeta.state,
-            connectionStatus: 'revoked',
-            lastError: message,
-          },
-        });
+
+      if (sheetsMeta.config.spreadsheetId) {
+        setSetupDismissed(false);
+        setPickerMode('none');
+        setStatusMessage(
+          `Reconnected ${nextEmail ?? 'Google account'} to "${sheetsMeta.config.spreadsheetTitle ?? 'WealthWise Sheet'}".`,
+        );
+      } else {
+        setSetupDismissed(false);
+        setPickerMode('menu');
+        setStatusMessage(
+          nextEmail
+            ? `Signed in as ${nextEmail}. Choose an existing Google Sheet or create a New Sheet.`
+            : 'Google account connected. Choose an existing Google Sheet or create a New Sheet.',
+        );
       }
-      setErrorMessage(message);
+    } catch (error) {
+      await handleRevokedOrError(error, 'Could not sign in with Google.');
     } finally {
       setWorking(false);
     }
   };
 
-  const handleRefreshList = async () => {
+  const handleOpenExistingList = async () => {
     setWorking(true);
     setErrorMessage(null);
     try {
       const files = await client.listSpreadsheets();
       setSheetsList(files);
-      setShowPicker(true);
+      setPickerMode('list');
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not load spreadsheets.';
-      if (error instanceof GoogleSheetsTokenRevokedError) {
-        await onUpdateSheetsMeta({
-          ...sheetsMeta,
-          state: { ...sheetsMeta.state, connectionStatus: 'revoked', lastError: message },
-        });
+      await handleRevokedOrError(error, 'Could not load spreadsheets.');
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const linkSelectedSpreadsheet = async (
+    sheet: GoogleSheetsSummary,
+    extraMessage?: string,
+  ) => {
+    await onUpdateSheetsMeta({
+      config: {
+        ...clearLegacyAppsScriptConfig(sheetsMeta.config),
+        spreadsheetId: sheet.id,
+        spreadsheetTitle: sheet.name,
+      },
+      state: {
+        ...sheetsMeta.state,
+        connectionStatus: 'connected',
+        lastError: undefined,
+      },
+    });
+    setPickerMode('none');
+    setUrlInput('');
+    setStatusMessage(
+      extraMessage
+      ?? `Linked "${sheet.name}". Use Sync Now to push local data or Import Sheet to restore from it.`,
+    );
+  };
+
+  const handleConvertExcelAndLink = async (sheet: GoogleSheetsSummary) => {
+    const confirmed = await confirmAsync({
+      title: 'Convert Excel (.xlsx) workbook?',
+      message: `WealthWise needs a native Google Sheet. Convert a copy of "${sheet.name}" to Google Sheets? Your original .xlsx file will remain untouched.`,
+      confirmLabel: 'Convert copy',
+      cancelLabel: 'Cancel',
+    });
+    if (!confirmed) {
+      setStatusMessage(
+        `Cancelled conversion for "${sheet.name}". Your original .xlsx file and local data remain unchanged.`,
+      );
+      return;
+    }
+    if (!client.convertExcelToGoogleSheet) {
+      setErrorMessage(
+        'Excel (.xlsx) conversion is unavailable in this client. Both your .xlsx file and local data remain unchanged.',
+      );
+      return;
+    }
+    setWorking(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      const converted = await client.convertExcelToGoogleSheet(sheet.id, sheet.name);
+      await linkSelectedSpreadsheet(
+        converted,
+        `Converted a copy of "${sheet.name}" to "${converted.name}" and linked it (original .xlsx preserved).`,
+      );
+    } catch (error) {
+      await handleRevokedOrError(
+        error,
+        'Could not convert the .xlsx file to Google Sheets. Your original .xlsx file and local data remain unchanged.',
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleSelectSpreadsheet = async (sheet: GoogleSheetsSummary) => {
+    if (sheet.isExcelWorkbook || /\.xlsx$/i.test(sheet.name)) {
+      await handleConvertExcelAndLink(sheet);
+      return;
+    }
+    const accountLabel = sheetsMeta.state.accountEmail ?? 'your Google account';
+    const confirmed = await confirmAsync({
+      title: 'Link selected Google Sheet?',
+      message: `Link "${sheet.name}" under ${accountLabel}?`,
+      confirmLabel: 'Link Sheet',
+      cancelLabel: 'Cancel',
+    });
+    if (!confirmed) return;
+
+    setWorking(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      await linkSelectedSpreadsheet(sheet);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleSubmitUrl = async () => {
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const parsed = parseGoogleSpreadsheetUrlOrId(urlInput);
+    if (!parsed.ok) {
+      setErrorMessage(parsed.error);
+      return;
+    }
+
+    setWorking(true);
+    try {
+      const summary: GoogleSheetsSummary = client.getSpreadsheetMetadata
+        ? await client.getSpreadsheetMetadata(parsed.spreadsheetId)
+        : { id: parsed.spreadsheetId, name: 'Linked Google Sheet' };
+
+      if (summary.isExcelWorkbook || /\.xlsx$/i.test(summary.name)) {
+        setWorking(false);
+        await handleConvertExcelAndLink(summary);
+        return;
       }
-      setErrorMessage(message);
+
+      const accountLabel = sheetsMeta.state.accountEmail ?? 'your Google account';
+      const confirmed = await confirmAsync({
+        title: 'Link Google Sheet by URL?',
+        message: `Connect "${summary.name}" (${summary.id.slice(0, 12)}…) to ${accountLabel}?`,
+        confirmLabel: 'Link Sheet',
+        cancelLabel: 'Cancel',
+      });
+      if (!confirmed) return;
+
+      await linkSelectedSpreadsheet(summary);
+    } catch (error) {
+      await handleRevokedOrError(
+        error,
+        'Could not access that Google Sheet URL. Select it via Select existing sheet or create a New Sheet.',
+      );
     } finally {
       setWorking(false);
     }
   };
 
   const handleCreateSpreadsheet = async () => {
+    const confirmed = await confirmAsync({
+      title: 'Create New Sheet?',
+      message:
+        'Create a new Google Sheet named "WealthWise Finance", link it to your account, and sync your current local data?',
+      confirmLabel: 'New Sheet',
+      cancelLabel: 'Cancel',
+    });
+    if (!confirmed) return;
+
     setWorking(true);
     setErrorMessage(null);
     setStatusMessage(null);
@@ -183,46 +357,22 @@ export function GoogleSheetsCard({
           lastError: undefined,
         },
       });
-      setShowPicker(false);
+      setPickerMode('none');
+      setUrlInput('');
       setStatusMessage(`Created "${created.name}" and synced your financial workbook.`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not create Google Sheet.';
-      if (error instanceof GoogleSheetsTokenRevokedError) {
-        await onUpdateSheetsMeta({
-          ...sheetsMeta,
-          state: { ...sheetsMeta.state, connectionStatus: 'revoked', lastError: message },
-        });
-      }
-      setErrorMessage(message);
+      await handleRevokedOrError(error, 'Could not create Google Sheet.');
     } finally {
       setWorking(false);
     }
   };
 
-  const handleSelectSpreadsheet = async (sheet: GoogleSheetsSummary) => {
-    setWorking(true);
+  const handleCancelSetup = () => {
+    setSetupDismissed(true);
+    setPickerMode('none');
+    setUrlInput('');
     setErrorMessage(null);
-    setStatusMessage(null);
-    try {
-      await onUpdateSheetsMeta({
-        config: {
-          ...clearLegacyAppsScriptConfig(sheetsMeta.config),
-          spreadsheetId: sheet.id,
-          spreadsheetTitle: sheet.name,
-        },
-        state: {
-          ...sheetsMeta.state,
-          connectionStatus: 'connected',
-          lastError: undefined,
-        },
-      });
-      setShowPicker(false);
-      setStatusMessage(
-        `Selected "${sheet.name}". Use Sync Now to push local data or Import Sheet to restore from it.`,
-      );
-    } finally {
-      setWorking(false);
-    }
+    setStatusMessage('Sheet selection cancelled. Local saves remain active.');
   };
 
   const handleToggleEnabled = async (enabled: boolean) => {
@@ -287,17 +437,10 @@ export function GoogleSheetsCard({
       setStatusMessage(
         imported === true
           ? 'Google Sheet data imported cleanly.'
-          : 'Confirm Google Sheet import in the prompt to restore.',
+          : 'Confirm Google Sheet restore in the prompt to apply.',
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not read Google Sheet.';
-      if (error instanceof GoogleSheetsTokenRevokedError) {
-        await onUpdateSheetsMeta({
-          ...sheetsMeta,
-          state: { ...sheetsMeta.state, connectionStatus: 'revoked', lastError: message },
-        });
-      }
-      setErrorMessage(message);
+      await handleRevokedOrError(error, 'Could not read Google Sheet.');
     } finally {
       setWorking(false);
     }
@@ -320,7 +463,8 @@ export function GoogleSheetsCard({
     try {
       await client.disconnect();
       setSheetsList([]);
-      setShowPicker(false);
+      setPickerMode('none');
+      setUrlInput('');
       await onUpdateSheetsMeta({
         config: createDefaultGoogleSheetsConfig(),
         state: resetGoogleSheetsOnDisconnect(),
@@ -340,7 +484,7 @@ export function GoogleSheetsCard({
         : isSignedIn && hasSpreadsheet
           ? `Connected: ${sheetsMeta.config.spreadsheetTitle ?? 'WealthWise Sheet'}`
           : isSignedIn
-            ? 'Signed in — select or create a spreadsheet'
+            ? 'Signed in — choose or create a spreadsheet'
             : 'Not connected';
 
   return (
@@ -349,8 +493,8 @@ export function GoogleSheetsCard({
         <AppText style={[typography.label, { color: colors.text2 }]}>
           Google Sheets integration
         </AppText>
-        <AppText style={[typography.meta, { color: colors.text2 }]}>
-          Syncs your financial tabs (Dashboard with charts & 12-month projections, Transactions, Assets, Liabilities, Goals, Insurance, Budget, EmergencyFund) directly via the Google Sheets API. Security settings and raw SMS text are never exported. Local saves always stay mandatory.
+        <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
+          Syncs your financial tabs, Dashboard charts, 12-month projections, and basic profile details via per-file Drive access (drive.file). Security settings and credentials are never exported. Local saves stay mandatory.
         </AppText>
 
         <View
@@ -365,6 +509,11 @@ export function GoogleSheetsCard({
           {sheetsMeta.state.accountEmail ? (
             <AppText style={[typography.meta, { color: colors.text3 }]} testID="google-sheets-account">
               Account: {sheetsMeta.state.accountEmail}
+            </AppText>
+          ) : null}
+          {sheetsMeta.config.spreadsheetTitle && hasSpreadsheet ? (
+            <AppText style={[typography.meta, { color: colors.text3 }]} testID="google-sheets-sheet-title">
+              Spreadsheet: {sheetsMeta.config.spreadsheetTitle}
             </AppText>
           ) : null}
           {sheetsMeta.state.lastSyncedAt ? (
@@ -390,7 +539,7 @@ export function GoogleSheetsCard({
               Apps Script sync upgraded
             </AppText>
             <AppText style={[typography.meta, { color: colors.text2 }]} testID="google-sheets-legacy-notice">
-              WealthWise now connects directly through the Google Sheets API instead of Apps Script URLs. Your local data is safe—sign in with Google below and select your existing WealthWise spreadsheet (or create a new one) to transition cleanly.
+              WealthWise now connects directly through the Google Sheets API instead of Apps Script URLs. Your local data is safe—sign in with Google below and select your existing WealthWise spreadsheet (or create a New Sheet) to transition cleanly.
             </AppText>
           </View>
         ) : null}
@@ -402,6 +551,7 @@ export function GoogleSheetsCard({
                 ? 'Reconnect Google Account'
                 : 'Sign in with Google'
             }
+            accessibilityHint="Sign in with your Google account using per-file Drive access."
             onPress={() => void handleConnect()}
             disabled={controlsDisabled || !oauthConfigured}
             variant="primary"
@@ -409,46 +559,148 @@ export function GoogleSheetsCard({
           />
         ) : null}
 
-        {isSignedIn && (!hasSpreadsheet || showPicker) ? (
-          <View style={styles.pickerSection}>
-            <View style={styles.buttonRow}>
-              <Button
-                label="Create WealthWise Sheet"
-                onPress={() => void handleCreateSpreadsheet()}
-                disabled={controlsDisabled}
-                variant="primary"
-                style={styles.halfBtn}
-                testID="google-sheets-create-btn"
-              />
-              <Button
-                label="Refresh List"
-                onPress={() => void handleRefreshList()}
-                disabled={controlsDisabled}
-                style={styles.halfBtn}
-                testID="google-sheets-refresh-btn"
-              />
-            </View>
+        {isSignedIn && effectivePickerMode !== 'none' ? (
+          <View
+            style={[
+              styles.pickerSection,
+              { backgroundColor: colors.surface2, borderColor: colors.border },
+            ]}
+            testID="google-sheets-setup-panel"
+          >
+            <AppText style={[typography.name, { color: colors.text1 }]}>
+              {hasSpreadsheet ? 'Change linked Google Sheet' : 'Choose a Google Sheet'}
+            </AppText>
+            <AppText style={[typography.meta, { color: colors.text3 }]}>
+              Select an existing Google Sheet (or .xlsx copy), paste a Google Sheet URL, or create a New Sheet.
+            </AppText>
 
-            {sheetsList.length > 0 ? (
-              <View style={styles.sheetList}>
-                <AppText style={[typography.meta, { color: colors.text3 }]}>
-                  Select an existing Google Sheet:
-                </AppText>
-                {sheetsList.map((sheet) => (
+            {effectivePickerMode === 'menu' ? (
+              <View style={styles.menuActions}>
+                <View style={styles.buttonRow}>
                   <Button
-                    key={sheet.id}
-                    label={sheet.name}
-                    onPress={() => void handleSelectSpreadsheet(sheet)}
+                    label="Select existing sheet"
+                    onPress={() => void handleOpenExistingList()}
                     disabled={controlsDisabled}
-                    testID={`google-sheets-pick-${sheet.id}`}
+                    variant="primary"
+                    style={styles.halfBtn}
+                    testID="google-sheets-select-existing-btn"
                   />
-                ))}
+                  <Button
+                    label="Enter sheet URL"
+                    onPress={() => {
+                      setErrorMessage(null);
+                      setPickerMode('url');
+                    }}
+                    disabled={controlsDisabled}
+                    style={styles.halfBtn}
+                    testID="google-sheets-enter-url-btn"
+                  />
+                </View>
+                <View style={styles.buttonRow}>
+                  <Button
+                    label="New Sheet"
+                    onPress={() => void handleCreateSpreadsheet()}
+                    disabled={controlsDisabled}
+                    style={styles.halfBtn}
+                    testID="google-sheets-create-btn"
+                  />
+                  <Button
+                    label="Cancel"
+                    onPress={handleCancelSetup}
+                    disabled={controlsDisabled}
+                    style={styles.halfBtn}
+                    testID="google-sheets-setup-cancel-btn"
+                  />
+                </View>
               </View>
-            ) : (
-              <AppText style={[typography.meta, { color: colors.text3 }]}>
-                No WealthWise-accessible spreadsheets found yet. Tap Create WealthWise Sheet to start.
-              </AppText>
-            )}
+            ) : null}
+
+            {effectivePickerMode === 'list' ? (
+              <View style={styles.sheetList}>
+                {sheetsList.length > 0 ? (
+                  <>
+                    <AppText style={[typography.meta, { color: colors.text3 }]}>
+                      Select a Google Sheet or .xlsx workbook from Drive:
+                    </AppText>
+                    {sheetsList.map((sheet) => (
+                      <Button
+                        key={sheet.id}
+                        label={
+                          sheet.isExcelWorkbook && !/\.xlsx$/i.test(sheet.name)
+                            ? `${sheet.name} (.xlsx)`
+                            : sheet.name
+                        }
+                        onPress={() => void handleSelectSpreadsheet(sheet)}
+                        disabled={controlsDisabled}
+                        testID={`google-sheets-pick-${sheet.id}`}
+                      />
+                    ))}
+                  </>
+                ) : (
+                  <AppText style={[typography.meta, { color: colors.text3 }]}>
+                    No WealthWise-accessible spreadsheets found yet. Tap New Sheet or Enter sheet URL.
+                  </AppText>
+                )}
+                <View style={styles.buttonRow}>
+                  <Button
+                    label="Refresh List"
+                    onPress={() => void handleOpenExistingList()}
+                    disabled={controlsDisabled}
+                    style={styles.halfBtn}
+                    testID="google-sheets-refresh-btn"
+                  />
+                  <Button
+                    label="Cancel"
+                    onPress={handleCancelSetup}
+                    disabled={controlsDisabled}
+                    style={styles.halfBtn}
+                    testID="google-sheets-list-cancel-btn"
+                  />
+                </View>
+              </View>
+            ) : null}
+
+            {effectivePickerMode === 'url' ? (
+              <View style={styles.urlSection}>
+                <TextInput
+                  accessibilityLabel="Google Sheet URL or ID"
+                  accessibilityHint="Paste an HTTPS docs.google.com/spreadsheets or drive.google.com URL, or a spreadsheet ID."
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!controlsDisabled}
+                  onChangeText={setUrlInput}
+                  placeholder="https://docs.google.com/spreadsheets/d/..."
+                  placeholderTextColor={colors.text3}
+                  style={[
+                    styles.urlInput,
+                    {
+                      color: colors.text1,
+                      borderColor: colors.border,
+                      backgroundColor: colors.surface,
+                    },
+                  ]}
+                  testID="google-sheets-url-input"
+                  value={urlInput}
+                />
+                <View style={styles.buttonRow}>
+                  <Button
+                    label="Link Sheet"
+                    onPress={() => void handleSubmitUrl()}
+                    disabled={controlsDisabled}
+                    variant="primary"
+                    style={styles.halfBtn}
+                    testID="google-sheets-url-submit-btn"
+                  />
+                  <Button
+                    label="Cancel"
+                    onPress={handleCancelSetup}
+                    disabled={controlsDisabled}
+                    style={styles.halfBtn}
+                    testID="google-sheets-url-cancel-btn"
+                  />
+                </View>
+              </View>
+            ) : null}
           </View>
         ) : null}
 
@@ -492,8 +744,11 @@ export function GoogleSheetsCard({
 
             <View style={styles.buttonRow}>
               <Button
-                label={showPicker ? 'Hide Sheets' : 'Change Sheet'}
-                onPress={() => (showPicker ? setShowPicker(false) : void handleRefreshList())}
+                label={effectivePickerMode !== 'none' ? 'Hide Sheets' : 'Change sheet'}
+                onPress={() => {
+                  setErrorMessage(null);
+                  setPickerMode((prev) => (prev === 'none' ? 'menu' : 'none'));
+                }}
                 disabled={controlsDisabled}
                 style={styles.halfBtn}
                 testID="google-sheets-change-btn"
@@ -511,13 +766,29 @@ export function GoogleSheetsCard({
         ) : null}
 
         {isSignedIn && !hasSpreadsheet ? (
-          <Button
-            label="Disconnect"
-            onPress={() => void handleDisconnect()}
-            disabled={controlsDisabled}
-            variant="danger-text"
-            testID="google-sheets-disconnect-btn"
-          />
+          <View style={styles.buttonRow}>
+            {effectivePickerMode === 'none' ? (
+              <Button
+                label="Choose or create Google Sheet"
+                onPress={() => {
+                  setSetupDismissed(false);
+                  setPickerMode('menu');
+                }}
+                disabled={controlsDisabled}
+                variant="primary"
+                style={styles.halfBtn}
+                testID="google-sheets-reopen-setup-btn"
+              />
+            ) : null}
+            <Button
+              label="Disconnect"
+              onPress={() => void handleDisconnect()}
+              disabled={controlsDisabled}
+              variant="danger-text"
+              style={effectivePickerMode === 'none' ? styles.halfBtn : undefined}
+              testID="google-sheets-disconnect-btn"
+            />
+          </View>
         ) : null}
 
         {statusMessage ? (
@@ -582,8 +853,18 @@ const styles = StyleSheet.create({
   content: { gap: 12 },
   statusBox: { borderWidth: 1, borderRadius: radii.item, padding: 12, gap: 4 },
   noticeBox: { borderWidth: 1, borderRadius: radii.item, padding: 12, gap: 4 },
-  pickerSection: { gap: 10 },
+  pickerSection: { borderWidth: 1, borderRadius: radii.item, padding: 12, gap: 10 },
+  menuActions: { gap: 8 },
   sheetList: { gap: 8 },
+  urlSection: { gap: 8 },
+  urlInput: {
+    minHeight: 46,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radii.item,
+    paddingHorizontal: 12,
+    fontFamily: 'Montserrat_500Medium',
+    fontSize: 14,
+  },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   switchCopy: { flex: 1, gap: 2 },
   buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

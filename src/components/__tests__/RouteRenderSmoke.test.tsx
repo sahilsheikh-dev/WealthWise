@@ -1102,7 +1102,7 @@ describe('route render smoke audit', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     try {
       renderer = renderScreen(React.createElement(BackupScreen));
-      await pressControlAndWait(renderer, 'Import from file');
+      await pressControlAndWait(renderer, 'Restore backup');
       expect(visibleText(renderer)).toContain('This backup is encrypted.');
       const passphrase = renderer.root.findByProps({ accessibilityLabel: 'Backup passphrase' });
       await act(async () => {
@@ -1135,7 +1135,7 @@ describe('route render smoke audit', () => {
     let plainRenderer: TestRenderer.ReactTestRenderer | undefined;
     try {
       plainRenderer = renderScreen(React.createElement(BackupScreen));
-      await pressControlAndWait(plainRenderer, 'Import from file');
+      await pressControlAndWait(plainRenderer, 'Restore backup');
       expect(visibleText(plainRenderer)).toContain('Backup from');
     } finally {
       if (plainRenderer) act(() => plainRenderer?.unmount());

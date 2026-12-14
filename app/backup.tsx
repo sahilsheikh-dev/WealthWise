@@ -235,9 +235,9 @@ export default function BackupScreen() {
     options?: { keepPreviewOnCancel?: boolean },
   ): Promise<boolean> => {
     const confirmed = await confirmAsync({
-      title: 'Import backup?',
-      message: 'Importing this backup will replace ALL data currently on this phone.',
-      confirmLabel: 'Import backup',
+      title: 'Restore backup?',
+      message: 'Restoring this backup will replace ALL data currently on this phone.',
+      confirmLabel: 'Restore backup',
       destructive: true,
     });
     if (!confirmed) {
@@ -311,7 +311,7 @@ export default function BackupScreen() {
           }
         }}
       />
-      <SectionTitle>Export</SectionTitle>
+      <SectionTitle>Export backup</SectionTitle>
       <Card>
         <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
           Encrypted backups protect the exported file only. Data stored on this phone remains unencrypted;
@@ -380,13 +380,19 @@ export default function BackupScreen() {
         </View>
       </Card>
 
-      <SectionTitle>Import</SectionTitle>
+      <SectionTitle>Restore backup</SectionTitle>
       <Card>
         <AppText style={[typography.meta, { color: colors.text3, lineHeight: 19 }]}>
           Picked files use a temporary cache copy for reading, then it is removed. Encrypted backups are decrypted only in memory.
         </AppText>
         <View testID="backup-import-button" style={styles.actionButton}>
-          <Button label="Import from file" icon="upload" disabled={busy} onPress={importFromFile} />
+          <Button
+            label="Restore backup"
+            icon="upload"
+            accessibilityHint="Choose a WealthWise backup file to validate and restore."
+            disabled={busy}
+            onPress={importFromFile}
+          />
         </View>
         {encryptedImportText ? (
           <View style={styles.passphraseFields}>
@@ -506,7 +512,14 @@ function ImportPreview({
       <AppText weight="semibold" style={{ color: colors.err, marginTop: 8 }}>
         This will replace ALL data currently on this phone
       </AppText>
-      <Button label="Import backup" icon="upload" variant="danger-text" disabled={busy} onPress={onReplace} />
+      <Button
+        label="Restore backup"
+        icon="upload"
+        variant="danger-text"
+        accessibilityHint="Replace local data with this validated backup."
+        disabled={busy}
+        onPress={onReplace}
+      />
     </View>
   );
 }
