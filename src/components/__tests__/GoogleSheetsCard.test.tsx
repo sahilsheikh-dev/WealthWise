@@ -399,13 +399,31 @@ describe('GoogleSheetsCard (direct Google Sheets API & native OAuth)', () => {
       tree = TestRenderer.create(renderCard());
     });
 
-    // Change sheet opens menu with New Sheet, Select existing sheet, Enter sheet URL
+    // Change sheet opens menu with New Sheet, Select existing sheet, Enter sheet URL BELOW Change sheet & Disconnect
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.onPress();
     });
-    expect(tree.root.findByProps({ testID: 'google-sheets-select-existing-btn' })).toBeTruthy();
-    expect(tree.root.findByProps({ testID: 'google-sheets-enter-url-btn' })).toBeTruthy();
+    const serializedAfterChange = JSON.stringify(tree.toJSON());
+    const toggleIdx = serializedAfterChange.indexOf('Real-time Sheets sync');
+    const disconnectIdx = serializedAfterChange.indexOf('"Disconnect"');
+    const setupPanelIdx = serializedAfterChange.indexOf('Change linked Google Sheet');
+    expect(toggleIdx).toBeGreaterThan(-1);
+    expect(disconnectIdx).toBeGreaterThan(toggleIdx);
+    expect(setupPanelIdx).toBeGreaterThan(disconnectIdx);
+
+    expect(tree.root.findByProps({ testID: 'google-sheets-select-existing-btn' }).props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ borderWidth: 1 })]),
+    );
+    expect(tree.root.findByProps({ testID: 'google-sheets-enter-url-btn' }).props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ borderWidth: 1 })]),
+    );
     expect(tree.root.findByProps({ testID: 'google-sheets-create-btn' }).props.label).toBe('New Sheet');
+    expect(tree.root.findByProps({ testID: 'google-sheets-create-btn' }).props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ borderWidth: 1 })]),
+    );
+    expect(tree.root.findByProps({ testID: 'google-sheets-setup-cancel-btn' }).props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ borderWidth: 1 })]),
+    );
 
     // Enter sheet URL flow
     await act(async () => {
@@ -433,6 +451,15 @@ describe('GoogleSheetsCard (direct Google Sheets API & native OAuth)', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-select-existing-btn' }).props.onPress();
     });
+    expect(tree.root.findByProps({ testID: 'google-sheets-pick-xlsx-99' }).props.style).toEqual(
+      expect.objectContaining({ borderWidth: 1 }),
+    );
+    expect(tree.root.findByProps({ testID: 'google-sheets-refresh-btn' }).props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ borderWidth: 1 })]),
+    );
+    expect(tree.root.findByProps({ testID: 'google-sheets-list-cancel-btn' }).props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ borderWidth: 1 })]),
+    );
     (confirmAsync as jest.Mock).mockResolvedValueOnce(false);
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-pick-xlsx-99' }).props.onPress();
