@@ -104,7 +104,7 @@ describe('investment ledger actions and valuation', () => {
     }, () => 'manual');
     expect(() => addInvestmentEntry(manual, 'manual', {
       date: '2026-10-11', amount: 10, kind: 'Withdrawal', note: '',
-    }, () => 'unused', '2026-10-10')).toThrow('Date cannot be in the future');
+    }, () => 'unused', '2026-10-10')).not.toThrow();
     const planData = addPlan(empty(), {
       name: 'SIP', type: 'Mutual fund / SIP', frequency: 'monthly', amount: 100,
       ratePct: 0, stepUpPct: 0, tenureYears: 1, startDate: '2026-10-02', trackFrom: '2026-10-02',
@@ -122,7 +122,7 @@ describe('investment ledger actions and valuation', () => {
       date: '2026-10-02', amount: 50, kind: 'Withdrawal', note: '',
     }, idSequence('withdrawal', 'withdrawal-tx'), '2026-10-10');
     expect(() => updateInvestmentEntry(withWithdrawal, 'started', 'withdrawal', { date: '2026-10-11' }, '2026-10-10'))
-      .toThrow('Date cannot be in the future');
+      .not.toThrow();
     expect(() => updateInvestmentEntry(withWithdrawal, 'started', 'withdrawal', { date: '2026-09-30' }, '2026-10-10'))
       .toThrow('Date is before the plan started');
     expect(() => updateInvestmentEntry(withWithdrawal, 'started', 'withdrawal', { amount: 101 }, '2026-10-10'))

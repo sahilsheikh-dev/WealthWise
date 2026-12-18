@@ -76,7 +76,7 @@ export default function RecurringPlanStopFormScreen() {
           accessibilityLabel="Stop investment date"
           value={field.value}
           onChange={field.onChange}
-          maximumDate={today}
+          maximumDate="2100-12-31"
           error={form.formState.errors.stopDate?.message}
         />
       )} />

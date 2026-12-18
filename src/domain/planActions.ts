@@ -42,9 +42,8 @@ export function updatePlan(data: AppData, id: string, patch: PlanPatch): AppData
   };
 }
 
-export function stopPlan(data: AppData, id: string, stopDate: string, today: string): AppData {
+export function stopPlan(data: AppData, id: string, stopDate: string, _today: string): AppData {
   const current = getPlan(data, id);
-  if (stopDate > today) throw new Error('Stop date cannot be in the future');
   const lastPaidDate = current.logs
     .filter((entry) => entry.kind === 'Deposit')
     .reduce((latest: string | null, entry) => !latest || entry.date > latest ? entry.date : latest, null);
