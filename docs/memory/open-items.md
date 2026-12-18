@@ -2,6 +2,11 @@
 
 # Open items
 
+## O164 Android Google Sheets non-JSON cells & nested Drive folder linking checks (Not run)
+
+- `O164` (proposed under `CR-259`): Verify Google Sheets backup/export stores individual cell values without JSON strings across all tabs, imports/restores and syncs all data + Profile cleanly (including legacy-sheet compatibility), and links/converts existing Google Sheets and `.xlsx` files in nested Drive folders as well as Drive root with `drive.file` access without permission errors (`P7-E-R14` `#1081`, `P7-E-R15` `#1082`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O163 Android Stop/resume investment Cancel & option label capitalization checks (Not run)
 
 - `O163` (proposed under `CR-259`): Verify Stop investment and Resume investment confirmation dialogs in Assets and Investment entries show a single Cancel button alongside the action (preserving Back/Cancel behavior), and verify all dropdowns and choice controls display capitalized first-character labels while preserving stored keys (`P18-R10` `#1079`, `P18-R11` `#1080`).
