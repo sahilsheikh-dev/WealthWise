@@ -97,7 +97,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress ██████████ 96% (296/309)
+Overall progress ██████████ 95% (296/310)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -129,7 +129,7 @@ P30         ██████████ 100% (3/3)
 P31         ██████████ 100% (4/4)
 P33         ░░░░░░░░░░ 0% (0/3)
 P34         ███░░░░░░░ 33% (1/3)
-P35         ██████████ 100% (18/18)
+P35         █████████░ 95% (18/19)
 P36         ░░░░░░░░░░ 0% (0/4)
 P37         ░░░░░░░░░░ 0% (0/3)
 P38         ██████████ 100% (3/3)
@@ -423,6 +423,7 @@ P45         ██████████ 100% (5/5)
 | P35-C-R13 | #871 | Done; Revised by P35-C-R14 and P35-C-R15 | Settings profile/edit, Security dropdown, Backup actions and toggle alignment corrected. Task PR #872 -> P35 `922fead`; phase PR #873 -> develop `ba1f5e5`; issue closed. G1–G6 0; O122 owner-reported Pass (2026-12-08). Placement: rule 2; searched dashboard/register/roadmap/memory/source/tests; related P35-C-R12. | 2026-12-07 |
 | P35-C-R14 | #876 | Done; Revised by P35-C-R15 | Toggle inline; 345 tests; G1–G6 0; O123 owner Pass. #877/#879 -> P35; #878 -> develop `83e2b62`. Placement: rule 2; P35-C-R13. | 2026-12-08 |
 | P35-C-R15 | #913 | Done | Keep Settings name in one input; pencil edits, tick saves; O131 Not run. Task #919 -> P35; #921 -> develop; closeout #923/#924 merged; issue #913 closed/status:done. Placement: rule 2; related P35-C-R13/R14. | 2026-12-10 |
+| P35-D | #1121 | Planned | Plan user-initiated sharing of a UPI or card payment confirmation with WealthWise (`CR-262`, `#1121`): read shared payment details locally, open `app/transaction-form.tsx` with available fields prefilled (amount, notes, and category where identifiable), allow review and editing of all fields, and save nothing until explicit user confirmation; keep compatibility research and supported-input/format decisions in planned scope (do not assume universal app/format support). No app code, permissions, platform integrations, or device checklist checks added yet. Dependencies: P35-C. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, P35 records, and GitHub issues; related P35-A, P35-B, P35-C, #1121; reason: user-initiated payment confirmation sharing extends Phase P35 transaction detection and prefilled review-form capabilities. | 2026-12-18 |
 | P36-A | — | Planned | Design Notes and define storage, links, limits, backup/migration, and schema-v26 impact. Dependencies: none. Demo data/tests per DEC-DEMO. Placement: rule 3; searched dashboard, register, history, roadmap, memory and P36; related P20-V-R1; reason: approved schema v25 moves Notes to v26 without changing IDs/dependencies. | 2026-12-03 |
 | P36-B | — | Planned | Implement Notes schema, metadata and offline-safe domain/storage with v26 backup compatibility. Dependencies: P36-A. Demo data/tests per DEC-DEMO. Placement: rule 3; searched dashboard, register, history, roadmap, memory and P36; related P20-V-R1; reason: approved schema v25 moves Notes to v26 without changing IDs/dependencies. | 2026-12-03 |
 | P36-C | — | Planned | Implement Notes UI for writing, recording and attaching/viewing photos and videos. Dependencies: P36-B. Demo data and tests required per DEC-DEMO. | 2026-11-09 |
@@ -1216,6 +1217,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P7-E-R20 | P7 | P7-E-R19 | complete | 2026-12-18 | Fix Google Sheets selection popup title, disconnected UI, and duplicate card heading (`#1108`). | Done; `GoogleSheetsCard.tsx`, `GoogleSheetsCard.test.tsx`, `device-test-checklist.md` (`O170` `Not run`), `PROGRESS.md`, `status.md`, `open-items.md`, and `progressLedger.test.ts` updated. | `task/P7-E-R20-sheets-popup-and-connection-ui`; issue `#1108`. | Old: `P7` `30/30`, `Overall` `293/306`; popup title always `Select sheet`, `Not connected` status box shown when disconnected, duplicate `Google Sheets integration` heading inside card. New: `P7` `31/31`, `Overall` `294/307`; popup title `Change sheet` when linked / `Select sheet` when unlinked, no `Not connected` box when disconnected, no duplicate heading inside card. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `GoogleSheetsCard.tsx`, `app/backup.tsx`, and tests; related P7-E-R19 (#1100). | current request |
 | P20-V-R8 | P20 | P20-V-R7 | complete | 2026-12-18 | Route asset deposits, withdrawals, liability payments, closure charges, and insurance records to intended budget categories (`#1113`). | Done; `src/domain/budget.ts`, `src/domain/__tests__/budget.test.ts`, `device-test-checklist.md` (`O171` `Not run`), `PROGRESS.md`, `status.md`, `open-items.md`, and `progressLedger.test.ts` updated. | `task/P20-V-R8-asset-and-record-budget-routing`; issue `#1113`. | Old: `P20` `77/78`, `Overall` `294/307`; `holding-entry` withdrawals leaked into `Savings and Investments`, unbudgeted `invest` transactions could fall back to `other-not-in-budget` (`spend`), and `liability-closure-charge`/`one-time` `liability-payment` routed to `Wants`. New: `P20` `78/79`, `Overall` `295/308`; asset deposits stay in `invest`, withdrawals stay out of `invest`, and liability/closure/policy records route to `Debt repayments`/`Insurance`. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `budget.ts`, `investmentActions.ts`, `liabilityActions.ts`, `policyActions.ts`, `links.ts`, and tests; related P20-V-R7 (#1107). | current request |
 | P7-E-R21 | P7 | P7-E-R20 | complete | 2026-12-18 | Update Google Sheets connection summary format and remove separate Spreadsheet line (`#1114`). | Done; `GoogleSheetsCard.tsx`, `GoogleSheetsCard.test.tsx`, `device-test-checklist.md` (`O172` `Not run`), `PROGRESS.md`, `status.md`, `open-items.md`, and `progressLedger.test.ts` updated. | `task/P7-E-R21-sheets-connection-summary`; issue `#1114`. | Old: `P7` `31/31`, `Overall` `295/308`; `Connected: <name>` without `.gsheet` in `typography.name`, `Account:` in `typography.meta`, and separate `Spreadsheet:` line. New: `P7` `32/32`, `Overall` `296/309`; `Connected: <name>.gsheet` and `Account: <email>` in matching `typography.name` style without `Spreadsheet:` line. Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `GoogleSheetsCard.tsx`, and tests; related P7-E-R20 (#1108). | current request |
+| P35-D | P35 | — | planned | 2026-12-18 | Plan user-initiated UPI/card payment confirmation sharing (`CR-262`, `#1121`). | Planned only; added `P35-D` (`#1121`) and `CR-262` to `PROGRESS.md`, `status.md`, `open-items.md`, and `progressLedger.test.ts` with zero app code, permissions, or device-checklist changes; G1–G6 verified. | `task/P35-D-user-initiated-payment-sharing`; issue `#1121`. | Old: `P35` `18/18` (`100%`), `Overall` `296/309` (`96%`), branch index `18`. New: `P35` `18/19` (`95%`), `Overall` `296/310` (`95%`), branch index `19`, `P35-D` (`Planned`, `#1121`). Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, P35 records, and GitHub issues; related P35-A, P35-B, P35-C, #1121. | current request |
 
 ## 7. Change-request register
 
@@ -1329,6 +1331,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-259 | Stop/resume Cancel audit (`P18-R10`), dropdown/choice label capitalization (`P18-R11`), non-JSON Google Sheets cells (`P7-E-R14`), and Drive folder linking/`.xlsx` conversion/`drive.file` permissions (`P7-E-R15`) (`#1079`–`#1082`). | Complete across `P18-R10` (`#1079`), `P18-R11` (`#1080`), `P7-E-R14` (`#1081`), and `P7-E-R15` (`#1082`); `O163` and `O164` added to `device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`). | Issues `#1079`–`#1082`; `phase/18-ui-fix-rounds`, `phase/07-cloud-backup`. | Placement: rule 4 (`P18-R10`, `P18-R11` in Phase P18) and rule 2 (`P7-E-R14`, `P7-E-R15` in Phase P7). | 2026-12-18 |
 | CR-260 | Rework income to category → item structure and fix budget/pending item matching (`P20-V-R7`, `#1107`); fix Google Sheets selection popup title, disconnected UI, and duplicate card heading (`P7-E-R20`, `#1108`). | Complete across `P20-V-R7` (`#1107`, merged to `develop` via PR #1110 `bebe5b34`, `O169` `Not run`) and `P7-E-R20` (`#1108`, `O170` `Not run`). | Issues `#1107`, `#1108`; `phase/20-budget`, `phase/07-cloud-backup`. | Placement: rule 2 (`P20-V-R7` in Phase P20; `P7-E-R20` in Phase P7). | 2026-12-18 |
 | CR-261 | Route asset deposits, withdrawals, liability payments, closure charges, and insurance records to intended budget categories (`P20-V-R8`, `#1113`); update Google Sheets connection summary format (`P7-E-R21`, `#1114`). | Complete across `P20-V-R8` (`#1113`, merged to `develop` via PR #1116 `37b8f25c`, `O171` `Not run`) and `P7-E-R21` (`#1114`, `O172` `Not run`). | Issues `#1113`, `#1114`; `phase/20-budget`, `phase/07-cloud-backup`. | Placement: rule 2 (`P20-V-R8` in Phase P20; `P7-E-R21` in Phase P7). | 2026-12-18 |
+| CR-262 | Plan user-initiated UPI/card payment confirmation sharing to prefill transaction form (`P35-D`, `#1121`). | Planned; added `P35-D` (`#1121`, `status:planned`, `phase:p35`, `type:feat`, `enhancement`, milestone `Planned`, `5` story points) to dashboard, roadmap, branch index, `status.md`, `open-items.md`, and `progressLedger.test.ts`; no app code, permissions, platform integrations, or device checklist checks added. | Issue `#1121`; `phase/35-transaction-auto-detect`; `task/P35-D-user-initiated-payment-sharing`. | Placement: rule 4 (`P35-D` in Phase P35); searched dashboard, register, phase history, roadmap, memory, P35 records, and GitHub issues; related `P35-A`, `P35-B`, `P35-C`, `#1121`. | 2026-12-18 |
 
 ## 8. Known issues and risks
 
@@ -1633,7 +1636,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
     - P34-C — Evaluate an opt-in foreground shake gesture after P34-A research.
       Background gestures remain out of scope unless research proves a
       policy-safe route. Dependencies: P34-A.
-15. **P35 — Transaction auto-detect** (Done; 18/18 dashboard parts, plus `P35-C-R16` `#931` at `0dc9a7b`):
+15. **P35 — Transaction auto-detect** (In progress; 18/19 dashboard parts closed, `P35-D` Planned; plus `P35-C-R16` `#931` at `0dc9a7b`):
     - P35-A — Done (`CR-176`, `#440`, 2026-11-25): Researched Android `NotificationListenerService` vs `READ_SMS`/`RECEIVE_SMS`, iOS `ILMessageFilterExtension` limits, Google Play Prominent Disclosure & Restricted Settings, local-only parsing without raw-message storage, and reviewable draft queue (`/tmp/wealthwise/reports/p35-a-transaction-detection-research.md`). Dependencies: none.
     - P35-B — Done (`CR-177`, `#441`, 2026-11-25): Validated P35-A findings and finalized Android-only `NotificationListenerService` design, `metaStore` draft queue (schema v24), dynamic credit/debit/Investment categorization, and acceptance criteria (`/tmp/wealthwise/reports/p35-b-implementation-design.md`). Dependencies: P35-A.
     - P35-C — Done (`CR-178`, `#442`, 2026-11-25): Implemented opt-in Android notification-based transaction detection (`plugins/withNotificationListener.js`, `transactionDetection.ts`, `metaStore.ts`, `app/transaction-detection.tsx`, `transaction-form.tsx`, `TransactionDetectionRuntime`, `PRIVACY.md`, `CHANGELOG.md`); physical-device check `O86` (`Not run`). Dependencies: P35-B and completed P35-A research.
@@ -1653,6 +1656,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
     - P35-C-R14 — Done (`#876`): Vertically center Settings toggle labels/supporting text with switches. O123 is owner-reported Pass (2026-12-08); PR #878 merged to develop.
     - P35-C-R15 — Complete (`#913`): keep the Settings name in one input; pencil edits, tick validates/saves. O131 `Not run`.
     - P35-C-R16 — Done (`#931`; `O86`–`O101`/`O115`/`O120`–`O123`/`O131`/`O136` Pass; iOS unsupported).
+    - P35-D — Planned (`CR-262`, `#1121`, 2026-12-18): Plan user-initiated sharing of a UPI or card payment confirmation with WealthWise to parse available payment details locally, open the transaction form with available fields prefilled (amount, notes, and category where identifiable), let the user review and edit all fields, and save nothing until user confirmation; compatibility research and supported-input/format decisions remain in planned scope without assuming universal app/format support. Dependencies: P35-C.
 16. **P36 — Notes** (Planned):
     - P36-A — Design text notes, voice/audio recordings, photos and videos;
       optional links to financial records; offline storage, media limits,
@@ -2348,7 +2352,7 @@ from `documentation` `4886fee`; #856 -> docs `f1f5966`; #857 -> develop
 | P30 | `phase/30-release-2-stabilization` | `phase-30-complete` | `a258579c4b580d6f3a157b8d13de53334aa8d34d` | 3 |
 | P32 | Empty (reserved) | — | — | 0 |
 | P34 | `phase/34-quick-capture` | — | — | 3 |
-| P35 | `phase/35-transaction-auto-detect` | — | — | 18 |
+| P35 | `phase/35-transaction-auto-detect` | — | — | 19 |
 | P38 | `phase/38-skeleton-loaders` | — | — | 3 |
 | P40 | `phase/40-agent-context-hygiene` | — | — | 2 |
 | P41 | `phase/41-types-frequency-completion` | — | — | 5 |
