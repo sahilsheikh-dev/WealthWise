@@ -209,6 +209,31 @@ export function GoogleSheetsCard({
     }
   };
 
+  const handlePickDriveExcel = async () => {
+    if (!client.pickDriveSpreadsheet) return;
+    setWorking(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      const converted = await client.pickDriveSpreadsheet();
+      if (!converted) {
+        setStatusMessage('File selection cancelled. Local data remains unchanged.');
+        return;
+      }
+      await linkSelectedSpreadsheet(
+        converted,
+        `Converted and linked "${converted.name}" (original .xlsx preserved).`,
+      );
+    } catch (error) {
+      await handleRevokedOrError(
+        error,
+        'Could not convert the selected .xlsx workbook. Local data remains unchanged.',
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const linkSelectedSpreadsheet = async (
     sheet: GoogleSheetsSummary,
     extraMessage?: string,
@@ -256,7 +281,9 @@ export function GoogleSheetsCard({
     setErrorMessage(null);
     setStatusMessage(null);
     try {
-      const converted = await client.convertExcelToGoogleSheet(sheet.id, sheet.name);
+      const converted = sheet.parents
+        ? await client.convertExcelToGoogleSheet(sheet.id, sheet.name, sheet.parents)
+        : await client.convertExcelToGoogleSheet(sheet.id, sheet.name);
       await linkSelectedSpreadsheet(
         converted,
         `Converted a copy of "${sheet.name}" to "${converted.name}" and linked it (original .xlsx preserved).`,
@@ -648,6 +675,16 @@ export function GoogleSheetsCard({
 
             {effectivePickerMode === 'menu' ? (
               <View style={styles.menuActions}>
+                {client.pickDriveSpreadsheet ? (
+                  <Button
+                    icon="folder"
+                    label="Pick .xlsx from Drive / device"
+                    onPress={() => void handlePickDriveExcel()}
+                    disabled={controlsDisabled}
+                    style={sheetChoiceButtonStyle}
+                    testID="google-sheets-pick-drive-xlsx-btn"
+                  />
+                ) : null}
                 <View style={styles.buttonRow}>
                   <Button
                     label="Select existing sheet"
@@ -668,6 +705,16 @@ export function GoogleSheetsCard({
                     testID="google-sheets-enter-url-btn"
                   />
                 </View>
+                {client.pickDriveSpreadsheet ? (
+                  <Button
+                    icon="folder"
+                    label="Pick .xlsx from Drive / device"
+                    onPress={() => void handlePickDriveExcel()}
+                    disabled={controlsDisabled}
+                    style={sheetChoiceButtonStyle}
+                    testID="google-sheets-pick-drive-xlsx-btn"
+                  />
+                ) : null}
                 <View style={styles.buttonRow}>
                   <Button
                     label="New Sheet"
@@ -715,6 +762,16 @@ export function GoogleSheetsCard({
                     No WealthWise-accessible spreadsheets found yet. Tap New Sheet or Enter sheet URL.
                   </AppText>
                 )}
+                {client.pickDriveSpreadsheet ? (
+                  <Button
+                    icon="folder"
+                    label="Pick .xlsx from Drive / device"
+                    onPress={() => void handlePickDriveExcel()}
+                    disabled={controlsDisabled}
+                    style={sheetChoiceButtonStyle}
+                    testID="google-sheets-pick-drive-xlsx-btn"
+                  />
+                ) : null}
                 <View style={styles.buttonRow}>
                   <Button
                     label="Refresh List"
@@ -756,6 +813,16 @@ export function GoogleSheetsCard({
                   testID="google-sheets-url-input"
                   value={urlInput}
                 />
+                {client.pickDriveSpreadsheet ? (
+                  <Button
+                    icon="folder"
+                    label="Pick .xlsx from Drive / device"
+                    onPress={() => void handlePickDriveExcel()}
+                    disabled={controlsDisabled}
+                    style={sheetChoiceButtonStyle}
+                    testID="google-sheets-pick-drive-xlsx-btn"
+                  />
+                ) : null}
                 <View style={styles.buttonRow}>
                   <Button
                     label="Link Sheet"

@@ -475,4 +475,58 @@ describe('GoogleSheetsCard (direct Google Sheets API & native OAuth)', () => {
     expect(convertMock).toHaveBeenCalledWith('xlsx-99', 'Legacy.xlsx');
     expect(meta.config.spreadsheetId).toBe('converted-copy-1');
   });
+
+  it('supports Pick .xlsx from Drive / device for nested folder workbooks', async () => {
+    const pickDriveMock = jest.fn(async () => ({
+      id: 'picked-nested-sheet-1',
+      name: 'NestedFolderSheet (WealthWise)',
+      parents: ['nested-folder-1'],
+    }));
+    const client = makeMockClient({
+      listSpreadsheets: jest.fn(async () => []),
+      pickDriveSpreadsheet: pickDriveMock,
+    });
+    let meta: {
+      config: { enabled: boolean; spreadsheetId?: string; spreadsheetTitle?: string };
+      state: {
+        connectionStatus: 'connected';
+        accountEmail: string;
+        lastLocalRevision: number;
+        pendingQueue: never[];
+      };
+    } = {
+      config: { enabled: true },
+      state: {
+        connectionStatus: 'connected' as const,
+        accountEmail: 'user@example.com',
+        lastLocalRevision: 0,
+        pendingQueue: [],
+      },
+    };
+    const onUpdate = jest.fn(async (next) => {
+      meta = next;
+    });
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-18')}
+          sheetsMeta={meta}
+          client={client}
+          onUpdateSheetsMeta={onUpdate}
+          onImportPreview={jest.fn(async () => true)}
+        />,
+      );
+    });
+
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-select-existing-btn' }).props.onPress();
+    });
+    await act(async () => {
+      tree.root.findByProps({ testID: 'google-sheets-pick-drive-xlsx-btn' }).props.onPress();
+    });
+    expect(pickDriveMock).toHaveBeenCalled();
+    expect(meta.config.spreadsheetId).toBe('picked-nested-sheet-1');
+  });
 });
