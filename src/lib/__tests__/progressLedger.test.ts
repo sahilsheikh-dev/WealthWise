@@ -1924,7 +1924,7 @@ describe('permanent progress ledger', () => {
 
     expect(promptLog.split('\n').find((line) => line.startsWith('| CR-123 |'))).toContain('P7');
     expect(register.split('\n').find((line) => line.startsWith('| CR-123 |'))).toBeDefined();
-    expect(roadmap).toContain('**P7 — Cloud Backup (Google Drive)**');
+    expect(roadmap).toContain('**P7 — Google Sheets Integration (replaces removed Google Drive Cloud Backup)**');
     expect(branchIndex.split('\n').find((line) => line.startsWith('| P7 |'))).toContain('phase/07-cloud-backup');
     expect(status).toContain('P7-plan-cloud-backup');
     expect(openItems).toContain('Phase P7 Google Drive automated backup (removed under P7-E / #953) & Google Sheets replacement (Done)');
