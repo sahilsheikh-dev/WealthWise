@@ -6623,7 +6623,7 @@ describe('route render smoke audit', () => {
     const store = jest.requireMock('../../data/store').useAppStore.getState();
     const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
     const previousData = { ...routeData };
-    const plan: Extract<Holding, { kind: 'plan' }> = {
+    const plan: PlanHolding = {
       id: 'p18-r10-plan',
       kind: 'plan',
       name: 'Nifty SIP',
