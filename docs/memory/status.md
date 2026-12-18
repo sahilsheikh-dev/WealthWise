@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-V-R5 (`#1073`) — Shared-subcategory Budget attribution & Budget-linked income edit/delete (2026-12-18):**
+  Updated `budgetCarryForward` and `budgetOverview` (`src/domain/budget.ts`) to isolate `budget-item`-sourced transactions by `item.id` even when multiple items share a section and subcategory, and updated `app/transaction-form.tsx` so `budget-income`/`budget-item` linked transactions remain editable and deletable without the `Linked to another entry` dead end while preserving linked investment flows. Added `O162` (`Not run`) to `docs/releases/device-test-checklist.md` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
 - **P18-R9 (`#1072`) — Date/time pickers & unrestricted past/future date selection (2026-12-18):**
   Added `OptionalDateField` (`src/components/OptionalDateField.tsx`) and `TimeField` (`src/components/TimeField.tsx`); replaced manual `YYYY-MM-DD` date inputs (`maturityDate` in `app/investment-form.tsx`, `dueDate` in `app/liability-form.tsx`) with `OptionalDateField` and `Reminder time` dropdown (`app/reminders.tsx`) with `TimeField`; and removed app-imposed future-date / 24-month / 366-day caps across `DateField` callers, `src/domain/schemas.ts`, and domain actions (`cashFlow.ts`, `investmentActions.ts`, `instruments.ts`, `liabilityActions.ts`, `planActions.ts`) while preserving non-range validation.
 - **P18-R8 (`#1071`) — Search clear `×` control, expandable directional icons & capitalization (2026-12-18):**
