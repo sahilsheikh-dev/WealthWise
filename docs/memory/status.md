@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P18-R12 (`#1099`) — Two-line Home screen greeting & name (2026-12-18):**
+  Updated `app/(tabs)/index.tsx` and `src/components/AppHeader.tsx` to display the greeting and comma (e.g. `Good Morning,`) on the first line (`typography.name`, `colors.text2`) and the user's name on the second line (`typography.h1` bold, `colors.text1`). Added `O167` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P20-V-R6 (`#1098`) — Move Budget income form Save button to top-right tick icon (2026-12-18):**
   Removed the bottom `Save` footer button from `app/budget-income-form.tsx` and moved saving to the top-right `check` tick icon (`saveAction: { label: 'Save income' }`, `footer={null}`) in `FormScreen`, matching other forms. Added `O166` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P7-E-R18 (`#1095`) — Google Sheets only integration & Choose/Change Sheet popup (2026-12-18):**

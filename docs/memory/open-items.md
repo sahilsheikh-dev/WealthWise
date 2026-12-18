@@ -2,6 +2,11 @@
 
 # Open items
 
+## O167 Android Home screen two-line greeting & name check (Not run)
+
+- `O167`: Open Home (`app/(tabs)/index.tsx`) and verify the greeting with comma (e.g. `Good Morning,`) appears on the first line in smaller text and the user name (e.g. `Demo User`) appears on the second line in larger bold text (`P18-R12` `#1099`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O166 Android Budget income form top-right save tick check (Not run)
 
 - `O166`: Open Budget → Add income and Edit income (`app/budget-income-form.tsx`), verify there is no bottom `Save` footer button, and verify the top-right `check` (`Save income`) tick icon saves both new and edited income entries cleanly (`P20-V-R6` `#1098`).
