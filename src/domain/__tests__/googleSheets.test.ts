@@ -368,12 +368,14 @@ describe('googleSheets domain model', () => {
     }
 
     // monthBudgets must use per-month normalized rows instead of a monolithic single cell
-    expect(wb.tabs.Budget.some((r) => r[0] === 'monthBudget')).toBe(true);
-    expect(wb.tabs._DataChunks.length).toBeGreaterThan(2);
+    expect(wb.tabs.Budget.some((r) => r[0] === 'monthBudgetMeta')).toBe(true);
+    // 1,200 SIP logs are stored as individual AssetLogs rows rather than a chunked JSON blob
+    expect(wb.tabs.AssetLogs.length).toBeGreaterThanOrEqual(1201);
 
-    // Out-of-order _DataChunks must still reassemble cleanly
+    // Shuffled AssetLogs and _DataChunks must still reassemble cleanly
     const shuffledTabs = {
       ...wb.tabs,
+      AssetLogs: [wb.tabs.AssetLogs[0], ...wb.tabs.AssetLogs.slice(1).reverse()],
       _DataChunks: [wb.tabs._DataChunks[0], ...wb.tabs._DataChunks.slice(1).reverse()],
     };
     const preview = await parseSheetsImportToBackupPreview(
@@ -540,8 +542,11 @@ describe('googleSheets domain model', () => {
   it('repairs stale efBucketLinks referencing removed holdings during Google Sheets import', async () => {
     const data = buildDemoData('2026-12-01');
     const wb = buildSheetsExportWorkbook(data, '2026-12-12T10:00:00.000Z');
-    // Inject a stale holding ID into efBucketLinks.cash (mirroring removed asset / pre-hydration link)
-    wb.tabs.EmergencyFund.push(['efBucketLink', 'cash', JSON.stringify(['missing-holding-id'])]);
+    // Replace efBucketLinks.cash with a stale holding ID (mirroring removed asset / pre-hydration link)
+    wb.tabs.EmergencyFund = wb.tabs.EmergencyFund.filter(
+      (r) => !(r[0] === 'efBucketLink' && r[1] === 'cash'),
+    );
+    wb.tabs.EmergencyFund.push(['efBucketLink', 'cash', '', '', '', 'missing-holding-id']);
 
     const preview = await parseSheetsImportToBackupPreview(
       wb.tabs,
@@ -639,5 +644,60 @@ describe('googleSheets domain model', () => {
       '2026-12-14T04:05:00.000Z',
     );
     expect(invalidPreview.ok).toBe(false);
+  });
+
+  it('exports zero JSON strings in any spreadsheet cell and round-trips every structured field', async () => {
+    const data = buildDemoData('2026-12-01');
+    data.efBucketLinks.other = [];
+    if (data.budgetPlan) {
+      data.budgetPlan.items.push({
+        id: 'item-custom-interval',
+        sectionId: data.budgetPlan.sections[0]?.id ?? 'sec-1',
+        name: 'Biweekly Buffer',
+        mode: 'amount',
+        value: 2500,
+        dueDay: 15,
+        frequency: 'custom',
+        firstDueMonth: '2026-12',
+        customInterval: { unit: 'weeks', count: 2 },
+        carryForward: true,
+      });
+    }
+
+    const wb = buildSheetsExportWorkbook(data, '2026-12-18T12:00:00.000Z');
+    for (const [tabName, rows] of Object.entries(wb.tabs)) {
+      for (let r = 0; r < rows.length; r += 1) {
+        const row = rows[r];
+        if (!Array.isArray(row)) continue;
+        for (let c = 0; c < row.length; c += 1) {
+          const text = String(row[c] ?? '').trim();
+          if (text.startsWith('{') || text.startsWith('[')) {
+            expect(() => JSON.parse(text)).toThrow();
+            throw new Error(`Unexpected JSON string in ${tabName}[${r}][${c}]: ${text.slice(0, 80)}`);
+          }
+        }
+      }
+    }
+
+    const preview = await parseSheetsImportToBackupPreview(
+      wb.tabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:05:00.000Z',
+    );
+    if (!preview.ok) throw new Error(`Import failed: ${preview.reason} - ${preview.message}`);
+    expect(preview).toMatchObject({ ok: true });
+    if (preview.ok) {
+      expect(preview.data.transactions).toEqual(data.transactions);
+      expect(preview.data.holdings).toEqual(data.holdings);
+      expect(preview.data.liabilities).toEqual(data.liabilities);
+      expect(preview.data.goals).toEqual(data.goals);
+      expect(preview.data.policies).toEqual(data.policies);
+      expect(preview.data.budget).toEqual(data.budget);
+      expect(preview.data.budgetPlan).toEqual(data.budgetPlan);
+      expect(preview.data.monthBudgets).toEqual(data.monthBudgets);
+      expect(preview.data.efAllocation).toEqual(data.efAllocation);
+      expect(preview.data.efCustomBuckets).toEqual(data.efCustomBuckets);
+      expect(preview.data.efBucketLinks).toEqual(data.efBucketLinks);
+    }
   });
 });
