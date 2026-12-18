@@ -2,6 +2,11 @@
 
 # Open items
 
+## O171 Android asset deposit, withdrawal, liability & insurance budget routing check (Not run)
+
+- `O171`: Record a deposit into a bank (`Savings account`) or `Cash` holding, a withdrawal from that holding, a one-time liability payment, a loan closure charge, and an insurance premium payment, then open Budget and verify bank/cash deposits appear under **Savings and Investments** (never Income), withdrawals never appear under **Savings and Investments**, liability payments and closure charges appear under **Debt repayments**, and insurance premiums appear under **Insurance** (`P20-V-R8` `#1113`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O170 Android Google Sheets popup title, disconnected UI & card heading check (Not run)
 
 - `O170`: In Backup and restore (`Google Sheets integration`), verify the `Google Sheets integration` heading appears only outside the card (no duplicate heading above `Syncs your financial tabs, …`); when disconnected, verify only `Sign in with Google` is shown without a `Not connected` box; when signed in without a linked sheet, verify the popup title shows `Select sheet`; when a sheet is linked and `Change Sheet` is tapped, verify the popup title shows `Change sheet` (`P7-E-R20` `#1108`).
