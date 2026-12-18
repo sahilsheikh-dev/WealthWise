@@ -10,7 +10,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | 2026-12-14 |
+| Date | 2026-12-18 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -59,6 +59,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O159 | With `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID` configured in a native build, sign in with Google, create or select a WealthWise spreadsheet (`drive.file`), sync financial tabs + formatted Dashboard (`PIE`/`COLUMN`/`BAR` charts, frozen headers, raw-table filters) while preserving unrelated user tabs, test offline queue/retry and conflict resolution (`Use Local`/`Use Sheet`), import back into WealthWise, and disconnect cleanly. | Pass | P7-E-R11 / #1062; owner-reported Pass on realme Narzo 60 Pro 5g (Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-14). |
 | O160 | Sign in with Google (`drive.file` scope), verify first-time choices (`Select existing sheet`, `Enter sheet URL`, `New Sheet`, `Cancel`), verify returning sign-in auto-reconnects without re-prompting, verify `.xlsx` selection confirms and converts a copy while leaving the original `.xlsx` untouched, verify `Export backup` / `Restore backup` labels, and verify user `name` / `monthlySalary` / `theme` round-trip cleanly on Google Sheets restore without exposing credentials or security settings. | Pass | P7-E-R12 / #1065; owner-reported Pass on realme Narzo 60 Pro 5g (Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-14). |
 | O161 | In Backup & Restore (`Google Sheets integration`), tap `Change sheet` when connected and verify the sheet-selection panel appears below the `Real-time Sheets sync` toggle, `Sync Now`/`Import Sheet`, and `Change sheet`/`Disconnect` rows; tap `Select existing sheet`, `Enter sheet URL`, and `New Sheet` and confirm every sheet row and action button (`Select existing sheet`, `Enter sheet URL`, `New Sheet`, `Refresh List`, `Cancel`, `Link Sheet`) renders with a clear bordered button style that stands out from the background. | Not run | P7-E-R13 / #1068. |
+| O162 | Verify right-side `×` clear button on all search fields (`SearchField` and `Dropdown`), directional `chevron-down`/`chevron-up` icons on expandable Liabilities/Goals sections, capitalized frequency/compounding dropdowns, `OptionalDateField`/`TimeField` pickers with unrestricted past/future dates across forms, Budget attribution when multiple items share a category and subcategory, and editing/deleting Budget-linked income transactions without the `Linked to another entry` dead end. | Not run | P18-R8 (#1071), P18-R9 (#1072), P20-V-R5 (#1073). |
 
 ## v1.0.0 device checks
 

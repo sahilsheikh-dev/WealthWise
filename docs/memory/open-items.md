@@ -2,6 +2,11 @@
 
 # Open items
 
+## O162 Android search clear, directional expand icons, capitalization, date/time pickers & Budget attribution/income link checks (Not run)
+
+- `O162` (proposed under `CR-257`): Verify right-side `×` clear button on all search fields (`SearchField` and `Dropdown`), directional `chevron-down`/`chevron-up` icons on expandable Liabilities/Goals sections, capitalized frequency/compounding dropdowns, date/time pickers with unrestricted past/future dates, Budget attribution when multiple items share category + subcategory, and editing/deleting Budget-linked income transactions without the `Linked to another entry` dead end (`P18-R8` `#1071`, `P18-R9` `#1072`, `P20-V-R5` `#1073`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O161 Android Change sheet placement & bordered picker buttons check (Not run)
 
 - `O161`: In Backup & Restore (`Google Sheets integration`), tap `Change sheet` when connected and verify the sheet-selection panel appears below the `Real-time Sheets sync` toggle, `Sync Now`/`Import Sheet`, and `Change sheet`/`Disconnect` rows; tap `Select existing sheet`, `Enter sheet URL`, and `New Sheet` and confirm every sheet row and action button renders with a clear bordered button style (`P7-E-R13` / `#1068`). Added to `docs/releases/device-test-checklist.md` as `Not run` awaiting owner-observed physical-device verification.

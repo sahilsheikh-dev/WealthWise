@@ -121,7 +121,7 @@ export default function HoldingValuationFormScreen() {
         accessibilityLabel={method === 'unitsPrice' ? 'Price date' : 'Value date'}
         value={field.value}
         onChange={field.onChange}
-        maximumDate={today}
+        maximumDate="2100-12-31"
         error={form.formState.errors.date?.message}
       />} />
       {method === 'unitsPrice' ? (

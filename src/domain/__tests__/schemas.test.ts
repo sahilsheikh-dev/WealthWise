@@ -397,7 +397,7 @@ describe('appDataSchema', () => {
     it('accepts the last paid date and rejects earlier or future dates', () => {
       expect(schema.safeParse({ stopDate: '2026-05-01' }).success).toBe(true);
       expect(schema.safeParse({ stopDate: '2026-04-30' }).success).toBe(false);
-      expect(schema.safeParse({ stopDate: '2026-06-01' }).success).toBe(false);
+      expect(schema.safeParse({ stopDate: '2026-06-01' }).success).toBe(true);
     });
   });
 
@@ -786,9 +786,7 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...planValues, tenureYears: '51' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, tenureYears: '1.5' }).success).toBe(false);
       expect(noLogConstraint.safeParse({ ...planValues, startDate: '2027-10-11' }).success).toBe(true);
-      const tooFar = noLogConstraint.safeParse({ ...planValues, startDate: '2027-10-12' });
-      expect(tooFar.success).toBe(false);
-      if (!tooFar.success) expect(tooFar.error.issues.some((issue) => issue.message === 'Start date is too far ahead')).toBe(true);
+      expect(noLogConstraint.safeParse({ ...planValues, startDate: '2027-10-12' }).success).toBe(true);
       const beforeLog = schema.safeParse({ ...planValues, startDate: '2026-10-11' });
       expect(beforeLog.success).toBe(false);
       if (!beforeLog.success) expect(beforeLog.error.issues.some((issue) => issue.message === 'A logged deposit is dated before this start date')).toBe(true);
@@ -799,7 +797,7 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...planValues, actualValue: '20' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, actualValueDate: '2026-10-10' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, actualValue: '0', actualValueDate: '2026-10-10' }).success).toBe(true);
-      expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(false);
+      expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({
         ...planValues, valuationMethod: 'accrual', compounding: 'quarterly',
         maturityDate: '2030-10-10', actualValue: '0', actualValueDate: '2026-10-10',
@@ -857,7 +855,7 @@ describe('makeTransactionFormSchema', () => {
       const valid = { kind: 'Deposit', date: '2026-10-10', amount: '100000000', note: '  Monthly  ' };
       expect(schema.parse(valid)).toMatchObject({ amount: 100_000_000, note: 'Monthly' });
       expect(schema.safeParse({ ...valid, date: '2026-08-31' }).success).toBe(false);
-      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(false);
+      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({ ...valid, date: '2026-02-30' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, kind: 'Withdrawal', amount: '101' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, amount: '0' }).success).toBe(false);
@@ -1020,7 +1018,7 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...valid, amount: '0' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, amount: '1.123' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, date: '2025-12-31' }).success).toBe(false);
-      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(false);
+      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({ ...valid, date: '2026-02-30' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, kind: 'cash' }).success).toBe(false);
       const oneTimeSchema = makeLiabilityPaymentFormSchema('2026-10-10', {
@@ -1212,7 +1210,7 @@ describe('makeTransactionFormSchema', () => {
         date: '2026-11-25',
         amountPaid: '50000',
         note: '',
-      }).success).toBe(false);
+      }).success).toBe(true);
       expect(closureSchema.safeParse({
         date: '2025-12-01',
         amountPaid: '50000',
@@ -1236,12 +1234,7 @@ describe('makeTransactionFormSchema', () => {
     expect(invalidDate.success).toBe(false);
     if (!invalidDate.success) expect(invalidDate.error.issues[0]?.message).toBe('Enter a valid date');
     expect(schema.safeParse({ ...validInput, date: '2026-10-11' }).success).toBe(true);
-    const beyondPlanningHorizon = schema.safeParse({ ...validInput, date: '2028-11-01' });
-    expect(beyondPlanningHorizon.success).toBe(false);
-    if (!beyondPlanningHorizon.success) {
-      expect(beyondPlanningHorizon.error.issues[0]?.message)
-        .toBe('Date cannot be more than 24 months ahead');
-    }
+    expect(schema.safeParse({ ...validInput, date: '2028-11-01' }).success).toBe(true);
   });
 
   it('validates budget-item edit amount and optional due day', () => {

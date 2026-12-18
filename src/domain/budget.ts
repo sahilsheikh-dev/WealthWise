@@ -783,7 +783,7 @@ export function budgetCarryForward(
     if (!category) continue;
     const carriedForward = carried;
     const available = normalizeMoney(carriedForward + base);
-    const actual = budgetLineActual(data, currentMonth, category, { customCategories });
+    const actual = budgetLineActual(data, currentMonth, category, { customCategories, budgetItemId: config?.item.id ?? itemId });
     const remaining = normalizeMoney(Math.max(0, available - actual));
     carried = remaining;
     if (currentMonth === month) {
@@ -945,7 +945,7 @@ function updateBudgetItem(
   const month = monthOf(monthInput);
   const normalizedValues = validateBudgetItemValues(values);
   const stored = monthRows(data).find((row) => row.month === month);
-  const { budget } = effectiveMonthBudget(data, month, today);
+  const { budget, virtual } = effectiveMonthBudget(data, month, today);
   if (!budget) throw new Error(`There is no budget to edit for ${month}.`);
 
   if (scope === 'month') {
@@ -1194,7 +1194,7 @@ function mutateBudgetStructure(
   ) => { sections: BudgetSection[]; items: BudgetItem[] },
 ): AppData {
   const month = monthOf(monthInput);
-  const { budget } = effectiveMonthBudget(data, month, today);
+  const { budget, virtual } = effectiveMonthBudget(data, month, today);
   if (!budget) throw new BudgetMutationError('invalid-item', `There is no budget to edit for ${month}.`);
   const stored = monthRows(data).find((row) => row.month === month);
   if (scope === 'month') {
@@ -1305,7 +1305,7 @@ export function editBudgetIncome(
     input.values.customInterval,
   );
 
-  const { budget } = effectiveMonthBudget(data, month, today);
+  const { budget, virtual } = effectiveMonthBudget(data, month, today);
   if (!budget) throw new BudgetMutationError('invalid-item', `There is no budget to edit for ${month}.`);
   const currentIncome = budget.incomes.find((income) => income.id === input.incomeId);
   if (!currentIncome) throw new BudgetMutationError('item-not-found', 'The budget income no longer exists.');
@@ -1410,7 +1410,7 @@ export function renameSection(
   today: ISODate,
 ): AppData {
   const name = validateBudgetName(input.name);
-  const { budget } = effectiveMonthBudget(data, month, today);
+  const { budget, virtual } = effectiveMonthBudget(data, month, today);
   const targetSection = budget?.sections.find((s) => s.id === input.sectionId);
   const oldSectionName = targetSection?.name;
 
@@ -2159,7 +2159,7 @@ export function projectedCashFlow(
   }
   const prior = projectedCashFlow(data, shiftMonth(month, -1), today, scheduleCache);
   const opening = prior.closing;
-  const { budget } = effectiveMonthBudget(data, month, today);
+  const { budget, virtual } = effectiveMonthBudget(data, month, today);
   if (!budget) return { opening, closing: opening, projected: true };
   const view = budgetMonthView(data, month, today, scheduleCache);
   const monthDistance = (Number(month.slice(0, 4)) - Number(currentMonth.slice(0, 4))) * 12
@@ -2277,7 +2277,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const mode = month < currentMonth ? 'past' : month === currentMonth ? 'current' : 'future';
   const scheduleCache = createBudgetScheduleCache();
   const cashFlow = projectedCashFlow(data, month, today, scheduleCache);
-  const { budget } = effectiveMonthBudget(data, month, today);
+  const { budget, virtual } = effectiveMonthBudget(data, month, today);
   const emptyStacked = {
     income: { planned: 0, actual: 0 },
     spend: { planned: 0, actual: 0 },
@@ -2447,9 +2447,18 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     ...(data.budgetPlan?.items ?? []),
     ...(data.monthBudgets?.flatMap((snapshot) => snapshot.items) ?? []),
   ];
+  const activeBudgetItemIds = new Set(budget.items.map((item) => item.id));
+  const actualByBudgetItemId = new Map<string, number>();
   const actualByCategory = new Map<string, number>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'expense' && transaction.type !== 'invest') continue;
+    if (transaction.source?.kind === 'budget-item' && activeBudgetItemIds.has(transaction.source.parentId)) {
+      actualByBudgetItemId.set(
+        transaction.source.parentId,
+        normalizeMoney((actualByBudgetItemId.get(transaction.source.parentId) ?? 0) + transaction.amount),
+      );
+      continue;
+    }
     const linkedCategory = manualHoldingBudgetCategory(data, transaction, budgetItems);
     if (linkedCategory && transaction.source?.kind === 'holding-entry') {
       matchedEntryIds.add(transaction.source.entryId);
@@ -2577,34 +2586,26 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     );
   }
 
-  const categories = new Set([
-    ...view.lines.map((line) => line.category),
-    ...actualByCategory.keys(),
-  ]);
-  for (const category of categories) {
-    const sectionId = overviewSectionFor(category, budget, data.budgetPlan);
-    const line = view.lines.find((row) => row.category === category);
-    const planned = normalizeMoney(Math.max(
-      0,
-      (line?.planned ?? 0) - (linkedPlannedByCategory.get(category) ?? 0),
-    ));
-    const carriedForward = line?.carriedForward ?? 0;
-    const available = normalizeMoney(planned + carriedForward);
-    const actual = normalizeMoney(Math.max(
-      0,
-      (actualByCategory.get(category) ?? 0) - (linkedActualByCategory.get(category) ?? 0),
-    ));
-    const budgetItem = budget.items.find((item) => item.name === category);
+  const pushLineItem = (
+    sectionId: string,
+    id: string,
+    category: string,
+    planned: number,
+    carriedForward: number,
+    hasAvailable: boolean,
+    actual: number,
+    budgetItem?: BudgetItem,
+  ) => {
     const frequency = budgetItem?.frequency ?? 'monthly';
     const isRecurringBudgetItem = budgetItem !== undefined
       && frequency !== 'monthly' && frequency !== 'once';
-    if (planned === 0 && actual === 0) continue;
+    if (planned === 0 && actual === 0) return;
     itemsForSection(sectionId).push({
-      id: `line:${month}:${category}`,
+      id,
       title: category,
       planned,
       ...(carriedForward > 0 ? { carriedForward } : {}),
-      ...(line?.available === undefined ? {} : { available }),
+      ...(hasAvailable ? { available: normalizeMoney(planned + carriedForward) } : {}),
       actual,
       ...(isRecurringBudgetItem ? {
         frequency,
@@ -2620,6 +2621,75 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       editable: true,
       source: { kind: 'line', category },
     });
+  };
+
+  const categories = new Set([
+    ...view.lines.map((line) => line.category),
+    ...actualByCategory.keys(),
+    ...budget.items.filter((item) => actualByBudgetItemId.has(item.id)).map((item) => item.name),
+  ]);
+  for (const category of categories) {
+    const matchingItems = budget.items.filter((item) => item.name === category);
+    if (matchingItems.length > 1) {
+      const monthIncome = plannedIncomeOf(budget, month);
+      let remainingUnlinked = actualByCategory.get(category) ?? 0;
+      for (const [index, budgetItem] of matchingItems.entries()) {
+        const plannedValue = plannedForMonth(
+          budgetItem.frequency === 'custom' || virtual ? budgetItem : { ...budgetItem, frequency: 'monthly' },
+          month,
+        );
+        const planned = normalizeMoney(
+          budgetItem.mode === 'amount'
+            ? plannedValue
+            : Math.round(plannedValue * monthIncome / 100),
+        );
+        const carry = budgetItem.carryForward === true
+          ? budgetCarryForward(data, budgetItem.id, month)
+          : undefined;
+        const carriedForward = carry?.carriedForward ?? 0;
+        const available = normalizeMoney(planned + carriedForward);
+        const linkedActual = actualByBudgetItemId.get(budgetItem.id) ?? 0;
+        const unlinkedApplied = index === matchingItems.length - 1
+          ? remainingUnlinked
+          : Math.min(Math.max(0, normalizeMoney(available - linkedActual)), remainingUnlinked);
+        remainingUnlinked = normalizeMoney(remainingUnlinked - unlinkedApplied);
+        pushLineItem(
+          budgetItem.sectionId,
+          `line:${month}:${budgetItem.id}`,
+          budgetItem.name,
+          planned,
+          carriedForward,
+          carry !== undefined,
+          normalizeMoney(linkedActual + unlinkedApplied),
+          budgetItem,
+        );
+      }
+      continue;
+    }
+
+    const sectionId = overviewSectionFor(category, budget, data.budgetPlan);
+    const line = view.lines.find((row) => row.category === category);
+    const planned = normalizeMoney(Math.max(
+      0,
+      (line?.planned ?? 0) - (linkedPlannedByCategory.get(category) ?? 0),
+    ));
+    const carriedForward = line?.carriedForward ?? 0;
+    const budgetItem = matchingItems[0];
+    const linkedBudgetItemActual = budgetItem ? (actualByBudgetItemId.get(budgetItem.id) ?? 0) : 0;
+    const actual = normalizeMoney(Math.max(
+      0,
+      linkedBudgetItemActual + (actualByCategory.get(category) ?? 0) - (linkedActualByCategory.get(category) ?? 0),
+    ));
+    pushLineItem(
+      sectionId,
+      `line:${month}:${category}`,
+      category,
+      planned,
+      carriedForward,
+      line?.available !== undefined,
+      actual,
+      budgetItem,
+    );
   }
 
   const sections = overviewDefinitions.map((definition) => {

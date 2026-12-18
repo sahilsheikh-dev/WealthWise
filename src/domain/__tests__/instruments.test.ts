@@ -122,7 +122,7 @@ describe('instrument-linked transactions', () => {
     }, ids('unused'), today)).toThrow('Date is before the plan started');
     expect(() => addInstrumentTransaction(planData, {
       kind: 'deposit', instrumentId: 'plan', amount: 10, date: '2026-10-11', note: '',
-    }, ids('unused'), today)).toThrow('Date cannot be in the future');
+    }, ids('unused'), today)).not.toThrow();
 
     const fixedDeposit = addHolding(empty(), {
       name: 'Fixed deposit', type: 'Fixed deposit', invested: 100, value: 100, valueAsOf: today,
