@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { typography } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
@@ -24,7 +24,11 @@ export type AppHeaderMenuItem = Omit<HeaderMenuItem, 'onPress'> & { onPress: () 
 
 export function AppHeader({
   title,
+  titleStyle,
+  titleWeight = 'bold',
   subtitle,
+  subtitleStyle,
+  subtitleWeight,
   showBack = false,
   backLabel = 'Go back',
   fallbackHref = '/',
@@ -35,7 +39,11 @@ export function AppHeader({
   menuIndicator = false,
 }: {
   title: string;
+  titleStyle?: StyleProp<TextStyle>;
+  titleWeight?: 'regular' | 'medium' | 'semibold' | 'bold';
   subtitle?: string;
+  subtitleStyle?: StyleProp<TextStyle>;
+  subtitleWeight?: 'regular' | 'medium' | 'semibold' | 'bold';
   showBack?: boolean;
   backLabel?: string;
   fallbackHref?: '/' | '/(tabs)' | '/assets' | '/liabilities' | '/emergency-fund';
@@ -101,13 +109,19 @@ export function AppHeader({
         ) : null}
         <View style={styles.titleBlock}>
           <AppText
-            weight="bold"
-            style={typography.h1}
+            weight={titleWeight}
+            style={[typography.h1, titleStyle]}
             numberOfLines={constrainTitle ? 1 : 2}
             ellipsizeMode={constrainTitle ? 'tail' : undefined}>
             {title}
           </AppText>
-          {subtitle ? <AppText style={[typography.meta, { color: colors.text3 }]}>{subtitle}</AppText> : null}
+          {subtitle ? (
+            <AppText
+              weight={subtitleWeight}
+              style={[typography.meta, { color: colors.text3 }, subtitleStyle]}>
+              {subtitle}
+            </AppText>
+          ) : null}
         </View>
         <View style={styles.actions}>
           {menuPlacement === 'leading' ? menuControl : null}
