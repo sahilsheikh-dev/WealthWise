@@ -179,7 +179,12 @@ export default function HomeScreen() {
   return (
     <Screen>
       <AppHeader
-        title={`${greetingFor(currentHour())}, ${data.settings.name || 'Welcome'}`}
+        title={`${greetingFor(currentHour())},`}
+        titleWeight="medium"
+        titleStyle={[typography.name, { color: colors.text2 }]}
+        subtitle={data.settings.name || 'Welcome'}
+        subtitleWeight="bold"
+        subtitleStyle={[typography.h1, { color: colors.text1 }]}
         showDefaultMenu={false}
         rightActions={[
           { icon: 'settings', label: 'Settings', onPress: () => router.push('/settings' as Href) },
