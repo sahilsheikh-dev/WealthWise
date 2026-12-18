@@ -486,7 +486,15 @@ describe('GoogleSheetsCard (direct Google Sheets API & native OAuth)', () => {
       listSpreadsheets: jest.fn(async () => []),
       pickDriveSpreadsheet: pickDriveMock,
     });
-    let meta = {
+    let meta: {
+      config: { enabled: boolean; spreadsheetId?: string; spreadsheetTitle?: string };
+      state: {
+        connectionStatus: 'connected';
+        accountEmail: string;
+        lastLocalRevision: number;
+        pendingQueue: never[];
+      };
+    } = {
       config: { enabled: true },
       state: {
         connectionStatus: 'connected' as const,

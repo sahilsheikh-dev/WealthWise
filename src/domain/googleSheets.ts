@@ -1304,6 +1304,14 @@ export async function parseSheetsImportToBackupPreview(
         }
       }
     } else {
+      const ensureBudget = (): Budget => {
+        if (!budget) budget = { plannedIncome: null, lines: [] };
+        return budget;
+      };
+      const ensureBudgetPlan = (): BudgetPlan => {
+        if (!budgetPlan) budgetPlan = { incomes: [], sections: [], items: [], repeatMonthly: false, repeatFrom: null };
+        return budgetPlan;
+      };
       const monthMap = new Map<string, MonthBudget>();
       const ensureMonth = (month: string): MonthBudget => {
         const existing = monthMap.get(month);
@@ -1319,23 +1327,19 @@ export async function parseSheetsImportToBackupPreview(
         const scopeKey = cellStr(r, 1).trim();
         if (!recordType) continue;
         if (recordType === 'budgetMeta') {
-          budget = { plannedIncome: optNum(r, 9) ?? null, lines: budget?.lines ?? [] };
+          const existingBudget = ensureBudget();
+          existingBudget.plannedIncome = optNum(r, 9) ?? null;
         } else if (recordType === 'budgetLine') {
-          if (!budget) budget = { plannedIncome: null, lines: [] };
           const dueDay = optNum(r, 10);
-          budget.lines.push({
+          ensureBudget().lines.push({
             category: cellStr(r, 4),
             planned: cellNum(r, 9),
             ...(dueDay !== undefined ? { dueDay } : {}),
           });
         } else if (recordType === 'budgetPlanMeta') {
-          budgetPlan = {
-            incomes: budgetPlan?.incomes ?? [],
-            sections: budgetPlan?.sections ?? [],
-            items: budgetPlan?.items ?? [],
-            repeatMonthly: cellBool(r, 15) ?? false,
-            repeatFrom: optStr(r, 12) ?? null,
-          };
+          const existingPlan = ensureBudgetPlan();
+          existingPlan.repeatMonthly = cellBool(r, 15) ?? false;
+          existingPlan.repeatFrom = optStr(r, 12) ?? null;
         } else if (recordType === 'monthBudgetMeta') {
           const mb = ensureMonth(scopeKey);
           mb.source = (optStr(r, 8) as MonthBudget['source']) ?? 'plan';
