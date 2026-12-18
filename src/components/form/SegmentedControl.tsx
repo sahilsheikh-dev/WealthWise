@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { capitalizeLabel } from '../../lib/format';
 import { typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/useTheme';
 import { AppText } from '../ui';
@@ -37,12 +36,11 @@ export function SegmentedControl<T extends string>({
       ]}>
         {options.map((option) => {
           const selected = value === option.value;
-          const displayLabel = capitalizeLabel(option.label);
           return (
             <Pressable
               key={option.value}
               accessibilityRole="button"
-              accessibilityLabel={displayLabel}
+              accessibilityLabel={option.label}
               accessibilityHint={error ? `Error: ${error}` : undefined}
               accessibilityState={{ selected }}
               hitSlop={size === 'compact' ? 4 : undefined}
@@ -57,7 +55,7 @@ export function SegmentedControl<T extends string>({
                 size === 'compact' ? styles.compactOptionText : undefined,
                 { color: selected ? colors.primary : colors.text3 },
               ]} numberOfLines={1} >
-                {displayLabel}
+                {option.label}
               </AppText>
             </Pressable>
           );
