@@ -287,7 +287,6 @@ export default function TransactionFormScreen() {
       }),
     [data, requestedCategoryParam, selectedMonth, selectedType, today, transaction],
   );
-  const maxTransactionDate = monthEndDate(shiftMonth(monthKey(today), 24));
   const categoryOptions: DropdownOption[] = categorySections.flatMap((section) =>
     section.categories.map((choice) => ({
       value: choice.category,
@@ -751,7 +750,7 @@ export default function TransactionFormScreen() {
               control={control}
               name="date"
               render={({ field }) => (
-                <DateField label="Date" value={field.value} onChange={field.onChange} maximumDate={maxTransactionDate} error={errors.date?.message} />
+                <DateField label="Date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.date?.message} />
               )}
             />
           </>

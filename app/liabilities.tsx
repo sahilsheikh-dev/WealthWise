@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -195,9 +196,11 @@ export default function LiabilitiesScreen() {
               <AppText weight="semibold" style={[typography.label, { color: colors.text1 }]}>
                 Completed ({completedLiabilities.length})
               </AppText>
-              <AppText style={[typography.meta, { color: colors.text3 }]}>
-                {completedExpanded ? 'Hide' : 'Show'}
-              </AppText>
+              <Feather
+                name={completedExpanded ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color={colors.text3}
+              />
             </Pressable>
             {completedExpanded ? completedLiabilities.map((liability) => liability.kind === 'recurring'
               ? <RecurringCard key={liability.id} liability={liability} asOf={asOf} extra={extra} />
