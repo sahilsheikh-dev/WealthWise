@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-258 (`#1074`) — Expo SDK 58 patch alignment (`cleanup`, 2026-12-18):**
+  Aligned `expo` (`~58.1.4`), `expo-notifications` (`~58.1.12`), `expo-router` (`~58.1.1`), `react-native-worklets` (`0.13.3`), and `jest-expo` (`~58.0.17`) in `package.json` and `package-lock.json` so `npx expo-doctor` passes `20/20` (`exit=0`).
 - **P7-E-R13 (`#1068`) — Change sheet placement, bordered picker buttons & `O156`–`O160` `Pass` (2026-12-14):**
   Moved the `Change sheet` / sheet-selection panel below the `Real-time Sheets sync` toggle, `Sync Now`/`Import Sheet`, and `Change sheet`/`Disconnect` rows in `src/components/GoogleSheetsCard.tsx`, and added bordered button contrast (`colors.surface` + `borderWidth: 1`) to sheet picker rows and action buttons (`Select existing sheet`, `Enter sheet URL`, `New Sheet`, `Refresh List`, `Cancel`, `Link Sheet`). Updated `docs/releases/device-test-checklist.md` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-14`): marked `O156`–`O160` `Pass` and added `O161` (`Not run`) for the new Change sheet layout and button styling.
 - **P7-E-R12 (`#1065`) — Least-privilege `drive.file` OAuth, sheet selection/URL/`.xlsx` flow, Backup/Restore labels, and profile restore (2026-12-14):**
