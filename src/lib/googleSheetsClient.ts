@@ -36,9 +36,13 @@ const DRIVE_FILES_URL =
 const RAW_FILTER_TABS: readonly GoogleSheetsTabName[] = [
   'Transactions',
   'Assets',
+  'AssetLogs',
   'Liabilities',
+  'LiabilityPayments',
   'Goals',
+  'GoalLinks',
   'Insurance',
+  'PolicyPayments',
   'Budget',
   'EmergencyFund',
 ];
