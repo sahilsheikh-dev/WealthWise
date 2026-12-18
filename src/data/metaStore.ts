@@ -52,6 +52,10 @@ const googleSheetsMetaSchema = z.strictObject({
   config: googleSheetsConfigSchema,
   state: googleSheetsStateSchema,
 });
+const quickCapturePreferencesSchema = z.strictObject({
+  notificationActionEnabled: z.boolean(),
+  shakeToAddEnabled: z.boolean().optional(),
+});
 const metaSchema = z.strictObject({
   lastExportAt: z.string().datetime().optional(),
   nudgeDismissedUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -61,12 +65,19 @@ const metaSchema = z.strictObject({
   reminders: reminderPreferencesSchema.optional(),
   transactionDetection: transactionDetectionPreferencesSchema.optional(),
   googleSheets: googleSheetsMetaSchema.optional(),
+  quickCapture: quickCapturePreferencesSchema.optional(),
 });
 
 export type BackupMeta = z.infer<typeof metaSchema>;
 export type PersistedReminderPreferences = z.infer<typeof reminderPreferencesSchema>;
 export type PersistedTransactionDetection = z.infer<typeof transactionDetectionPreferencesSchema>;
 export type PersistedGoogleSheetsMeta = z.infer<typeof googleSheetsMetaSchema>;
+export type PersistedQuickCapture = z.infer<typeof quickCapturePreferencesSchema>;
+
+export const DEFAULT_QUICK_CAPTURE_PREFERENCES: PersistedQuickCapture = {
+  notificationActionEnabled: false,
+  shakeToAddEnabled: false,
+};
 
 export const DEFAULT_GOOGLE_SHEETS_META: PersistedGoogleSheetsMeta = {
   config: createDefaultGoogleSheetsConfig(),
