@@ -1816,13 +1816,14 @@ describe('budget plans and monthly views', () => {
       ], {
         linkedIncluded: true,
         incomes: [
-          { id: 'salary-one', name: 'Primary salary', category: 'Salary' as const, amount: 6_000 },
-          { id: 'salary-two', name: 'Second salary', category: 'Salary' as const, amount: 4_000 },
+          { id: 'salary-one', name: 'Primary salary', category: 'Primary salary', amount: 6_000 },
+          { id: 'salary-two', name: 'Second salary', category: 'Second salary', amount: 4_000 },
           { id: 'freelance', name: 'Freelance', category: 'Freelance' as const, amount: 1_000 },
         ],
       })],
       transactions: [
-        { id: 'salary', type: 'income' as const, amount: 7_000, category: 'Salary', note: '', date: '2026-03-02' },
+        { id: 'salary-primary', type: 'income' as const, amount: 6_000, category: 'Primary salary', note: '', date: '2026-03-02' },
+        { id: 'salary-second', type: 'income' as const, amount: 1_000, category: 'Second salary', note: '', date: '2026-03-02' },
         { id: 'freelance-earned', type: 'income' as const, amount: 400, category: 'Freelance', note: '', date: '2026-03-03' },
         { id: 'food', type: 'expense' as const, amount: 200, category: 'Food', note: '', date: '2026-03-04' },
         { id: 'rent', type: 'expense' as const, amount: 700, category: 'Rent', note: '', date: '2026-03-08' },
@@ -1886,6 +1887,43 @@ describe('budget plans and monthly views', () => {
     });
     expect(overview.pace?.sections.find(({ id }) => id === 'survival')?.actual)
       .toEqual([0, 0, 0, 200, 200, 200, 200, 900, 900, 900, 900, 900, 900, 900, 900]);
+  });
+
+  it('attributes income strictly by selected income item without cross-matching Others/Other to Anand Returns', () => {
+    const data: AppData = {
+      ...emptyAppData('2026-12-01'),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [
+          { id: 'inc-salary', name: 'Salary', category: 'Salary', amount: 50_000 },
+          { id: 'inc-anand', name: 'Anand Returns', category: 'Other', amount: 10_000 },
+        ],
+      })],
+      transactions: [
+        { id: 'tx-others', type: 'income', amount: 4_000, category: 'Others', note: '', date: '2026-12-05' },
+        { id: 'tx-other', type: 'income', amount: 2_000, category: 'Other', note: '', date: '2026-12-06' },
+      ],
+    };
+
+    const beforeAnand = budgetOverview(data, '2026-12', '2026-12-10')
+      .sections.find(({ id }) => id === 'income')?.items ?? [];
+    expect(beforeAnand.map(({ title, planned, actual }) => [title, planned, actual])).toEqual([
+      ['Salary', 50_000, 0],
+      ['Anand Returns', 10_000, 0],
+      ['Other', 0, 2_000],
+      ['Others', 0, 4_000],
+    ]);
+
+    data.transactions.push({
+      id: 'tx-anand', type: 'income', amount: 10_000, category: 'Anand Returns', note: '', date: '2026-12-10',
+    });
+    const afterAnand = budgetOverview(data, '2026-12', '2026-12-10')
+      .sections.find(({ id }) => id === 'income')?.items ?? [];
+    expect(afterAnand.map(({ title, planned, actual }) => [title, planned, actual])).toEqual([
+      ['Salary', 50_000, 0],
+      ['Anand Returns', 10_000, 10_000],
+      ['Other', 0, 2_000],
+      ['Others', 0, 4_000],
+    ]);
   });
 
   it('derives future overviews from plan edits and describes negative left as over budget', () => {

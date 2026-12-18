@@ -238,8 +238,9 @@ function pendingItemsWithCache(
       const dueDates = income.frequency === 'custom'
         ? budgetIncomeDueDates(income, month)
         : [dueDateForLine(month, income.day)];
+      const incomeKey = income.name.trim();
       let earnedForIncome = earnedByIncomeId.get(income.id) ?? 0;
-      let earnedFromCategory = earnedByCategory.get(income.category) ?? 0;
+      let earnedFromCategory = earnedByCategory.get(incomeKey) ?? 0;
       for (const [index, dueDate] of dueDates.entries()) {
         if (dueDate === undefined && income.frequency !== 'once' && income.frequency !== 'yearly') continue;
         const slotId = income.frequency === 'custom'
@@ -268,7 +269,7 @@ function pendingItemsWithCache(
           id: slotId,
           kind: 'due',
           title: income.name,
-          category: income.category,
+          category: income.name.trim(),
           amount: remaining,
           ...(dueDate === undefined ? {} : { dueDate }),
           status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
@@ -277,7 +278,7 @@ function pendingItemsWithCache(
         });
       }
       earnedByIncomeId.set(income.id, earnedForIncome);
-      earnedByCategory.set(income.category, earnedFromCategory);
+      earnedByCategory.set(income.name.trim(), earnedFromCategory);
     }
     for (const item of budget.items) {
       const planItem = data.budgetPlan?.items.find((candidate) =>

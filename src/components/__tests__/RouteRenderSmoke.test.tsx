@@ -1940,17 +1940,17 @@ describe('route render smoke audit', () => {
       routeParams.mockReturnValue({ month, scope: 'following' });
       renderer = renderScreen(React.createElement(BudgetIncomeFormScreen));
       expectNoInlineBudgetScopeControl(renderer);
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Income category' })).toHaveLength(0);
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Consulting');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('1500');
-        selectDropdownOption(renderer, 'Income category', 'Freelance');
         renderer?.root.findByProps({ accessibilityLabel: 'Income day' }).props.onChangeText('15');
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
-        name: 'Consulting', amount: 1500, category: 'Freelance', day: 15,
+        name: 'Consulting', amount: 1500, category: 'Consulting', day: 15,
         frequency: 'monthly', firstDueMonth: month,
       }, 'following', todayISO());
       act(() => renderer?.unmount());
@@ -1962,7 +1962,6 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Contract income');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('12500');
-        selectDropdownOption(renderer, 'Income category', 'Freelance');
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
       });
       await act(async () => {
@@ -1972,7 +1971,7 @@ describe('route render smoke audit', () => {
         await Promise.resolve();
       });
       expect(actions.editBudgetIncome).toHaveBeenCalledWith(month, 'salary-row', {
-        name: 'Contract income', amount: 12500, category: 'Freelance', frequency: 'monthly',
+        name: 'Contract income', amount: 12500, category: 'Contract income', frequency: 'monthly',
       }, 'month', todayISO());
       const incomeRenderer = renderer;
       if (!incomeRenderer) throw new Error('Budget income form renderer was not created.');
@@ -2062,7 +2061,6 @@ describe('route render smoke audit', () => {
         await act(async () => {
           renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Quarterly contract');
           renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('12000');
-          selectDropdownOption(renderer, 'Income category', 'Freelance');
           await Promise.resolve();
         });
         selectDropdownOption(renderer, 'Income frequency', 'Quarterly');
@@ -2075,7 +2073,7 @@ describe('route render smoke audit', () => {
         expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
           name: 'Quarterly contract',
           amount: 12_000,
-          category: 'Freelance',
+          category: 'Quarterly contract',
           frequency: 'quarterly',
           firstDueMonth,
         }, 'following', today);
@@ -2124,7 +2122,7 @@ describe('route render smoke audit', () => {
         expect(actions.editBudgetIncome).toHaveBeenCalledWith(month, income.id, {
           name: 'Adjusted contract',
           amount: 13_000,
-          category: 'Freelance',
+          category: 'Adjusted contract',
           day: 5,
           frequency: 'half-yearly',
           firstDueMonth: updatedFirstDueMonth,
@@ -2202,24 +2200,16 @@ describe('route render smoke audit', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     try {
       renderer = renderScreen(React.createElement(BudgetIncomeFormScreen));
-      const category = renderer.root.findByProps({ accessibilityLabel: 'Income category' });
-      expect(category.props.options).toContainEqual({ value: '__custom-income-category__', title: 'Custom' });
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Income category' })).toHaveLength(0);
       await act(async () => {
-        renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Consulting');
-        renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('750');
-      });
-      await act(async () => {
-        if (!renderer) return;
-        selectDropdownOption(renderer, 'Income category', 'Custom');
-      });
-      await act(async () => {
-        renderer?.root.findByProps({ accessibilityLabel: 'Custom income category' }).props.onChangeText('  Consulting  ');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Anand Returns');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('10000');
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
       expect(actions.addBudgetIncome).toHaveBeenCalledWith(month, {
-        name: 'Consulting', amount: 750, category: 'Consulting',
+        name: 'Anand Returns', amount: 10000, category: 'Anand Returns',
         frequency: 'monthly', firstDueMonth: month,
       }, 'following', todayISO());
     } finally {
@@ -2289,14 +2279,13 @@ describe('route render smoke audit', () => {
           storeState.data = routeData;
         });
 
-        for (const [index, item] of frequencies.entries()) {
+        for (const item of frequencies) {
           routeParams.mockReturnValue({ month: startingMonth, scope: 'following' });
           renderer = renderScreen(React.createElement(BudgetIncomeFormScreen));
           await act(async () => {
             renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText(item.name);
             renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText(item.amount);
             renderer?.root.findByProps({ accessibilityLabel: 'Income day' }).props.onChangeText('5');
-            selectDropdownOption(renderer, 'Income category', index === 0 ? 'Freelance' : 'Other');
             await Promise.resolve();
           });
           selectDropdownOption(renderer, 'Income frequency', item.frequency === 'quarterly'
