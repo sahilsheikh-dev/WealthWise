@@ -18,7 +18,12 @@ import {
 
 export const GOOGLE_SHEETS_SCOPES = [
   'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/drive.readonly',
 ] as const;
+
+const hasAllRequiredDriveScopes = (grantedScopes?: readonly string[] | null): boolean =>
+  Array.isArray(grantedScopes) &&
+  GOOGLE_SHEETS_SCOPES.every((scope) => grantedScopes.includes(scope));
 
 export const GOOGLE_SHEETS_TOKEN_STORAGE_KEY = 'wealthwise.gsheets.tokens.v1';
 const LEGACY_APPS_SCRIPT_SECRET_KEY = 'wealthwise.gsheets.secret.v1';
@@ -460,25 +465,24 @@ export function createGoogleSheetsClient(
     grantedScopes?: readonly string[] | null,
     currentToken?: string,
   ): Promise<string | undefined> => {
-    const requiredScope = GOOGLE_SHEETS_SCOPES[0];
-    if (Array.isArray(grantedScopes) && grantedScopes.includes(requiredScope)) {
+    if (hasAllRequiredDriveScopes(grantedScopes)) {
       return currentToken;
     }
     if (typeof GoogleSignin.addScopes === 'function') {
       const addRes = await GoogleSignin.addScopes({ scopes: [...GOOGLE_SHEETS_SCOPES] });
       if (addRes && 'type' in addRes && addRes.type === 'cancelled') {
         throw new GoogleSheetsTokenRevokedError(
-          'Google Drive file permission (drive.file) was not granted. Allow Drive file access when signing in.',
+          'Google Drive permissions (drive.file and drive.readonly) were not granted. Allow Drive access when signing in.',
         );
       }
       if (
         addRes &&
         'data' in addRes &&
         Array.isArray(addRes.data?.scopes) &&
-        !addRes.data.scopes.includes(requiredScope)
+        !hasAllRequiredDriveScopes(addRes.data.scopes)
       ) {
         throw new GoogleSheetsTokenRevokedError(
-          'Google Drive file permission (drive.file) was not granted. Allow Drive file access when signing in.',
+          'Google Drive permissions (drive.file and drive.readonly) were not granted. Allow Drive access when signing in.',
         );
       }
     }
@@ -492,7 +496,7 @@ export function createGoogleSheetsClient(
   const authorizedFetch = async (
     url: string,
     init?: RequestInit,
-    options?: { fileScopedLookup?: boolean },
+    options?: { fileScopedLookup?: boolean; fileWrite?: boolean },
   ): Promise<Response> => {
     await ensureOnline();
     let token = await getAccessToken();
@@ -538,21 +542,30 @@ export function createGoogleSheetsClient(
         } catch {
           await clearStoredSession();
           throw new GoogleSheetsTokenRevokedError(
-            'Google Drive file permission (drive.file) is required. Reconnect your Google account and grant Drive file access.',
+            'Google Drive permissions (drive.file and drive.readonly) are required. Reconnect your Google account and grant Drive access.',
           );
         }
+      } else if (options?.fileWrite) {
+        throw new GoogleSheetsPermanentError(
+          'This Google Sheet is read-only under drive.readonly access because it was not created by WealthWise. Use New Sheet or convert an .xlsx file to sync changes.',
+        );
       } else {
         await clearStoredSession();
         throw new GoogleSheetsTokenRevokedError();
       }
     }
     if (response.status === 401 || (response.status === 403 && !options?.fileScopedLookup)) {
+      if (response.status === 403 && options?.fileWrite) {
+        throw new GoogleSheetsPermanentError(
+          'This Google Sheet is read-only under drive.readonly access because it was not created by WealthWise. Use New Sheet or convert an .xlsx file to sync changes.',
+        );
+      }
       await clearStoredSession();
       throw new GoogleSheetsTokenRevokedError();
     }
     if (options?.fileScopedLookup && (response.status === 403 || response.status === 404)) {
       throw new GoogleSheetsPermanentError(
-        'WealthWise does not have permission to open that file yet under drive.file access. Choose it via Select existing sheet or create a New Sheet.',
+        'Could not access that Google Drive file. Check the URL, verify it is not trashed, or reconnect your Google account to grant Drive read access.',
       );
     }
     if (response.status === 400 || response.status === 404 || response.status === 422) {
@@ -582,6 +595,8 @@ export function createGoogleSheetsClient(
     // 1. Inspect existing sheet tabs, row counts, & Dashboard charts (preserving unrelated user tabs)
     const metaRes = await authorizedFetch(
       `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}?fields=properties(title),sheets(properties(sheetId,title,gridProperties(rowCount)),charts(chartId))`,
+      undefined,
+      { fileWrite: true },
     );
     const metaJson = (await metaRes.json()) as {
       properties?: { title?: string };
@@ -631,6 +646,7 @@ export function createGoogleSheetsClient(
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ requests: addTabRequests }),
         },
+        { fileWrite: true },
       );
       const batchJson = (await batchRes.json()) as {
         replies?: { addSheet?: { properties?: { sheetId?: number; title?: string } } }[];
@@ -659,6 +675,7 @@ export function createGoogleSheetsClient(
           })),
         }),
       },
+      { fileWrite: true },
     );
 
     await authorizedFetch(
@@ -677,6 +694,7 @@ export function createGoogleSheetsClient(
           ],
         }),
       },
+      { fileWrite: true },
     );
 
     // 4. Clear only trailing rows beyond newly written content on WealthWise-managed tabs
@@ -696,6 +714,7 @@ export function createGoogleSheetsClient(
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ranges: trailingRanges }),
         },
+        { fileWrite: true },
       );
     }
 
@@ -718,6 +737,7 @@ export function createGoogleSheetsClient(
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ requests: styleAndChartRequests }),
         },
+        { fileWrite: true },
       );
     }
 
@@ -805,11 +825,11 @@ export function createGoogleSheetsClient(
           throw new GoogleSheetsTokenRevokedError();
         }
         const grantedScopes = signInRes.data?.scopes;
-        if (Array.isArray(grantedScopes) && !grantedScopes.includes(GOOGLE_SHEETS_SCOPES[0])) {
+        if (Array.isArray(grantedScopes) && !hasAllRequiredDriveScopes(grantedScopes)) {
           const updatedToken = await ensureDriveFileScope(grantedScopes, tokens.accessToken);
           if (!updatedToken) {
             throw new GoogleSheetsTokenRevokedError(
-              'Google Drive file permission (drive.file) was not granted. Allow Drive file access when signing in.',
+              'Google Drive permissions (drive.file and drive.readonly) were not granted. Allow Drive access when signing in.',
             );
           }
           tokens = { ...tokens, accessToken: updatedToken };

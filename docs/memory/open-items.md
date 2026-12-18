@@ -2,13 +2,13 @@
 
 # Open items
 
-## Google Drive OAuth scope vs Picker decision for arbitrary Drive `.xlsx` / Sheet access (`P7-E-R16` / `#1089`)
+## Google Drive `drive.readonly` scope & CASA verification note (`P7-E-R17` / `#1092`)
 
-- Under `drive.file` alone, Google Drive API blocks listing or opening by URL (`403`/`404`) any `.xlsx` file or Google Sheet not created by WealthWise or authorized via Google Picker (e.g., `1z569gZV5p0rqRYD0tsF-eFr7VCCHRovE`). Awaiting owner decision on whether to broaden OAuth scope (`drive.readonly` or `drive`) or integrate a WebView Google Picker flow using `EXPO_PUBLIC_GOOGLE_PICKER_API_KEY` + `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER`.
+- `GOOGLE_SHEETS_SCOPES` now includes `drive.file` and `drive.readonly` per owner approval so **Select existing sheet** and **Enter sheet URL** can access any Google Sheet or `.xlsx` workbook anywhere in Google Drive (and convert `.xlsx` copies into WealthWise-writable Sheets). `drive.readonly` is a restricted Google OAuth scope: it works for configured test users while the OAuth app is in Testing mode, and requires Google OAuth CASA verification before publishing to external public users.
 
 ## O164 Android Google Sheets non-JSON cells & nested Drive folder linking checks (Not run)
 
-- `O164` (proposed under `CR-259`): Verify Google Sheets backup/export stores individual cell values without JSON strings across all tabs, imports/restores and syncs all data + Profile cleanly (including legacy-sheet compatibility), and links/converts existing Google Sheets and `.xlsx` files in nested Drive folders as well as Drive root with `drive.file` access without permission errors (`P7-E-R14` `#1081`, `P7-E-R15` `#1082`).
+- `O164` (proposed under `CR-259`, updated under `P7-E-R16` `#1089` / `P7-E-R17` `#1092`): Verify Google Sheets backup/export stores individual cell values without JSON strings across all tabs, imports/restores and syncs all data + Profile cleanly (including legacy-sheet compatibility), and links/converts existing Google Sheets and `.xlsx` files in nested Drive folders as well as Drive root via **Select existing sheet**, **Enter sheet URL**, and **New Sheet** with `drive.file` + `drive.readonly` access without permission errors (`P7-E-R14` `#1081`, `P7-E-R15` `#1082`, `P7-E-R16` `#1089`, `P7-E-R17` `#1092`).
 - Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
 
 ## O163 Android Stop/resume investment Cancel & option label capitalization checks (Not run)
