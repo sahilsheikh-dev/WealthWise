@@ -764,7 +764,7 @@ describe('makeTransactionFormSchema', () => {
       const noLogConstraint = makePlanFormSchema('2026-10-10', { otherNames: [], earliestLogDate: null });
       expect(schema.parse(planValues)).toMatchObject({
         name: 'Long term', amount: 10_000.25, ratePct: 12.25, stepUpPct: 0, tenureYears: 10,
-        trackFrom: '2026-10-10', opening: 0, actualValue: null, actualValueDate: null,
+        trackFrom: '2026-10-10', opening: 0, actualValue: 0, actualValueDate: '2026-10-10',
       });
       expect(schema.safeParse({ ...planValues, type: 'Fixed deposit' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, name: ' another ' }).success).toBe(false);

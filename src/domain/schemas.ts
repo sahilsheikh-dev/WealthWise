@@ -869,8 +869,10 @@ export function makePlanFormSchema(
     customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
     trackFrom: value.trackFrom || value.startDate,
     opening: value.opening ?? 0,
-    actualValue: value.actualValue ?? (value.actualValueDate ? 0 : null),
-    actualValueDate: value.actualValueDate || null,
+    actualValue: value.actualValue ?? 0,
+    actualValueDate: value.actualValue === undefined
+      ? (value.actualValueDate || (today >= value.startDate ? today : value.startDate))
+      : (value.actualValueDate || null),
     maturityDate: value.maturityDate || undefined,
     latestPrice: value.latestPrice,
     priceAsOf: value.latestPrice !== undefined ? (value.priceAsOf || today) : undefined,
