@@ -6,6 +6,7 @@ import { Modal, View } from 'react-native';
 
 import { AmountText } from '../src/components/AmountText';
 import { Dropdown } from '../src/components/Dropdown';
+import { OptionalDateField } from '../src/components/OptionalDateField';
 import { DateField } from '../src/components/form/DateField';
 import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
@@ -66,12 +67,6 @@ const valuationMethodOptions = [
 const openingBalanceHint = 'Money you had already put in before you started tracking here. It counts towards your invested amount.';
 const actualValueHint = "Today's value from your statement or investment app. Leave it blank and we will use our estimate.";
 const actualValueDateHint = "The date you checked that value. We fill in today's date when you enter a value.";
-
-function plusDays(value: string, days: number) {
-  const date = new Date(`${value}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
 
 type InvestmentKind = 'recurring' | 'one-time';
 
@@ -282,7 +277,7 @@ function PlanEditor({
           }
         }}
         suggestedMethod={suggestedValuationMethod(planType, false, Number(ratePct))}
-        maximumDate={plusDays(today, 366)}
+        maximumDate="2100-12-31"
       />
       {!plan && startDate < today ? (
         <View style={{ gap: 8 }}>
@@ -507,7 +502,7 @@ function PlanFields({
               accessibilityHint={actualValueDateHint}
               value={field.value || today}
               onChange={field.onChange}
-              maximumDate={today}
+              maximumDate="2100-12-31"
               error={errors.actualValueDate?.message}
             />} />
             <HelperText accessibilityHint={actualValueDateHint}>{actualValueDateHint}</HelperText>
@@ -565,16 +560,14 @@ function PlanFields({
               error={errors.compounding?.message}
             />} />
             <Controller control={control} name="maturityDate" render={({ field }) => (
-              <FieldTitle title="Maturity date">
-                <TextField
-                  label="Maturity date (YYYY-MM-DD)"
-                  accessibilityLabel="Maturity date"
-                  value={field.value ?? ''}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  error={errors.maturityDate?.message}
-                />
-              </FieldTitle>
+              <OptionalDateField
+                label="Maturity date"
+                accessibilityLabel="Maturity date"
+                value={field.value ?? ''}
+                fallbackDate={today}
+                onChange={field.onChange}
+                error={errors.maturityDate?.message}
+              />
             )} />
             <HelperText>
               Interest-based valuation: accrued value is calculated automatically from annual rate and elapsed days. Suggested: {suggestedMethod}.
@@ -830,16 +823,14 @@ function ManualFields({
               error={errors.compounding?.message}
             />} />
             <Controller control={control} name="maturityDate" render={({ field }) => (
-              <FieldTitle title="Maturity date">
-                <TextField
-                  label="Maturity date (YYYY-MM-DD)"
-                  accessibilityLabel="Maturity date"
-                  value={field.value ?? ''}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  error={errors.maturityDate?.message}
-                />
-              </FieldTitle>
+              <OptionalDateField
+                label="Maturity date"
+                accessibilityLabel="Maturity date"
+                value={field.value ?? ''}
+                fallbackDate={_today}
+                onChange={field.onChange}
+                error={errors.maturityDate?.message}
+              />
             )} />
             <HelperText>Interest-based valuation: accrued value is calculated automatically from annual rate and elapsed days.</HelperText>
           </>

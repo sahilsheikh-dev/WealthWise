@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { AppHeader } from '../src/components/AppHeader';
-import { Dropdown, type DropdownOption } from '../src/components/Dropdown';
+import { TimeField } from '../src/components/TimeField';
 import { SkeletonCard, SkeletonGroup } from '../src/components/Skeleton';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
@@ -22,15 +22,6 @@ import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
-
-const timeOptions: readonly DropdownOption[] = Array.from({ length: 48 }, (_, index) => {
-  const hour = Math.floor(index / 2);
-  const minute = index % 2 === 0 ? '00' : '30';
-  const period = hour < 12 ? 'AM' : 'PM';
-  const displayHour = hour % 12 || 12;
-  const value = `${String(hour).padStart(2, '0')}:${minute}`;
-  return { value, title: `${displayHour}:${minute} ${period}` };
-});
 
 function permissionLabel(permission: ReminderPermissionState | null): string {
   if (permission === 'granted') return 'Notifications are allowed on this device.';
@@ -226,10 +217,9 @@ export default function RemindersScreen() {
             <AppText style={[typography.meta, { color: colors.text3, marginBottom: 10 }]}>
               Permission is requested only when you turn reminders on.
             </AppText>
-            <Dropdown
+            <TimeField
               label="Reminder time"
               value={preferences.localTime}
-              options={timeOptions}
               onChange={(localTime) => void save({ ...preferences, localTime })}
               accessibilityLabel="Choose reminder time"
             />
