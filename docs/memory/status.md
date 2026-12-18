@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-AC (`#1132`) / CR-267 — Recurring investment mid-plan change scope (Done — 2026-12-19):**
+  Added `PlanUpdateScope` (`'all' | 'future'`) to `updatePlan` (`src/domain/planActions.ts`) and `createAppStore.ts`, parameterized `ApplyScopeDialog.tsx`, and updated `PlanEditor` (`app/investment-form.tsx`) so editing a recurring investment plan with past deposit records and changed terms prompts with `All investments` (updates past deposit logs, linked transactions, and future schedule slots) vs `Future investments only` (preserves historical logs and linked transactions while updating future slots and asset details). Added regression tests in `linkedActions.test.ts` and `InvestmentFormRecurringScope.test.tsx`, and added `O176` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-U-R6 (`#1130`) / CR-266 — Treat omitted `Latest actual value` as `0` without validation error (Done — 2026-12-19):**
   Updated `makePlanFormSchema` (`src/domain/schemas.ts`) so omitting or clearing `Latest actual value` when adding or editing a recurring asset never triggers a mandatory-field validation error (`Enter the value for this date`) and treats an omitted value with a snapshot date as `0` (preserving `null`/`null` when both are blank). Added regression tests in `schemas.test.ts` and `InvestmentFormRecurringValuation.test.tsx`, and added `O175` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **Documentation reconciliation & owner-confirmed device checks (2026-12-18):**

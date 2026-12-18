@@ -2,6 +2,11 @@
 
 # Open items
 
+## O176 Android recurring investment mid-plan change scope check (Not run)
+
+- `O176`: Edit an existing recurring investment plan with past recorded deposits and change contribution amount, annual step-up, and/or annual return; verify the `Apply investment changes` popup offers `All investments` and `Future investments only` (and closing cancels without saving); verify `Future investments only` preserves past invested entries and linked transactions while updating future dues and asset details, and `All investments` updates past invested entries, linked transactions, future dues, and asset details (`P29-AC` `#1132`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O175 Android omitted Latest actual value check (Not run)
 
 - `O175`: When adding or editing a recurring investment asset (`app/investment-form.tsx`), leave `Latest actual value` blank (including when `Actual value date` is populated or after clearing an existing value) and save; verify no validation error appears and the omitted value is treated as 0 cleanly (`P29-U-R6` `#1130`).
