@@ -869,7 +869,7 @@ export function makePlanFormSchema(
     customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
     trackFrom: value.trackFrom || value.startDate,
     opening: value.opening ?? 0,
-    actualValue: value.actualValue ?? null,
+    actualValue: value.actualValue ?? (value.actualValueDate ? 0 : null),
     actualValueDate: value.actualValueDate || null,
     maturityDate: value.maturityDate || undefined,
     latestPrice: value.latestPrice,
@@ -893,8 +893,6 @@ export function makePlanFormSchema(
     }
     if (value.actualValue !== null && value.actualValueDate === null) {
       context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Enter the date for this value' });
-    } else if (value.actualValue === null && value.actualValueDate !== null) {
-      context.addIssue({ code: 'custom', path: ['actualValue'], message: 'Enter the value for this date' });
     }
     if (value.actualValueDate !== null) {
       if (!isValidISO(value.actualValueDate)) {

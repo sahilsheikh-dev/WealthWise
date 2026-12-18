@@ -795,7 +795,10 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...planValues, opening: '10000000000' }).success).toBe(true);
       expect(schema.safeParse({ ...planValues, opening: '10000000001' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, actualValue: '20' }).success).toBe(false);
-      expect(schema.safeParse({ ...planValues, actualValueDate: '2026-10-10' }).success).toBe(false);
+      expect(schema.parse({ ...planValues, actualValue: '', actualValueDate: '2026-10-10' })).toMatchObject({
+        actualValue: 0,
+        actualValueDate: '2026-10-10',
+      });
       expect(schema.safeParse({ ...planValues, actualValue: '0', actualValueDate: '2026-10-10' }).success).toBe(true);
       expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({
