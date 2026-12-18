@@ -5499,9 +5499,11 @@ describe('route render smoke audit', () => {
       expect(card(closed.id)).toHaveLength(0);
       expect(toggle()?.props.accessibilityLabel).toBe('Completed (3)');
       expect(toggle()?.props.accessibilityState).toEqual({ expanded: false });
+      expect(toggle()?.findAll((node) => node.type === 'text' && (node.children.includes('Show') || node.children.includes('Hide')))).toHaveLength(0);
 
       act(() => toggle()?.props.onPress());
       expect(toggle()?.props.accessibilityState).toEqual({ expanded: true });
+      expect(toggle()?.findAll((node) => node.type === 'text' && (node.children.includes('Show') || node.children.includes('Hide')))).toHaveLength(0);
       expect(card(nearlyCleared.id)).toHaveLength(1);
       expect(card(foreclosed.id)).toHaveLength(1);
       expect(card(closed.id)).toHaveLength(1);
@@ -5607,6 +5609,7 @@ describe('route render smoke audit', () => {
       expect(goalLabels()[0]).toContain('100.0% funded');
       expect(toggle()?.props.accessibilityLabel).toBe('Achieved (2)');
       expect(toggle()?.props.accessibilityState).toEqual({ expanded: false });
+      expect(toggle()?.findAll((node) => node.type === 'text' && (node.children.includes('Show') || node.children.includes('Hide')))).toHaveLength(0);
 
       act(() => renderer?.root.findByProps({ accessibilityLabel: 'Filter' }).props.onPress());
       const sortChip = renderer?.root.findAll((node) =>

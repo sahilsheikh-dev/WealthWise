@@ -42,8 +42,9 @@ jest.mock('../../theme/useTheme', () => ({
 }));
 
 describe('SearchField', () => {
-  it('shows a labelled clear action only when a clear handler is supplied', () => {
+  it('shows a labelled clear action whenever text is non-empty and clears via onClear or onChangeText', () => {
     const onClear = jest.fn();
+    const onChangeText = jest.fn();
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(
@@ -69,7 +70,19 @@ describe('SearchField', () => {
         accessibilityLabel="Search transactions"
         placeholder="Search note or category"
         value="rent"
-        onChangeText={jest.fn()}
+        onChangeText={onChangeText}
+      />,
+    ));
+    const fallbackClear = searchRenderer.root.findByProps({ accessibilityLabel: 'Clear search' });
+    act(() => fallbackClear.props.onPress());
+    expect(onChangeText).toHaveBeenCalledWith('');
+
+    act(() => searchRenderer.update(
+      <SearchField
+        accessibilityLabel="Search transactions"
+        placeholder="Search note or category"
+        value=""
+        onChangeText={onChangeText}
       />,
     ));
     expect(searchRenderer.root.findAllByProps({ accessibilityLabel: 'Clear search' })).toHaveLength(0);

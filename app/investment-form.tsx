@@ -43,8 +43,19 @@ import { useTheme } from '../src/theme/useTheme';
 
 import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
 
-const frequencies: Frequency[] = ['daily', 'weekly', 'monthly', 'yearly'];
-const compoundingOptions = ['monthly', 'quarterly', 'halfYearly', 'yearly', 'simple'] as const;
+const frequencyOptions: readonly { value: Frequency; title: string }[] = [
+  { value: 'daily', title: 'Daily' },
+  { value: 'weekly', title: 'Weekly' },
+  { value: 'monthly', title: 'Monthly' },
+  { value: 'yearly', title: 'Yearly' },
+];
+const compoundingOptions = [
+  { value: 'monthly', title: 'Monthly' },
+  { value: 'quarterly', title: 'Quarterly' },
+  { value: 'halfYearly', title: 'Half-yearly' },
+  { value: 'yearly', title: 'Yearly' },
+  { value: 'simple', title: 'Simple' },
+] as const;
 const valuationMethodOptions = [
   { value: 'manual', title: 'Manual value' },
   { value: 'accrual', title: 'Interest-based' },
@@ -548,7 +559,7 @@ function PlanFields({
             <Controller control={control} name="compounding" render={({ field }) => <Dropdown
               label="Compounding"
               accessibilityLabel="Compounding"
-              options={compoundingOptions.map((option) => ({ value: option, title: option }))}
+              options={compoundingOptions}
               value={field.value ?? 'yearly'}
               onChange={field.onChange}
               error={errors.compounding?.message}
@@ -675,7 +686,7 @@ function PlanFields({
         )}
       </FormSection>
       <FormSection title="Contribution">
-        <Controller control={control} name="frequency" render={({ field }) => <Dropdown label="Frequency" accessibilityLabel="Frequency" options={frequencies.map((frequency) => ({ value: frequency, title: frequency }))} value={field.value} onChange={field.onChange} error={errors.frequency?.message} />} />
+        <Controller control={control} name="frequency" render={({ field }) => <Dropdown label="Frequency" accessibilityLabel="Frequency" options={frequencyOptions} value={field.value} onChange={field.onChange} error={errors.frequency?.message} />} />
         <Controller control={control} name="amount" render={({ field }) => (
           <FieldTitle title="Contribution amount">
             <MoneyField label="Contribution amount" accessibilityLabel="Contribution amount" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.amount?.message} />
@@ -813,7 +824,7 @@ function ManualFields({
             <Controller control={control} name="compounding" render={({ field }) => <Dropdown
               label="Compounding"
               accessibilityLabel="Compounding"
-              options={compoundingOptions.map((option) => ({ value: option, title: option }))}
+              options={compoundingOptions}
               value={field.value ?? 'yearly'}
               onChange={field.onChange}
               error={errors.compounding?.message}
