@@ -65,6 +65,7 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O165 | Verify Google Sheets shows only `Sign in with Google` when disconnected, `Choose Sheet` + cross (`×`) `Disconnect` icon when signed in without a linked sheet, and `Change Sheet` + cross (`×`) `Disconnect` icon when linked (with no Excel/XLSX, `Enter sheet URL`, standalone `New Sheet`, or main `Cancel` controls); verify `Choose Sheet` / `Change Sheet` opens a popup listing only Google Sheets from Drive with search, radio buttons, `Link`/`Cancel` confirmation, and a top-right `+` icon button to create a new Google Sheet from a prepopulated editable name (`WealthWise Finance`). | Not run | P7-E-R18 (#1095). |
 | O166 | Open Budget → Add income and Edit income, verify no bottom `Save` footer button is shown, and verify the top-right tick (`Save income`) icon saves new and edited income entries cleanly. | Not run | P20-V-R6 (#1098). |
 | O167 | Open Home and verify the greeting with comma (e.g. `Good Morning,`) appears on the first line in smaller text and the user name (e.g. `Demo User`) appears on the second line in larger bold text. | Not run | P18-R12 (#1099). |
+| O168 | Verify Google Sheets shows `Select Sheet` + `Disconnect` button when unlinked (and `Change Sheet` + `Disconnect` button when linked), and verify the `Select sheet` popup places the close (`×`) icon on the top-left, centered `Select sheet` title, `+` icon on the top-right, and the search bar aligned with the radio sheet options below. | Not run | P7-E-R19 (#1100). |
 
 ## v1.0.0 device checks
 

@@ -143,21 +143,31 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
       tree.update(renderCard());
     });
 
-    // Signed in with no sheet linked: shows Choose Sheet + Disconnect cross icon only
-    expect(tree.root.findByProps({ testID: 'google-sheets-choose-btn' }).props.label).toBe('Choose Sheet');
+    // Signed in with no sheet linked: shows Select Sheet + Disconnect button only
+    expect(tree.root.findByProps({ testID: 'google-sheets-choose-btn' }).props.label).toBe('Select Sheet');
     const disconnectBtn = tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' });
     expect(disconnectBtn.props.label).toBe('Disconnect');
-    expect(disconnectBtn.props.icon).toBe('x');
     expect(tree.root.findAllByProps({ testID: 'google-sheets-change-btn' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'google-sheets-enter-url-btn' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'google-sheets-create-btn' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'google-sheets-setup-cancel-btn' })).toHaveLength(0);
 
-    // Open Choose Sheet popup -> click + icon -> edit default name -> create
+    // Open Select Sheet popup -> verify left close (x), centered 'Select sheet' title, right (+), and aligned search bar
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-choose-btn' }).props.onPress();
     });
     expect(tree.root.findByProps({ testID: 'google-sheets-picker-modal' }).props.visible).toBe(true);
+    expect(tree.root.findByProps({ testID: 'google-sheets-modal-title' }).props.children).toBe('Select sheet');
+    const headerJson = JSON.stringify(tree.toJSON());
+    const closeIdx = headerJson.indexOf('google-sheets-modal-close-btn');
+    const titleIdx = headerJson.indexOf('Select sheet');
+    const plusIdx = headerJson.indexOf('google-sheets-new-sheet-icon-btn');
+    expect(closeIdx).toBeGreaterThan(-1);
+    expect(titleIdx).toBeGreaterThan(closeIdx);
+    expect(plusIdx).toBeGreaterThan(titleIdx);
+    expect(tree.root.findByProps({ testID: 'google-sheets-search-input' }).props.style).toEqual(
+      expect.objectContaining({ marginHorizontal: 0, width: '100%' }),
+    );
 
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-new-sheet-icon-btn' }).props.onPress();
@@ -201,10 +211,10 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
       tree = TestRenderer.create(renderCard());
     });
 
-    // Linked state: shows Change Sheet + Disconnect cross icon, no Choose Sheet
+    // Linked state: shows Change Sheet + Disconnect button, no Select Sheet
     expect(tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.label).toBe('Change Sheet');
     expect(tree.root.findAllByProps({ testID: 'google-sheets-choose-btn' })).toHaveLength(0);
-    expect(tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' }).props.label).toBe('Disconnect');
 
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.onPress();
