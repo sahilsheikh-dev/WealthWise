@@ -2,6 +2,11 @@
 
 # Open items
 
+## O170 Android Google Sheets popup title, disconnected UI & card heading check (Not run)
+
+- `O170`: In Backup and restore (`Google Sheets integration`), verify the `Google Sheets integration` heading appears only outside the card (no duplicate heading above `Syncs your financial tabs, …`); when disconnected, verify only `Sign in with Google` is shown without a `Not connected` box; when signed in without a linked sheet, verify the popup title shows `Select sheet`; when a sheet is linked and `Change Sheet` is tapped, verify the popup title shows `Change sheet` (`P7-E-R20` `#1108`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O169 Android income category → item structure & item-level budget matching check (Not run)
 
 - `O169`: In Budget → Add/Edit income (`app/budget-income-form.tsx`), verify there is no Category/subcategory dropdown and create `Anand Returns` (10,000); in Add Transaction → Income (`app/transaction-form.tsx`), verify `Salary` is the one fixed item alongside created items like `Anand Returns` and `Custom`, record an `Others`/`Other` income and verify it stays under its own item without completing, partially satisfying, or creating entries for `Anand Returns`, and record `Anand Returns` (10,000) and verify it updates `Anand Returns` only (`P20-V-R7` `#1107`).
