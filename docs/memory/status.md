@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-E-R21 (`#1114`) — Google Sheets connection summary format (2026-12-18):**
+  Updated `src/components/GoogleSheetsCard.tsx` to display `Connected: <spreadsheet name>.gsheet` and `Account: <email address>` with the same font style (`typography.name`, `colors.text1`) above `Real-time Sheets sync`, and removed the separate `Spreadsheet: <name>` line. Added `O172` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P20-V-R8 (`#1113`) — Route asset deposits, withdrawals, liability payments, closure charges & insurance records to intended budget categories (2026-12-18):**
   Updated `budgetOverview` and `budgetMonthView` (`src/domain/budget.ts`) to exclude `holding-entry` `income` withdrawals from `Savings and Investments`, ensure unbudgeted `invest` transactions (including `Savings account` and `Cash` deposits) fall back to an `invest` section rather than `other-not-in-budget` (`spend`), map `liability-closure-charge` to `liability` (`Debt repayments`), and route `liability-payment`, `liability-closure-charge`, and `policy-payment` records to `Debt repayments` / `Insurance` in `budgetOverview` pace and `budgetMonthView` unbudgeted totals. Added regression coverage in `src/domain/__tests__/budget.test.ts` and `O171` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P7-E-R20 (`#1108`) — Google Sheets popup title, disconnected UI & duplicate heading fix (2026-12-18):**

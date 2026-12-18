@@ -234,7 +234,14 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
       tree = TestRenderer.create(renderCard());
     });
 
-    // Linked state: shows Change Sheet + Disconnect button, no Select Sheet
+    // Linked state: shows Connected with .gsheet extension, Account with same font style, no separate Spreadsheet line
+    const status = tree.root.findByProps({ testID: 'google-sheets-status' });
+    const account = tree.root.findByProps({ testID: 'google-sheets-account' });
+    expect(status.props.children).toBe('Connected: WealthWise Finance.gsheet');
+    expect(account.props.children).toEqual(['Account: ', 'owner@example.com']);
+    expect(status.props.style).toEqual(account.props.style);
+    expect(tree.root.findAllByProps({ testID: 'google-sheets-sheet-title' })).toHaveLength(0);
+
     expect(tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.label).toBe('Change Sheet');
     expect(tree.root.findAllByProps({ testID: 'google-sheets-choose-btn' })).toHaveLength(0);
     expect(tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' }).props.label).toBe('Disconnect');
