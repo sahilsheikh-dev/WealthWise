@@ -755,7 +755,7 @@ describe('transaction add form', () => {
     }
   });
 
-  it('validates custom Income categories without showing Choose a category', async () => {
+  it('validates created Budget income items by item name without showing Choose a category', async () => {
     const previousMonthBudgets = mockData.monthBudgets;
     mockData.monthBudgets = [monthBudgetFromLines('2026-12', [], {
       incomes: [{
@@ -777,10 +777,11 @@ describe('transaction add form', () => {
       const dropdown = renderer.root.findAll((node) => String(node.type) === 'dropdown')[0];
       if (!dropdown) throw new Error('Income category dropdown was not rendered.');
       const optionValues = (dropdown.props.options as { value: string }[]).map((opt) => opt.value);
-      expect(optionValues).toContain('Year-End Bonus');
+      expect(optionValues).toContain('Annual Bonus');
+      expect(optionValues).not.toContain('Year-End Bonus');
 
       await act(async () => {
-        dropdown.props.onChange('Year-End Bonus');
+        dropdown.props.onChange('Annual Bonus');
       });
       const amount = renderer.root.findAll((node) => String(node.type) === 'moneyfield')[0];
       if (!amount) throw new Error('Amount input was not rendered.');
@@ -794,7 +795,7 @@ describe('transaction add form', () => {
       expect(JSON.stringify(renderer.toJSON())).not.toContain('Choose a category');
       expect(mockAddTransaction).toHaveBeenCalledWith(expect.objectContaining({
         type: 'income',
-        category: 'Year-End Bonus',
+        category: 'Annual Bonus',
         amount: 25_000,
       }));
     } finally {

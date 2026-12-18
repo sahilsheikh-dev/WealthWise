@@ -2328,7 +2328,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   };
   const plannedEarnedCategories = new Set([
     ...EARNED_INCOME_CATEGORIES,
-    ...budget.incomes.map((income) => income.category),
+    ...budget.incomes.map((income) => income.name.trim()),
   ]);
   const activeIncomeIds = new Set(budget.incomes.map((income) => income.id));
   const actualEarnedByIncomeId = new Map<string, number>();
@@ -2366,13 +2366,14 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     const planned = plannedIncomeOf({ incomes: [income] }, month);
     const incomeDue = planned > 0;
     if (!incomeDue) continue;
+    const incomeKey = income.name.trim();
     const linkedActual = actualEarnedByIncomeId.get(income.id) ?? 0;
     const unlinkedApplied = Math.min(
       Math.max(0, normalizeMoney(planned - linkedActual)),
-      remainingEarned.get(income.category) ?? 0,
+      remainingEarned.get(incomeKey) ?? 0,
     );
-    remainingEarned.set(income.category, normalizeMoney(
-      (remainingEarned.get(income.category) ?? 0) - unlinkedApplied,
+    remainingEarned.set(incomeKey, normalizeMoney(
+      (remainingEarned.get(incomeKey) ?? 0) - unlinkedApplied,
     ));
     const actual = normalizeMoney(linkedActual + unlinkedApplied);
     itemsForSection(incomeSectionId).push({
@@ -2385,7 +2386,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
         : {}),
       kind: 'income',
       editable: true,
-      source: { kind: 'income', incomeId: income.id, category: income.category },
+      source: { kind: 'income', incomeId: income.id, category: incomeKey },
     });
   }
   for (const category of actualEarnedByCategory.keys()) {

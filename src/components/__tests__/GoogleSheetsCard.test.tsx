@@ -103,6 +103,29 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
     expect(tree.root.findAllByProps({ testID: 'google-sheets-disconnect-btn' })).toHaveLength(0);
   });
 
+  it('omits Not connected box and duplicate Google Sheets integration heading when disconnected', async () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-01')}
+          sheetsMeta={makeMeta()}
+          onUpdateSheetsMeta={jest.fn(async () => undefined)}
+          onImportPreview={jest.fn()}
+          client={makeMockClient()}
+        />,
+      );
+    });
+
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).not.toContain('Google Sheets integration');
+    expect(rendered).not.toContain('Not connected');
+    expect(tree.root.findAllByProps({ testID: 'google-sheets-status' })).toHaveLength(0);
+    const connectBtn = tree.root.findByProps({ testID: 'google-sheets-connect-btn' });
+    expect(connectBtn.props.label).toBe('Sign in with Google');
+    expect(connectBtn.props.disabled).toBe(false);
+  });
+
   it('transitions from Sign in with Google to Choose Sheet + Disconnect icon, and creates a new sheet via + in popup', async () => {
     const onUpdateSheetsMeta = jest.fn(async (_next: PersistedGoogleSheetsMeta) => undefined);
     const createMock = jest.fn(async (title: string) => ({ id: 'sheet-new', name: title }));
@@ -219,6 +242,7 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.onPress();
     });
+    expect(tree.root.findByProps({ testID: 'google-sheets-modal-title' }).props.children).toBe('Change sheet');
 
     // Search filters sheets by name
     const searchInput = tree.root
