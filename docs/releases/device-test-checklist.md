@@ -10,7 +10,7 @@ Next release (TBD)
 | Device model | realme Narzo 60 Pro 5g |
 | Android version | 15 Vanilla Ice Cream |
 | Tester | sahilsheikh-dev |
-| Date | 2026-12-18 |
+| Date | 2026-12-19 |
 
 Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remains the pending marker.
 
@@ -70,6 +70,8 @@ Use only `Pass`, `Fail`, or `Blocked` after running each check. `Not run` remain
 | O170 | In Backup and restore (`Google Sheets integration`), verify the `Google Sheets integration` heading appears only outside the card (no duplicate heading above `Syncs your financial tabs, …`); when disconnected, verify only the `Sign in with Google` button is shown without a `Not connected` box; when signed in without a linked sheet, verify the popup title shows `Select sheet`; when a sheet is linked and `Change Sheet` is tapped, verify the popup title shows `Change sheet`. | Pass | P7-E-R20 (#1108); owner-confirmed Pass on realme Narzo 60 Pro 5g (Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-18) per owner report. |
 | O171 | Record a deposit into a bank (`Savings account`) or `Cash` holding, a withdrawal from that holding, a one-time liability payment, a loan closure charge, and an insurance premium payment, then open Budget and verify bank/cash deposits appear under **Savings and Investments** (never Income), withdrawals never appear under **Savings and Investments**, liability payments and closure charges appear under **Debt repayments**, and insurance premiums appear under **Insurance**. | Pass | P20-V-R8 (#1113); owner-confirmed Pass on realme Narzo 60 Pro 5g (Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-18) per owner report. |
 | O172 | In Backup and restore (`Google Sheets integration`) when connected to a Google Sheet, verify the connection summary above `Real-time Sheets sync` shows `Connected: <spreadsheet name>.gsheet` and `Account: <email address>` with matching font style, without a separate `Spreadsheet:` line. | Pass | P7-E-R21 (#1114); owner-confirmed Pass on realme Narzo 60 Pro 5g (Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-18) per owner report. |
+| O173 | Long-press the WealthWise launcher icon to verify the three App Shortcuts (`Add Expense`, `Add Income`, `Add Investment`) open `/transaction-form` with the matching preselected type behind `LockGate`; add and tap the `Add Transaction` Android Quick Settings tile to verify it launches `/transaction-form` behind `LockGate`; and enable `Quick-add notification` in Settings to verify the notification action opens `/transaction-form` behind `LockGate` and cancels cleanly when disabled. | Not run | P34-B (#438); pending physical-device verification (realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-19). |
+| O174 | In Settings, enable `Shake to add transaction` (off by default), shake the device while WealthWise is active in the foreground to verify `/transaction-form` opens once without duplicating routes, and verify shaking while backgrounded, locked, or already on `/transaction-form` does not trigger. | Not run | P34-C (#439); pending physical-device verification (realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-19). |
 
 ## v1.0.0 device checks
 
