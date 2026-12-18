@@ -398,7 +398,7 @@ describe('Budget form persisted store roundtrip', () => {
     pressAccessibleControl(form, formatMonth(startMonth));
 
     await act(async () => {
-      form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+      form.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
       await flushPersistence();
     });
     expect(form.root.findAllByProps({ accessibilityLabel: 'This and following months' })).toHaveLength(0);
@@ -659,7 +659,7 @@ describe('Budget form persisted store roundtrip', () => {
       const form = renderScreen(React.createElement(BudgetIncomeFormScreen));
       changeAccessibleText(form, 'Income amount', '1250');
       await act(async () => {
-        form.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        form.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
       });
       if (kind === 'once') {
         expect(form.root.findAllByProps({ accessibilityLabel: 'This month only' })).toHaveLength(0);
