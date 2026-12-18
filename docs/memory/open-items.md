@@ -30,8 +30,8 @@
 
 ## P35-D (`#1121`) — User-initiated UPI/card payment confirmation sharing (Done — 2026-12-19)
 
-- **Implemented (`CR-262`):** Compatibility research documented in `/tmp/wealthwise/reports/p35-d-payment-sharing-research.md`; pure local parser `src/domain/paymentSharing.ts`, Android `ACTION_SEND` (`text/plain`) config plugin `plugins/withSharePaymentIntent.js` (`app.json`), `src/lib/sharePaymentIntent.ts`, and `src/components/SharePaymentRuntime.tsx` (`app/_layout.tsx` inside `LockGate`) open `/transaction-form` with available fields prefilled without auto-saving.
-- **Physical-device verification:** `O177` added as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+- **Implemented (`CR-262`, `#1121` closed `status:done`):** Compatibility research documented in `/tmp/wealthwise/reports/p35-d-payment-sharing-research.md`; pure local parser `src/domain/paymentSharing.ts`, Android `ACTION_SEND` (`text/plain`) config plugin `plugins/withSharePaymentIntent.js` (`app.json`), `src/lib/sharePaymentIntent.ts`, and `src/components/SharePaymentRuntime.tsx` (`app/_layout.tsx` inside `LockGate`) open `/transaction-form` with available fields prefilled without auto-saving. Merged via PR `#1138` (`12725e7e`) → `phase/35-transaction-auto-detect` and PR `#1139` (`d50a7322`) → `develop`; G1–G6 `0,0,0,0,0,0`.
+- **Physical-device verification:** `O177` remains `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
 
 ## O172 Android Google Sheets connection summary format check (Not run)
 
