@@ -12,7 +12,7 @@ import { FormScreen } from '../src/components/form/FormScreen';
 import { IntegerField } from '../src/components/form/IntegerField';
 import { MoneyField } from '../src/components/form/MoneyField';
 import { TextField } from '../src/components/form/TextField';
-import { AppText, Button, EmptyState } from '../src/components/ui';
+import { AppText, EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
 import { useAppActions } from '../src/data/useAppData';
@@ -250,15 +250,12 @@ export default function BudgetIncomeFormScreen() {
       isDirty={isDirty}
       showDiscardAction={!editing}
       headerAction={income ? { label: 'Delete income', onPress: () => { void remove(); } } : undefined}
-      footer={
-        <Button
-          label="Save"
-          icon="save"
-          variant="primary"
-          disabled={isSubmitting || (submitCount > 0 && errorCount > 0)}
-          onPress={() => { void save(); }}
-        />
-      }>
+      saveAction={{
+        label: 'Save income',
+        disabled: isSubmitting || (submitCount > 0 && errorCount > 0),
+        onPress: () => { void save(); },
+      }}
+      footer={null}>
       <FormErrorBanner message={lastError} />
       <Controller
         control={control}

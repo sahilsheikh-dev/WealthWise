@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-V-R6 (`#1098`) — Move Budget income form Save button to top-right tick icon (2026-12-18):**
+  Removed the bottom `Save` footer button from `app/budget-income-form.tsx` and moved saving to the top-right `check` tick icon (`saveAction: { label: 'Save income' }`, `footer={null}`) in `FormScreen`, matching other forms. Added `O166` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P7-E-R18 (`#1095`) — Google Sheets only integration & Choose/Change Sheet popup (2026-12-18):**
   Removed all Excel/XLSX listing, metadata, and conversion helpers (`src/lib/googleSheetsClient.ts`), removed `Enter sheet URL`, standalone `New Sheet`, and main `Cancel` (`src/components/GoogleSheetsCard.tsx`), and streamlined connection options: `Sign in with Google` when disconnected, `Choose Sheet` + cross (`×`) `Disconnect` icon when signed in without a linked sheet, and `Change Sheet` + cross (`×`) `Disconnect` icon when linked. Clicking `Choose Sheet` or `Change Sheet` opens a popup with a search bar, radio-button Google Sheet list, `Link`/`Cancel` confirmation alert, and a top-right `+` icon button to create a new Google Sheet with a prepopulated editable name (`WealthWise Finance`). Added `O165` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P7-E-R17 (`#1092`) — Add `drive.readonly` OAuth scope alongside `drive.file` for Drive `.xlsx` & Sheet URL access (2026-12-18):**
