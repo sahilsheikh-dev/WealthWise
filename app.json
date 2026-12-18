@@ -68,7 +68,8 @@
       "expo-status-bar",
       "expo-quick-actions",
       "./plugins/withNotificationListener",
-      "./plugins/withQuickCaptureTile"
+      "./plugins/withQuickCaptureTile",
+      "./plugins/withSharePaymentIntent"
     ],
     "experiments": {
       "typedRoutes": true,
