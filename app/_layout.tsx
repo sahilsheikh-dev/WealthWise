@@ -22,6 +22,7 @@ import {
   ReminderRuntime,
   TransactionDetectionRuntime,
 } from '../src/components/ReminderRuntime';
+import { QuickCaptureRuntime } from '../src/components/QuickCaptureRuntime';
 import { GoogleSheetsAutoSync } from '../src/components/GoogleSheetsAutoSync';
 import { FirstLaunchReminderPrompt } from '../src/components/FirstLaunchReminderPrompt';
 import { useAppStore } from '../src/data/store';
@@ -105,6 +106,7 @@ function AppContent() {
                 <Stack.Screen name="recurring-plan-stop-form" options={{ presentation: 'modal' }} />
               </Stack>
               <NotificationResponseHandler />
+              <QuickCaptureRuntime />
               <ActionToastHost />
               <FirstLaunchReminderPrompt />
               </>

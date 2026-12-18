@@ -1,21 +1,25 @@
 import { Feather } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { z } from 'zod';
 
 import { AppHeader } from '../src/components/AppHeader';
+import { SwitchRow } from '../src/components/form/SwitchRow';
 import { HeaderMenuSelectionDialog, type HeaderMenuSelection } from '../src/components/HeaderMenu';
 import { IconButton } from '../src/components/IconButton';
 import { AppText, Card, Screen } from '../src/components/ui';
 import { useAppMenu } from '../src/components/useAppMenu';
-import { useAppStore } from '../src/data/store';
+import { DEFAULT_QUICK_CAPTURE_PREFERENCES } from '../src/data/metaStore';
+import { metaStore, useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { makeProfileFormSchema } from '../src/domain/schemas';
 import { confirmAsync } from '../src/lib/confirm';
 import { notificationListenerAdapter } from '../src/lib/notificationListener';
+import { syncQuickCaptureNotification } from '../src/lib/quickCaptureRuntime';
+import { reminderNotificationAdapter } from '../src/lib/reminderNotifications';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -32,6 +36,49 @@ export default function SettingsScreen() {
   const actions = useAppActions();
   const [editingProfile, setEditingProfile] = useState(false);
   const [selection, setSelection] = useState<HeaderMenuSelection | null>(null);
+  const [quickCaptureNotificationEnabled, setQuickCaptureNotificationEnabled] = useState(
+    DEFAULT_QUICK_CAPTURE_PREFERENCES.notificationActionEnabled,
+  );
+
+  useEffect(() => {
+    let active = true;
+    void metaStore.getMeta().then((meta) => {
+      if (!active) return;
+      const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+      setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
+    }).catch(() => undefined);
+    const unsubscribe = metaStore.subscribe((meta) => {
+      if (!active) return;
+      const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+      setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const toggleQuickCaptureNotification = async (next: boolean) => {
+    if (next) {
+      const permission = await reminderNotificationAdapter.requestPermission();
+      if (permission !== 'granted') {
+        await confirmAsync({
+          title: 'Notifications are off',
+          message: 'Allow notification permission in system settings to show the quick-add notification.',
+          confirmLabel: 'OK',
+        });
+        return;
+      }
+    }
+    const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+    await metaStore.updateMeta({
+      quickCapture: {
+        ...current,
+        notificationActionEnabled: next,
+      },
+    });
+    await syncQuickCaptureNotification(next);
+  };
 
   const {
     control,
@@ -145,6 +192,17 @@ export default function SettingsScreen() {
             onPress={item.onPress}
           />
         ))}
+      </Card>
+
+      <Card style={styles.sectionCard}>
+        <SwitchRow
+          label="Quick-add notification"
+          value={quickCaptureNotificationEnabled}
+          onValueChange={(next) => { void toggleQuickCaptureNotification(next); }}
+        />
+        <AppText style={[typography.meta, { color: colors.text3 }]}>
+          Keep a notification shortcut to open the transaction form.
+        </AppText>
       </Card>
 
       {dangerItems.length > 0 ? (
