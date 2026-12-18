@@ -317,4 +317,107 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
       expect.objectContaining({ method: 'POST' }),
     );
   });
+
+  it('requests missing drive.file scope on connect and throws if denied', async () => {
+    (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
+      type: 'success',
+      data: { user: { email: 'user@example.com' }, scopes: ['email', 'profile'] },
+    });
+    (GoogleSignin.getTokens as jest.Mock)
+      .mockResolvedValueOnce({ accessToken: 'initial-token' })
+      .mockResolvedValueOnce({ accessToken: 'scoped-token' });
+    (GoogleSignin as unknown as { addScopes?: jest.Mock }).addScopes = jest
+      .fn()
+      .mockResolvedValueOnce({
+        type: 'success',
+        data: { scopes: ['email', 'profile', 'https://www.googleapis.com/auth/drive.file'] },
+      });
+
+    const client = createGoogleSheetsClient(OAUTH_CONFIG, jest.fn() as unknown as FetchMock);
+    const res = await client.connect();
+    expect(res).toEqual({ accountEmail: 'user@example.com' });
+    expect((GoogleSignin as unknown as { addScopes: jest.Mock }).addScopes).toHaveBeenCalledWith({
+      scopes: ['https://www.googleapis.com/auth/drive.file'],
+    });
+
+    (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
+      type: 'success',
+      data: { user: { email: 'user@example.com' }, scopes: ['email'] },
+    });
+    (GoogleSignin.getTokens as jest.Mock).mockResolvedValueOnce({ accessToken: 'initial-token' });
+    (GoogleSignin as unknown as { addScopes: jest.Mock }).addScopes.mockResolvedValueOnce({
+      type: 'cancelled',
+    });
+    await expect(client.connect()).rejects.toBeInstanceOf(GoogleSheetsTokenRevokedError);
+  });
+
+  it('preserves nested folder parents when listing, reading metadata, and converting .xlsx files', async () => {
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce(
+      JSON.stringify({ accessToken: 'token-123', accountEmail: 'user@example.com' }),
+    );
+    const nestedFetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          files: [
+            {
+              id: 'nested-xlsx-1',
+              name: 'Budget2026.xlsx',
+              mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              parents: ['folder-finance-2026'],
+            },
+          ],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'nested-xlsx-1',
+          name: 'Budget2026.xlsx',
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          parents: ['folder-finance-2026'],
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        arrayBuffer: async () => new Uint8Array([80, 75, 3, 4]).buffer,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: 'nested-sheet-converted',
+          name: 'Budget2026 (WealthWise)',
+          mimeType: 'application/vnd.google-apps.spreadsheet',
+          parents: ['folder-finance-2026'],
+        }),
+      });
+
+    const client = createGoogleSheetsClient(OAUTH_CONFIG, nestedFetch as unknown as FetchMock);
+    const listed = await client.listSpreadsheets();
+    expect(listed).toEqual([
+      expect.objectContaining({
+        id: 'nested-xlsx-1',
+        parents: ['folder-finance-2026'],
+        isExcelWorkbook: true,
+      }),
+    ]);
+    expect(nestedFetch.mock.calls[0]?.[0]).toContain('includeItemsFromAllDrives=true&supportsAllDrives=true');
+
+    const meta = await client.getSpreadsheetMetadata?.('nested-xlsx-1');
+    expect(meta?.parents).toEqual(['folder-finance-2026']);
+
+    const converted = await client.convertExcelToGoogleSheet?.(
+      'nested-xlsx-1',
+      'Budget2026.xlsx',
+      meta?.parents,
+    );
+    expect(converted?.parents).toEqual(['folder-finance-2026']);
+    const uploadBody = new TextDecoder().decode(nestedFetch.mock.calls[3]?.[1]?.body as Uint8Array);
+    expect(uploadBody).toContain('"parents":["folder-finance-2026"]');
+  });
 });
