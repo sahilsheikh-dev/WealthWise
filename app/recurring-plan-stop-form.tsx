@@ -46,7 +46,6 @@ export default function RecurringPlanStopFormScreen() {
       title: 'Stop investment?',
       message: `Scheduled dues after ${values.stopDate} will be removed. Past unpaid dues on or before that date remain actionable.`,
       choices: [
-        { id: 'cancel', label: 'Cancel' },
         { id: 'stop', label: 'Stop investment' },
       ],
     }).then((choice) => {

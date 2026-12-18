@@ -203,7 +203,6 @@ export default function AssetsScreen() {
                       title: 'Resume investment?',
                       message: 'This restores the plan schedule from the next due after today.',
                       choices: [
-                        { id: 'cancel', label: 'Cancel' },
                         { id: 'resume', label: 'Resume' },
                       ],
                     }).then((choice) => {

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 
 import { filterAndRankDropdownOptions } from '../lib/dropdownSearch';
+import { capitalizeLabel } from '../lib/format';
 import { sortItems, type SortOption, type SortSpec } from '../lib/sorting';
 import { typography } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
@@ -115,7 +116,7 @@ export function Dropdown({
           style={[styles.control, { borderColor: error ? colors.err : colors.border, backgroundColor: colors.surface }]}
           testID="dropdown-control">
           <AppText style={[typography.meta, styles.selectedTitle, { color: selected ? colors.text1 : colors.text3 }]}>
-            {selected?.title ?? placeholder ?? label}
+            {selected ? capitalizeLabel(selected.title) : placeholder ?? label}
           </AppText>
           <Feather name="chevron-down" size={18} color={colors.text2} />
         </Pressable>
@@ -172,7 +173,7 @@ export function Dropdown({
               <>
                 {groups.map((group) => (
                   <View key={group}>
-                    <AppText style={[typography.meta, styles.group, { color: colors.text2 }]}>{group}</AppText>
+                    <AppText style={[typography.meta, styles.group, { color: colors.text2 }]}>{capitalizeLabel(group)}</AppText>
                     {sortedVisibleOptions.filter((option) => option.group === group).map((option) => (
                       <DropdownRow
                         key={option.value}
@@ -238,14 +239,15 @@ function DropdownRow({
 }) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
+  const displayTitle = capitalizeLabel(option.title);
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={option.title}
+      accessibilityLabel={displayTitle}
       accessibilityState={{ selected }}
       onPress={onSelect}
       style={[styles.option, { minHeight: Math.max(44, 44 * fontScale), borderBottomColor: colors.border }]}>
-      <AppText style={[typography.meta, styles.optionTitle]}>{option.title}</AppText>
+      <AppText style={[typography.meta, styles.optionTitle]}>{displayTitle}</AppText>
       {selected ? <Feather name="check" size={18} color={colors.primary} /> : null}
     </Pressable>
   );

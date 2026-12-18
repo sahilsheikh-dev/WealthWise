@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P18-R10 (`#1079`) & P18-R11 (`#1080`) — Stop/resume Cancel audit & option display label capitalization (2026-12-18):**
+  Removed redundant `{ id: 'cancel', label: 'Cancel' }` choices from `choiceAsync` dialogs in `app/recurring-plan-stop-form.tsx`, `app/investment-entries.tsx`, and `app/assets.tsx` while preserving intended Cancel/Back behavior; added `capitalizeLabel` (`src/lib/format.ts`) and applied it to `Dropdown` (`src/components/Dropdown.tsx`), `SegmentedControl` (`src/components/form/SegmentedControl.tsx`), `app/(tabs)/transactions.tsx`, and `app/investment-entries.tsx` so user-visible labels are capitalized while stored keys remain intact. Added `O163` (`Not run`) to `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
 - **P20-V-R5 (`#1073`) — Shared-subcategory Budget attribution & Budget-linked income edit/delete (2026-12-18):**
   Updated `budgetCarryForward` and `budgetOverview` (`src/domain/budget.ts`) to isolate `budget-item`-sourced transactions by `item.id` even when multiple items share a section and subcategory, and updated `app/transaction-form.tsx` so `budget-income`/`budget-item` linked transactions remain editable and deletable without the `Linked to another entry` dead end while preserving linked investment flows. Added `O162` (`Not run`) to `docs/releases/device-test-checklist.md` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
 - **P18-R9 (`#1072`) — Date/time pickers & unrestricted past/future date selection (2026-12-18):**
