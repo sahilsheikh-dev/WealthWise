@@ -216,4 +216,51 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
 
     act(() => renderer?.unmount());
   });
+
+  it('treats omitted Latest actual value as 0 without validation error when adding or editing an asset', async () => {
+    const plan: PlanHolding = {
+      id: 'sip-manual',
+      kind: 'plan',
+      name: 'Index SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: 5000,
+      ratePct: 12,
+      stepUpPct: 0,
+      tenureYears: 10,
+      startDate: '2026-01-01',
+      trackFrom: '2026-01-01',
+      opening: 0,
+      actualValue: 15000,
+      actualValueDate: today,
+      valuationMethod: 'manual',
+      logs: [],
+    };
+    setupStore([plan]);
+    mockRouteParams.mockReturnValue({ id: plan.id });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.onChangeText('');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      renderer!.root.findByProps({ label: 'Save' }).props.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+
+    const updated = useAppStore.getState().data.holdings.find((item) => item.id === plan.id);
+    expect(updated?.kind).toBe('plan');
+    if (updated?.kind === 'plan') {
+      expect(updated.actualValue).toBe(0);
+      expect(updated.actualValueDate).toBe(today);
+    }
+    expect(renderer!.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.error).toBeUndefined();
+
+    act(() => renderer?.unmount());
+  });
 });
