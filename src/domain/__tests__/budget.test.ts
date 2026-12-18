@@ -2769,5 +2769,50 @@ describe('budget plans and monthly views', () => {
       const janRows = budgetOverview(data, '2027-01', '2026-12-01').sections.flatMap((s) => s.items);
       expect(janRows.map((row) => row.title)).not.toContain('Gifts');
     });
+
+    it('attributes budget-item transactions only to the selected item when multiple items share a section and subcategory', () => {
+      const month = '2026-12';
+      const data = {
+        ...emptyAppData('2026-12-10'),
+        monthBudgets: [{
+          month,
+          source: 'custom' as const,
+          sections: [
+            { id: 'income', name: 'Income', type: 'spend' as const, system: 'income' as const },
+            { id: 'needs', name: 'Needs', type: 'spend' as const },
+          ],
+          incomes: incomes(20_000),
+          otherIncomes: [],
+          items: [
+            { id: 'item-1', sectionId: 'needs', name: 'Subscription', mode: 'amount' as const, value: 500 },
+            { id: 'item-2', sectionId: 'needs', name: 'Subscription', mode: 'amount' as const, value: 1_000 },
+          ],
+          linkedIncluded: false,
+        }],
+        transactions: [
+          {
+            id: 'tx-item-2',
+            type: 'expense' as const,
+            amount: 1_000,
+            category: 'Subscription',
+            note: '',
+            date: '2026-12-10',
+            source: { kind: 'budget-item' as const, parentId: 'item-2', entryId: 'budget:2026-12:item-2' },
+          },
+        ],
+      };
+
+      const overview = budgetOverview(data, month, '2026-12-10');
+      const needsRows = overview.sections.find((s) => s.id === 'needs')?.items ?? [];
+      expect(needsRows).toEqual([
+        expect.objectContaining({ id: 'line:2026-12:item-1', title: 'Subscription', planned: 500, actual: 0 }),
+        expect.objectContaining({ id: 'line:2026-12:item-2', title: 'Subscription', planned: 1_000, actual: 1_000 }),
+      ]);
+
+      const dues = pendingItems(data, month, '2026-12-10').filter((d) => d.kind === 'budget');
+      expect(dues).toHaveLength(1);
+      expect(dues[0]?.source).toEqual(expect.objectContaining({ kind: 'budget', itemId: 'item-1' }));
+      expect(dues[0]?.amount).toBe(500);
+    });
   });
 });
