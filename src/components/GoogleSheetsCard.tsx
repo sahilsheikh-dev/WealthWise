@@ -331,7 +331,7 @@ export function GoogleSheetsCard({
     } catch (error) {
       await handleRevokedOrError(
         error,
-        'Could not access that Google Sheet URL. Select it via Select existing sheet or create a New Sheet.',
+        'Could not access that Google Sheet or .xlsx URL. Check the link, or reconnect your Google account to grant Drive read access.',
       );
     } finally {
       setWorking(false);
@@ -507,7 +507,7 @@ export function GoogleSheetsCard({
           Google Sheets integration
         </AppText>
         <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
-          Syncs your financial tabs, Dashboard charts, 12-month projections, and basic profile details via per-file Drive access (drive.file). Security settings and credentials are never exported. Local saves stay mandatory.
+          Syncs your financial tabs, Dashboard charts, 12-month projections, and basic profile details via Google Drive access (drive.file and drive.readonly). Security settings and credentials are never exported. Local saves stay mandatory.
         </AppText>
 
         <View
