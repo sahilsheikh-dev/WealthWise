@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-E-R19 (`#1100`) — Google Sheets `Select Sheet`, `Disconnect` button & `Select sheet` popup layout (2026-12-18):**
+  Updated `src/components/GoogleSheetsCard.tsx` to label the unlinked action `Select Sheet`, restore the `Disconnect` button (`variant="danger-text"`), center `Select sheet` in the popup header with the close (`×`) icon on the top-left and `+` on the top-right, and align `SearchField` flush with the radio sheet options below. Added `O168` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R12 (`#1099`) — Two-line Home screen greeting & name (2026-12-18):**
   Updated `app/(tabs)/index.tsx` and `src/components/AppHeader.tsx` to display the greeting and comma (e.g. `Good Morning,`) on the first line (`typography.name`, `colors.text2`) and the user's name on the second line (`typography.h1` bold, `colors.text1`). Added `O167` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P20-V-R6 (`#1098`) — Move Budget income form Save button to top-right tick icon (2026-12-18):**
