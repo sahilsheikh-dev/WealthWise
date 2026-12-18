@@ -6695,4 +6695,28 @@ describe('route render smoke audit', () => {
     }
   });
 
+  it('renders Home screen greeting and user name on two separate lines with distinct font sizes (P18-R12)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const expectedName = routeData.settings.name || 'Welcome';
+    const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+      AppHeader: React.ComponentType<Record<string, unknown>>;
+    };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      renderer = renderScreen(React.createElement(HomeScreen));
+      const header = renderer.root.findByType(MockAppHeader);
+      expect(String(header.props.title)).toMatch(/^Good (morning|afternoon|evening),$/);
+      expect(header.props.subtitle).toBe(expectedName);
+      const flatStyle = (style: unknown): Record<string, unknown> =>
+        Array.isArray(style)
+          ? Object.assign({}, ...style.filter(Boolean).map(flatStyle))
+          : (style && typeof style === 'object' ? (style as Record<string, unknown>) : {});
+      expect(Number(flatStyle(header.props.subtitleStyle).fontSize ?? 0)).toBeGreaterThan(
+        Number(flatStyle(header.props.titleStyle).fontSize ?? 0),
+      );
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
 });
