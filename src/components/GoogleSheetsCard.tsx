@@ -390,6 +390,10 @@ export function GoogleSheetsCard({
     }
   };
 
+  const rawTitle = (sheetsMeta.config.spreadsheetTitle ?? 'WealthWise Sheet').trim();
+  const spreadsheetDisplayName = rawTitle.toLowerCase().endsWith('.gsheet')
+    ? rawTitle
+    : `${rawTitle}.gsheet`;
   const statusText = !oauthConfigured
     ? `Not configured — ${missingConfigMessage ?? 'OAuth client ID missing'}`
     : sheetsMeta.state.connectionStatus === 'revoked'
@@ -397,7 +401,7 @@ export function GoogleSheetsCard({
       : sheetsMeta.state.connectionStatus === 'conflict'
         ? 'Conflict detected — choose Local or Sheet'
         : isSignedIn && hasSpreadsheet
-          ? `Connected: ${sheetsMeta.config.spreadsheetTitle ?? 'WealthWise Sheet'}`
+          ? `Connected: ${spreadsheetDisplayName}`
           : isSignedIn
             ? 'Signed in — choose a Google Sheet'
             : 'Not connected';
@@ -420,13 +424,8 @@ export function GoogleSheetsCard({
               {statusText}
             </AppText>
             {sheetsMeta.state.accountEmail ? (
-              <AppText style={[typography.meta, { color: colors.text3 }]} testID="google-sheets-account">
+              <AppText style={[typography.name, { color: colors.text1 }]} testID="google-sheets-account">
                 Account: {sheetsMeta.state.accountEmail}
-              </AppText>
-            ) : null}
-            {sheetsMeta.config.spreadsheetTitle && hasSpreadsheet ? (
-              <AppText style={[typography.meta, { color: colors.text3 }]} testID="google-sheets-sheet-title">
-                Spreadsheet: {sheetsMeta.config.spreadsheetTitle}
               </AppText>
             ) : null}
             {sheetsMeta.state.lastSyncedAt ? (
