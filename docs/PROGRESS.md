@@ -1633,7 +1633,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
     - P34-C — Evaluate an opt-in foreground shake gesture after P34-A research.
       Background gestures remain out of scope unless research proves a
       policy-safe route. Dependencies: P34-A.
-15. **P35 — Transaction auto-detect** (`phase/35-transaction-auto-detect`, P35-C-R15 complete in develop):
+15. **P35 — Transaction auto-detect** (Done; 18/18 dashboard parts, plus `P35-C-R16` `#931` at `0dc9a7b`):
     - P35-A — Done (`CR-176`, `#440`, 2026-11-25): Researched Android `NotificationListenerService` vs `READ_SMS`/`RECEIVE_SMS`, iOS `ILMessageFilterExtension` limits, Google Play Prominent Disclosure & Restricted Settings, local-only parsing without raw-message storage, and reviewable draft queue (`/tmp/wealthwise/reports/p35-a-transaction-detection-research.md`). Dependencies: none.
     - P35-B — Done (`CR-177`, `#441`, 2026-11-25): Validated P35-A findings and finalized Android-only `NotificationListenerService` design, `metaStore` draft queue (schema v24), dynamic credit/debit/Investment categorization, and acceptance criteria (`/tmp/wealthwise/reports/p35-b-implementation-design.md`). Dependencies: P35-A.
     - P35-C — Done (`CR-178`, `#442`, 2026-11-25): Implemented opt-in Android notification-based transaction detection (`plugins/withNotificationListener.js`, `transactionDetection.ts`, `metaStore.ts`, `app/transaction-detection.tsx`, `transaction-form.tsx`, `TransactionDetectionRuntime`, `PRIVACY.md`, `CHANGELOG.md`); physical-device check `O86` (`Not run`). Dependencies: P35-B and completed P35-A research.
@@ -1652,6 +1652,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
     - P35-C-R13 — Done (`#871`): Align Settings profile name/edit icon, Security timeout spacing, Backup/Restore action spacing, and shared toggle-row alignment. O122 is owner-reported Pass (2026-12-08); PR #873 merged to develop.
     - P35-C-R14 — Done (`#876`): Vertically center Settings toggle labels/supporting text with switches. O123 is owner-reported Pass (2026-12-08); PR #878 merged to develop.
     - P35-C-R15 — Complete (`#913`): keep the Settings name in one input; pencil edits, tick validates/saves. O131 `Not run`.
+    - P35-C-R16 — Done (`#931`; `O86`–`O101`/`O115`/`O120`–`O123`/`O131`/`O136` Pass; iOS unsupported).
 16. **P36 — Notes** (Planned):
     - P36-A — Design text notes, voice/audio recordings, photos and videos;
       optional links to financial records; offline storage, media limits,
@@ -1767,7 +1768,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
       to the verified contributor before implementation and PR/issue follow-up;
       maintain release milestones, configure verified branch protection, and
       enforce local/GitHub gate completion before commit/merge. Issue #706.
-22. **P44 — Spending heat map** (Planned; implementation has not started):
+22. **P44 — Spending heat map** (Done; 6/6 parts complete in `develop`, `phase/44-spending-heatmap`):
     - **P44-A — Design:** owner approved a Transactions stack route opened
       from a Transactions header action; metrics/scales, accessibility,
       performance and schema impact remain to be designed. Count all inflows
@@ -1812,7 +1813,8 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
       category plan overruns. More than three add-ons would bloat v1; the
       recommendation is the heat grid, day detail, weekday summary and
       no-spend streak. Dependencies: P44-C. Evidence: Done; CR-208, `demoData.test.ts`, `SpendingHeatmapScreen.test.tsx`, `O104`.
-23. **P7 — Cloud Backup (Google Drive)** (Planned; Rule R7 slot-filling adjacent to P6 Backup & Security):
+    - **P44-C-R1/R2 (`#673`, `#680`):** Done (`O104`/`O105`/`O112` Pass; add-ons unapproved).
+23. **P7 — Google Sheets Integration (replaces removed Google Drive Cloud Backup)** (Done; 32/32: 10 `P7-A`–`P7-D` removed + 22 `P7-E`–`P7-E-R21`; `phase/07-cloud-backup`):
     - **P7-A — Research & prototyping:** Done (`#283`, `DEC-P7-A-DRIVE-ARCHITECTURE`,
       2026-12-11). Specified Google Drive REST API v3 `appDataFolder` scope
       (`https://www.googleapis.com/auth/drive.appdata`), Expo SDK 58 OAuth 2.0
@@ -1843,6 +1845,7 @@ On 2026-10-15 the user confirmed that every item previously marked user-reported
       checklist rows `O148`–`O149` (`Not run`). Dependencies: P7-C. Evidence:
       `task/P7-D-cloud-backup-resilience`, `#286`.
     - **P7-E — Optional Google Sheets integration (`#953`):** Done (`2026-12-12`, PR #1009 `9ddda8e6` -> PR #1010 `8d61dc2a`). Replaced Google Drive backup/restore (`P7-A`–`P7-D` Drive code removed) with optional Google Sheets integration using native `@react-native-google-signin/google-signin` (`spreadsheets` + `drive.file`), pure domain workbook/dashboard/conflict/queue model (`src/domain/googleSheets.ts`), isolated client (`src/lib/googleSheetsClient.ts`), offline queue & sync runtime (`src/lib/googleSheetsSyncRuntime.ts`), `GoogleSheetsCard` (`app/backup.tsx`, `app/settings.tsx`), and `GoogleSheetsAutoSync` (`app/_layout.tsx`), keeping local persistence mandatory and excluding security/passphrase/SMS data. `O150`–`O151` remain `Not run` pending owner-configured `EXPO_PUBLIC_GOOGLE_SHEETS_*` OAuth client IDs and device verification. Dependencies: P7-A (#283). Evidence: `task/P7-E-google-sheets-integration` (deleted after merge), PR #1009, PR #1010, `#953`.
+    - **P7-E-R1–R21 (`#1017`–`#1114`):** Done (`O150`–`O161`/`O164`/`O165`/`O168`/`O170`/`O172` Pass; Drive removed; CASA owner-side; updated P7 heading test).
 24. **P45 — First-login setup and profile simplification** (Done: `P45-A`–`P45-C`):
     - P45-A — Done (`CR-201`, `#639`, 2026-11-28): Designed skippable multi-step first-login setup (Name + Backup restore shortcut to Home, optional Budget income, Assets, Liabilities, Goals, Insurance) and `settings.monthlySalary` removal across Emergency Fund (`emergencyFundBaseline`), Liabilities (`incomeBaselineFor` using transactions then Budget income), schemas, store, and v1–v24 backup compatibility in `/tmp/wealthwise/reports/p45-a-first-login-and-income-design.md`. Dependencies: none.
     - P45-B — Done (`CR-202`, `#640`, 2026-11-28): Removed `settings.monthlySalary` dependency from `emergencyFundBaseline`, `incomeBaselineFor` (now falling back to budgeted monthly income via `plannedIncomeOf`), `createAppStore.ts`, `emergency-fund.tsx`, `ef-allocation-form.tsx`, `goals.tsx`, `goal-form.tsx`, and `liabilities.tsx` while preserving tolerant v1–v24 backup-import and saved-data compatibility. Dependencies: P45-A.
@@ -2190,6 +2193,7 @@ history without treating the original description as fact.
 | Date and time (IST and UTC) | Evidence kind | Action | Branch or PR | SHA | Result | Source file |
 |---|---|---|---|---|---|---|
 | 2026-12-05 | owner | O118–O120 Pass | checklist | — | Owner-reported; metadata on checklist. | owner |
+| 2026-12-18 | owner | O161–O172 Pass | checklist | — | 12 Pass (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`); agent un-observed. | owner |
 | 2026-12-05 19:19:22 IST / 13:49:22 UTC | snapshot | Merge #801 | task → QA | `683022b4547a849b0f5881b247f5d0226cd6d826` | Merged. | #801 detail |
 | 2026-12-05 19:24:12 IST / 13:54:12 UTC | snapshot | Merge #802 | QA → develop | `a088f380eb02bb9645c755f0832905f316049b62` | Merged. | #802 detail |
 | 2026-12-05 19:59:49 IST / 14:29:49 UTC | snapshot | Merge #803 | release → main | `849ab7693d150576c4fed5d7804645d179115700` | Merged; CI passed. | #803 detail |
