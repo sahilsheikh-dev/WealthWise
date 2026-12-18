@@ -121,7 +121,6 @@ export interface GoogleSheetsClient {
     bytes: Uint8Array,
     parents?: string[],
   ): Promise<GoogleSheetsSummary>;
-  pickDriveSpreadsheet?(): Promise<GoogleSheetsSummary | null>;
   createSpreadsheet(title: string, workbook: GoogleSheetsWorkbook): Promise<GoogleSheetsSummary>;
   readSpreadsheet(
     spreadsheetId: string,
@@ -553,7 +552,7 @@ export function createGoogleSheetsClient(
     }
     if (options?.fileScopedLookup && (response.status === 403 || response.status === 404)) {
       throw new GoogleSheetsPermanentError(
-        'WealthWise does not have permission to open that file yet under drive.file access. Choose it via Select existing sheet, pick an .xlsx file, or create a New Sheet.',
+        'WealthWise does not have permission to open that file yet under drive.file access. Choose it via Select existing sheet or create a New Sheet.',
       );
     }
     if (response.status === 400 || response.status === 404 || response.status === 422) {
@@ -916,38 +915,6 @@ export function createGoogleSheetsClient(
         new Uint8Array(buffer),
         parents,
       );
-    },
-
-    async pickDriveSpreadsheet(): Promise<GoogleSheetsSummary | null> {
-      await ensureOnline();
-      const DocumentPicker = await import('expo-document-picker');
-      const { File } = await import('expo-file-system');
-      const picked = await DocumentPicker.getDocumentAsync({
-        type: [EXCEL_XLSX_MIME_TYPE, 'application/vnd.ms-excel', '*/*'],
-        copyToCacheDirectory: true,
-        multiple: false,
-      });
-      if (picked.canceled || !picked.assets?.[0]) {
-        return null;
-      }
-      const asset = picked.assets[0];
-      const fileName = asset.name ?? 'Workbook.xlsx';
-      if (!/\.xlsx$/i.test(fileName) && asset.mimeType !== EXCEL_XLSX_MIME_TYPE) {
-        throw new GoogleSheetsPermanentError(
-          'Select an .xlsx Excel workbook from Google Drive or your device to convert and link it.',
-        );
-      }
-      const fileHandle = new File(asset.uri);
-      try {
-        const bytes = await fileHandle.bytes();
-        return await convertExcelBytesToGoogleSheet(fileName, bytes);
-      } finally {
-        try {
-          fileHandle.delete();
-        } catch {
-          // Ignore cache cleanup errors.
-        }
-      }
     },
 
     async createSpreadsheet(

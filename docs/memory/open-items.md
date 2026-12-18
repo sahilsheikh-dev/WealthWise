@@ -2,6 +2,10 @@
 
 # Open items
 
+## Google Drive OAuth scope vs Picker decision for arbitrary Drive `.xlsx` / Sheet access (`P7-E-R16` / `#1089`)
+
+- Under `drive.file` alone, Google Drive API blocks listing or opening by URL (`403`/`404`) any `.xlsx` file or Google Sheet not created by WealthWise or authorized via Google Picker (e.g., `1z569gZV5p0rqRYD0tsF-eFr7VCCHRovE`). Awaiting owner decision on whether to broaden OAuth scope (`drive.readonly` or `drive`) or integrate a WebView Google Picker flow using `EXPO_PUBLIC_GOOGLE_PICKER_API_KEY` + `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER`.
+
 ## O164 Android Google Sheets non-JSON cells & nested Drive folder linking checks (Not run)
 
 - `O164` (proposed under `CR-259`): Verify Google Sheets backup/export stores individual cell values without JSON strings across all tabs, imports/restores and syncs all data + Profile cleanly (including legacy-sheet compatibility), and links/converts existing Google Sheets and `.xlsx` files in nested Drive folders as well as Drive root with `drive.file` access without permission errors (`P7-E-R14` `#1081`, `P7-E-R15` `#1082`).
