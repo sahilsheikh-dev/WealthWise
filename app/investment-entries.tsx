@@ -28,7 +28,7 @@ import { suggestedValuationMethod } from '../src/domain/valuation';
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync } from '../src/lib/confirm';
-import { formatDate } from '../src/lib/format';
+import { capitalizeLabel, formatDate } from '../src/lib/format';
 import { SORT_OPTIONS, sortItems } from '../src/lib/sorting';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
@@ -235,7 +235,7 @@ export default function InvestmentEntriesScreen() {
             <AppText
               style={[typography.meta, styles.summaryLine, { color: colors.text2 }]}
               accessibilityLabel={`Recurring plan ${holding.frequency}, ${formatAmount(holding.amount, 'exact', 1)}, next due ${recurringPlan?.summary.nextDue?.dueDate ?? 'none'}`}>
-              {holding.frequency[0]?.toUpperCase()}{holding.frequency.slice(1)} - <AmountText value={holding.amount} tier="row" />
+              {capitalizeLabel(holding.frequency)} - <AmountText value={holding.amount} tier="row" />
             </AppText>
             <AppText style={[typography.meta, styles.summaryLine, { color: colors.text2 }]}>
               Next due {recurringPlan?.summary.nextDue ? formatDate(recurringPlan.summary.nextDue.dueDate) : 'None'}

@@ -2,6 +2,11 @@
 
 # Open items
 
+## O163 Android Stop/resume investment Cancel & option label capitalization checks (Not run)
+
+- `O163` (proposed under `CR-259`): Verify Stop investment and Resume investment confirmation dialogs in Assets and Investment entries show a single Cancel button alongside the action (preserving Back/Cancel behavior), and verify all dropdowns and choice controls display capitalized first-character labels while preserving stored keys (`P18-R10` `#1079`, `P18-R11` `#1080`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O162 Android search clear, directional expand icons, capitalization, date/time pickers & Budget attribution/income link checks (Not run)
 
 - `O162` (proposed under `CR-257`): Verify right-side `×` clear button on all search fields (`SearchField` and `Dropdown`), directional `chevron-down`/`chevron-up` icons on expandable Liabilities/Goals sections, capitalized frequency/compounding dropdowns, date/time pickers with unrestricted past/future dates, Budget attribution when multiple items share category + subcategory, and editing/deleting Budget-linked income transactions without the `Linked to another entry` dead end (`P18-R8` `#1071`, `P18-R9` `#1072`, `P20-V-R5` `#1073`).
