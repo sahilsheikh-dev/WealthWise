@@ -764,7 +764,7 @@ describe('makeTransactionFormSchema', () => {
       const noLogConstraint = makePlanFormSchema('2026-10-10', { otherNames: [], earliestLogDate: null });
       expect(schema.parse(planValues)).toMatchObject({
         name: 'Long term', amount: 10_000.25, ratePct: 12.25, stepUpPct: 0, tenureYears: 10,
-        trackFrom: '2026-10-10', opening: 0, actualValue: null, actualValueDate: null,
+        trackFrom: '2026-10-10', opening: 0, actualValue: 0, actualValueDate: '2026-10-10',
       });
       expect(schema.safeParse({ ...planValues, type: 'Fixed deposit' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, name: ' another ' }).success).toBe(false);
@@ -795,7 +795,10 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...planValues, opening: '10000000000' }).success).toBe(true);
       expect(schema.safeParse({ ...planValues, opening: '10000000001' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, actualValue: '20' }).success).toBe(false);
-      expect(schema.safeParse({ ...planValues, actualValueDate: '2026-10-10' }).success).toBe(false);
+      expect(schema.parse({ ...planValues, actualValue: '', actualValueDate: '2026-10-10' })).toMatchObject({
+        actualValue: 0,
+        actualValueDate: '2026-10-10',
+      });
       expect(schema.safeParse({ ...planValues, actualValue: '0', actualValueDate: '2026-10-10' }).success).toBe(true);
       expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({

@@ -11,6 +11,10 @@ import {
 import { planReminders } from '../domain/reminders';
 import { isValidISO } from '../domain/dates';
 import {
+  buildQuickAddTransactionRoute,
+  QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
+} from '../domain/quickCapture';
+import {
   reminderNotificationAdapter,
   type NotificationResponseEnvelope,
 } from '../lib/reminderNotifications';
@@ -107,7 +111,12 @@ export function NotificationResponseHandler() {
   const handleResponse = useCallback((response: NotificationResponseEnvelope) => {
     if (handledResponseId.current === response.identifier) return;
     handledResponseId.current = response.identifier;
-    if (isRecord(response.data) && response.data.type === 'wealthwise-transaction-draft') {
+    if (isRecord(response.data) && response.data.type === QUICK_CAPTURE_NOTIFICATION_DATA_TYPE) {
+      const txType = response.data.transactionType === 'income' || response.data.transactionType === 'invest'
+        ? response.data.transactionType
+        : 'expense';
+      router.push(buildQuickAddTransactionRoute(txType) as Href);
+    } else if (isRecord(response.data) && response.data.type === 'wealthwise-transaction-draft') {
       const draftId = typeof response.data.draftId === 'string' ? response.data.draftId : undefined;
       if (draftId) {
         void loadPendingDraftById(draftId).then((draft) => {
