@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-V-R5 (`#1073`) — Shared-subcategory Budget attribution & Budget-linked income edit/delete (2026-12-18):**
+  Updated `budgetCarryForward` and `budgetOverview` (`src/domain/budget.ts`) to isolate `budget-item`-sourced transactions by `item.id` even when multiple items share a section and subcategory, and updated `app/transaction-form.tsx` so `budget-income`/`budget-item` linked transactions remain editable and deletable without the `Linked to another entry` dead end while preserving linked investment flows. `O162` (`Not run`) awaits owner device-metadata confirmation before updating `docs/releases/device-test-checklist.md`.
 - **P7-E-R13 (`#1068`) — Change sheet placement, bordered picker buttons & `O156`–`O160` `Pass` (2026-12-14):**
   Moved the `Change sheet` / sheet-selection panel below the `Real-time Sheets sync` toggle, `Sync Now`/`Import Sheet`, and `Change sheet`/`Disconnect` rows in `src/components/GoogleSheetsCard.tsx`, and added bordered button contrast (`colors.surface` + `borderWidth: 1`) to sheet picker rows and action buttons (`Select existing sheet`, `Enter sheet URL`, `New Sheet`, `Refresh List`, `Cancel`, `Link Sheet`). Updated `docs/releases/device-test-checklist.md` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-14`): marked `O156`–`O160` `Pass` and added `O161` (`Not run`) for the new Change sheet layout and button styling.
 - **P7-E-R12 (`#1065`) — Least-privilege `drive.file` OAuth, sheet selection/URL/`.xlsx` flow, Backup/Restore labels, and profile restore (2026-12-14):**
