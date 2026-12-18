@@ -402,15 +402,16 @@ export function incomeCategoriesForTransaction(
   today: ISODate,
 ): string[] {
   const { budget } = effectiveMonthBudget(data, month, today);
-  const monthIncomeCategories = (budget?.incomes ?? []).flatMap((item) =>
-    [item.category.trim(), item.name.trim()].filter(Boolean),
-  );
-  const planIncomeCategories = (data.budgetPlan?.incomes ?? []).flatMap((item) =>
-    [item.category.trim(), item.name.trim()].filter(Boolean),
-  );
+  const monthIncomeNames = (budget?.incomes ?? [])
+    .map((item) => item.name.trim())
+    .filter(Boolean);
+  const planIncomeNames = (data.budgetPlan?.incomes ?? [])
+    .map((item) => item.name.trim())
+    .filter(Boolean);
   return [...new Set([
-    ...monthIncomeCategories,
-    ...planIncomeCategories,
-    ...TRANSACTION_CATEGORIES.income,
+    'Salary',
+    ...monthIncomeNames,
+    ...planIncomeNames,
+    'Withdrawal',
   ])];
 }

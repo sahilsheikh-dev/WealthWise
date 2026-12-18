@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-V-R7 (`#1107`) — Rework income to category → item structure & fix budget matching (2026-12-18):**
+  Removed the extra income category/subcategory dropdown (`Salary`, `Other`, `Interest`, `Freelance`, `Rental`, `Custom`) from `app/budget-income-form.tsx` so income follows the **category → item** structure; kept `Salary` as the one fixed income item in `incomeCategoriesForTransaction` (`src/domain/transactionDetection.ts`) alongside created Budget income items (such as `Anand Returns`) and `Withdrawal`; and updated `budgetOverview` (`src/domain/budget.ts`) and `pendingItems` (`src/domain/pending.ts`) to attribute unlinked income transactions strictly by `income.name` instead of `income.category` (preserving schema v27 and backup-import compatibility). Added `O169` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P7-E-R19 (`#1100`) — Google Sheets `Select Sheet`, `Disconnect` button & `Select sheet` popup layout (2026-12-18):**
   Updated `src/components/GoogleSheetsCard.tsx` to label the unlinked action `Select Sheet`, restore the `Disconnect` button (`variant="danger-text"`), center `Select sheet` in the popup header with the close (`×`) icon on the top-left and `+` on the top-right, and align `SearchField` flush with the radio sheet options below. Added `O168` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R12 (`#1099`) — Two-line Home screen greeting & name (2026-12-18):**
