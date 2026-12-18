@@ -174,7 +174,7 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
 
     // In accrual mode, shows Compounding and Maturity date in Valuation section
     expect(valuationSection!.findAllByProps({ label: 'Compounding' }).length).toBeGreaterThan(0);
-    expect(valuationSection!.findAllByProps({ label: 'Maturity date (YYYY-MM-DD)' }).length).toBeGreaterThan(0);
+    expect(valuationSection!.findAllByProps({ label: 'Maturity date' }).length).toBeGreaterThan(0);
 
     act(() => renderer?.unmount());
   });

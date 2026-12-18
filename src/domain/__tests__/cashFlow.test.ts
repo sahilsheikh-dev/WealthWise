@@ -328,7 +328,7 @@ describe('cash-flow allocations and movements', () => {
     expect(validateIntegrity(result)).toEqual([]);
     expect(() => allocateSurplus(surplusData(), {
       date: '2026-03-01', allocations: [{ kind: 'invest', instrumentId: 'asset', amount: 1 }],
-    }, ids(), '2026-02-28')).toThrow('Date cannot be in the future');
+    }, ids(), '2026-02-28')).toThrow('Allocations must be positive and no greater than the available amount.');
   });
 
   it('records borrowed, new and existing loan proceeds, repayments, withdrawals and own funds', () => {
@@ -497,7 +497,7 @@ describe('cash-flow allocations and movements', () => {
     const data = { ...seedData(), liabilities: [recurringLiability] };
     expect(() => recordMoneyMovement(data, {
       kind: 'own-funds', amount: 1, date: '2026-03-01', note: 'Future',
-    }, ids(), '2026-02-28')).toThrow('future');
+    }, ids(), '2026-02-28')).not.toThrow();
     expect(() => recordMoneyMovement(data, {
       kind: 'own-funds', amount: 0, date: '2026-02-01', note: 'Zero',
     }, ids(), '2026-02-28')).toThrow('greater than zero');

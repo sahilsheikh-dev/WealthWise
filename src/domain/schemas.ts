@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { formatINR } from '../lib/format';
-import { addDays, addMonths, isValidISO, monthKey, shiftMonth } from './dates';
+import { addMonths, isValidISO } from './dates';
 import { EF_BUCKETS, EF_BUCKET_META } from './efAllocation';
 import { solveLoan } from './liability';
 import { budgetGroupFor } from './budgetGroups';
@@ -32,7 +32,6 @@ export function makeStopRecurringFormSchema(
   return z.object({
     stopDate: z.string()
       .refine((value) => isValidISO(value) && value >= '1900-01-01', 'Enter a valid stop date')
-      .refine((value) => value <= today, 'Stop date cannot be in the future')
       .refine((value) => !lastPaidDate || value >= lastPaidDate, 'Stop date cannot be before the last paid entry'),
   });
 }
@@ -670,11 +669,9 @@ export function makeTransactionFormSchema(
     budgetCategoriesForMonth?: (type: 'income' | 'expense' | 'invest', date: ISODate) => readonly string[];
   } = { instruments: [], withdrawable: {}, mode: 'create' },
 ) {
-  const latestMonth = shiftMonth(monthKey(today), 24);
   return z.object({
     amount: amountInputSchema,
-    date: dateInputSchema()
-      .refine((date) => !isValidISO(date) || date.slice(0, 7) <= latestMonth, 'Date cannot be more than 24 months ahead'),
+    date: dateInputSchema(),
     note: z.string().trim().max(60, 'Keep the note under 60 characters'),
     type: z.enum(['income', 'expense', 'invest']),
     category: z.string(),
@@ -852,7 +849,7 @@ export function makePlanFormSchema(
     stepUpPct: optionalRate(50, 'Enter a step-up between 0 and 50', true),
     tenureYears: z.string().trim().refine((value) => /^\d+$/.test(value), 'Enter whole years from 1 to 50')
       .transform(Number).refine((value) => value >= 1 && value <= 50, 'Enter whole years from 1 to 50'),
-    startDate: dateInputSchema().refine((date) => !isValidISO(date) || date <= addDays(today, 366), 'Start date is too far ahead'),
+    startDate: dateInputSchema(),
     trackFrom: z.string().trim(),
     opening: moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, optional: true }),
     actualValue: moneyInputSchema({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER, optional: true }),
@@ -902,8 +899,6 @@ export function makePlanFormSchema(
     if (value.actualValueDate !== null) {
       if (!isValidISO(value.actualValueDate)) {
         context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Enter a valid date' });
-      } else if (value.actualValueDate > today) {
-        context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Date cannot be in the future' });
       } else if (value.actualValueDate < value.startDate) {
         context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Value date is before the plan started' });
       }
@@ -923,7 +918,7 @@ export function makeInvestmentEntryFormSchema(
 ) {
   return z.object({
     kind: z.enum(['Deposit', 'Withdrawal']),
-    date: dateInputSchema().refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future')
+    date: dateInputSchema()
       .refine((date) => !isValidISO(date) || ctx.startDate === null || date >= ctx.startDate, 'Date is before the plan started'),
     amount: moneyInputSchema({ minimum: 0.01, maximum: 100_000_000, maximumMessage: 'Amount is too large' }),
     price: z.union([
@@ -942,10 +937,10 @@ export function makeInvestmentEntryFormSchema(
   });
 }
 
-export function makeHoldingValuationFormSchema(today: ISODate) {
+export function makeHoldingValuationFormSchema(_today: ISODate) {
   return z.object({
     value: moneyInputSchema({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
-    date: dateInputSchema().refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future'),
+    date: dateInputSchema(),
   });
 }
 
@@ -960,8 +955,7 @@ export function makeLiabilityFormSchema(
     customTypeName: customTypeNameFormSchema,
     principal: moneyInputSchema({ minimum: 0.01, maximum: 1_000_000_000, maximumMessage: 'Amount is too large' }),
     ratePct: optionalRate(60, 'Enter a rate between 0 and 60', true),
-    startDate: dateInputSchema()
-      .refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future'),
+    startDate: dateInputSchema(),
     emiStartDate: z.string().optional(),
     received: z.boolean().default(false),
   };
@@ -1214,7 +1208,7 @@ export function makeLiabilityPaymentFormSchema(
   ctx: { startDate: ISODate; outstandingExcludingThis: number; oneTime?: boolean },
 ) {
   return z.object({
-    date: dateInputSchema().refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future')
+    date: dateInputSchema()
       .refine((date) => !isValidISO(date) || date >= ctx.startDate, 'Date is before the liability started'),
     amount: moneyInputSchema({ minimum: 0.01, maximum: Number.MAX_SAFE_INTEGER }),
     kind: ctx.oneTime ? z.literal('Payment') : z.enum(['EMI', 'Prepayment']),
@@ -1235,7 +1229,6 @@ export function makeLiabilityPaymentFormSchema(
 export function makeLiabilityClosureFormSchema(today: ISODate, firstPaymentDate: ISODate) {
   return z.object({
     date: dateInputSchema()
-      .refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future')
       .refine((date) => !isValidISO(date) || date >= firstPaymentDate, 'Date cannot be before the first payment'),
     amountPaid: moneyInputSchema({ minimum: 0.01, maximum: 100_000_000_000 }),
     note: z.string().trim().max(200, 'Keep the note under 200 characters'),
