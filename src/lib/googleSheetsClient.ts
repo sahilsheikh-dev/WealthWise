@@ -29,14 +29,10 @@ export const GOOGLE_SHEETS_TOKEN_STORAGE_KEY = 'wealthwise.gsheets.tokens.v1';
 const LEGACY_APPS_SCRIPT_SECRET_KEY = 'wealthwise.gsheets.secret.v1';
 
 const GOOGLE_SHEET_MIME_TYPE = 'application/vnd.google-apps.spreadsheet';
-const EXCEL_XLSX_MIME_TYPE =
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
-const DRIVE_FILES_BASE = 'https://www.googleapis.com/drive/v3/files';
-const DRIVE_UPLOAD_BASE = 'https://www.googleapis.com/upload/drive/v3/files';
 const DRIVE_FILES_URL =
-  "https://www.googleapis.com/drive/v3/files?q=(mimeType%3D%27application/vnd.google-apps.spreadsheet%27%20or%20mimeType%3D%27application/vnd.openxmlformats-officedocument.spreadsheetml.sheet%27)%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime,mimeType,parents)&orderBy=modifiedTime%20desc&pageSize=100&includeItemsFromAllDrives=true&supportsAllDrives=true";
+  "https://www.googleapis.com/drive/v3/files?q=mimeType%3D%27application/vnd.google-apps.spreadsheet%27%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime,mimeType,parents)&orderBy=modifiedTime%20desc&pageSize=100&includeItemsFromAllDrives=true&supportsAllDrives=true";
 
 const RAW_FILTER_TABS: readonly GoogleSheetsTabName[] = [
   'Transactions',
@@ -102,7 +98,6 @@ export type GoogleSheetsSummary = {
   modifiedTime?: string;
   mimeType?: string;
   parents?: string[];
-  isExcelWorkbook?: boolean;
 };
 
 export type GoogleSheetsConnectResult = {
@@ -115,17 +110,6 @@ export interface GoogleSheetsClient {
   connect(): Promise<GoogleSheetsConnectResult>;
   disconnect(): Promise<void>;
   listSpreadsheets(): Promise<GoogleSheetsSummary[]>;
-  getSpreadsheetMetadata?(spreadsheetId: string): Promise<GoogleSheetsSummary>;
-  convertExcelToGoogleSheet?(
-    fileId: string,
-    originalName?: string,
-    parents?: string[],
-  ): Promise<GoogleSheetsSummary>;
-  convertExcelBytesToGoogleSheet?(
-    fileName: string,
-    bytes: Uint8Array,
-    parents?: string[],
-  ): Promise<GoogleSheetsSummary>;
   createSpreadsheet(title: string, workbook: GoogleSheetsWorkbook): Promise<GoogleSheetsSummary>;
   readSpreadsheet(
     spreadsheetId: string,
@@ -496,7 +480,7 @@ export function createGoogleSheetsClient(
   const authorizedFetch = async (
     url: string,
     init?: RequestInit,
-    options?: { fileScopedLookup?: boolean; fileWrite?: boolean },
+    options?: { fileWrite?: boolean },
   ): Promise<Response> => {
     await ensureOnline();
     let token = await getAccessToken();
@@ -527,7 +511,7 @@ export function createGoogleSheetsClient(
         throw new GoogleSheetsTokenRevokedError();
       }
     }
-    if (response.status === 403 && !options?.fileScopedLookup) {
+    if (response.status === 403) {
       const detail = typeof response.text === 'function' ? await response.text().catch(() => '') : '';
       const scopeError = /insufficient|ACCESS_TOKEN_SCOPE_INSUFFICIENT|insufficientPermissions/i.test(detail);
       if (scopeError) {
@@ -547,26 +531,21 @@ export function createGoogleSheetsClient(
         }
       } else if (options?.fileWrite) {
         throw new GoogleSheetsPermanentError(
-          'This Google Sheet is read-only under drive.readonly access because it was not created by WealthWise. Use New Sheet or convert an .xlsx file to sync changes.',
+          'This Google Sheet is read-only under drive.readonly access because it was not created by WealthWise. Create a new Google Sheet via the + button in Choose/Change Sheet to sync changes.',
         );
       } else {
         await clearStoredSession();
         throw new GoogleSheetsTokenRevokedError();
       }
     }
-    if (response.status === 401 || (response.status === 403 && !options?.fileScopedLookup)) {
+    if (response.status === 401 || response.status === 403) {
       if (response.status === 403 && options?.fileWrite) {
         throw new GoogleSheetsPermanentError(
-          'This Google Sheet is read-only under drive.readonly access because it was not created by WealthWise. Use New Sheet or convert an .xlsx file to sync changes.',
+          'This Google Sheet is read-only under drive.readonly access because it was not created by WealthWise. Create a new Google Sheet via the + button in Choose/Change Sheet to sync changes.',
         );
       }
       await clearStoredSession();
       throw new GoogleSheetsTokenRevokedError();
-    }
-    if (options?.fileScopedLookup && (response.status === 403 || response.status === 404)) {
-      throw new GoogleSheetsPermanentError(
-        'Could not access that Google Drive file. Check the URL, verify it is not trashed, or reconnect your Google account to grant Drive read access.',
-      );
     }
     if (response.status === 400 || response.status === 404 || response.status === 422) {
       const detail = typeof response.text === 'function' ? await response.text().catch(() => '') : '';
@@ -744,62 +723,6 @@ export function createGoogleSheetsClient(
     return { spreadsheetTitle: metaJson.properties?.title };
   };
 
-  const convertExcelBytesToGoogleSheet = async (
-    fileName: string,
-    bytes: Uint8Array,
-    parents?: string[],
-  ): Promise<GoogleSheetsSummary> => {
-    const baseName = fileName.replace(/\.xlsx$/i, '').trim() || 'WealthWise Workbook';
-    const convertedTitle = `${baseName} (WealthWise)`;
-    const boundary = 'wealthwise_xlsx_convert_boundary';
-    const metadataPart = JSON.stringify({
-      name: convertedTitle,
-      mimeType: GOOGLE_SHEET_MIME_TYPE,
-      ...(parents && parents.length > 0 ? { parents } : {}),
-    });
-
-    const encoder = new TextEncoder();
-    const preamble = encoder.encode(
-      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadataPart}\r\n--${boundary}\r\nContent-Type: ${EXCEL_XLSX_MIME_TYPE}\r\n\r\n`,
-    );
-    const epilogue = encoder.encode(`\r\n--${boundary}--`);
-    const bodyBytes = new Uint8Array(preamble.length + bytes.byteLength + epilogue.length);
-    bodyBytes.set(preamble, 0);
-    bodyBytes.set(bytes, preamble.length);
-    bodyBytes.set(epilogue, preamble.length + bytes.byteLength);
-
-    const uploadRes = await authorizedFetch(
-      `${DRIVE_UPLOAD_BASE}?uploadType=multipart&supportsAllDrives=true&fields=id,name,modifiedTime,mimeType,parents`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': `multipart/related; boundary=${boundary}`,
-        },
-        body: bodyBytes,
-      },
-    );
-    const created = (await uploadRes.json()) as {
-      id?: string;
-      name?: string;
-      modifiedTime?: string;
-      mimeType?: string;
-      parents?: string[];
-    };
-    if (!created.id) {
-      throw new GoogleSheetsPermanentError(
-        'Google Drive did not return a converted spreadsheet ID.',
-      );
-    }
-    return {
-      id: created.id,
-      name: created.name ?? convertedTitle,
-      modifiedTime: created.modifiedTime,
-      mimeType: created.mimeType ?? GOOGLE_SHEET_MIME_TYPE,
-      ...(Array.isArray(created.parents) && created.parents.length > 0 ? { parents: created.parents } : {}),
-      isExcelWorkbook: false,
-    };
-  };
-
   return {
     isConfigured: () => isGoogleSheetsOAuthConfigured(oauthConfig),
     isOnline,
@@ -870,71 +793,20 @@ export function createGoogleSheetsClient(
       };
       return (json.files ?? [])
         .filter((f): f is { id: string; name: string; modifiedTime?: string; mimeType?: string; parents?: string[] } =>
-          Boolean(f.id && f.name),
+          Boolean(
+            f.id &&
+              f.name &&
+              (!f.mimeType || f.mimeType === GOOGLE_SHEET_MIME_TYPE) &&
+              !/\.(xlsx|xls|csv)$/i.test(f.name),
+          ),
         )
-        .map((f) => {
-          const isExcelWorkbook =
-            f.mimeType === EXCEL_XLSX_MIME_TYPE || /\.xlsx$/i.test(f.name);
-          return {
-            id: f.id,
-            name: f.name,
-            modifiedTime: f.modifiedTime,
-            ...(f.mimeType ? { mimeType: f.mimeType } : {}),
-            ...(Array.isArray(f.parents) && f.parents.length > 0 ? { parents: f.parents } : {}),
-            ...(isExcelWorkbook ? { isExcelWorkbook: true } : {}),
-          };
-        });
-    },
-
-    async getSpreadsheetMetadata(spreadsheetId: string): Promise<GoogleSheetsSummary> {
-      const res = await authorizedFetch(
-        `${DRIVE_FILES_BASE}/${encodeURIComponent(spreadsheetId)}?supportsAllDrives=true&fields=id,name,modifiedTime,mimeType,parents`,
-        undefined,
-        { fileScopedLookup: true },
-      );
-      const file = (await res.json()) as {
-        id?: string;
-        name?: string;
-        modifiedTime?: string;
-        mimeType?: string;
-        parents?: string[];
-      };
-      if (!file.id || !file.name) {
-        throw new GoogleSheetsPermanentError('Could not load spreadsheet details from Google Drive.');
-      }
-      const isExcelWorkbook =
-        file.mimeType === EXCEL_XLSX_MIME_TYPE || /\.xlsx$/i.test(file.name);
-      if (file.mimeType && file.mimeType !== GOOGLE_SHEET_MIME_TYPE && !isExcelWorkbook) {
-        throw new GoogleSheetsPermanentError(
-          `Unsupported Google Drive file format (${file.mimeType}). Select a Google Sheet or .xlsx workbook.`,
-        );
-      }
-      return {
-        id: file.id,
-        name: file.name,
-        modifiedTime: file.modifiedTime,
-        mimeType: file.mimeType,
-        ...(Array.isArray(file.parents) && file.parents.length > 0 ? { parents: file.parents } : {}),
-        isExcelWorkbook,
-      };
-    },
-
-    convertExcelBytesToGoogleSheet,
-
-    async convertExcelToGoogleSheet(
-      fileId: string,
-      originalName?: string,
-      parents?: string[],
-    ): Promise<GoogleSheetsSummary> {
-      const downloadRes = await authorizedFetch(
-        `${DRIVE_FILES_BASE}/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`,
-      );
-      const buffer = await downloadRes.arrayBuffer();
-      return await convertExcelBytesToGoogleSheet(
-        originalName ?? 'WealthWise Workbook',
-        new Uint8Array(buffer),
-        parents,
-      );
+        .map((f) => ({
+          id: f.id,
+          name: f.name,
+          modifiedTime: f.modifiedTime,
+          ...(f.mimeType ? { mimeType: f.mimeType } : {}),
+          ...(Array.isArray(f.parents) && f.parents.length > 0 ? { parents: f.parents } : {}),
+        }));
     },
 
     async createSpreadsheet(
