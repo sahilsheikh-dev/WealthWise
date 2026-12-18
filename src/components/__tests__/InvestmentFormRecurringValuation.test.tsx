@@ -263,4 +263,34 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
 
     act(() => renderer?.unmount());
   });
+
+  it('defaults Latest actual value to 0 without validation error when adding an asset with both value and date blank', async () => {
+    setupStore();
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Blank Value SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
+      renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
+      renderer!.root.findByProps({ accessibilityLabel: 'Tenure in years' }).props.onChangeText('5');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      renderer!.root.findByType('formscreen' as any).props.saveAction.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    });
+
+    const created = useAppStore.getState().data.holdings.find((item) => item.name === 'Blank Value SIP');
+    expect(created?.kind).toBe('plan');
+    if (created?.kind === 'plan') {
+      expect(created.actualValue).toBe(0);
+      expect(created.actualValueDate).toBeTruthy();
+    }
+
+    act(() => renderer?.unmount());
+  });
 });

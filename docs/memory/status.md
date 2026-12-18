@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-U-R7 (`#1135`) / CR-268 — Default blank `Latest actual value` to `0` even when date is blank (Done — 2026-12-19):**
+  Updated `makePlanFormSchema` (`src/domain/schemas.ts`) so a blank `Latest actual value` defaults to `0` even when `Actual value date` is also blank (defaulting `actualValueDate` to `today >= startDate ? today : startDate` to preserve snapshot invariants), while preserving validation when a non-blank value is entered without a date. Updated `schemas.test.ts` and `InvestmentFormRecurringValuation.test.tsx`; `O175` and `O176` remain `Not run` awaiting owner physical-device verification.
 - **P29-AC (`#1132`) / CR-267 — Recurring investment mid-plan change scope (Done — 2026-12-19):**
   Added `PlanUpdateScope` (`'all' | 'future'`) to `updatePlan` (`src/domain/planActions.ts`) and `createAppStore.ts`, parameterized `ApplyScopeDialog.tsx`, and updated `PlanEditor` (`app/investment-form.tsx`) so editing a recurring investment plan with past deposit records and changed terms prompts with `All investments` (updates past deposit logs, linked transactions, and future schedule slots) vs `Future investments only` (preserves historical logs and linked transactions while updating future slots and asset details). Added regression tests in `linkedActions.test.ts` and `InvestmentFormRecurringScope.test.tsx`, and added `O176` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-U-R6 (`#1130`) / CR-266 — Treat omitted `Latest actual value` as `0` without validation error (Done — 2026-12-19):**
