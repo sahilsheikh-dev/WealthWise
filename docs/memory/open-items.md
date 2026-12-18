@@ -2,6 +2,11 @@
 
 # Open items
 
+## O165 Android Google-Sheets-only Choose/Change Sheet popup & Disconnect icon checks (Not run)
+
+- `O165`: Verify Google Sheets shows only `Sign in with Google` when disconnected, `Choose Sheet` + cross (`×`) `Disconnect` icon when signed in without a linked sheet, and `Change Sheet` + cross (`×`) `Disconnect` icon when linked (with no Excel/XLSX, `Enter sheet URL`, standalone `New Sheet`, or main `Cancel` controls); verify `Choose Sheet` / `Change Sheet` opens a popup listing only Google Sheets with a search bar, radio buttons, `Link`/`Cancel` confirmation alert, and a top-right `+` icon button that opens a prepopulated editable sheet-name input (`WealthWise Finance`) to create and link a new Google Sheet (`P7-E-R18` `#1095`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## Google Drive `drive.readonly` scope & CASA verification note (`P7-E-R17` / `#1092`)
 
 - `GOOGLE_SHEETS_SCOPES` now includes `drive.file` and `drive.readonly` per owner approval so **Select existing sheet** and **Enter sheet URL** can access any Google Sheet or `.xlsx` workbook anywhere in Google Drive (and convert `.xlsx` copies into WealthWise-writable Sheets). `drive.readonly` is a restricted Google OAuth scope: it works for configured test users while the OAuth app is in Testing mode, and requires Google OAuth CASA verification before publishing to external public users.
