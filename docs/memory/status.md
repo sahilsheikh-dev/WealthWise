@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P7-E-R16 (`#1089`) — Remove `Pick .xlsx from Drive / device` option (2026-12-18):**
+  Removed `pickDriveSpreadsheet` (`src/lib/googleSheetsClient.ts`) and the `Pick .xlsx from Drive / device` button (`src/components/GoogleSheetsCard.tsx`), keeping only **Select existing sheet**, **Enter sheet URL**, and **New Sheet**. Awaiting owner decision on OAuth scope (`drive.readonly` / `drive` vs `drive.file` + WebView Google Picker) to allow opening arbitrary user-owned `.xlsx`/Sheet files anywhere in Drive.
 - **P7-E-R14 (`#1081`) & P7-E-R15 (`#1082`) — Normalized non-JSON Google Sheets cells & Drive folder/permission fixes (2026-12-18):**
   Eliminated JSON strings from Google Sheets export cells in `src/domain/googleSheets.ts` by storing scalar fields and related items in normalized rows/tabs (`AssetLogs`, `LiabilityPayments`, `GoalLinks`, `PolicyPayments`, and flat `Transactions`/`Budget`/`EmergencyFund` columns) while preserving full restore and legacy `*Json`/`valueJson` import compatibility. Updated `src/lib/googleSheetsClient.ts` and `src/components/GoogleSheetsCard.tsx` to enforce `drive.file` scope grant during `connect()`/`authorizedFetch()`, support nested Drive folders (`includeItemsFromAllDrives=true&supportsAllDrives=true`, `parents` preservation on `.xlsx` conversion), and add user-authorized `.xlsx` selection from Drive/device (`pickDriveSpreadsheet` via `expo-document-picker`). Added `O164` (`Not run`) to `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
 - **P18-R10 (`#1079`) & P18-R11 (`#1080`) — Stop/resume Cancel audit & option display label capitalization (2026-12-18):**
