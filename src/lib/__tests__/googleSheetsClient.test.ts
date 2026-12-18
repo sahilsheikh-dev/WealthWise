@@ -62,6 +62,7 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
     );
     expect(GOOGLE_SHEETS_SCOPES).toEqual([
       'https://www.googleapis.com/auth/drive.file',
+      'https://www.googleapis.com/auth/drive.readonly',
     ]);
   });
 
@@ -318,10 +319,13 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
     );
   });
 
-  it('requests missing drive.file scope on connect and throws if denied', async () => {
+  it('requests missing drive.file or drive.readonly scope on connect and throws if denied', async () => {
     (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
       type: 'success',
-      data: { user: { email: 'user@example.com' }, scopes: ['email', 'profile'] },
+      data: {
+        user: { email: 'user@example.com' },
+        scopes: ['email', 'profile', 'https://www.googleapis.com/auth/drive.file'],
+      },
     });
     (GoogleSignin.getTokens as jest.Mock)
       .mockResolvedValueOnce({ accessToken: 'initial-token' })
@@ -330,14 +334,24 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
       .fn()
       .mockResolvedValueOnce({
         type: 'success',
-        data: { scopes: ['email', 'profile', 'https://www.googleapis.com/auth/drive.file'] },
+        data: {
+          scopes: [
+            'email',
+            'profile',
+            'https://www.googleapis.com/auth/drive.file',
+            'https://www.googleapis.com/auth/drive.readonly',
+          ],
+        },
       });
 
     const client = createGoogleSheetsClient(OAUTH_CONFIG, jest.fn() as unknown as FetchMock);
     const res = await client.connect();
     expect(res).toEqual({ accountEmail: 'user@example.com' });
     expect((GoogleSignin as unknown as { addScopes: jest.Mock }).addScopes).toHaveBeenCalledWith({
-      scopes: ['https://www.googleapis.com/auth/drive.file'],
+      scopes: [
+        'https://www.googleapis.com/auth/drive.file',
+        'https://www.googleapis.com/auth/drive.readonly',
+      ],
     });
 
     (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
@@ -419,5 +433,36 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
     expect(converted?.parents).toEqual(['folder-finance-2026']);
     const uploadBody = new TextDecoder().decode(nestedFetch.mock.calls[3]?.[1]?.body as Uint8Array);
     expect(uploadBody).toContain('"parents":["folder-finance-2026"]');
+  });
+
+  it('throws GoogleSheetsPermanentError without clearing session when writing to a read-only external Sheet (403) or missing URL file (404)', async () => {
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(
+      JSON.stringify({ accessToken: 'token-123', accountEmail: 'user@example.com' }),
+    );
+    (SecureStore.deleteItemAsync as jest.Mock).mockClear();
+    const wb = buildSheetsExportWorkbook(emptyAppData('2026-12-01'), '2026-12-13T06:00:00.000Z');
+    const mockFetch = jest
+      .fn<Promise<unknown>, [string, RequestInit?]>()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        text: async () => 'The caller does not have permission',
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        text: async () => 'File not found',
+      });
+
+    const client = createGoogleSheetsClient(OAUTH_CONFIG, mockFetch as unknown as FetchMock);
+    await expect(client.writeSpreadsheet('external-sheet-1', wb)).rejects.toThrow(
+      /read-only under drive\.readonly access/i,
+    );
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+
+    await expect(client.getSpreadsheetMetadata?.('missing-id')).rejects.toThrow(
+      /Could not access that Google Drive file/i,
+    );
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
   });
 });
