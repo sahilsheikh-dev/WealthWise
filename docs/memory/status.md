@@ -1,4 +1,4 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-18 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-19 | Updates: owner and AI agents -->
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
@@ -8,7 +8,7 @@
   - **P43-E (GitHub Issue Strategy):** `Done` (`CR-150`, 2026-11-24). GitHub issue inventory and execution planning is complete; this planning scope remains distinct from separate issue-backfill or ongoing issue-tracking execution.
   - **P44 (Spending Heat Map):** `Done` (`6/6` parts in `develop`, `P44-A`–`P44-D` and `P44-C-R1`–`P44-C-R2`). Implemented and complete; candidate add-ons listed under `P44-D` are unapproved, uncommitted future ideas only.
   - **Device checklist (`O161`–`O172`):** Owner confirmed on 2026-12-18 that all `12` previously `Not run` rows (`O161`–`O172`) passed on physical device using the metadata already present in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`). All `Not run` rows under `## Next release device checks` are now `Pass` (agent did not observe the tests; no app version assigned).
-  - **GitHub issues (`#1079`–`#1082`):** Verified complete in `develop` (`#1083`/`#1084` -> `#1085` `763111ce`, `#1086`/`#1087` -> `#1088` `a0ec8017`, CI `Gates 1-4` and `GitGuardian Security Checks` `SUCCESS`) and closed with retrospective evidence comments; `13` `status:planned` issues (`#434`–`#436`, `#438`–`#439`, `#443`–`#449`, `#1121`) remain open.
+  - **GitHub issues (`#1079`–`#1082`, `#438`–`#439`):** Verified `#1079`–`#1082` and `P34-B`/`P34-C` (`#438`–`#439`) closed (`status:done`) in `develop`; `11` `status:planned` issues (`#434`–`#436`, `#443`–`#449`, `#1121`) remain open (`CR-265` `#1127` reconciles active memory counts).
 - **P34-B (`#438`) / CR-263 & P34-C (`#439`) / CR-264 — Quick Capture implementation (Done — 2026-12-19):**
   Implemented `P34-B` (`expo-quick-actions` three default shortcuts `Add Expense`/`Add Income`/`Add Investment`, Android Quick Settings `TileService` via `plugins/withQuickCaptureTile.js`, and opt-in `Quick-add notification` in `app/settings.tsx` + `NotificationResponseHandler`) and `P34-C` (opt-in foreground-only `expo-sensors` `Accelerometer` shake capture in `src/domain/quickCapture.ts`, `QuickCaptureRuntime.tsx`, and `Shake to add transaction` toggle in `app/settings.tsx`), both routing to `/transaction-form` behind `LockGate` with schema v27 preserved. Added `O173` and `O174` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P35-D (`#1121`) / CR-262 — Plan user-initiated UPI/card payment confirmation sharing (Planned — 2026-12-18):**
