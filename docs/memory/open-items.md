@@ -9,7 +9,7 @@
 
 ## O175 Android omitted Latest actual value check (Not run)
 
-- `O175`: When adding or editing a recurring investment asset (`app/investment-form.tsx`), leave `Latest actual value` blank (including when `Actual value date` is populated or after clearing an existing value) and save; verify no validation error appears and the omitted value is treated as 0 cleanly (`P29-U-R6` `#1130`).
+- `O175`: When adding or editing a recurring investment asset (`app/investment-form.tsx`), leave `Latest actual value` blank (including when `Actual value date` is also blank, when `Actual value date` is populated, or after clearing an existing value) and save; verify no validation error appears and the omitted value is saved as 0 cleanly (`P29-U-R6` `#1130`, `P29-U-R7` `#1135`).
 - Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
 
 ## 2026-12-18 Documentation reconciliation & owner-confirmed device checks (O161–O172 Pass)
