@@ -4660,4 +4660,16 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('P34-B (`#438`) / CR-263 & P34-C (`#439`) / CR-264');
     expect(openItems).toContain('## O173–O174 Android Quick Capture shortcuts, Quick Settings tile, notification & shake checks (Not run)');
   });
+
+  it('records CR-265 active memory open-issue reconciliation', () => {
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-265 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-265 |'))).toHaveLength(1);
+    expect(status).toContain('`11` `status:planned` issues (`#434`–`#436`, `#443`–`#449`, `#1121`) remain open');
+    expect(openItems).toContain('`11` `status:planned` issues (`#434`–`#436`, `#443`–`#449`, `#1121`) remain open');
+  });
 });
