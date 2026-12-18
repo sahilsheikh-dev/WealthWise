@@ -1323,6 +1323,8 @@ describe('route render smoke audit', () => {
       ['Policy create', 'Save policy'],
       ['Budget section create', 'Save budget category'],
       ['Budget item add', 'Save budget item'],
+      ['Budget income add', 'Save income'],
+      ['Budget income edit', 'Save income'],
       ['Investment entry add', 'Save investment entry'],
       ['Emergency fund allocation item create', 'Save allocation item'],
     ]);
@@ -1370,7 +1372,7 @@ describe('route render smoke audit', () => {
             showDiscardAction: true,
           });
         }
-        if (hideDiscardAction.has(name)) {
+        if (hideDiscardAction.has(name) && !saveTickActions.has(name)) {
           expect(renderer.root.findAllByProps({ testID: 'form-shell-footer' }).length).toBeGreaterThan(0);
         }
         act(() => renderer?.unmount());
@@ -1558,7 +1560,7 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Salary');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('5000');
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
@@ -1655,10 +1657,14 @@ describe('route render smoke audit', () => {
         expect(renderer.root.findByProps({ testID: 'form-shell-header' })).toBeDefined();
         expect(renderer.root.findByProps({ testID: 'form-shell-body' })).toBeDefined();
         expect(renderer.root.findByProps({ accessibilityLabel: 'Back' })).toBeDefined();
-        if (!form.editing && form.name !== 'income create') {
+        if (!form.editing || form.name.startsWith('income')) {
           expect(renderer.root.findAllByProps({ testID: 'form-shell-footer' })).toHaveLength(0);
           expect(renderer.root.findByProps({
-            accessibilityLabel: form.name === 'section create' ? 'Save budget category' : 'Save budget item',
+            accessibilityLabel: form.name === 'section create'
+              ? 'Save budget category'
+              : form.name.startsWith('income')
+                ? 'Save income'
+                : 'Save budget item',
           })).toBeDefined();
         } else {
           expect(renderer.root.findByProps({ testID: 'form-shell-footer' })).toBeDefined();
@@ -1939,7 +1945,7 @@ describe('route render smoke audit', () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('1500');
         selectDropdownOption(renderer, 'Income category', 'Freelance');
         renderer?.root.findByProps({ accessibilityLabel: 'Income day' }).props.onChangeText('15');
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
@@ -1957,7 +1963,7 @@ describe('route render smoke audit', () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Contract income');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('12500');
         selectDropdownOption(renderer, 'Income category', 'Freelance');
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
       });
       await act(async () => {
         const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
@@ -2062,7 +2068,7 @@ describe('route render smoke audit', () => {
         selectDropdownOption(renderer, 'Income frequency', 'Quarterly');
         await act(async () => {
           selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
-          await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+          await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
           await Promise.resolve();
         });
         expect(renderer?.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
@@ -2107,7 +2113,7 @@ describe('route render smoke audit', () => {
           renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('13000');
           selectDropdownOption(renderer, 'Income frequency', 'Half-yearly');
           selectDropdownOption(renderer, 'Income start month', formatMonth(updatedFirstDueMonth));
-          await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+          await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         });
         await act(async () => {
           const scopeDialog = renderer?.root.findByProps({ testID: 'apply-scope-dialog' });
@@ -2208,7 +2214,7 @@ describe('route render smoke audit', () => {
       });
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Custom income category' }).props.onChangeText('  Consulting  ');
-        await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+        await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
       expect(renderer.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);
@@ -2298,7 +2304,7 @@ describe('route render smoke audit', () => {
             : item.frequency === 'half-yearly' ? 'Half-yearly' : 'Yearly');
           await act(async () => {
             selectDropdownOption(renderer, 'Income start month', formatMonth(firstDueMonth));
-            await renderer?.root.findByProps({ accessibilityLabel: 'Save' }).props.onPress();
+            await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
             await Promise.resolve();
           });
           expect(renderer?.root.findAllByProps({ testID: 'apply-scope-dialog' })).toHaveLength(0);

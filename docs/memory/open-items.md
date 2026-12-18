@@ -2,6 +2,11 @@
 
 # Open items
 
+## O166 Android Budget income form top-right save tick check (Not run)
+
+- `O166`: Open Budget → Add income and Edit income (`app/budget-income-form.tsx`), verify there is no bottom `Save` footer button, and verify the top-right `check` (`Save income`) tick icon saves both new and edited income entries cleanly (`P20-V-R6` `#1098`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O165 Android Google-Sheets-only Choose/Change Sheet popup & Disconnect icon checks (Not run)
 
 - `O165`: Verify Google Sheets shows only `Sign in with Google` when disconnected, `Choose Sheet` + cross (`×`) `Disconnect` icon when signed in without a linked sheet, and `Change Sheet` + cross (`×`) `Disconnect` icon when linked (with no Excel/XLSX, `Enter sheet URL`, standalone `New Sheet`, or main `Cancel` controls); verify `Choose Sheet` / `Change Sheet` opens a popup listing only Google Sheets with a search bar, radio buttons, `Link`/`Cancel` confirmation alert, and a top-right `+` icon button that opens a prepopulated editable sheet-name input (`WealthWise Finance`) to create and link a new Google Sheet (`P7-E-R18` `#1095`).
