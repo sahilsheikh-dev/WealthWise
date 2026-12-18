@@ -1,7 +1,8 @@
 import * as QuickActions from 'expo-quick-actions';
+import { Accelerometer } from 'expo-sensors';
 import { router, usePathname, type Href } from 'expo-router';
-import { useEffect, useRef } from 'react';
-import { Linking } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Linking, Platform } from 'react-native';
 
 import { DEFAULT_QUICK_CAPTURE_PREFERENCES, type BackupMeta } from '../data/metaStore';
 import { metaStore } from '../data/store';
@@ -9,6 +10,7 @@ import {
   buildQuickAddTransactionRoute,
   parseQuickActionTarget,
   parseQuickCaptureDeepLink,
+  shouldTriggerShakeCapture,
 } from '../domain/quickCapture';
 import {
   syncQuickCaptureAppShortcuts,
@@ -24,6 +26,9 @@ export function QuickCaptureRuntime() {
   const pathnameRef = useRef(pathname);
   const handledInitialAction = useRef(false);
   const handledInitialUrl = useRef<string | null>(null);
+  const lastShakeAtMs = useRef<number | null>(null);
+  const [shakeEnabled, setShakeEnabled] = useState(false);
+  const [appState, setAppState] = useState<string>(AppState.currentState ?? 'active');
 
   useEffect(() => {
     pathnameRef.current = pathname;
@@ -83,6 +88,7 @@ export function QuickCaptureRuntime() {
     const applyMeta = (meta: BackupMeta) => {
       if (!active) return;
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+      setShakeEnabled(Boolean(prefs.shakeToAddEnabled));
       void syncQuickCaptureNotification(prefs.notificationActionEnabled);
     };
 
@@ -94,6 +100,47 @@ export function QuickCaptureRuntime() {
       unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      setAppState(nextState);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || !shakeEnabled || appState !== 'active') return undefined;
+    let subscription: { remove: () => void } | undefined;
+    let active = true;
+
+    void Accelerometer.isAvailableAsync()
+      .then((available) => {
+        if (!active || !available) return;
+        Accelerometer.setUpdateInterval(120);
+        subscription = Accelerometer.addListener((sample) => {
+          const nowMs = Date.now();
+          if (
+            shouldTriggerShakeCapture({
+              sample,
+              nowMs,
+              lastTriggeredMs: lastShakeAtMs.current,
+              enabled: true,
+              appState: AppState.currentState ?? 'active',
+              pathname: pathnameRef.current,
+            })
+          ) {
+            lastShakeAtMs.current = nowMs;
+            router.push(buildQuickAddTransactionRoute('expense') as Href);
+          }
+        });
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+      subscription?.remove();
+    };
+  }, [appState, shakeEnabled]);
 
   return null;
 }

@@ -389,13 +389,14 @@ describe('Settings screen and Home gear entry point', () => {
     expect(rendered).not.toContain('Google Sheets sync');
   });
 
-  it('renders the opt-in Quick-add notification toggle in Settings (off by default)', async () => {
+  it('renders the opt-in Quick-add notification and Shake to add transaction toggles in Settings (off by default)', async () => {
     let tree!: TestRenderer.ReactTestRenderer;
     await act(async () => {
       tree = TestRenderer.create(<SettingsScreen />);
     });
-    const toggle = tree.root.findByProps({ label: 'Quick-add notification' });
-    expect(toggle.props.label).toBe('Quick-add notification');
-    expect(toggle.props.value).toBe(false);
+    const notificationToggle = tree.root.findByProps({ label: 'Quick-add notification' });
+    expect(notificationToggle.props.value).toBe(false);
+    const shakeToggle = tree.root.findByProps({ label: 'Shake to add transaction' });
+    expect(shakeToggle.props.value).toBe(false);
   });
 });

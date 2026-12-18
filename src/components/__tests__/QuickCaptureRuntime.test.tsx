@@ -1,8 +1,10 @@
 import * as QuickActions from 'expo-quick-actions';
+import { Accelerometer } from 'expo-sensors';
 import { router, usePathname } from 'expo-router';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
+import { metaStore } from '../../data/store';
 import { QuickCaptureRuntime } from '../QuickCaptureRuntime';
 
 jest.mock('expo-router', () => ({
@@ -86,6 +88,39 @@ describe('QuickCaptureRuntime (P34-B)', () => {
       actionListener?.({ id: 'quick-add-expense', title: 'Add Expense', params: { type: 'expense' } });
     });
     expect(router.push).not.toHaveBeenCalled();
+
+    addUrlSpy.mockRestore();
+    initialUrlSpy.mockRestore();
+  });
+
+  it('subscribes to foreground Accelerometer only when opted in and routes strong shakes', async () => {
+    let accelListener: ((sample: { x: number; y: number; z: number }) => void) | undefined;
+    (Accelerometer.addListener as jest.Mock).mockImplementation((cb) => {
+      accelListener = cb;
+      return { remove: jest.fn() };
+    });
+    const addUrlSpy = jest.spyOn(Linking, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+    const initialUrlSpy = jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
+    Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
+
+    (metaStore.getMeta as jest.Mock).mockResolvedValueOnce({
+      quickCapture: { notificationActionEnabled: false, shakeToAddEnabled: true },
+    });
+
+    await act(async () => {
+      TestRenderer.create(<QuickCaptureRuntime />);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(Accelerometer.addListener).toHaveBeenCalledTimes(1);
+    act(() => {
+      accelListener?.({ x: 2.2, y: 1.4, z: 0.2 });
+    });
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/transaction-form',
+      params: { type: 'expense' },
+    });
 
     addUrlSpy.mockRestore();
     initialUrlSpy.mockRestore();

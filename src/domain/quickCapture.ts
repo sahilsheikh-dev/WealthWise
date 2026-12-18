@@ -77,3 +77,39 @@ export function parseQuickCaptureDeepLink(url: string | null | undefined): Trans
   const params = new URLSearchParams(queryPart);
   return normalizeTransactionType(params.get('type')) ?? 'expense';
 }
+
+export const SHAKE_G_THRESHOLD = 2.3;
+export const SHAKE_COOLDOWN_MS = 2500;
+
+export interface AccelerometerSample {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/**
+ * Returns true when the 3-axis accelerometer magnitude (in g) exceeds the shake threshold.
+ */
+export function isShakeSample(sample: AccelerometerSample): boolean {
+  const magnitude = Math.sqrt(sample.x ** 2 + sample.y ** 2 + sample.z ** 2);
+  return Number.isFinite(magnitude) && magnitude >= SHAKE_G_THRESHOLD;
+}
+
+/**
+ * Evaluates whether a foreground shake sample should open `/transaction-form` without duplicating routes.
+ */
+export function shouldTriggerShakeCapture(input: {
+  sample: AccelerometerSample;
+  nowMs: number;
+  lastTriggeredMs: number | null;
+  enabled: boolean;
+  appState: string;
+  pathname: string;
+}): boolean {
+  if (!input.enabled || input.appState !== 'active') return false;
+  if (input.pathname === '/transaction-form') return false;
+  if (input.lastTriggeredMs !== null && input.nowMs - input.lastTriggeredMs < SHAKE_COOLDOWN_MS) {
+    return false;
+  }
+  return isShakeSample(input.sample);
+}
