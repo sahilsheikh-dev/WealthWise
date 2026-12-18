@@ -31,7 +31,7 @@ const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
 const DRIVE_FILES_BASE = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_UPLOAD_BASE = 'https://www.googleapis.com/upload/drive/v3/files';
 const DRIVE_FILES_URL =
-  "https://www.googleapis.com/drive/v3/files?q=(mimeType%3D%27application/vnd.google-apps.spreadsheet%27%20or%20mimeType%3D%27application/vnd.openxmlformats-officedocument.spreadsheetml.sheet%27)%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime,mimeType)&orderBy=modifiedTime%20desc&pageSize=25";
+  "https://www.googleapis.com/drive/v3/files?q=(mimeType%3D%27application/vnd.google-apps.spreadsheet%27%20or%20mimeType%3D%27application/vnd.openxmlformats-officedocument.spreadsheetml.sheet%27)%20and%20trashed%3Dfalse&fields=files(id,name,modifiedTime,mimeType,parents)&orderBy=modifiedTime%20desc&pageSize=100&includeItemsFromAllDrives=true&supportsAllDrives=true";
 
 const RAW_FILTER_TABS: readonly GoogleSheetsTabName[] = [
   'Transactions',
@@ -96,6 +96,7 @@ export type GoogleSheetsSummary = {
   name: string;
   modifiedTime?: string;
   mimeType?: string;
+  parents?: string[];
   isExcelWorkbook?: boolean;
 };
 
@@ -113,7 +114,14 @@ export interface GoogleSheetsClient {
   convertExcelToGoogleSheet?(
     fileId: string,
     originalName?: string,
+    parents?: string[],
   ): Promise<GoogleSheetsSummary>;
+  convertExcelBytesToGoogleSheet?(
+    fileName: string,
+    bytes: Uint8Array,
+    parents?: string[],
+  ): Promise<GoogleSheetsSummary>;
+  pickDriveSpreadsheet?(): Promise<GoogleSheetsSummary | null>;
   createSpreadsheet(title: string, workbook: GoogleSheetsWorkbook): Promise<GoogleSheetsSummary>;
   readSpreadsheet(
     spreadsheetId: string,
@@ -449,6 +457,39 @@ export function createGoogleSheetsClient(
     throw new GoogleSheetsTokenRevokedError();
   };
 
+  const ensureDriveFileScope = async (
+    grantedScopes?: readonly string[] | null,
+    currentToken?: string,
+  ): Promise<string | undefined> => {
+    const requiredScope = GOOGLE_SHEETS_SCOPES[0];
+    if (Array.isArray(grantedScopes) && grantedScopes.includes(requiredScope)) {
+      return currentToken;
+    }
+    if (typeof GoogleSignin.addScopes === 'function') {
+      const addRes = await GoogleSignin.addScopes({ scopes: [...GOOGLE_SHEETS_SCOPES] });
+      if (addRes && 'type' in addRes && addRes.type === 'cancelled') {
+        throw new GoogleSheetsTokenRevokedError(
+          'Google Drive file permission (drive.file) was not granted. Allow Drive file access when signing in.',
+        );
+      }
+      if (
+        addRes &&
+        'data' in addRes &&
+        Array.isArray(addRes.data?.scopes) &&
+        !addRes.data.scopes.includes(requiredScope)
+      ) {
+        throw new GoogleSheetsTokenRevokedError(
+          'Google Drive file permission (drive.file) was not granted. Allow Drive file access when signing in.',
+        );
+      }
+    }
+    if (currentToken) {
+      await GoogleSignin.clearCachedAccessToken(currentToken).catch(() => undefined);
+    }
+    const refreshed = await GoogleSignin.getTokens();
+    return refreshed.accessToken;
+  };
+
   const authorizedFetch = async (
     url: string,
     init?: RequestInit,
@@ -483,17 +524,40 @@ export function createGoogleSheetsClient(
         throw new GoogleSheetsTokenRevokedError();
       }
     }
+    if (response.status === 403 && !options?.fileScopedLookup) {
+      const detail = typeof response.text === 'function' ? await response.text().catch(() => '') : '';
+      const scopeError = /insufficient|ACCESS_TOKEN_SCOPE_INSUFFICIENT|insufficientPermissions/i.test(detail);
+      if (scopeError) {
+        try {
+          ensureConfiguredNative();
+          const refreshedToken = await ensureDriveFileScope(null, token);
+          if (refreshedToken) {
+            token = refreshedToken;
+            await writeStoredSession({ accessToken: token, accountEmail: stored?.accountEmail });
+            response = await doFetch(token);
+          }
+        } catch {
+          await clearStoredSession();
+          throw new GoogleSheetsTokenRevokedError(
+            'Google Drive file permission (drive.file) is required. Reconnect your Google account and grant Drive file access.',
+          );
+        }
+      } else {
+        await clearStoredSession();
+        throw new GoogleSheetsTokenRevokedError();
+      }
+    }
     if (response.status === 401 || (response.status === 403 && !options?.fileScopedLookup)) {
       await clearStoredSession();
       throw new GoogleSheetsTokenRevokedError();
     }
     if (options?.fileScopedLookup && (response.status === 403 || response.status === 404)) {
       throw new GoogleSheetsPermanentError(
-        'WealthWise does not have permission to open that file yet under drive.file access. Choose it via Select existing sheet or create a New Sheet.',
+        'WealthWise does not have permission to open that file yet under drive.file access. Choose it via Select existing sheet, pick an .xlsx file, or create a New Sheet.',
       );
     }
     if (response.status === 400 || response.status === 404 || response.status === 422) {
-      const detail = await response.text().catch(() => '');
+      const detail = typeof response.text === 'function' ? await response.text().catch(() => '') : '';
       throw new GoogleSheetsPermanentError(
         `Google Sheets API rejected request (${response.status})${detail ? `: ${detail}` : ''}`,
       );
@@ -661,6 +725,62 @@ export function createGoogleSheetsClient(
     return { spreadsheetTitle: metaJson.properties?.title };
   };
 
+  const convertExcelBytesToGoogleSheet = async (
+    fileName: string,
+    bytes: Uint8Array,
+    parents?: string[],
+  ): Promise<GoogleSheetsSummary> => {
+    const baseName = fileName.replace(/\.xlsx$/i, '').trim() || 'WealthWise Workbook';
+    const convertedTitle = `${baseName} (WealthWise)`;
+    const boundary = 'wealthwise_xlsx_convert_boundary';
+    const metadataPart = JSON.stringify({
+      name: convertedTitle,
+      mimeType: GOOGLE_SHEET_MIME_TYPE,
+      ...(parents && parents.length > 0 ? { parents } : {}),
+    });
+
+    const encoder = new TextEncoder();
+    const preamble = encoder.encode(
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadataPart}\r\n--${boundary}\r\nContent-Type: ${EXCEL_XLSX_MIME_TYPE}\r\n\r\n`,
+    );
+    const epilogue = encoder.encode(`\r\n--${boundary}--`);
+    const bodyBytes = new Uint8Array(preamble.length + bytes.byteLength + epilogue.length);
+    bodyBytes.set(preamble, 0);
+    bodyBytes.set(bytes, preamble.length);
+    bodyBytes.set(epilogue, preamble.length + bytes.byteLength);
+
+    const uploadRes = await authorizedFetch(
+      `${DRIVE_UPLOAD_BASE}?uploadType=multipart&supportsAllDrives=true&fields=id,name,modifiedTime,mimeType,parents`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': `multipart/related; boundary=${boundary}`,
+        },
+        body: bodyBytes,
+      },
+    );
+    const created = (await uploadRes.json()) as {
+      id?: string;
+      name?: string;
+      modifiedTime?: string;
+      mimeType?: string;
+      parents?: string[];
+    };
+    if (!created.id) {
+      throw new GoogleSheetsPermanentError(
+        'Google Drive did not return a converted spreadsheet ID.',
+      );
+    }
+    return {
+      id: created.id,
+      name: created.name ?? convertedTitle,
+      modifiedTime: created.modifiedTime,
+      mimeType: created.mimeType ?? GOOGLE_SHEET_MIME_TYPE,
+      ...(Array.isArray(created.parents) && created.parents.length > 0 ? { parents: created.parents } : {}),
+      isExcelWorkbook: false,
+    };
+  };
+
   return {
     isConfigured: () => isGoogleSheetsOAuthConfigured(oauthConfig),
     isOnline,
@@ -681,9 +801,19 @@ export function createGoogleSheetsClient(
         if (signInRes.type === 'cancelled') {
           throw new Error('Google sign-in was cancelled.');
         }
-        const tokens = await GoogleSignin.getTokens();
+        let tokens = await GoogleSignin.getTokens();
         if (!tokens.accessToken) {
           throw new GoogleSheetsTokenRevokedError();
+        }
+        const grantedScopes = signInRes.data?.scopes;
+        if (Array.isArray(grantedScopes) && !grantedScopes.includes(GOOGLE_SHEETS_SCOPES[0])) {
+          const updatedToken = await ensureDriveFileScope(grantedScopes, tokens.accessToken);
+          if (!updatedToken) {
+            throw new GoogleSheetsTokenRevokedError(
+              'Google Drive file permission (drive.file) was not granted. Allow Drive file access when signing in.',
+            );
+          }
+          tokens = { ...tokens, accessToken: updatedToken };
         }
         const accountEmail = signInRes.data?.user?.email;
         await writeStoredSession({ accessToken: tokens.accessToken, accountEmail });
@@ -717,10 +847,10 @@ export function createGoogleSheetsClient(
     async listSpreadsheets(): Promise<GoogleSheetsSummary[]> {
       const res = await authorizedFetch(DRIVE_FILES_URL);
       const json = (await res.json()) as {
-        files?: { id?: string; name?: string; modifiedTime?: string; mimeType?: string }[];
+        files?: { id?: string; name?: string; modifiedTime?: string; mimeType?: string; parents?: string[] }[];
       };
       return (json.files ?? [])
-        .filter((f): f is { id: string; name: string; modifiedTime?: string; mimeType?: string } =>
+        .filter((f): f is { id: string; name: string; modifiedTime?: string; mimeType?: string; parents?: string[] } =>
           Boolean(f.id && f.name),
         )
         .map((f) => {
@@ -731,6 +861,7 @@ export function createGoogleSheetsClient(
             name: f.name,
             modifiedTime: f.modifiedTime,
             ...(f.mimeType ? { mimeType: f.mimeType } : {}),
+            ...(Array.isArray(f.parents) && f.parents.length > 0 ? { parents: f.parents } : {}),
             ...(isExcelWorkbook ? { isExcelWorkbook: true } : {}),
           };
         });
@@ -738,7 +869,7 @@ export function createGoogleSheetsClient(
 
     async getSpreadsheetMetadata(spreadsheetId: string): Promise<GoogleSheetsSummary> {
       const res = await authorizedFetch(
-        `${DRIVE_FILES_BASE}/${encodeURIComponent(spreadsheetId)}?fields=id,name,modifiedTime,mimeType`,
+        `${DRIVE_FILES_BASE}/${encodeURIComponent(spreadsheetId)}?supportsAllDrives=true&fields=id,name,modifiedTime,mimeType,parents`,
         undefined,
         { fileScopedLookup: true },
       );
@@ -747,6 +878,7 @@ export function createGoogleSheetsClient(
         name?: string;
         modifiedTime?: string;
         mimeType?: string;
+        parents?: string[];
       };
       if (!file.id || !file.name) {
         throw new GoogleSheetsPermanentError('Could not load spreadsheet details from Google Drive.');
@@ -763,66 +895,59 @@ export function createGoogleSheetsClient(
         name: file.name,
         modifiedTime: file.modifiedTime,
         mimeType: file.mimeType,
+        ...(Array.isArray(file.parents) && file.parents.length > 0 ? { parents: file.parents } : {}),
         isExcelWorkbook,
       };
     },
 
+    convertExcelBytesToGoogleSheet,
+
     async convertExcelToGoogleSheet(
       fileId: string,
       originalName?: string,
+      parents?: string[],
     ): Promise<GoogleSheetsSummary> {
       const downloadRes = await authorizedFetch(
-        `${DRIVE_FILES_BASE}/${encodeURIComponent(fileId)}?alt=media`,
+        `${DRIVE_FILES_BASE}/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`,
       );
       const buffer = await downloadRes.arrayBuffer();
-      const baseName = (originalName ?? 'WealthWise Workbook')
-        .replace(/\.xlsx$/i, '')
-        .trim() || 'WealthWise Workbook';
-      const convertedTitle = `${baseName} (WealthWise)`;
-      const boundary = 'wealthwise_xlsx_convert_boundary';
-      const metadataPart = JSON.stringify({
-        name: convertedTitle,
-        mimeType: GOOGLE_SHEET_MIME_TYPE,
+      return await convertExcelBytesToGoogleSheet(
+        originalName ?? 'WealthWise Workbook',
+        new Uint8Array(buffer),
+        parents,
+      );
+    },
+
+    async pickDriveSpreadsheet(): Promise<GoogleSheetsSummary | null> {
+      await ensureOnline();
+      const DocumentPicker = await import('expo-document-picker');
+      const { File } = await import('expo-file-system');
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: [EXCEL_XLSX_MIME_TYPE, 'application/vnd.ms-excel', '*/*'],
+        copyToCacheDirectory: true,
+        multiple: false,
       });
-
-      const encoder = new TextEncoder();
-      const preamble = encoder.encode(
-        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadataPart}\r\n--${boundary}\r\nContent-Type: ${EXCEL_XLSX_MIME_TYPE}\r\n\r\n`,
-      );
-      const epilogue = encoder.encode(`\r\n--${boundary}--`);
-      const bodyBytes = new Uint8Array(preamble.length + buffer.byteLength + epilogue.length);
-      bodyBytes.set(preamble, 0);
-      bodyBytes.set(new Uint8Array(buffer), preamble.length);
-      bodyBytes.set(epilogue, preamble.length + buffer.byteLength);
-
-      const uploadRes = await authorizedFetch(
-        `${DRIVE_UPLOAD_BASE}?uploadType=multipart&fields=id,name,modifiedTime,mimeType`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': `multipart/related; boundary=${boundary}`,
-          },
-          body: bodyBytes,
-        },
-      );
-      const created = (await uploadRes.json()) as {
-        id?: string;
-        name?: string;
-        modifiedTime?: string;
-        mimeType?: string;
-      };
-      if (!created.id) {
+      if (picked.canceled || !picked.assets?.[0]) {
+        return null;
+      }
+      const asset = picked.assets[0];
+      const fileName = asset.name ?? 'Workbook.xlsx';
+      if (!/\.xlsx$/i.test(fileName) && asset.mimeType !== EXCEL_XLSX_MIME_TYPE) {
         throw new GoogleSheetsPermanentError(
-          'Google Drive did not return a converted spreadsheet ID.',
+          'Select an .xlsx Excel workbook from Google Drive or your device to convert and link it.',
         );
       }
-      return {
-        id: created.id,
-        name: created.name ?? convertedTitle,
-        modifiedTime: created.modifiedTime,
-        mimeType: created.mimeType ?? GOOGLE_SHEET_MIME_TYPE,
-        isExcelWorkbook: false,
-      };
+      const fileHandle = new File(asset.uri);
+      try {
+        const bytes = await fileHandle.bytes();
+        return await convertExcelBytesToGoogleSheet(fileName, bytes);
+      } finally {
+        try {
+          fileHandle.delete();
+        } catch {
+          // Ignore cache cleanup errors.
+        }
+      }
     },
 
     async createSpreadsheet(
