@@ -39,6 +39,9 @@ export default function SettingsScreen() {
   const [quickCaptureNotificationEnabled, setQuickCaptureNotificationEnabled] = useState(
     DEFAULT_QUICK_CAPTURE_PREFERENCES.notificationActionEnabled,
   );
+  const [shakeToAddEnabled, setShakeToAddEnabled] = useState(
+    Boolean(DEFAULT_QUICK_CAPTURE_PREFERENCES.shakeToAddEnabled),
+  );
 
   useEffect(() => {
     let active = true;
@@ -46,11 +49,13 @@ export default function SettingsScreen() {
       if (!active) return;
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
       setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
+      setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
     }).catch(() => undefined);
     const unsubscribe = metaStore.subscribe((meta) => {
       if (!active) return;
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
       setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
+      setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
     });
     return () => {
       active = false;
@@ -78,6 +83,16 @@ export default function SettingsScreen() {
       },
     });
     await syncQuickCaptureNotification(next);
+  };
+
+  const toggleShakeToAdd = async (next: boolean) => {
+    const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+    await metaStore.updateMeta({
+      quickCapture: {
+        ...current,
+        shakeToAddEnabled: next,
+      },
+    });
   };
 
   const {
@@ -202,6 +217,14 @@ export default function SettingsScreen() {
         />
         <AppText style={[typography.meta, { color: colors.text3 }]}>
           Keep a notification shortcut to open the transaction form.
+        </AppText>
+        <SwitchRow
+          label="Shake to add transaction"
+          value={shakeToAddEnabled}
+          onValueChange={(next) => { void toggleShakeToAdd(next); }}
+        />
+        <AppText style={[typography.meta, { color: colors.text3 }]}>
+          Shake your phone while the app is open to add a transaction.
         </AppText>
       </Card>
 

@@ -1,11 +1,15 @@
 import {
   buildQuickAddTransactionRoute,
   DEFAULT_QUICK_CAPTURE_ACTIONS,
+  isShakeSample,
   parseQuickActionTarget,
   parseQuickCaptureDeepLink,
   QUICK_CAPTURE_NOTIFICATION_ACTION_ID,
   QUICK_CAPTURE_NOTIFICATION_CATEGORY,
   QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
+  SHAKE_COOLDOWN_MS,
+  SHAKE_G_THRESHOLD,
+  shouldTriggerShakeCapture,
 } from '../quickCapture';
 
 describe('quickCapture domain helpers (P34-B)', () => {
@@ -71,5 +75,82 @@ describe('quickCapture domain helpers (P34-B)', () => {
     expect(QUICK_CAPTURE_NOTIFICATION_CATEGORY).toBe('wealthwise-quick-capture');
     expect(QUICK_CAPTURE_NOTIFICATION_ACTION_ID).toBe('quick-add-transaction');
     expect(QUICK_CAPTURE_NOTIFICATION_DATA_TYPE).toBe('wealthwise-quick-capture');
+  });
+});
+
+describe('quickCapture shake detection (P34-C)', () => {
+  it('detects deliberate shake magnitudes above threshold and ignores resting gravity', () => {
+    expect(SHAKE_G_THRESHOLD).toBeGreaterThan(2);
+    expect(isShakeSample({ x: 0, y: 0, z: 1 })).toBe(false);
+    expect(isShakeSample({ x: 2.0, y: 1.5, z: 0.5 })).toBe(true);
+  });
+
+  it('triggers only when opted in, foreground active, not on /transaction-form, and outside cooldown', () => {
+    const strong = { x: 2.2, y: 1.4, z: 0.2 };
+    expect(
+      shouldTriggerShakeCapture({
+        sample: strong,
+        nowMs: 10_000,
+        lastTriggeredMs: null,
+        enabled: true,
+        appState: 'active',
+        pathname: '/',
+      }),
+    ).toBe(true);
+
+    expect(
+      shouldTriggerShakeCapture({
+        sample: strong,
+        nowMs: 10_500,
+        lastTriggeredMs: 10_000,
+        enabled: true,
+        appState: 'active',
+        pathname: '/',
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldTriggerShakeCapture({
+        sample: strong,
+        nowMs: 10_000 + SHAKE_COOLDOWN_MS,
+        lastTriggeredMs: 10_000,
+        enabled: true,
+        appState: 'active',
+        pathname: '/',
+      }),
+    ).toBe(true);
+
+    expect(
+      shouldTriggerShakeCapture({
+        sample: strong,
+        nowMs: 20_000,
+        lastTriggeredMs: null,
+        enabled: false,
+        appState: 'active',
+        pathname: '/',
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldTriggerShakeCapture({
+        sample: strong,
+        nowMs: 20_000,
+        lastTriggeredMs: null,
+        enabled: true,
+        appState: 'background',
+        pathname: '/',
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldTriggerShakeCapture({
+        sample: strong,
+        nowMs: 20_000,
+        lastTriggeredMs: null,
+        enabled: true,
+        appState: 'active',
+        pathname: '/transaction-form',
+      }),
+    ).toBe(false);
   });
 });
