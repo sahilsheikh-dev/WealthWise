@@ -44,7 +44,7 @@ import type { Transaction } from '../../src/domain/types';
 import { formatAmount } from '../../src/lib/amountDisplay';
 import { todayISO } from '../../src/lib/clock';
 import { confirmAsync } from '../../src/lib/confirm';
-import { formatDate, formatMonth } from '../../src/lib/format';
+import { capitalizeLabel, formatDate, formatMonth } from '../../src/lib/format';
 import { SORT_OPTIONS } from '../../src/lib/sorting';
 import { swipeIntent } from '../../src/lib/swipe';
 import { removeTransactionDraft } from '../../src/lib/transactionDetectionDrafts';
@@ -201,7 +201,7 @@ export default function TransactionsScreen() {
               {(['all', 'income', 'expense', 'invest'] as const).map((item) => (
                 <Chip
                   key={item}
-                  label={item === 'all' ? 'All' : item === 'invest' ? 'Invested' : `${item[0]?.toUpperCase()}${item.slice(1)}`}
+                  label={item === 'all' ? 'All' : item === 'invest' ? 'Invested' : capitalizeLabel(item)}
                   selected={filter === item}
                   onPress={() => setFilter(item)}
                 />

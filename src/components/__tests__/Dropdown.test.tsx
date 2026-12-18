@@ -314,4 +314,31 @@ describe('Dropdown', () => {
     const input = renderer.root.findByProps({ accessibilityLabel: 'Search' });
     expect(input.props.placeholder).toBe('Search');
   });
+
+  it('capitalizes lowercase option and group display labels while preserving lowercase stored values', () => {
+    const onChange = jest.fn();
+    const lowercaseOptions = [
+      { value: 'monthly', title: 'monthly', group: 'recurring' },
+      { value: 'custom_key', title: 'yearly' },
+    ];
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <Dropdown label="Frequency" accessibilityLabel="Frequency" value="monthly" options={lowercaseOptions} onChange={onChange} />,
+      );
+    });
+    if (!renderer) throw new Error('Dropdown renderer was not created.');
+    const controlText = renderer.root.findByProps({ testID: 'dropdown-control' }).findAllByType('text').map((n) => n.children.join(''));
+    expect(controlText).toContain('Monthly');
+    act(() => renderer?.root.findByProps({ testID: 'dropdown-control' }).props.onPress());
+    const sheet = renderer.root.findAll((node) => String(node.type) === 'sheet')[0];
+    if (!sheet) throw new Error('Dropdown sheet was not rendered.');
+    const sheetText = sheet.findAllByType('text').map((n) => n.children.join(''));
+    expect(sheetText).toContain('Recurring');
+    expect(sheetText).toContain('Monthly');
+    expect(sheetText).toContain('Yearly');
+    const yearlyRow = renderer.root.findByProps({ accessibilityRole: 'radio', accessibilityLabel: 'Yearly' });
+    act(() => yearlyRow.props.onPress());
+    expect(onChange).toHaveBeenCalledWith('custom_key');
+  });
 });

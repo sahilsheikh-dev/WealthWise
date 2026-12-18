@@ -5,6 +5,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
 
 import AssetsScreen from '../../../app/assets';
+import RecurringPlanStopFormScreen from '../../../app/recurring-plan-stop-form';
 import BackupScreen from '../../../app/backup';
 import BudgetScreen from '../../../app/(tabs)/budget';
 import BudgetIncomeFormScreen from '../../../app/budget-income-form';
@@ -6615,6 +6616,82 @@ describe('route render smoke audit', () => {
       if (renderer) act(() => renderer?.unmount());
       data.transactions = previousTransactions;
       routeParams.mockReturnValue({});
+    }
+  });
+
+  it('P18-R10: stop-investment and resume-investment dialogs do not pass duplicate Cancel choices to choiceAsync', async () => {
+    const store = jest.requireMock('../../data/store').useAppStore.getState();
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const plan: PlanHolding = {
+      id: 'p18-r10-plan',
+      kind: 'plan',
+      name: 'Nifty SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: 5_000,
+      ratePct: 12,
+      stepUpPct: 0,
+      tenureYears: 5,
+      startDate: '2026-01-01',
+      trackFrom: '2026-01-01',
+      opening: 0,
+      actualValue: null,
+      actualValueDate: null,
+      logs: [],
+    };
+    const nextData: AppData = { ...emptyAppData('2026-12-18'), holdings: [plan] };
+    Object.assign(routeData, nextData);
+    store.data = nextData;
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+
+    mockChoiceAsync.mockReset().mockResolvedValue(null);
+    routeParams.mockReturnValue({ id: plan.id });
+    let stopRenderer: TestRenderer.ReactTestRenderer | undefined;
+    let entriesRenderer: TestRenderer.ReactTestRenderer | undefined;
+    let assetsRenderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      stopRenderer = renderScreen(React.createElement(RecurringPlanStopFormScreen));
+      const stopButton = stopRenderer.root.findByProps({ accessibilityLabel: 'Stop investment' });
+      await act(async () => {
+        stopButton.props.onPress();
+      });
+      expect(mockChoiceAsync).toHaveBeenCalledWith(expect.objectContaining({
+        title: 'Stop investment?',
+        choices: [{ id: 'stop', label: 'Stop investment' }],
+      }));
+
+      plan.stopDate = '2026-10-01';
+      mockChoiceAsync.mockClear();
+      entriesRenderer = renderScreen(React.createElement(InvestmentEntriesScreen));
+      const resumeEntriesButton = entriesRenderer.root.findByProps({ label: 'Resume investment' });
+      await act(async () => {
+        resumeEntriesButton.props.onPress();
+      });
+      expect(mockChoiceAsync).toHaveBeenCalledWith(expect.objectContaining({
+        title: 'Resume investment?',
+        choices: [{ id: 'resume', label: 'Resume', destructive: false }],
+      }));
+
+      mockChoiceAsync.mockClear();
+      routeParams.mockReturnValue({});
+      assetsRenderer = renderScreen(React.createElement(AssetsScreen));
+      const resumeAssetsButton = assetsRenderer.root.findByProps({ label: 'Resume investment' });
+      await act(async () => {
+        resumeAssetsButton.props.onPress();
+      });
+      expect(mockChoiceAsync).toHaveBeenCalledWith(expect.objectContaining({
+        title: 'Resume investment?',
+        choices: [{ id: 'resume', label: 'Resume' }],
+      }));
+    } finally {
+      if (stopRenderer) act(() => stopRenderer?.unmount());
+      if (entriesRenderer) act(() => entriesRenderer?.unmount());
+      if (assetsRenderer) act(() => assetsRenderer?.unmount());
+      Object.assign(routeData, previousData);
+      store.data = previousData;
+      routeParams.mockReturnValue({});
+      mockChoiceAsync.mockReset().mockResolvedValue(null);
     }
   });
 
