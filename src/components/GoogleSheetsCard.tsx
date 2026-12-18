@@ -520,12 +520,12 @@ export function GoogleSheetsCard({
                 style={styles.halfBtn}
                 testID="google-sheets-change-btn"
               />
-              <IconButton
-                icon="x"
+              <Button
                 label="Disconnect"
-                variant="destructive"
                 onPress={() => void handleDisconnect()}
                 disabled={controlsDisabled}
+                variant="danger-text"
+                style={styles.halfBtn}
                 testID="google-sheets-disconnect-btn"
               />
             </View>
@@ -535,19 +535,19 @@ export function GoogleSheetsCard({
         {isSignedIn && !hasSpreadsheet ? (
           <View style={styles.buttonRow}>
             <Button
-              label="Choose Sheet"
+              label="Select Sheet"
               onPress={() => void handleOpenSheetPopup()}
               disabled={controlsDisabled}
               variant="primary"
               style={styles.halfBtn}
               testID="google-sheets-choose-btn"
             />
-            <IconButton
-              icon="x"
+            <Button
               label="Disconnect"
-              variant="destructive"
               onPress={() => void handleDisconnect()}
               disabled={controlsDisabled}
+              variant="danger-text"
+              style={styles.halfBtn}
               testID="google-sheets-disconnect-btn"
             />
           </View>
@@ -587,13 +587,16 @@ export function GoogleSheetsCard({
             ]}
             testID="google-sheets-setup-panel"
           >
-            <View style={styles.modalHeader}>
-              <AppText style={[typography.h1, { color: colors.text1, flex: 1 }]}>
-                {creatingNewSheet
-                  ? 'New Google Sheet'
-                  : hasSpreadsheet
-                    ? 'Change Sheet'
-                    : 'Choose Sheet'}
+            <View style={styles.modalHeader} testID="google-sheets-modal-header">
+              <IconButton
+                icon="x"
+                label="Close"
+                onPress={handleCloseModal}
+                disabled={controlsDisabled}
+                testID="google-sheets-modal-close-btn"
+              />
+              <AppText style={[typography.h1, styles.modalTitle, { color: colors.text1 }]} testID="google-sheets-modal-title">
+                {creatingNewSheet ? 'New Google Sheet' : 'Select sheet'}
               </AppText>
               {!creatingNewSheet ? (
                 <IconButton
@@ -604,14 +607,9 @@ export function GoogleSheetsCard({
                   disabled={controlsDisabled}
                   testID="google-sheets-new-sheet-icon-btn"
                 />
-              ) : null}
-              <IconButton
-                icon="x"
-                label="Close"
-                onPress={handleCloseModal}
-                disabled={controlsDisabled}
-                testID="google-sheets-modal-close-btn"
-              />
+              ) : (
+                <View style={styles.headerSpacer} />
+              )}
             </View>
 
             {creatingNewSheet ? (
@@ -661,6 +659,7 @@ export function GoogleSheetsCard({
                   onChangeText={setSheetSearchQuery}
                   placeholder="Search Google Sheets"
                   accessibilityLabel="Search Google Sheets"
+                  style={styles.popupSearch}
                   testID="google-sheets-search-input"
                 />
                 <ScrollView style={styles.sheetScroll} contentContainerStyle={styles.sheetList}>
@@ -804,6 +803,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  modalTitle: {
+    flex: 1,
+    textAlign: 'center',
+  },
+  headerSpacer: {
+    width: 44,
+    height: 44,
+  },
+  popupSearch: {
+    marginHorizontal: 0,
+    marginTop: 0,
+    width: '100%',
   },
   sheetScroll: {
     maxHeight: 280,

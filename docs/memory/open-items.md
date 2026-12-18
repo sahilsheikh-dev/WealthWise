@@ -2,6 +2,21 @@
 
 # Open items
 
+## O169 Android income category → item structure & item-level budget matching check (Not run)
+
+- `O169`: In Budget → Add/Edit income (`app/budget-income-form.tsx`), verify there is no Category/subcategory dropdown and create `Anand Returns` (10,000); in Add Transaction → Income (`app/transaction-form.tsx`), verify `Salary` is the one fixed item alongside created items like `Anand Returns` and `Custom`, record an `Others`/`Other` income and verify it stays under its own item without completing, partially satisfying, or creating entries for `Anand Returns`, and record `Anand Returns` (10,000) and verify it updates `Anand Returns` only (`P20-V-R7` `#1107`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O168 Android Google Sheets `Select Sheet`, `Disconnect` button & `Select sheet` popup layout check (Not run)
+
+- `O168`: Verify Google Sheets shows `Select Sheet` + `Disconnect` button when signed in without a linked sheet (and `Change Sheet` + `Disconnect` button when linked), and verify the `Select sheet` popup places the close (`×`) icon on the top-left, centered `Select sheet` title, `+` icon on the top-right, and the search bar aligned with the radio sheet options below (`P7-E-R19` `#1100`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O167 Android Home screen two-line greeting & name check (Not run)
+
+- `O167`: Open Home (`app/(tabs)/index.tsx`) and verify the greeting with comma (e.g. `Good Morning,`) appears on the first line in smaller text and the user name (e.g. `Demo User`) appears on the second line in larger bold text (`P18-R12` `#1099`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
 ## O166 Android Budget income form top-right save tick check (Not run)
 
 - `O166`: Open Budget → Add income and Edit income (`app/budget-income-form.tsx`), verify there is no bottom `Save` footer button, and verify the top-right `check` (`Save income`) tick icon saves both new and edited income entries cleanly (`P20-V-R6` `#1098`).
