@@ -2616,6 +2616,23 @@ describe('route render smoke audit', () => {
       )).toHaveLength(1);
       expect(endedCard.findAllByProps({ accessibilityLabel: 'Paid' })).toHaveLength(0);
       const policyPressable = insuranceRoot.findByProps({ testID: `policy-card-${activePolicy.id}` });
+      const flattenStyle = (style: unknown) => Object.assign(
+        {},
+        ...((Array.isArray(style) ? style : [style]).filter((item): item is Record<string, unknown> =>
+          typeof item === 'object' && item !== null)),
+      );
+      const detailRows = policyPressable.findAll((node) => {
+        const flatStyle = flattenStyle(node.props.style);
+        return flatStyle.justifyContent === 'space-between' && typeof flatStyle.paddingVertical === 'number';
+      });
+      expect(detailRows.length).toBeGreaterThanOrEqual(3);
+      for (const detailRow of detailRows) {
+        const flatStyle = flattenStyle(detailRow.props.style);
+        expect(flatStyle.paddingVertical).toBeLessThanOrEqual(3);
+        if (typeof flatStyle.minHeight === 'number') {
+          expect(flatStyle.minHeight).toBeLessThanOrEqual(24);
+        }
+      }
       const policyCard = policyPressable.parent ?? policyPressable;
       const actions = policyCard.findAll((node) => {
         const styles = Array.isArray(node.props.style) ? node.props.style : [node.props.style];
