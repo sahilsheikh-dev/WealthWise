@@ -3895,8 +3895,8 @@ describe('route render smoke audit', () => {
       const liabilityCard = liabilities.root.findByProps({ testID: 'liability-card-tap-liability' });
       const liabilityContent = liabilityCard.findByProps({ testID: 'liability-card-content-tap-liability' });
       expect(liabilityCard.props.accessibilityRole).toBe('button');
-      expect(liabilityCard.props.accessibilityLabel).toBe('Edit Tap liability');
-      expect(liabilityCard.props.accessibilityHint).toBe('Opens this liability for editing');
+      expect(liabilityCard.props.accessibilityLabel).toBe('Open Tap liability entries');
+      expect(liabilityCard.props.accessibilityHint).toBe('Opens entries for this liability');
       expect(liabilityCard.findAllByType(IconButton)).toHaveLength(0);
       const liabilityNodes = liabilityContent.findAll(() => true);
       const progressIndex = liabilityNodes.findIndex((node) => node.type === 'progress');
@@ -3915,9 +3915,10 @@ describe('route render smoke audit', () => {
       )).toEqual(['view']);
       expect(oneTimeActionContainer.findAll((node) => node.type === 'text')).toHaveLength(0);
       expect(oneTimeActionContainer.findAllByProps({ label: 'Pay EMI' })).toHaveLength(1);
+      expect(oneTimeActionContainer.findAllByProps({ label: 'Entries' })).toHaveLength(0);
       act(() => liabilityCard.props.onPress());
       expect(router.push).toHaveBeenLastCalledWith({
-        pathname: '/liability-form',
+        pathname: '/liability-payments',
         params: { id: 'tap-liability' },
       });
       const recurringCard = liabilities.root.findByProps({ testID: 'liability-card-tap-recurring-liability' });
@@ -3953,13 +3954,13 @@ describe('route render smoke audit', () => {
       expect(clearDueStopPropagation).toHaveBeenCalledTimes(1);
       expect(dataActions.clearDue).toHaveBeenCalledWith({ kind: 'liability', id: 'tap-recurring-liability' });
       expect(router.push).not.toHaveBeenCalledWith({
-        pathname: '/liability-form',
+        pathname: '/liability-payments',
         params: { id: 'tap-recurring-liability' },
       });
-      expect(recurringCard.props.accessibilityLabel).toBe('Edit Tap recurring liability');
+      expect(recurringCard.props.accessibilityLabel).toBe('Open Tap recurring liability entries');
       act(() => recurringCard.props.onPress());
       expect(router.push).toHaveBeenLastCalledWith({
-        pathname: '/liability-form',
+        pathname: '/liability-payments',
         params: { id: 'tap-recurring-liability' },
       });
     } finally {
@@ -5286,7 +5287,7 @@ describe('route render smoke audit', () => {
           ? [row.dueDate]
           : row.date ? [row.date] : [],
       );
-      expect(liabilityTimeline).toEqual([...liabilityTimeline].sort((left, right) => right.localeCompare(left)));
+      expect(liabilityTimeline).toEqual([...liabilityTimeline].sort((left, right) => left.localeCompare(right)));
       const pendingEmiRows = liabilityRows.filter((row) => row.rowKind === 'pending-emi');
       expect(pendingEmiRows).toHaveLength(1);
       const lastEmiDate = `${shiftMonth(liabilityStartMonth, liability.tenureMonths)}-01`;
@@ -5396,7 +5397,7 @@ describe('route render smoke audit', () => {
       expect(liabilityCards()).toEqual(['liability-card-search-custom']);
       expect(screen.root.findByProps({ testID: 'liability-card-search-custom' })
         .findAllByType('text').map((node) => node.children.join('')).join(' '))
-        .toContain('Fine art debt');
+        .toContain('Artwork debt');
       act(() => screen.root.findByProps({ accessibilityLabel: 'Search liabilities' }).props.onChangeText('nothing'));
       expect(screen.root.findAllByProps({ testID: 'liability-no-matches' })).not.toHaveLength(0);
       act(() => screen.unmount());
@@ -6799,6 +6800,77 @@ describe('route render smoke audit', () => {
       );
     } finally {
       if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('renders Liabilities header without Total outstanding and LiabilityPaymentsScreen with menu actions and chronological entries (P29-W-R4)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const routeParams = (jest.requireMock('expo-router') as {
+      useLocalSearchParams: jest.Mock;
+    }).useLocalSearchParams;
+    const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+      AppHeader: React.ComponentType<Record<string, unknown>>;
+    };
+    let liabilitiesRenderer: TestRenderer.ReactTestRenderer | undefined;
+    let entriesRenderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        liabilities: [
+          {
+            id: 'p29w-r4-rec',
+            kind: 'recurring',
+            name: 'Home Loan',
+            type: 'Home',
+            principal: 500000,
+            ratePct: 8.5,
+            tenureMonths: 60,
+            startDate: '2026-01-01',
+            emi: 10258,
+            settlement: null,
+            payments: [
+              { id: 'pay-2', date: '2025-12-18', amount: 5000, note: '' },
+              { id: 'pay-1', date: '2025-11-12', amount: 5000, note: '' },
+            ],
+          },
+        ],
+      });
+      liabilitiesRenderer = renderScreen(React.createElement(LiabilitiesScreen));
+      const listTexts = liabilitiesRenderer.root
+        .findAll((node) => node.type === 'text')
+        .map((node) => node.children.join(''));
+      expect(listTexts).not.toContain('Total outstanding');
+      expect(listTexts).toContain(' / ');
+      expect(listTexts.some((text) => text.startsWith('Debt-free'))).toBe(true);
+      expect(listTexts.some((text) => text.includes('8.5% p.a.'))).toBe(true);
+      expect(listTexts.some((text) => text.includes('/mo'))).toBe(true);
+
+      routeParams.mockReturnValue({ id: 'p29w-r4-rec' });
+      entriesRenderer = renderScreen(React.createElement(LiabilityPaymentsScreen));
+      const header = entriesRenderer.root.findByType(MockAppHeader);
+      const menuLabels = Array.isArray(header.props.menu)
+        ? (header.props.menu as { label: string }[]).map((item) => item.label)
+        : [];
+      expect(menuLabels).toEqual(['Pay EMI', 'Foreclosure', 'Add payment', 'Edit', 'Delete']);
+      const entryTexts = entriesRenderer.root
+        .findAll((node) => node.type === 'text')
+        .map((node) => node.children.join(''));
+      expect(entryTexts).toContain('Start date');
+      expect(entryTexts).toContain('Total months');
+      expect(entryTexts).toContain('Months left');
+      expect(entryTexts).toContain('Payoff date');
+      const flatList = entriesRenderer.root.findAll((node) => Array.isArray(node.props?.data))[0];
+      const rowDates = (flatList?.props.data as { date?: string; dueDate?: string; rowKind?: string }[])
+        .filter((row) => row.rowKind !== 'paid-emis-header')
+        .map((row) => row.date ?? row.dueDate);
+      expect(rowDates.slice(0, 2)).toEqual(['2025-11-12', '2025-12-18']);
+    } finally {
+      act(() => {
+        liabilitiesRenderer?.unmount();
+        entriesRenderer?.unmount();
+      });
+      routeParams.mockReturnValue({});
+      Object.assign(routeData, previousData);
     }
   });
 
