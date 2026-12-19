@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P18-R15 (`#1169`) / CR-278 — Home section sorting, Goal Progress parity & inline Net Worth (Done — 2026-12-19):**
+  Updated `app/(tabs)/index.tsx` (authorized edit) to add filter/sort icons beside `Upcoming and due` and `Goal Progress` with persisted section sorts via `metaStore` (`homeDue`, `homeGoals`), match `Goal Progress` row presentation to `app/(tabs)/goals.tsx` (`saved/target · year` left, `amount left` right, no projected/tracking/separate target lines), and place `Net Worth` beside the amount with the amount first and `Net Worth` after it. Updated `RouteRenderSmoke.test.tsx` and added `O187` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R14 (`#1166`) / CR-277 — Goals row presentation (Done — 2026-12-19):**
   Updated `app/(tabs)/goals.tsx` to remove projected completion date, asset-tracking count, `Also counted in ... other goal(s)` messages, and the separate `Target` line, and show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility. Added `RouteRenderSmoke.test.tsx` regression coverage and `O186` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-W-R4 (`#1163`) / CR-276 — Liabilities cards & Liability Payments menu (Done — 2026-12-19):**

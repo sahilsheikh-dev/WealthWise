@@ -3768,11 +3768,7 @@ describe('route render smoke audit', () => {
           expect(siblingIds?.at(-1)).toBe('goal-progress-row');
         }
         const visibleText = screen.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
-        if (screen === goals) {
-          expect(visibleText).not.toContain('Projected completion');
-        } else {
-          expect(visibleText).toContain('Projected');
-        }
+        expect(visibleText).not.toContain('Projected');
         expect(visibleText).not.toMatch(/\b(?:Behind|On track|Ahead)\b|Not reachable with current contributions/);
       }
     } finally {
@@ -6926,6 +6922,129 @@ describe('route render smoke audit', () => {
       expect(allTexts.some((text) => text.startsWith('Target '))).toBe(false);
       expect(allTexts.some((text) => text.includes('· 2028'))).toBe(true);
       expect(allTexts.some((text) => text.endsWith('left'))).toBe(true);
+    } finally {
+      act(() => renderer?.unmount());
+      Object.assign(routeData, previousData);
+    }
+  });
+
+  it('renders Home Net Worth inline after amount, Goal Progress matching Goals, and persisted section sorts (P18-R15)', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const today = todayISO();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        ...emptyAppData(today),
+        instruments: [
+          {
+            id: 'inst-home-1',
+            name: 'Home Fund',
+            kind: 'holding',
+            type: 'Mutual fund',
+            currency: 'INR',
+            investedAmount: 200000,
+            currentValue: 250000,
+            startDate: '2025-01-01',
+            logs: [],
+          },
+        ],
+        goals: [
+          {
+            id: 'g-later',
+            name: 'Zebra Goal',
+            target: 500000,
+            saved: 100000,
+            year: 2030,
+            links: [{ instrumentId: 'inst-home-1', allocationPct: 50 }],
+          },
+          {
+            id: 'g-earlier',
+            name: 'Alpha Goal',
+            target: 200000,
+            saved: 150000,
+            year: 2027,
+            links: [],
+          },
+        ],
+        liabilities: [
+          {
+            id: 'liab-due-1',
+            kind: 'one-time',
+            name: 'Small Due',
+            type: 'Other',
+            principal: 1500,
+            ratePct: 0,
+            startDate: today,
+            dueDate: addDays(today, 2),
+            payments: [],
+          },
+          {
+            id: 'liab-due-2',
+            kind: 'one-time',
+            name: 'Large Due',
+            type: 'Other',
+            principal: 9500,
+            ratePct: 0,
+            startDate: today,
+            dueDate: addDays(today, 1),
+            payments: [],
+          },
+        ],
+      });
+      renderer = renderScreen(React.createElement(HomeScreen));
+      await act(async () => {});
+
+      const netWorthRow = renderer.root.findByProps({ testID: 'home-net-worth-row' });
+      const netWorthTexts = netWorthRow.findAllByType('text').map((node) => node.children.join(''));
+      expect(netWorthTexts.at(-1)).toBe('Net Worth');
+      expect(netWorthTexts.length).toBeGreaterThan(1);
+
+      const goalsSection = renderer.root.findByProps({ testID: 'home-goals-section' });
+      const goalTexts = goalsSection.findAllByType('text').map((node) => node.children.join(''));
+      expect(goalTexts.some((text) => text.includes('Projected'))).toBe(false);
+      expect(goalTexts.some((text) => text.includes('Tracking 1 asset'))).toBe(false);
+      expect(goalTexts.some((text) => text.startsWith('Target '))).toBe(false);
+      expect(goalTexts.some((text) => text.includes('· 2030'))).toBe(true);
+      expect(goalTexts.some((text) => text.endsWith('left'))).toBe(true);
+
+      const sortDueBtn = renderer.root.findByProps({ accessibilityLabel: 'Sort upcoming and due' });
+      act(() => sortDueBtn.props.onPress());
+      const duePanel = renderer.root.findByProps({ testID: 'home-due-sort-panel' });
+      const dueSortChip = duePanel.findAll((node) => String(node.type) === 'chip')[0];
+      if (!dueSortChip) throw new Error('Due sort chip did not render.');
+      act(() => dueSortChip.props.onPress());
+      const amountOption = renderer.root.findAll((node) =>
+        String(node.type) === 'pressable'
+        && node.findAll((child) => child.type === 'text' && child.children.includes('Amount')).length > 0,
+      )[0];
+      if (!amountOption) throw new Error('Due Amount sort option did not render.');
+      await act(async () => amountOption.props.onPress());
+
+      const sortGoalsBtn = renderer.root.findByProps({ accessibilityLabel: 'Sort goal progress' });
+      act(() => sortGoalsBtn.props.onPress());
+      const goalsPanel = renderer.root.findByProps({ testID: 'home-goals-sort-panel' });
+      const goalsSortChip = goalsPanel.findAll((node) => String(node.type) === 'chip')[0];
+      if (!goalsSortChip) throw new Error('Goals sort chip did not render.');
+      act(() => goalsSortChip.props.onPress());
+      const nameOption = renderer.root.findAll((node) =>
+        String(node.type) === 'pressable'
+        && node.findAll((child) => child.type === 'text' && child.children.includes('Name')).length > 0,
+      )[0];
+      if (!nameOption) throw new Error('Goal Name sort option did not render.');
+      await act(async () => nameOption.props.onPress());
+
+      act(() => renderer?.unmount());
+      renderer = renderScreen(React.createElement(HomeScreen));
+      await act(async () => {});
+      const remountedGoalTexts = renderer.root
+        .findByProps({ testID: 'home-goals-section' })
+        .findAllByType('text')
+        .map((node) => node.children.join(''));
+      const alphaIdx = remountedGoalTexts.indexOf('Alpha Goal');
+      const zebraIdx = remountedGoalTexts.indexOf('Zebra Goal');
+      expect(alphaIdx).toBeGreaterThan(-1);
+      expect(zebraIdx).toBeGreaterThan(alphaIdx);
     } finally {
       act(() => renderer?.unmount());
       Object.assign(routeData, previousData);
