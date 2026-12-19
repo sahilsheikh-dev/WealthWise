@@ -3874,11 +3874,11 @@ describe('route render smoke audit', () => {
       assets = renderScreen(React.createElement(AssetsScreen));
       const assetCard = assets.root.findByProps({ testID: 'asset-card-manual-Tap cash' });
       expect(assetCard.props.accessibilityRole).toBe('button');
-      expect(assetCard.props.accessibilityLabel).toBe('Edit Tap cash');
-      expect(assetCard.props.accessibilityHint).toBe('Opens this asset for editing');
+      expect(assetCard.props.accessibilityLabel).toBe('Open Tap cash entries');
+      expect(assetCard.props.accessibilityHint).toBe('Opens entries for this asset');
       expect(assetCard.findAllByType(IconButton)).toHaveLength(0);
       act(() => assetCard.props.onPress());
-      expect(router.push).toHaveBeenLastCalledWith('/investment-form?id=tap-cash');
+      expect(router.push).toHaveBeenLastCalledWith('/investment-entries?id=tap-cash');
 
       router.push.mockClear();
       const deposit = assetCard.findByProps({ accessibilityLabel: 'Deposit' });
@@ -3887,7 +3887,7 @@ describe('route render smoke audit', () => {
       act(() => deposit.props.onPress({ stopPropagation }));
       expect(stopPropagation).toHaveBeenCalledTimes(1);
       expect(router.push).toHaveBeenLastCalledWith('/investment-entry-form?holdingId=tap-cash&kind=Deposit');
-      expect(router.push).not.toHaveBeenCalledWith('/investment-form?id=tap-cash');
+      expect(router.push).not.toHaveBeenCalledWith('/investment-entries?id=tap-cash');
       act(() => assets?.unmount());
       assets = undefined;
 
@@ -5040,10 +5040,10 @@ describe('route render smoke audit', () => {
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
       expect(fixedCard.findByProps({
-        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+        accessibilityLabel: `-${formatAmount(100, 'exact', 1)} (-8.3% Absolute return)`,
       })).toBeDefined();
       const gainLine = fixedCard.findByProps({
-        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+        accessibilityLabel: `-${formatAmount(100, 'exact', 1)} (-8.3% Absolute return)`,
       });
       const maturityLine = fixedCard.findAllByType('text')
         .find((node) => node.children.join('').startsWith('Maturity date: '));
@@ -5053,11 +5053,11 @@ describe('route render smoke audit', () => {
         .some((node) => node.children.join('').includes('Goals:'))).toBe(false);
       expect(fixedCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
       expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
-      expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(1);
+      expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(0);
       expect(fixedCard.findAllByType('text')
         .some((node) => node.children.join('').includes(
           'Entries dated before the last valuation are assumed included in it.',
-        ))).toBe(true);
+        ))).toBe(false);
       expect(fixedCard.findAllByType('text')
         .some((node) => node.children.join('').includes('Entries from earlier are kept.'))).toBe(true);
 
@@ -5084,7 +5084,14 @@ describe('route render smoke audit', () => {
       renderer = undefined;
       routeParams.mockReturnValue({ id: 'return-fd' });
       renderer = renderScreen(React.createElement(InvestmentEntriesScreen));
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Record maturity payout' })).toBeDefined();
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
+      const returnFdHeader = renderer.root.findByType(MockAppHeader);
+      expect((returnFdHeader.props.menu as { label: string }[]).map((item) => item.label))
+        .toContain('Withdraw');
+      expect((returnFdHeader.props.menu as { label: string }[]).map((item) => item.label))
+        .not.toContain('Deposit');
       expect(renderer.root.findAllByProps({ accessibilityLabel: 'Add investment entry' })).toHaveLength(0);
       expect(renderer.root.findAllByType('text')
         .some((node) => node.children.join('').includes('Schedule summary'))).toBe(false);
@@ -5857,7 +5864,7 @@ describe('route render smoke audit', () => {
         const card = renderer.root.findByProps({ testID: `asset-card-${name === 'Manual gold' ? 'manual' : 'plan'}-${name}` });
         expect(card.findAllByProps({ label: 'Deposit' })).toHaveLength(1);
         expect(card.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
-        expect(card.findAllByProps({ label: 'Entries' })).toHaveLength(1);
+        expect(card.findAllByProps({ label: 'Entries' })).toHaveLength(0);
         expect(card.findAllByProps({ label: 'Schedule' })).toHaveLength(0);
         expect(card.findAllByType('text').map((node) => node.children.join('')).join(' '))
           .toContain(formatAmount(13_000, 'exact', 1));
@@ -5865,11 +5872,16 @@ describe('route render smoke audit', () => {
 
       act(() => renderer?.unmount());
       renderer = undefined;
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
       for (const holding of holdings) {
         routeParams.mockReturnValue({ id: holding.id });
         renderer = renderScreen(React.createElement(InvestmentEntriesScreen));
-        expect(renderer.root.findAllByProps({ label: 'Deposit' })).toHaveLength(1);
-        expect(renderer.root.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
+        const header = renderer.root.findByType(MockAppHeader);
+        const menuLabels = (header.props.menu as { label: string }[]).map((item) => item.label);
+        expect(menuLabels).toContain('Deposit');
+        expect(menuLabels).toContain('Withdraw');
         expect(renderer.root.findAllByProps({ label: 'Entries' })).toHaveLength(0);
         const list = renderer.root.find((node) => String(node.type) === 'flatlist');
         if (holding.kind === 'plan') {
@@ -6091,7 +6103,12 @@ describe('route render smoke audit', () => {
       routeParams.mockReturnValue({ id: fixed.id });
       const entriesRenderer = renderScreen(React.createElement(InvestmentEntriesScreen));
       renderer = entriesRenderer;
-      expect(entriesRenderer.root.findByProps({ accessibilityLabel: 'Record maturity payout' })).toBeDefined();
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
+      const fixedHeader = entriesRenderer.root.findByType(MockAppHeader);
+      expect((fixedHeader.props.menu as { label: string }[]).map((item) => item.label))
+        .toContain('Withdraw');
 
       act(() => entriesRenderer.unmount());
       renderer = undefined;
@@ -6731,9 +6748,15 @@ describe('route render smoke audit', () => {
       plan.stopDate = '2026-10-01';
       mockChoiceAsync.mockClear();
       entriesRenderer = renderScreen(React.createElement(InvestmentEntriesScreen));
-      const resumeEntriesButton = entriesRenderer.root.findByProps({ label: 'Resume investment' });
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
+      const entriesHeader = entriesRenderer.root.findByType(MockAppHeader);
+      const resumeEntriesItem = (entriesHeader.props.menu as { label: string; onPress: () => void }[])
+        .find((item) => item.label === 'Resume investment');
+      if (!resumeEntriesItem) throw new Error('Resume investment menu item missing');
       await act(async () => {
-        resumeEntriesButton.props.onPress();
+        resumeEntriesItem.onPress();
       });
       expect(mockChoiceAsync).toHaveBeenCalledWith(expect.objectContaining({
         title: 'Resume investment?',
@@ -6743,14 +6766,7 @@ describe('route render smoke audit', () => {
       mockChoiceAsync.mockClear();
       routeParams.mockReturnValue({});
       assetsRenderer = renderScreen(React.createElement(AssetsScreen));
-      const resumeAssetsButton = assetsRenderer.root.findByProps({ label: 'Resume investment' });
-      await act(async () => {
-        resumeAssetsButton.props.onPress();
-      });
-      expect(mockChoiceAsync).toHaveBeenCalledWith(expect.objectContaining({
-        title: 'Resume investment?',
-        choices: [{ id: 'resume', label: 'Resume' }],
-      }));
+      expect(assetsRenderer.root.findAllByProps({ label: 'Resume investment' })).toHaveLength(0);
     } finally {
       if (stopRenderer) act(() => stopRenderer?.unmount());
       if (entriesRenderer) act(() => entriesRenderer?.unmount());

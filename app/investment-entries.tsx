@@ -9,7 +9,6 @@ import { ListRow as SharedListRow } from '../src/components/ListRow';
 import { SortChip } from '../src/components/SortChip';
 import {
   AppText,
-  Button,
   Card,
   ChipRow,
   EmptyState,
@@ -59,7 +58,7 @@ export default function InvestmentEntriesScreen() {
     () => holding
       ? holding.logs
         .map((entry, sortCreatedIndex) => ({ ...entry, sortCreatedIndex }))
-        .sort((left, right) => right.date.localeCompare(left.date) || right.id.localeCompare(left.id))
+        .sort((left, right) => left.date.localeCompare(right.date) || left.id.localeCompare(right.id))
       : [],
     [holding],
   );
@@ -132,14 +131,41 @@ export default function InvestmentEntriesScreen() {
         title={`${holding.name} entries`}
         showBack
         fallbackHref="/assets"
-        rightActions={!capabilities?.entries ? [{
-          icon: 'plus',
-          label: 'Record maturity payout',
-          onPress: () => router.push(
-            `/investment-entry-form?holdingId=${encodeURIComponent(holding.id)}&kind=Withdrawal` as Href,
-          ),
-        }] : undefined}
         menu={[
+          ...(capabilities?.entries ? [{
+            label: 'Deposit',
+            icon: 'plus' as const,
+            onPress: () => router.push(`/investment-entry-form?holdingId=${encodeURIComponent(holding.id)}&kind=Deposit` as Href),
+          }] : []),
+          ...(financial.value >= 1 ? [{
+            label: 'Withdraw',
+            icon: 'arrow-down-left' as const,
+            onPress: () => router.push(`/investment-entry-form?holdingId=${encodeURIComponent(holding.id)}&kind=Withdrawal` as Href),
+          }] : []),
+          ...(!cashOrBank ? [{
+            label: method === 'unitsPrice' ? 'Update price' : 'Update value',
+            icon: 'refresh-cw' as const,
+            onPress: () => router.push(`/holding-valuation-form?id=${encodeURIComponent(holding.id)}` as Href),
+          }] : []),
+          ...(holding.kind === 'plan' && capabilities?.recurring ? [{
+            label: holding.stopDate ? 'Resume investment' : 'Stop investment',
+            icon: (holding.stopDate ? 'play' : 'pause') as 'play' | 'pause',
+            onPress: () => {
+              if (holding.stopDate) {
+                void choiceAsync({
+                  title: 'Resume investment?',
+                  message: 'This restores the plan schedule from the next due after today.',
+                  choices: [
+                    { id: 'resume', label: 'Resume', destructive: false },
+                  ],
+                }).then((choice) => {
+                  if (choice === 'resume') actions.resumePlan(holding.id);
+                });
+              } else {
+                router.push(`/recurring-plan-stop-form?id=${encodeURIComponent(holding.id)}` as Href);
+              }
+            },
+          }] : []),
           ...(holding.kind === 'plan' && capabilities?.recurring && (recurringPlan?.summary.overdue ?? 0) + (recurringPlan?.summary.ongoing ?? 0) > 0
             ? [{
               label: 'Clear past dues',
@@ -182,52 +208,6 @@ export default function InvestmentEntriesScreen() {
           {financialTypeLabel(holding.type, holding.customTypeName)}
         </AppText>
       ) : null}
-      <View style={styles.actions}>
-        {capabilities?.entries ? (
-          <Button
-            label="Deposit"
-            icon="plus"
-            variant="primary"
-            style={styles.action}
-            onPress={() => router.push(`/investment-entry-form?holdingId=${encodeURIComponent(holding.id)}&kind=Deposit` as Href)}
-          />
-        ) : null}
-        <Button
-          label="Withdraw"
-          icon="arrow-down-left"
-          style={styles.action}
-          disabled={financial.value < 1}
-          onPress={() => router.push(`/investment-entry-form?holdingId=${encodeURIComponent(holding.id)}&kind=Withdrawal` as Href)}
-        />
-        {holding.kind === 'plan' && capabilities?.recurring ? (
-          <Button
-            style={styles.action}
-            label={holding.stopDate ? 'Resume investment' : 'Stop investment'}
-            icon={holding.stopDate ? 'play' : 'pause'}
-            onPress={() => {
-              if (holding.stopDate) {
-                void choiceAsync({
-                  title: 'Resume investment?',
-                  message: 'This restores the plan schedule from the next due after today.',
-                  choices: [
-                    { id: 'resume', label: 'Resume', destructive: false },
-                  ],
-                }).then((choice) => {
-                  if (choice === 'resume') actions.resumePlan(holding.id);
-                });
-              } else {
-                router.push(`/recurring-plan-stop-form?id=${encodeURIComponent(holding.id)}` as Href);
-              }
-            }}
-          />
-        ) : null}
-        <Button
-          label={method === 'unitsPrice' ? 'Update price' : 'Update value'}
-          icon="edit-2"
-          style={styles.action}
-          onPress={() => router.push(`/holding-valuation-form?id=${encodeURIComponent(holding.id)}` as Href)}
-        />
-      </View>
       <Card>
         <AppText style={[typography.label, { color: colors.text3 }]}>Summary</AppText>
         {holding.kind === 'plan' && capabilities?.recurring ? (
