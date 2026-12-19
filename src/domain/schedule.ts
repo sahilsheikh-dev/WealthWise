@@ -1,5 +1,6 @@
-import { addMonths } from './dates';
+import { addDays, addMonths } from './dates';
 import { loanState } from './liability';
+import { holdingValue } from './portfolio';
 import {
   classifySlot,
   generateSlots,
@@ -14,6 +15,7 @@ import { holdingCapabilities } from './holdingCapabilities';
 import { PERIODS_PER_YEAR, scheduledDate, totalPeriods } from './sip';
 import type {
   AppData,
+  Holding,
   ISODate,
   Liability,
   PlanHolding,
@@ -72,14 +74,18 @@ function planSlots(plan: PlanHolding, first: number, count: number) {
   );
 }
 
-function planRows(plan: PlanHolding, asOf: ISODate): ScheduleRow[] {
+export function planVisibleSlots(plan: PlanHolding) {
   const first = firstPlanIndex(plan);
   const slots = planSlots(plan, first, totalPeriods(plan));
   const stopDate = plan.stopDate;
-  const visibleSlots = slots.filter((slot) =>
+  return slots.filter((slot) =>
     (!stopDate || slot.dueDate <= stopDate)
     && (!plan.maturityDate || slot.dueDate <= plan.maturityDate),
   );
+}
+
+function planRows(plan: PlanHolding, asOf: ISODate): ScheduleRow[] {
+  const visibleSlots = planVisibleSlots(plan);
   const deposits = plan.logs.filter((entry) => entry.kind === 'Deposit' && entry.date >= plan.trackFrom);
   const matches = matchEntriesFIFO(visibleSlots, deposits.filter((entry) => entry.date <= asOf));
   return visibleSlots.map((slot) => {
@@ -137,8 +143,33 @@ export function planNextRows(plan: PlanHolding, asOf: ISODate, count: number): S
   }));
 }
 
+export function maturitySchedule(holding: Holding, asOf: ISODate): PlanSchedule {
+  const maturityDate = holding.maturityDate;
+  if (!maturityDate) return { rows: [], summary: summarizeSlots([]) };
+
+  const amount = holdingValue(holding, maturityDate);
+  if (!Number.isFinite(amount) || amount <= 0) return { rows: [], summary: summarizeSlots([]) };
+
+  const payout = orderedByDate(holding.logs.filter((entry) =>
+    entry.kind === 'Withdrawal' && entry.date >= maturityDate && entry.date <= asOf,
+  ))[0];
+  const row: ScheduleRow = {
+    id: `maturity:${holding.id}`,
+    index: 0,
+    dueDate: maturityDate,
+    amount,
+    status: payout
+      ? 'paid'
+      : classifySlot(maturityDate, addDays(maturityDate, 1), asOf),
+    ...(payout ? { paidOn: payout.date, paidAmount: payout.amount, entryId: payout.id } : {}),
+  };
+  return { rows: [row], summary: summarizeSlots([row]) };
+}
+
 function liabilityDueDate(liability: RecurringLiability, index: number): ISODate {
-  return addMonths(liability.startDate, index);
+  return liability.emiStartDate
+    ? addMonths(liability.emiStartDate, index - 1)
+    : addMonths(liability.startDate, index);
 }
 
 function recurringLiabilitySchedule(liability: RecurringLiability, asOf: ISODate): LiabilitySchedule {

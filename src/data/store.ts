@@ -27,10 +27,13 @@ export const metaStore = createMetaStore(asyncStorage);
 export const useAppStore = createAppStore(stateStorage, {
   newId: () => Crypto.randomUUID(),
   today: todayISO,
+  now: () => Date.now(),
   reload: () => DevSettings.reload(),
   isDev: __DEV__,
   removeLockSettings: () => SecureStore.deleteItemAsync(LOCK_SETTINGS_KEY),
-  clearUiMeta: metaStore.clearMeta,
+  clearUiMeta: async () => {
+    await metaStore.clearMeta();
+  },
   cancelReminders: () => reminderScheduler.cancel(),
 });
 

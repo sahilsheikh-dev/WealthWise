@@ -24,7 +24,7 @@ import { pendingItems } from '../../src/domain/pending';
 import { formatAmount } from '../../src/lib/amountDisplay';
 import { todayISO } from '../../src/lib/clock';
 import { confirmAsync } from '../../src/lib/confirm';
-import { formatDate, formatMonth } from '../../src/lib/format';
+import { formatMonth } from '../../src/lib/format';
 import { SORT_OPTIONS } from '../../src/lib/sorting';
 import { swipeIntent } from '../../src/lib/swipe';
 import { typography } from '../../src/theme/tokens';
@@ -37,6 +37,7 @@ const budgetFrequencyLabels = {
   quarterly: 'Quarterly',
   'half-yearly': 'Half-yearly',
   yearly: 'Yearly',
+  custom: 'Custom interval',
 } as const;
 
 function isMonthKey(value: string): boolean {
@@ -101,7 +102,6 @@ export default function BudgetScreen() {
   const setMonth = (value: string) => setRouteState((current) => ({ ...current, month: value }));
   const [touchingHeader, setTouchingHeader] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
-  const [recurringIncomeExpanded, setRecurringIncomeExpanded] = useState(false);
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const sorting = useSort('budgetSpending');
   const [categoryOverride, setCategoryOverride] = useState<string | null>(null);
@@ -284,6 +284,7 @@ export default function BudgetScreen() {
         });
         return;
       case 'other-income':
+      case 'maturity':
         return;
       case 'plan':
         router.push({ pathname: '/investment-form', params: { id: item.source.parentId } });
@@ -440,7 +441,7 @@ export default function BudgetScreen() {
                   router.replace({ pathname: '/(tabs)/budget', params: { month: currentMonth } });
                 }}
                 style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <AppText weight="semibold">Today</AppText>
+                <Feather name="calendar" size={18} color={colors.text2} />
               </Pressable>
             ) : null}
           </View>
@@ -530,18 +531,10 @@ export default function BudgetScreen() {
                     sec.id === incomeSecId || activeBudget?.sections.find((c) => c.id === sec.id)?.system === 'income';
                   const incomeSec = overview.sections.find(isIncSec);
                   const otherSecs = overview.sections.filter((s) => !isIncSec(s));
-                  const otherWithMeta = otherSecs.map((sec) => ({
-                    ...sec,
-                    name: sec.id === 'other-not-in-budget' ? 'Unbudgeted' : sec.name,
-                    percentUsed: sec.planned === 0
-                      ? (sec.actual === 0 ? 0 : null)
-                      : (sec.actual / sec.planned) * 100,
-                  }));
-                  const sortedOther = sorting.sort(otherWithMeta);
-                  const sortedSections = incomeSec ? [incomeSec, ...sortedOther] : sortedOther;
+                  const orderedSections = incomeSec ? [incomeSec, ...otherSecs] : otherSecs;
                   const displayedSections = selectedCategory === 'All'
-                    ? sortedSections
-                    : sortedSections.filter((sec) => {
+                    ? orderedSections
+                    : orderedSections.filter((sec) => {
                       const def = activeBudget?.sections.find((candidate) => candidate.id === sec.id);
                       return matchesCategory(sec, def, selectedCategory, incomeSecId);
                     });
@@ -564,27 +557,14 @@ export default function BudgetScreen() {
                     const canAddIncome = !isPast && definition?.system === 'income';
                     const canAddInsurance = !isPast && definition?.system === 'insurance';
                     const sectionActions = canManageSection || canAddIncome || canAddInsurance;
-                    const recurringIncomeItems = section.items.filter((item) =>
-                      item.kind === 'income' && item.nextDueMonth !== undefined,
-                    );
-                    const recurringIncomeIds = new Set(recurringIncomeItems.map((item) => item.id));
-                    const visibleItems = section.items.filter((item) => !recurringIncomeIds.has(item.id));
-                    const visibleItemsWithMeta = visibleItems.map((item) => ({
+                    const visibleItemsWithMeta = section.items.map((item) => ({
                       ...item,
                       name: item.title,
-                      percentUsed: item.planned === 0
+                      percentUsed: (item.available ?? item.planned) === 0
                         ? (item.actual === 0 ? 0 : null)
-                        : (item.actual / item.planned) * 100,
+                        : (item.actual / (item.available ?? item.planned)) * 100,
                     }));
                     const sortedVisibleItems = sorting.sort(visibleItemsWithMeta);
-                    const recurringIncomeWithMeta = recurringIncomeItems.map((item) => ({
-                      ...item,
-                      name: item.title,
-                      percentUsed: item.planned === 0
-                        ? (item.actual === 0 ? 0 : null)
-                        : (item.actual / item.planned) * 100,
-                    }));
-                    const sortedRecurringIncomeItems = sorting.sort(recurringIncomeWithMeta);
                     return (
                       <View key={section.id} testID={`budget-section-${section.id}`}>
                       <Card style={styles.sectionCard}>
@@ -680,9 +660,13 @@ export default function BudgetScreen() {
                           style={[typography.meta, { color: colors.text2 }]}>
                           <AmountText value={section.actual} tier="tile" /> spent of <AmountText value={section.planned} tier="tile" />
                         </AppText>
-                        {sortedVisibleItems.length > 0 || sortedRecurringIncomeItems.length > 0 ? (
+                        {sortedVisibleItems.length > 0 ? (
                           <View style={styles.sectionItems}>
                             {sortedVisibleItems.map((item, index) => {
+                              const available = item.available ?? item.planned;
+                              const carryLabel = item.carriedForward
+                                ? `, ${formatAmount(item.carriedForward, 'exact', 1)} carried forward`
+                                : '';
                               const rowStyle = [
                                 styles.overviewRow,
                                 stackMetrics && styles.overviewRowStacked,
@@ -695,21 +679,21 @@ export default function BudgetScreen() {
                                   <View style={styles.rowTitleContainer}>
                                     <AppText style={[typography.meta, styles.rowTitle]}>
                                       {item.title}
-                                      {item.frequency && !item.nextDueMonth
-                                        ? ` · ${budgetFrequencyLabels[item.frequency]}`
+                                      {item.frequency && (item.frequency === 'custom' || !item.nextDueMonth)
+                                        ? ` · ${item.recurrenceLabel ?? budgetFrequencyLabels[item.frequency]}`
                                         : ''}
                                     </AppText>
-                                    {item.nextDueMonth ? (
+                                    {item.carriedForward ? (
                                       <AppText style={[typography.meta, { color: colors.text3 }]}>
-                                        Next due {formatDate(`${item.nextDueMonth}-01`).slice(2)}
+                                        <AmountText value={item.carriedForward} tier="row" /> carried forward
                                       </AppText>
                                     ) : null}
                                   </View>
                                   <View style={styles.rowValueAndAction}>
                                     <AppText
                                       style={typography.meta}
-                                      accessibilityLabel={`${item.title}, ${formatAmount(item.actual, 'exact', 1)} of ${formatAmount(item.planned, 'exact', 1)}`}>
-                                      <AmountText value={item.actual} tier="row" /> / <AmountText value={item.planned} tier="row" />
+                                      accessibilityLabel={`${item.title}, ${formatAmount(item.actual, 'exact', 1)} of ${formatAmount(available, 'exact', 1)}${carryLabel}`}>
+                                      <AmountText value={item.actual} tier="row" /> / <AmountText value={available} tier="row" />
                                     </AppText>
                                     {!isPast && item.source.kind !== 'policy' && (item.kind === 'linked' || item.editable) ? (
                                       <Pressable
@@ -742,58 +726,6 @@ export default function BudgetScreen() {
                                 </View>
                               );
                             })}
-                            {sortedRecurringIncomeItems.length > 0 ? (
-                              <>
-                                <Pressable
-                                  testID="budget-recurring-income-toggle"
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`Recurring income, ${sortedRecurringIncomeItems.length} items`}
-                                  accessibilityState={{ expanded: recurringIncomeExpanded }}
-                                  onPress={() => setRecurringIncomeExpanded((expanded) => !expanded)}
-                                  style={[styles.overviewRow, styles.rowDivider, { borderBottomColor: colors.border }]}>
-                                  <AppText weight="semibold" style={typography.meta}>Recurring income</AppText>
-                                  <Feather
-                                    name={recurringIncomeExpanded ? 'chevron-up' : 'chevron-down'}
-                                    size={18}
-                                    color={colors.primary}
-                                  />
-                                </Pressable>
-                                {recurringIncomeExpanded ? sortedRecurringIncomeItems.map((item, index) => {
-                                  const nextDueMonth = item.nextDueMonth;
-                                  if (!nextDueMonth) return null;
-                                  const notDueLabel = `Not due this month, next due ${formatMonth(nextDueMonth)}`;
-                                  return (
-                                    <View
-                                      key={item.id}
-                                      testID={`budget-recurring-income-row:${item.source.kind === 'income' ? item.source.incomeId : item.id}`}
-                                      style={[
-                                        styles.overviewRow,
-                                        stackMetrics && styles.overviewRowStacked,
-                                        index < sortedRecurringIncomeItems.length - 1
-                                          ? [styles.rowDivider, { borderBottomColor: colors.border }]
-                                          : undefined,
-                                      ]}>
-                                      <View style={styles.rowTitleContainer}>
-                                        <AppText style={[typography.meta, styles.rowTitle]}>{item.title}</AppText>
-                                        <AppText
-                                          accessibilityLabel={notDueLabel}
-                                          style={[typography.meta, { color: colors.text3 }]}>
-                                          {notDueLabel}
-                                        </AppText>
-                                      </View>
-                                      <Pressable
-                                        accessibilityRole="button"
-                                        accessibilityLabel={`Edit ${item.title}`}
-                                        accessibilityHint={`Edit ${item.title}`}
-                                        onPress={() => openBudgetItem(item, section.id)}
-                                        style={styles.editButton}>
-                                        <Feather name="edit-2" size={16} color={colors.primary} />
-                                      </Pressable>
-                                    </View>
-                                  );
-                                }) : null}
-                              </>
-                            ) : null}
                           </View>
                         ) : section.id === 'other-not-in-budget' ? null : (
                           <AppText style={[typography.meta, { color: colors.text3 }]}>No items yet.</AppText>
@@ -883,7 +815,7 @@ const styles = StyleSheet.create({
   filterPanel: { marginBottom: 8 },
   monthHeader: { marginHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 42 },
   monthSelectorButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 },
-  todayButton: { minWidth: 44, minHeight: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   disabled: { opacity: 0.45 },
   cardTitle: { marginBottom: 8 },
   screenCard: { marginTop: 0 },

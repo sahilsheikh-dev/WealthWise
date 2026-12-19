@@ -141,6 +141,64 @@ describe('Month/year jump selectors', () => {
       nextBtn.props.onPress();
     });
     expect(useUIStore.getState().txMonth).toBe('2025-04');
+    await act(async () => {
+      tree.unmount();
+    });
+  });
+
+  it('returns Transactions to the current month with an accessible calendar icon', async () => {
+    await act(async () => {
+      useUIStore.getState().setTxMonth('2025-03');
+    });
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<TransactionsScreen />);
+    });
+
+    const currentMonthButton = tree.root.findByProps({ accessibilityLabel: 'Go to current month' });
+    expect(currentMonthButton.findAllByProps({ children: 'Today' })).toHaveLength(0);
+    expect(currentMonthButton.findAllByProps({ name: 'calendar' }).length).toBeGreaterThan(0);
+
+    await act(async () => {
+      currentMonthButton.props.onPress();
+    });
+
+    expect(useUIStore.getState().txMonth).toBe('2026-10');
+    expect(router.setParams).toHaveBeenLastCalledWith({ month: '2026-10' });
+    await act(async () => {
+      tree.unmount();
+    });
+  });
+
+  it('returns Budget to the current month with an accessible calendar icon', async () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<BudgetScreen />);
+    });
+
+    const previousMonthButton = tree.root.findByProps({ accessibilityLabel: 'Previous month' });
+    await act(async () => {
+      previousMonthButton.props.onPress();
+    });
+
+    const currentMonthButton = tree.root.findByProps({ accessibilityLabel: 'Go to current month' });
+    expect(currentMonthButton.findAllByProps({ children: 'Today' })).toHaveLength(0);
+    expect(currentMonthButton.findAllByProps({ name: 'calendar' }).length).toBeGreaterThan(0);
+
+    await act(async () => {
+      currentMonthButton.props.onPress();
+    });
+
+    expect(tree.root.findByProps({ testID: 'budget-month-selector' }).props.accessibilityLabel).toContain(
+      'October 2026',
+    );
+    expect(router.replace).toHaveBeenLastCalledWith({
+      pathname: '/(tabs)/budget',
+      params: { month: '2026-10' },
+    });
+    await act(async () => {
+      tree.unmount();
+    });
   });
 
   it('respects Budget 24-month forward bound and jumps to a valid future or historical month', async () => {

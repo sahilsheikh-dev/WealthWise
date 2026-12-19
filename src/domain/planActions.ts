@@ -1,10 +1,13 @@
 import { NotFoundError } from './actions';
 import { holdingCapabilities } from './holdingCapabilities';
-import { syncHoldingTransactions } from './investmentActions';
+import { snapshotAdjustmentForEntry, syncHoldingTransactions } from './investmentActions';
+import { planVisibleSlots } from './schedule';
+import { matchEntriesFIFO } from './slots';
 import type { AppData, PlanHolding } from './types';
 
 export type AddPlanInput = Omit<PlanHolding, 'id' | 'kind' | 'logs'>;
 export type PlanPatch = Partial<AddPlanInput>;
+export type PlanUpdateScope = 'all' | 'future';
 function getPlan(data: AppData, id: string): PlanHolding {
   const plan = data.holdings.find((holding) => holding.id === id);
   if (!plan || plan.kind !== 'plan') throw new NotFoundError('Plan', id);
@@ -27,14 +30,69 @@ export function addPlan(data: AppData, input: AddPlanInput, newId: () => string)
   return { ...data, holdings: [...data.holdings, plan] };
 }
 
-export function updatePlan(data: AppData, id: string, patch: PlanPatch): AppData {
+export function updatePlan(
+  data: AppData,
+  id: string,
+  patch: PlanPatch,
+  scope: PlanUpdateScope = 'future',
+): AppData {
   const current = getPlan(data, id);
-  const updated = { ...current, ...patch };
-  if (!holdingCapabilities(updated.type).recurring) {
-    throw new Error(`${updated.type} does not support a recurring deposit schedule.`);
+  const updatedBase: PlanHolding = { ...current, ...patch };
+  if (!holdingCapabilities(updatedBase.type).recurring) {
+    throw new Error(`${updatedBase.type} does not support a recurring deposit schedule.`);
   }
-  assertPlanInvariants(updated);
-  const transactions = syncHoldingTransactions(data.transactions, current, updated);
+  assertPlanInvariants(updatedBase);
+
+  if (scope !== 'all') {
+    const transactions = syncHoldingTransactions(data.transactions, current, updatedBase);
+    return {
+      ...data,
+      holdings: data.holdings.map((holding) => holding.id === id ? updatedBase : holding),
+      transactions,
+    };
+  }
+
+  const visibleSlots = planVisibleSlots(updatedBase);
+  const deposits = current.logs.filter((entry) => entry.kind === 'Deposit' && entry.date >= updatedBase.trackFrom);
+  const matches = matchEntriesFIFO(visibleSlots, deposits);
+  const matchedAmountByEntryId = new Map<string, number>();
+  for (const slot of visibleSlots) {
+    const entry = matches.get(slot.index);
+    if (entry) matchedAmountByEntryId.set(entry.id, slot.amount);
+  }
+
+  let adjustmentDelta = 0;
+  const updatedLogs = current.logs.map((entry) => {
+    const nextAmount = matchedAmountByEntryId.get(entry.id);
+    if (nextAmount === undefined || nextAmount === entry.amount) return entry;
+    const prevAdj = entry.snapshotAdjustment ?? snapshotAdjustmentForEntry(current, entry);
+    const { snapshotAdjustment: _snapshotAdjustment, ...entryBase } = entry;
+    const nextEntryBase = { ...entryBase, amount: nextAmount };
+    const nextAdj = snapshotAdjustmentForEntry(updatedBase, nextEntryBase);
+    adjustmentDelta += (nextAdj ?? 0) - (prevAdj ?? 0);
+    return {
+      ...nextEntryBase,
+      ...(nextAdj === undefined ? {} : { snapshotAdjustment: nextAdj }),
+    };
+  });
+
+  const shouldAdjustActualValue = updatedBase.actualValue !== null
+    && adjustmentDelta !== 0
+    && (patch.actualValue === undefined || patch.actualValue === current.actualValue);
+  const updated: PlanHolding = {
+    ...updatedBase,
+    ...(shouldAdjustActualValue && updatedBase.actualValue !== null
+      ? { actualValue: Math.max(0, updatedBase.actualValue + adjustmentDelta) }
+      : {}),
+    logs: updatedLogs,
+  };
+
+  const updatedTransactions = data.transactions.map((transaction) => {
+    if (transaction.source?.kind !== 'holding-entry' || transaction.source.parentId !== id) return transaction;
+    const nextAmount = matchedAmountByEntryId.get(transaction.source.entryId);
+    return nextAmount === undefined ? transaction : { ...transaction, amount: nextAmount };
+  });
+  const transactions = syncHoldingTransactions(updatedTransactions, current, updated);
   return {
     ...data,
     holdings: data.holdings.map((holding) => holding.id === id ? updated : holding),
@@ -42,9 +100,8 @@ export function updatePlan(data: AppData, id: string, patch: PlanPatch): AppData
   };
 }
 
-export function stopPlan(data: AppData, id: string, stopDate: string, today: string): AppData {
+export function stopPlan(data: AppData, id: string, stopDate: string, _today: string): AppData {
   const current = getPlan(data, id);
-  if (stopDate > today) throw new Error('Stop date cannot be in the future');
   const lastPaidDate = current.logs
     .filter((entry) => entry.kind === 'Deposit')
     .reduce((latest: string | null, entry) => !latest || entry.date > latest ? entry.date : latest, null);

@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -257,9 +258,11 @@ export default function GoalsScreen() {
           <AppText weight="semibold" style={[typography.label, { color: colors.text1 }]}>
             Achieved ({achievedGoals.length})
           </AppText>
-          <AppText style={[typography.meta, { color: colors.text3 }]}>
-            {isAchievedExpanded ? 'Hide' : 'Show'}
-          </AppText>
+          <Feather
+            name={isAchievedExpanded ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={colors.text3}
+          />
         </Pressable>
       ) : null}
       {isAchievedExpanded ? achievedGoals.map(renderGoalCard) : null}

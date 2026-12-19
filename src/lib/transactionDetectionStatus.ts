@@ -1,4 +1,5 @@
 import { DEFAULT_TRANSACTION_DETECTION, type BackupMeta } from '../data/metaStore';
+import { isReviewableTransactionDraft } from '../domain/transactionDetection';
 import { notificationListenerAdapter } from './notificationListener';
 import type { ReminderPermissionState } from './reminderPermissions';
 
@@ -112,6 +113,6 @@ export async function loadTransactionDetectionStatus(
     enabled: detection.enabled,
     listenerGranted,
     notificationPermission,
-    pendingDraftCount: detection.pendingDrafts.length,
+    pendingDraftCount: detection.pendingDrafts.filter(isReviewableTransactionDraft).length,
   });
 }

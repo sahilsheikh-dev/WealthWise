@@ -142,7 +142,12 @@ export default function BudgetSectionFormScreen() {
       onClose={() => router.back()}
       isDirty={isDirty}
       headerAction={section ? { label: 'Delete category', onPress: remove } : undefined}
-      footer={
+      saveAction={!editing ? {
+        label: 'Save budget category',
+        disabled: isSubmitting || (submitCount > 0 && errorCount > 0),
+        onPress: () => { void save(); },
+      } : undefined}
+      footer={editing ? (
         <Button
           label="Save"
           icon="save"
@@ -150,7 +155,7 @@ export default function BudgetSectionFormScreen() {
           disabled={isSubmitting || (submitCount > 0 && errorCount > 0)}
           onPress={() => { void save(); }}
         />
-      }>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       <Controller
         control={control}

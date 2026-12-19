@@ -1,28 +1,25 @@
 import { Feather } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useIsFocused, type Href } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { router, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Alert, AppState, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { z } from 'zod';
 
 import { AppHeader } from '../src/components/AppHeader';
-import { FieldTitle } from '../src/components/form/FieldTitle';
 import { SwitchRow } from '../src/components/form/SwitchRow';
-import { TextField } from '../src/components/form/TextField';
+import { HeaderMenuSelectionDialog, type HeaderMenuSelection } from '../src/components/HeaderMenu';
 import { IconButton } from '../src/components/IconButton';
-import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
+import { AppText, Card, Screen } from '../src/components/ui';
 import { useAppMenu } from '../src/components/useAppMenu';
-import { DEFAULT_TRANSACTION_DETECTION, type BackupMeta } from '../src/data/metaStore';
+import { DEFAULT_QUICK_CAPTURE_PREFERENCES } from '../src/data/metaStore';
 import { metaStore, useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { makeProfileFormSchema } from '../src/domain/schemas';
 import { confirmAsync } from '../src/lib/confirm';
 import { notificationListenerAdapter } from '../src/lib/notificationListener';
-import {
-  loadTransactionDetectionStatus,
-  type TransactionDetectionStatusInfo,
-} from '../src/lib/transactionDetectionStatus';
+import { syncQuickCaptureNotification } from '../src/lib/quickCaptureRuntime';
+import { reminderNotificationAdapter } from '../src/lib/reminderNotifications';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -34,13 +31,69 @@ type ProfileOutput = z.output<typeof profileSchema>;
 
 export default function SettingsScreen() {
   const { colors } = useTheme();
-  const isFocused = useIsFocused();
   const menuItems = useAppMenu();
   const profileSettings = useAppStore((state) => state.data.settings);
   const actions = useAppActions();
   const [editingProfile, setEditingProfile] = useState(false);
-  const [detectionStatus, setDetectionStatus] = useState<TransactionDetectionStatusInfo | null>(null);
-  const [detectionEnabled, setDetectionEnabled] = useState(false);
+  const [selection, setSelection] = useState<HeaderMenuSelection | null>(null);
+  const [quickCaptureNotificationEnabled, setQuickCaptureNotificationEnabled] = useState(
+    DEFAULT_QUICK_CAPTURE_PREFERENCES.notificationActionEnabled,
+  );
+  const [shakeToAddEnabled, setShakeToAddEnabled] = useState(
+    Boolean(DEFAULT_QUICK_CAPTURE_PREFERENCES.shakeToAddEnabled),
+  );
+
+  useEffect(() => {
+    let active = true;
+    void metaStore.getMeta().then((meta) => {
+      if (!active) return;
+      const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+      setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
+      setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
+    }).catch(() => undefined);
+    const unsubscribe = metaStore.subscribe((meta) => {
+      if (!active) return;
+      const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+      setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
+      setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const toggleQuickCaptureNotification = async (next: boolean) => {
+    if (next) {
+      const permission = await reminderNotificationAdapter.requestPermission();
+      if (permission !== 'granted') {
+        await confirmAsync({
+          title: 'Notifications are off',
+          message: 'Allow notification permission in system settings to show the quick-add notification.',
+          confirmLabel: 'OK',
+        });
+        return;
+      }
+    }
+    const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+    await metaStore.updateMeta({
+      quickCapture: {
+        ...current,
+        notificationActionEnabled: next,
+      },
+    });
+    await syncQuickCaptureNotification(next);
+  };
+
+  const toggleShakeToAdd = async (next: boolean) => {
+    const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+    await metaStore.updateMeta({
+      quickCapture: {
+        ...current,
+        shakeToAddEnabled: next,
+      },
+    });
+  };
 
   const {
     control,
@@ -73,160 +126,76 @@ export default function SettingsScreen() {
     setEditingProfile(false);
   };
 
-  const refreshDetection = useCallback(() => {
-    void Promise.all([
-      loadTransactionDetectionStatus(metaStore),
-      typeof metaStore?.getMeta === 'function' ? metaStore.getMeta() : Promise.resolve<BackupMeta>({}),
-    ]).then(([status, meta]) => {
-      setDetectionStatus(status);
-      setDetectionEnabled((meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION).enabled);
-    });
-  }, []);
-
-  useEffect(() => {
-    refreshDetection();
-    const unsub = typeof metaStore?.subscribe === 'function' ? metaStore.subscribe(refreshDetection) : () => undefined;
-    const appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refreshDetection();
-    });
-    return () => {
-      unsub();
-      appStateSub.remove();
-    };
-  }, [isFocused, refreshDetection]);
-
-  const toggleDetection = (nextEnabled: boolean) => {
-    if (!notificationListenerAdapter.isSupported()) {
-      router.push('/transaction-detection' as Href);
-      return;
-    }
-    if (nextEnabled) {
-      router.push('/transaction-detection' as Href);
-      return;
-    }
-    void (async () => {
-      try {
-        const current = (await metaStore.getMeta()).transactionDetection ?? DEFAULT_TRANSACTION_DETECTION;
-        await metaStore.updateMeta({
-          transactionDetection: {
-            ...current,
-            enabled: false,
-          },
-        });
-        await notificationListenerAdapter.setDetectionConfig(false, []);
-        refreshDetection();
-      } catch (error) {
-        Alert.alert(
-          'Could not update setting',
-          error instanceof Error ? error.message : 'Transaction detection could not be disabled.',
-        );
-      }
-    })();
-  };
-
   const generalItems = menuItems.filter((item) => !item.destructive);
   const dangerItems = menuItems.filter((item) => item.destructive);
-
-  const showTransactionDetection = detectionStatus !== null && detectionStatus.status !== 'unavailable';
+  const showTransactionDetection = notificationListenerAdapter.isSupported();
 
   return (
     <Screen>
       <AppHeader title="Settings" showBack />
 
-      <SectionTitle>Profile</SectionTitle>
       <View testID="settings-profile-card">
-      <Card style={styles.sectionCard}>
-        {editingProfile ? (
-          <View style={styles.profileSummary}>
+        <Card style={styles.sectionCard}>
+          <View testID="settings-profile-summary" style={styles.profileSummary}>
             <View style={styles.profileFields}>
               <Controller
                 control={control}
                 name="name"
                 render={({ field }) => (
-                  <FieldTitle title="Name">
-                    <TextField
-                      label="Name"
-                      value={field.value}
-                      onChangeText={field.onChange}
-                      onBlur={field.onBlur}
-                      placeholder="What should we call you?"
-                      accessibilityLabel="Your name"
-                      maxLength={41}
-                      autoCapitalize="words"
-                      error={errors.name?.message}
-                    />
-                  </FieldTitle>
+                  <TextInput
+                    testID="settings-profile-name"
+                    accessibilityLabel="Your name"
+                    accessibilityHint={editingProfile ? 'Editable profile name' : 'Profile name'}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder="Enter name"
+                    placeholderTextColor={colors.text3}
+                    maxLength={41}
+                    autoCapitalize="words"
+                    editable={editingProfile}
+                    style={[
+                      styles.profileNameInput,
+                      {
+                        color: colors.text1,
+                        backgroundColor: colors.surface,
+                        borderColor: errors.name ? colors.err : colors.border,
+                      },
+                    ]}
+                  />
                 )}
               />
+              {errors.name ? (
+                <AppText style={[typography.meta, { color: colors.err }]}>{errors.name.message}</AppText>
+              ) : null}
             </View>
-            <IconButton
-              icon="check"
-              label="Save profile"
-              onPress={() => void handleSubmit(saveProfile)()}
-            />
+            {editingProfile ? (
+              <IconButton
+                icon="check"
+                label="Save profile"
+                onPress={() => void handleSubmit(saveProfile)()}
+              />
+            ) : (
+              <IconButton
+                icon="edit-2"
+                label="Edit profile"
+                onPress={startProfileEdit}
+              />
+            )}
           </View>
-        ) : (
-          <View style={styles.profileSummary}>
-            <View style={styles.profileFields}>
-              <View style={styles.profileField}>
-                <AppText style={[typography.meta, { color: colors.text3 }]}>Name</AppText>
-                <AppText testID="settings-profile-name" weight="semibold" style={{ color: colors.text1 }}>
-                  {profileSettings.name.trim() || 'Not set'}
-                </AppText>
-              </View>
-            </View>
-            <IconButton
-              icon="edit-2"
-              label="Edit profile"
-              onPress={startProfileEdit}
-            />
-          </View>
-        )}
-      </Card>
+        </Card>
       </View>
 
-      {showTransactionDetection ? (
-        <>
-          <SectionTitle>Transaction detection</SectionTitle>
-          <Card style={styles.sectionCard}>
-            <SwitchRow
-              label="Automatically detect transactions"
-              value={detectionEnabled}
-              onValueChange={toggleDetection}
-            />
-            <View style={styles.detectionDetails}>
-              <AppText testID="settings-detection-status" weight="semibold" style={{ color: colors.primary }}>
-                Status: {detectionStatus.label}
-              </AppText>
-              <AppText style={[typography.meta, { color: colors.text2 }]}>
-                {detectionStatus.description}
-              </AppText>
-              {detectionStatus.status === 'access_needed' ? (
-                <Button
-                  label="Grant Android Notification Access"
-                  variant="primary"
-                  onPress={() => router.push('/transaction-detection' as Href)}
-                />
-              ) : detectionStatus.status === 'notifications_needed' ? (
-                <Button
-                  label="Allow notification permission"
-                  variant="primary"
-                  onPress={() => router.push('/transaction-detection' as Href)}
-                />
-              ) : (
-                <Button
-                  label="Manage transaction detection"
-                  variant="soft"
-                  onPress={() => router.push('/transaction-detection' as Href)}
-                />
-              )}
-            </View>
-          </Card>
-        </>
-      ) : null}
-
-      <SectionTitle>Preferences &amp; tools</SectionTitle>
       <Card style={styles.menuCard}>
+        {showTransactionDetection ? (
+          <SettingsRow
+            label="Automatically detect transactions"
+            icon="bell"
+            destructive={false}
+            divider
+            onPress={() => router.push('/transaction-detection' as Href)}
+          />
+        ) : null}
         {generalItems.map((item, index) => (
           <SettingsRow
             key={item.label}
@@ -240,6 +209,19 @@ export default function SettingsScreen() {
         ))}
       </Card>
 
+      <Card style={styles.sectionCard}>
+        <SwitchRow
+          label="Quick-add notification"
+          value={quickCaptureNotificationEnabled}
+          onValueChange={(next) => { void toggleQuickCaptureNotification(next); }}
+        />
+        <SwitchRow
+          label="Shake to add transaction"
+          value={shakeToAddEnabled}
+          onValueChange={(next) => { void toggleShakeToAdd(next); }}
+        />
+      </Card>
+
       {dangerItems.length > 0 ? (
         <Card style={styles.menuCard}>
           {dangerItems.map((item, index) => (
@@ -250,11 +232,12 @@ export default function SettingsScreen() {
               icon={item.icon}
               destructive
               divider={index < dangerItems.length - 1}
-              onPress={item.onPress}
+              onPress={item.selection ? () => setSelection(item.selection ?? null) : item.onPress}
             />
           ))}
         </Card>
       ) : null}
+      <HeaderMenuSelectionDialog selection={selection} onClose={() => setSelection(null)} />
     </Screen>
   );
 }
@@ -299,13 +282,9 @@ function SettingsRow({
 
 const styles = StyleSheet.create({
   sectionCard: { gap: 10 },
-  profileSummary: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
+  profileSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   profileFields: { flex: 1, minWidth: 0, gap: 8 },
-  profileField: { gap: 2 },
-  profileForm: { gap: 10 },
-  profileActions: { flexDirection: 'row', gap: 8 },
-  profileActionButton: { flex: 1 },
-  detectionDetails: { gap: 8 },
+  profileNameInput: { minHeight: 48, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 14, fontFamily: 'Montserrat_500Medium', fontSize: 14 },
   menuCard: { paddingVertical: 4 },
   row: {
     minHeight: 50,

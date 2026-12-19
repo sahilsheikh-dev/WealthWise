@@ -250,7 +250,6 @@ export function allocateSurplus(
   newId: () => string,
   today: ISODate,
 ): AppData {
-  if (input.date > today) throw new Error('Date cannot be in the future.');
   const month = monthKey(input.date);
   assertAllocations(input.allocations, surplusForMonth(data, month));
   return input.allocations.reduce((result, allocation) => {
@@ -287,7 +286,6 @@ export function recordMoneyMovement(
   newId: () => string,
   today: ISODate,
 ): AppData {
-  if (movement.date > today) throw new Error('Date cannot be in the future.');
   if (!Number.isFinite(movement.amount) || movement.amount <= 0) {
     throw new AllocationMismatchError('Amount must be greater than zero.');
   }

@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -27,6 +28,7 @@ export default function TransactionDetectionScreen() {
   const [detection, setDetection] = useState<PersistedTransactionDetection>(DEFAULT_TRANSACTION_DETECTION);
   const [permissionGranted, setPermissionGranted] = useState(false);
   const [disclosureOpen, setDisclosureOpen] = useState(false);
+  const [optionsExpanded, setOptionsExpanded] = useState(true);
   const [customPackage, setCustomPackage] = useState('');
   const [appQuery, setAppQuery] = useState('');
   const [eligibleApps, setEligibleApps] = useState<EligibleSourceAppsResult>({
@@ -72,6 +74,7 @@ export default function TransactionDetectionScreen() {
   }, []);
 
   const saveDetection = async (next: PersistedTransactionDetection) => {
+    if (!isAndroid) return;
     setStatusError(null);
     try {
       await metaStore.updateMeta({ transactionDetection: next });
@@ -170,95 +173,116 @@ export default function TransactionDetectionScreen() {
             lines={3}
           />
         ) : (
-          <>
-            <SectionTitle>Status & opt-in</SectionTitle>
-            <Card>
-              <AppText style={[typography.meta, { color: colors.text3, marginBottom: 4 }]}>
-                Status: {statusLabel}
-              </AppText>
-              <SwitchRow
-                label="Detect payment notifications"
-                value={detection.enabled}
-                onValueChange={handleToggleEnabled}
+          <View testID="transaction-detection-settings" style={styles.settingsSection}>
+            <Pressable
+              testID="transaction-detection-options-toggle"
+              accessibilityRole="button"
+              accessibilityLabel="Auto-detection options"
+              accessibilityState={{ expanded: optionsExpanded }}
+              onPress={() => setOptionsExpanded((expanded) => !expanded)}
+              style={[styles.optionsToggle, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+              <AppText style={[typography.name, { color: colors.text1 }]}>Auto-detection options</AppText>
+              <Feather
+                name={optionsExpanded ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color={colors.text2}
               />
-              <AppText style={[typography.meta, { color: colors.text3, marginTop: 4 }]}>
-                Parses payment alerts locally on-device into reviewable drafts. Never reads SMS history, never sends data over the network, and never creates transactions automatically. If a transaction is missed, check that the bank/UPI or SMS app posts notifications with visible text (not muted or hidden on lock screen) and is selected below.
+            </Pressable>
+            {optionsExpanded ? (
+              <>
+                <SectionTitle>Status & opt-in</SectionTitle>
+                <Card style={styles.optionCard}>
+                  <AppText style={[typography.meta, { color: colors.text3, marginBottom: 4 }]}>
+                    Status: {statusLabel}
+                  </AppText>
+                  <SwitchRow
+                    label="Detect payment notifications"
+                    value={detection.enabled}
+                    onValueChange={handleToggleEnabled}
+                  />
+                  <AppText style={[typography.meta, { color: colors.text3, marginTop: 4 }]}>
+                    Parses payment alerts locally on-device into reviewable drafts. Never reads SMS history, never sends data over the network, and never creates transactions automatically. If a transaction is missed, check that the bank/UPI or SMS app posts notifications with visible text (not muted or hidden on lock screen) and is selected below.
+                  </AppText>
+                  {detection.enabled && !permissionGranted ? (
+                    <View style={styles.settingsActions}>
+                      <Button
+                        label="Open Notification Access"
+                        variant="primary"
+                        onPress={() => void notificationListenerAdapter.openNotificationAccessSettings()}
+                      />
+                      <Button
+                        label="Open App Info (Android 13+ Restricted Settings)"
+                        variant="soft"
+                        onPress={() => void notificationListenerAdapter.openAppInfoSettings()}
+                      />
+                    </View>
+                  ) : null}
+                  {detection.enabled && permissionGranted ? (
+                    <View style={styles.settingsActions}>
+                      <Button
+                        label="Review Android Notification Access"
+                        variant="soft"
+                        onPress={() => void notificationListenerAdapter.openNotificationAccessSettings()}
+                      />
+                    </View>
+                  ) : null}
+                </Card>
+
+                <SectionTitle>Eligible source apps</SectionTitle>
+                <Card style={styles.optionCard}>
+                  <AppText style={[typography.meta, { color: colors.text3, marginBottom: 8 }]}>
+                    Only notifications from selected apps are inspected. Android restricts broad installed-app visibility without QUERY_ALL_PACKAGES, so WealthWise shows installed apps from the verified payment catalogue plus apps observed by the notification listener.
+                  </AppText>
+                  <SearchField
+                    testID="transaction-detection-source-search"
+                    value={appQuery}
+                    onChangeText={setAppQuery}
+                    placeholder="Search source apps"
+                    accessibilityLabel="Search source apps"
+                    style={styles.sourceAppSearch}
+                  />
+                  <View style={styles.pickerList}>
+                    {pickerItems.map((app) => (
+                      <View key={app.packageName} style={styles.pickerRow}>
+                        <SwitchRow
+                          label={`${app.label} · ${app.trusted ? 'Trusted' : 'Unverified'}`}
+                          value={app.selected}
+                          onValueChange={(checked) => toggleSourceApp(app.packageName, checked)}
+                        />
+                        <AppText style={[typography.meta, { color: colors.text3 }]}>
+                          {app.packageName}
+                          {app.installed ? ' · Installed' : ''}
+                          {app.observed ? ' · Observed' : ''}
+                        </AppText>
+                      </View>
+                    ))}
+                    {pickerItems.length === 0 ? (
+                      <AppText style={[typography.meta, { color: colors.text3 }]}>
+                        No matching source apps. You can add a package ID below.
+                      </AppText>
+                    ) : null}
+                  </View>
+                  <View style={styles.customPackageRow}>
+                    <TextField
+                      label="Add custom package name"
+                      accessibilityLabel="Add custom package name"
+                      value={customPackage}
+                      onChangeText={setCustomPackage}
+                      placeholder="com.example.bankapp"
+                      autoCapitalize="none"
+                    />
+                    <Button label="Add app" variant="soft" onPress={addCustomPackage} />
+                  </View>
+                </Card>
+              </>
+            ) : (
+              <AppText style={[typography.meta, styles.collapsedHint, { color: colors.text3 }]}>
+                Detection status and selected source apps are hidden.
               </AppText>
-              {detection.enabled && !permissionGranted ? (
-                <View style={styles.settingsActions}>
-                  <Button
-                    label="Open Notification Access"
-                    variant="primary"
-                    onPress={() => void notificationListenerAdapter.openNotificationAccessSettings()}
-                  />
-                  <Button
-                    label="Open App Info (Android 13+ Restricted Settings)"
-                    variant="soft"
-                    onPress={() => void notificationListenerAdapter.openAppInfoSettings()}
-                  />
-                </View>
-              ) : null}
-              {detection.enabled && permissionGranted ? (
-                <View style={styles.settingsActions}>
-                  <Button
-                    label="Review Android Notification Access"
-                    variant="soft"
-                    onPress={() => void notificationListenerAdapter.openNotificationAccessSettings()}
-                  />
-                </View>
-              ) : null}
-            </Card>
-          </>
+            )}
+          </View>
         )}
 
-        {isAndroid ? (
-          <>
-            <SectionTitle>Eligible source apps</SectionTitle>
-            <Card>
-              <AppText style={[typography.meta, { color: colors.text3, marginBottom: 8 }]}>
-                Only notifications from selected apps are inspected. Android restricts broad installed-app visibility without QUERY_ALL_PACKAGES, so WealthWise shows installed apps from the verified payment catalogue plus apps observed by the notification listener.
-              </AppText>
-              <SearchField
-                value={appQuery}
-                onChangeText={setAppQuery}
-                placeholder="Search source apps"
-                accessibilityLabel="Search source apps"
-              />
-              <View style={styles.pickerList}>
-                {pickerItems.map((app) => (
-                  <View key={app.packageName} style={styles.pickerRow}>
-                    <SwitchRow
-                      label={`${app.label} · ${app.trusted ? 'Trusted' : 'Unverified'}`}
-                      value={app.selected}
-                      onValueChange={(checked) => toggleSourceApp(app.packageName, checked)}
-                    />
-                    <AppText style={[typography.meta, { color: colors.text3 }]}>
-                      {app.packageName}
-                      {app.installed ? ' · Installed' : ''}
-                      {app.observed ? ' · Observed' : ''}
-                    </AppText>
-                  </View>
-                ))}
-                {pickerItems.length === 0 ? (
-                  <AppText style={[typography.meta, { color: colors.text3 }]}>
-                    No matching source apps. You can add a package ID below.
-                  </AppText>
-                ) : null}
-              </View>
-              <View style={styles.customPackageRow}>
-                <TextField
-                  label="Add custom package name"
-                  accessibilityLabel="Add custom package name"
-                  value={customPackage}
-                  onChangeText={setCustomPackage}
-                  placeholder="com.example.bankapp"
-                  autoCapitalize="none"
-                />
-                <Button label="Add app" variant="soft" onPress={addCustomPackage} />
-              </View>
-            </Card>
-          </>
-        ) : null}
       </ScrollView>
 
       <Modal
@@ -303,6 +327,29 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 32,
     gap: 12,
+    alignItems: 'stretch',
+  },
+  settingsSection: {
+    width: '100%',
+    alignSelf: 'stretch',
+  },
+  optionsToggle: {
+    minHeight: 52,
+    marginHorizontal: 20,
+    marginTop: 8,
+    paddingHorizontal: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  optionCard: {
+    alignSelf: 'stretch',
+  },
+  collapsedHint: {
+    marginHorizontal: 20,
+    marginTop: 8,
   },
   actionRow: {
     marginTop: 12,
@@ -310,6 +357,12 @@ const styles = StyleSheet.create({
   settingsActions: {
     marginTop: 12,
     gap: 8,
+  },
+  sourceAppSearch: {
+    alignSelf: 'stretch',
+    marginHorizontal: 0,
+    marginTop: 0,
+    width: '100%',
   },
   draftHeader: {
     flexDirection: 'row',

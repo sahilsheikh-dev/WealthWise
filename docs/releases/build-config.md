@@ -6,10 +6,11 @@
 
 | Profile | Purpose | Configuration |
 |---|---|---|
-| `development` | Development-client builds for local development and device testing. | `developmentClient: true`; internal distribution. |
-| `preview` | Internal QA builds before store submission. Used for historical v1.0.0 and v1.1.0 preview build APK releases. | Internal distribution. |
-| `production` | Store-ready Android App Bundle (AAB) for Google Play and iOS build for TestFlight/App Store. | Automatic build-number increment enabled. |
-| `android-apk` | Installable APK attached to the GitHub release as a direct Android download. Used starting with v1.1.1. | Extends `production`, sets Android `buildType: apk`; not submitted to a store. |
+| `development` | Development-client builds for local development and device testing. | `environment: development`; `developmentClient: true`; internal distribution. |
+| `preview` | Internal QA builds before store submission. Used for historical v1.0.0 and v1.1.0 preview build APK releases. | `environment: preview`; internal distribution. |
+| `testing` | Internal testing builds sharing Preview's EAS environment variables (no separate `testing` EAS environment). | Extends `preview`; `environment: preview`. |
+| `production` | Store-ready Android App Bundle (AAB) for Google Play and iOS build for TestFlight/App Store. | `environment: production`; automatic build-number increment enabled. |
+| `android-apk` | Installable APK attached to the GitHub release as a direct Android download. Used starting with v1.1.1. | Extends `production`; `environment: production`; sets Android `buildType: apk`; not submitted to a store. |
 
 EAS uses `appVersionSource: remote`. The authoritative app build version is
 maintained by EAS rather than committed to the repository. Production
@@ -17,7 +18,7 @@ auto-increment advances the platform build numbers for subsequent builds.
 
 ## Version identifiers
 
-- The user-facing app version (`expo.version`) is `1.3.0` in `app.json`; it is
+- The user-facing app version (`expo.version`) is `1.5.0` in `app.json`; it is
   aligned with the `package.json` and `package-lock.json` root versions.
 - The iOS `buildNumber` is a platform-specific build identifier. EAS manages
   its value remotely under the configured remote app-version source.
@@ -46,6 +47,20 @@ credentials, private keys, provisioning profiles, tokens, or other secrets to
 the repository. The Play Store signs/distributes its store build; direct APK
 downloads are not Play Store-signed. iOS builds are distributed only through
 TestFlight or the App Store.
+
+### Google Sheets integration (`P7-E-R11` / `P7-E-R12`)
+
+- Google Drive backup (`P7-A`–`P7-D`) was removed in `P7-E` (`#953`), and `P7-E-R11` (`#1062`) migrated Google Sheets sync from Apps Script Web App URLs to **direct Google Sheets API v4 + narrow-scope Drive `drive.file`** with native Google Sign-In (`@react-native-google-signin/google-signin`).
+- **OAuth scope & verification (`P7-E-R12`, `#1065`):**
+  - WealthWise requests only the non-sensitive `https://www.googleapis.com/auth/drive.file` scope (per-file access to spreadsheets created by WealthWise or explicitly selected/opened by the user); the broader sensitive `https://www.googleapis.com/auth/spreadsheets` scope is not requested.
+  - Because `drive.file` only grants access to app-created or user-selected files, `.xlsx` workbooks in Drive are converted to a new native Google Sheet copy only after explicit user confirmation (preserving the original `.xlsx` untouched).
+  - Removing the sensitive `spreadsheets` scope avoids sensitive-scope verification, but if Google Cloud Console still shows an unverified-app warning for public external users, the owner must complete **Google Auth Platform → Branding / Verification** in Google Cloud Console; never advise users to click "unsafe" as a production solution.
+- Public OAuth configuration (never commit values or client secrets to Git):
+  - `EXPO_PUBLIC_GOOGLE_SHEETS_ANDROID_CLIENT_ID` (matching `com.begawo.WealthWise` and the build's SHA-1 signing certificate)
+  - `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID` (matching `com.begawo.WealthWise`; `app.config.js` derives the reversed client-ID `iosUrlScheme` for `@react-native-google-signin/google-signin` while keeping `wealthwise` deep-link scheme)
+  - Optional Picker config: `EXPO_PUBLIC_GOOGLE_PICKER_API_KEY` (restricted to Google Picker API + app identifiers) and `EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_NUMBER`
+  - Optional: `EXPO_PUBLIC_GOOGLE_SHEETS_WEB_CLIENT_ID`
+- OAuth access tokens and connected account email are stored in OS-protected `SecureStore` (`wealthwise.gsheets.tokens.v1`). Local saves remain mandatory and authoritative.
 
 ## Store tracks
 

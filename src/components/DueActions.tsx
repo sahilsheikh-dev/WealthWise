@@ -22,6 +22,7 @@ export function DueActions({
   stopParentPress?: boolean;
 }) {
   const actions = useAppActions();
+  const actionLabel = target.kind === 'plan' ? 'Invested' : 'Paid';
   const inProgress = useRef(false);
   const [busy, setBusy] = useState(false);
   const [cleared, setCleared] = useState<{ id: string; amount: number } | null>(null);
@@ -92,7 +93,7 @@ export function DueActions({
       ) : null}
       {cleared ? (
         <ActionToast
-          message={`Marked ${formatAmount(cleared.amount, 'exact', 1)} as paid`}
+          message={`${actionLabel} ${formatAmount(cleared.amount, 'exact', 1)}`}
           actionLabel="Undo"
           onAction={undo}
           onDismiss={() => setCleared(null)}

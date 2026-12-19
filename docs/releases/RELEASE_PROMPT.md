@@ -115,8 +115,8 @@ The release scope is the range between:
 For example:
 
 ```text
-Previous release: v1.1.0
-Target release:   v1.2.0
+Previous release: <latest published vX.Y.Z>
+Target release:   <owner-approved vX.Y.Z>
 Base:             Previous release tag
 Head:             Approved target commit
 ```
@@ -337,8 +337,9 @@ v1.4.0 → v1.4.1
 - Analyze the overall impact of the changes.
 - Bug-fix-only releases bump PATCH; a release with visible new features bumps
   MINOR; breaking changes bump MAJOR.
-- Release 2 is planned as v1.1.0 if it includes the Budget Pace graph,
-  otherwise v1.0.1. Confirm with the owner when preparing Release 2.
+- Do not carry forward a fixed version forecast from an older release plan.
+  Verify the latest published release and confirm the candidate version with
+  the owner.
 - Never reuse a version.
 - Never downgrade a version.
 - Never invent version numbers.
@@ -707,6 +708,12 @@ Before considering the release complete, verify:
   no source commit or digest is published.
 - Matching README, published Markdown, release-history build record and GitHub
   release assets.
+- On both `main` and `develop`, verify that the README Download block matches
+  the latest published note and that README What's new/screenshots,
+  `CHANGELOG.md`, the release-history row, and the published note agree. If a
+  post-publication correction is needed, obtain owner authorization and use a
+  docs-only PR to `main`, followed by a PR back to `develop`; never retarget
+  the published tag.
 - Every supplied version-specific screenshot appears in that release's
   published Markdown and GitHub Release body and is committed under
   `docs/releases/screenshots/vX.Y.Z/` with

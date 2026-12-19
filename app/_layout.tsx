@@ -1,9 +1,7 @@
-import {
-  Montserrat_400Regular,
-  Montserrat_500Medium,
-  Montserrat_600SemiBold,
-  Montserrat_700Bold,
-} from '@expo-google-fonts/montserrat';
+import { Montserrat_400Regular } from '@expo-google-fonts/montserrat/400Regular';
+import { Montserrat_500Medium } from '@expo-google-fonts/montserrat/500Medium';
+import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBold';
+import { Montserrat_700Bold } from '@expo-google-fonts/montserrat/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack, router, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -24,6 +22,9 @@ import {
   ReminderRuntime,
   TransactionDetectionRuntime,
 } from '../src/components/ReminderRuntime';
+import { QuickCaptureRuntime } from '../src/components/QuickCaptureRuntime';
+import { SharePaymentRuntime } from '../src/components/SharePaymentRuntime';
+import { GoogleSheetsAutoSync } from '../src/components/GoogleSheetsAutoSync';
 import { FirstLaunchReminderPrompt } from '../src/components/FirstLaunchReminderPrompt';
 import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
@@ -58,6 +59,7 @@ function AppContent() {
         <>
           <ReminderRuntime />
           <TransactionDetectionRuntime />
+          <GoogleSheetsAutoSync />
           <StorageErrorBanner />
           <LockGate>
             {onboarded ? (
@@ -105,6 +107,8 @@ function AppContent() {
                 <Stack.Screen name="recurring-plan-stop-form" options={{ presentation: 'modal' }} />
               </Stack>
               <NotificationResponseHandler />
+              <QuickCaptureRuntime />
+              <SharePaymentRuntime />
               <ActionToastHost />
               <FirstLaunchReminderPrompt />
               </>

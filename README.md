@@ -9,7 +9,7 @@ requests at runtime.
 - [For users](#for-users)
 - [Features](#features)
 - [Download](#download)
-- [What's new in v1.4.0](#whats-new-in-v140)
+- [What's new in v1.5.0](#whats-new-in-v150)
 - [Screenshots](#screenshots)
 - [Data and privacy](#data-and-privacy)
 - [Limitations and disclaimer](#limitations-and-disclaimer)
@@ -59,44 +59,43 @@ requests at runtime.
   Encrypted backup export is available with a passphrase.
 
 ## Download
-Latest version: v1.4.0
-Release date: 2026-11-25
-- [Download the latest Android app (v1.4.0)](https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-v1.4.0.apk)
+
+Latest version: v1.5.0
+Release date: 2026-12-05
+- [Download the latest Android app (v1.5.0)](https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-v1.5.0.apk)
 - iOS: Distribution is not offered.
 - [Click here to check older versions](https://github.com/sahilsheikh-dev/WealthWise/releases)
 To install the APK, allow installs from this source in Android settings when prompted. This is a direct APK, not a Google Play Store-signed app.
 
-### What's new in v1.4.0
+### What's new in v1.5.0
 
-WealthWise v1.4.0 introduces dynamic asset valuation methods, a dynamic Budget
-category filter, Goals status and target-year filtering, persistent per-screen
-sorting, reliable Budget rename category syncing, and an upgrade to Expo SDK 58
-with security and deep-link hardening. See the
-[v1.4.0 release notes](docs/releases/published/v1.4.0.md).
+WealthWise v1.5.0 adds configurable Budget recurrence and opt-in
+carry-forward, a Spending Heat Map, and privacy-conscious Android transaction
+drafts for user review. It also improves first-login setup, month navigation,
+investment and liability handling, and reduces the measured Android Expo
+export size. See the
+[v1.5.0 release notes](docs/releases/published/v1.5.0.md).
 
 ### Screenshots
 
 <table>
 <tr>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-home.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-home.png" width="150" alt="WealthWise v1.4.0 Home"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-assets.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-assets.png" width="150" alt="WealthWise v1.4.0 Assets"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-liabilities.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-liabilities.png" width="150" alt="WealthWise v1.4.0 Liabilities"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-emergency-fund.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-emergency-fund.png" width="150" alt="WealthWise v1.4.0 Emergency Fund"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-home.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-home.png" width="150" alt="WealthWise v1.5.0 Home"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-assets.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-assets.png" width="150" alt="WealthWise v1.5.0 Assets"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-liabilities.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-liabilities.png" width="150" alt="WealthWise v1.5.0 Liabilities"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-emergency-fund.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-emergency-fund.png" width="150" alt="WealthWise v1.5.0 Emergency Fund"></a></td>
 </tr>
 <tr>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-goals.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-goals.png" width="150" alt="WealthWise v1.4.0 Goals"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-insurance.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-insurance.png" width="150" alt="WealthWise v1.4.0 Insurance"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-budget.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-budget.png" width="150" alt="WealthWise v1.4.0 Budget"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-transactions.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-transactions.png" width="150" alt="WealthWise v1.4.0 Transactions"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-goals.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-goals.png" width="150" alt="WealthWise v1.5.0 Goals"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-insurance.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-insurance.png" width="150" alt="WealthWise v1.5.0 Insurance"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-budget.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-budget.png" width="150" alt="WealthWise v1.5.0 Budget"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-transactions.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-transactions.png" width="150" alt="WealthWise v1.5.0 Transactions"></a></td>
 </tr>
 <tr>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-backup-and-restore.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-backup-and-restore.png" width="150" alt="WealthWise v1.4.0 Backup and Restore"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-reminders.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-reminders.png" width="150" alt="WealthWise v1.4.0 Reminders"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-security.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-security.png" width="150" alt="WealthWise v1.4.0 Security"></a></td>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-profile.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-profile.png" width="150" alt="WealthWise v1.4.0 Profile"></a></td>
-</tr>
-<tr>
-<td><a href="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-theme.png"><img src="docs/releases/screenshots/v1.4.0/WealthWise-v1.4.0-screenshot-theme.png" width="150" alt="WealthWise v1.4.0 Theme"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-backup-and-restore.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-backup-and-restore.png" width="150" alt="WealthWise v1.5.0 Backup and Restore"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-reminders.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-reminders.png" width="150" alt="WealthWise v1.5.0 Reminders"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-security.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-security.png" width="150" alt="WealthWise v1.5.0 Security"></a></td>
+<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-theme.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-theme.png" width="150" alt="WealthWise v1.5.0 Theme"></a></td>
 </tr>
 </table>
 
@@ -195,7 +194,9 @@ npx expo export --platform ios
 
 ### Release process
 
-The current published version is v1.1.0. Follow
+The current published version is v1.5.0. See
+[`docs/releases/release-history.md`](docs/releases/release-history.md) for the
+verified release record. Follow
 [`docs/releases/build-config.md`](docs/releases/build-config.md) and
 [`docs/releases/RELEASE_PROMPT.md`](docs/releases/RELEASE_PROMPT.md). A release
 updates the README Download and What's new sections and the link to the
@@ -207,8 +208,9 @@ authorization.
 
 ### Architecture and data
 
-The app uses Expo SDK 57, Expo Router routes in `app/`, and a pure domain
-layer in `src/domain/`. Dates and identifiers are injected at the boundary.
+The app uses Expo SDK 58 / React Native 0.88.1, Expo Router routes in `app/`,
+and a pure domain layer in `src/domain/`. Dates and identifiers are injected
+at the boundary.
 Zod validates persisted and imported data. On iOS and Android, Zustand stores
 the AppData blob with Expo SQLite; legacy native AsyncStorage remains a
 fallback. Web uses AsyncStorage. UI metadata and preferences remain in
@@ -251,9 +253,9 @@ and behavior decisions.
 
 ### Schema and migrations
 
-The current persisted schema is v24 (`SCHEMA_VERSION` in
+The current persisted schema is v27 (`SCHEMA_VERSION` in
 [`src/domain/schemas.ts`](src/domain/schemas.ts)). Supported data migrates
-from schema v1 through v23, and backup-import compatibility is retained.
+from schema v1 through v26, and backup-import compatibility is retained.
 Backup import validates data and applies supported migrations.
 
 ### Memory docs

@@ -174,7 +174,7 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
 
     // In accrual mode, shows Compounding and Maturity date in Valuation section
     expect(valuationSection!.findAllByProps({ label: 'Compounding' }).length).toBeGreaterThan(0);
-    expect(valuationSection!.findAllByProps({ label: 'Maturity date (YYYY-MM-DD)' }).length).toBeGreaterThan(0);
+    expect(valuationSection!.findAllByProps({ label: 'Maturity date' }).length).toBeGreaterThan(0);
 
     act(() => renderer?.unmount());
   });
@@ -213,6 +213,83 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
 
     // In balance mode, shows Opening balance
     expect(valuationSection!.findAllByProps({ label: 'Opening balance' }).length).toBeGreaterThan(0);
+
+    act(() => renderer?.unmount());
+  });
+
+  it('treats omitted Latest actual value as 0 without validation error when adding or editing an asset', async () => {
+    const plan: PlanHolding = {
+      id: 'sip-manual',
+      kind: 'plan',
+      name: 'Index SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: 5000,
+      ratePct: 12,
+      stepUpPct: 0,
+      tenureYears: 10,
+      startDate: '2026-01-01',
+      trackFrom: '2026-01-01',
+      opening: 0,
+      actualValue: 15000,
+      actualValueDate: today,
+      valuationMethod: 'manual',
+      logs: [],
+    };
+    setupStore([plan]);
+    mockRouteParams.mockReturnValue({ id: plan.id });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.onChangeText('');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      renderer!.root.findByProps({ label: 'Save' }).props.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+
+    const updated = useAppStore.getState().data.holdings.find((item) => item.id === plan.id);
+    expect(updated?.kind).toBe('plan');
+    if (updated?.kind === 'plan') {
+      expect(updated.actualValue).toBe(0);
+      expect(updated.actualValueDate).toBe(today);
+    }
+    expect(renderer!.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.error).toBeUndefined();
+
+    act(() => renderer?.unmount());
+  });
+
+  it('defaults Latest actual value to 0 without validation error when adding an asset with both value and date blank', async () => {
+    setupStore();
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Blank Value SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
+      renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
+      renderer!.root.findByProps({ accessibilityLabel: 'Tenure in years' }).props.onChangeText('5');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      renderer!.root.findByType('formscreen' as any).props.saveAction.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    });
+
+    const created = useAppStore.getState().data.holdings.find((item) => item.name === 'Blank Value SIP');
+    expect(created?.kind).toBe('plan');
+    if (created?.kind === 'plan') {
+      expect(created.actualValue).toBe(0);
+      expect(created.actualValueDate).toBeTruthy();
+    }
 
     act(() => renderer?.unmount());
   });

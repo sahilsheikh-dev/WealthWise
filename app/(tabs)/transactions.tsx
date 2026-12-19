@@ -5,13 +5,13 @@ import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWin
 
 import { AmountText } from '../../src/components/AmountText';
 import { AppHeader } from '../../src/components/AppHeader';
+import { IconButton } from '../../src/components/IconButton';
 import { MonthYearPicker } from '../../src/components/MonthYearPicker';
 import { PendingItemActions } from '../../src/components/PendingItemActions';
 import { PendingItemRow } from '../../src/components/PendingItemRow';
 import { SortChip } from '../../src/components/SortChip';
 import {
   AppText,
-  Button,
   Card,
   Chip,
   ChipRow,
@@ -23,7 +23,7 @@ import {
   StatPill,
   WarningBanner,
 } from '../../src/components/ui';
-import { DEFAULT_TRANSACTION_DETECTION } from '../../src/data/metaStore';
+import type { BackupMeta } from '../../src/data/metaStore';
 import { metaStore } from '../../src/data/store';
 import { useUIStore } from '../../src/data/uiStore';
 import { useAppData } from '../../src/data/useAppData';
@@ -34,14 +34,17 @@ import { availableBalance } from '../../src/domain/cashFlow';
 import { shiftMonth } from '../../src/domain/dates';
 import { findUnlinkedEntries } from '../../src/domain/instruments';
 import { describeSource } from '../../src/domain/links';
-import { pendingItems, pendingTransactionType } from '../../src/domain/pending';
+import { pendingItemsWithMaturities, pendingTransactionType } from '../../src/domain/pending';
 import { filterTransactions, groupByDate, monthSummary, transactionCategoryLabel } from '../../src/domain/transactions';
-import type { PendingTransactionDraft } from '../../src/domain/transactionDetection';
+import {
+  isReviewableTransactionDraft,
+  type PendingTransactionDraft,
+} from '../../src/domain/transactionDetection';
 import type { Transaction } from '../../src/domain/types';
 import { formatAmount } from '../../src/lib/amountDisplay';
 import { todayISO } from '../../src/lib/clock';
 import { confirmAsync } from '../../src/lib/confirm';
-import { formatDate, formatMonth } from '../../src/lib/format';
+import { capitalizeLabel, formatDate, formatMonth } from '../../src/lib/format';
 import { SORT_OPTIONS } from '../../src/lib/sorting';
 import { swipeIntent } from '../../src/lib/swipe';
 import { removeTransactionDraft } from '../../src/lib/transactionDetectionDrafts';
@@ -81,22 +84,31 @@ export default function TransactionsScreen() {
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [detectionStatus, setDetectionStatus] = useState<TransactionDetectionStatusInfo | null>(null);
   const [pendingDrafts, setPendingDrafts] = useState<PendingTransactionDraft[]>([]);
+  const visibleDrafts = useMemo(() => {
+    return pendingDrafts.filter(isReviewableTransactionDraft);
+  }, [pendingDrafts]);
   useEffect(() => {
     let active = true;
-    const refreshDetection = () => {
-      if (typeof metaStore?.getMeta === 'function') {
+    let receivedSubscriptionUpdate = false;
+    const refreshDetection = (updatedMeta?: BackupMeta) => {
+      if (updatedMeta) {
+        receivedSubscriptionUpdate = true;
+        setPendingDrafts(updatedMeta.transactionDetection?.pendingDrafts ?? []);
+      } else if (typeof metaStore?.getMeta === 'function') {
         void metaStore.getMeta().then((meta) => {
-          if (active) setPendingDrafts(meta?.transactionDetection?.pendingDrafts ?? []);
+          if (active && !receivedSubscriptionUpdate) {
+            setPendingDrafts(meta?.transactionDetection?.pendingDrafts ?? []);
+          }
         });
       }
       void loadTransactionDetectionStatus(metaStore).then((status) => {
         if (active) setDetectionStatus(status);
       });
     };
-    refreshDetection();
     const unsub = typeof metaStore?.subscribe === 'function'
       ? metaStore.subscribe(refreshDetection)
       : () => undefined;
+    refreshDetection();
     return () => {
       active = false;
       unsub();
@@ -127,7 +139,10 @@ export default function TransactionsScreen() {
   }), [month, setTxMonth, touchingChips]);
   const summary = useMemo(() => monthSummary(data.transactions, month), [data.transactions, month]);
   const budgetCategories = useMemo(() => customBudgetCategories(data), [data]);
-  const monthPendingItems = useMemo(() => pendingItems(data, month, today), [data, month, today]);
+  const monthPendingItems = useMemo(
+    () => pendingItemsWithMaturities(data, month, today),
+    [data, month, today],
+  );
   const visiblePendingItems = useMemo(() => monthPendingItems.filter((item) => {
     const type = pendingTransactionType(item);
     return (filter === 'all' || type === filter)
@@ -165,9 +180,6 @@ export default function TransactionsScreen() {
         <AppHeader
           title="Transactions"
           rightActions={[
-            ...(unlinkedCount > 0
-              ? [{ icon: 'link' as const, label: 'Link missing transactions', onPress: () => router.push('/link-missing') }]
-              : []),
             {
               icon: 'filter',
               label: 'Filter',
@@ -189,7 +201,7 @@ export default function TransactionsScreen() {
               {(['all', 'income', 'expense', 'invest'] as const).map((item) => (
                 <Chip
                   key={item}
-                  label={item === 'all' ? 'All' : item === 'invest' ? 'Invested' : `${item[0]?.toUpperCase()}${item.slice(1)}`}
+                  label={item === 'all' ? 'All' : item === 'invest' ? 'Invested' : capitalizeLabel(item)}
                   selected={filter === item}
                   onPress={() => setFilter(item)}
                 />
@@ -229,61 +241,46 @@ export default function TransactionsScreen() {
             style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <AppText>
               Automatically detect transactions ({detectionStatus.label}).{' '}
-              {detectionStatus.pendingDraftCount > 0
-                ? `${detectionStatus.pendingDraftCount} draft${detectionStatus.pendingDraftCount === 1 ? '' : 's'} ready. `
-                : ''}
               <AppText weight="semibold" style={{ color: colors.primary }}>
                 {detectionStatus.actionLabel}
               </AppText>
             </AppText>
           </Pressable>
         ) : null}
-        {Platform?.OS === 'android' && pendingDrafts.length > 0 ? (
+        {Platform?.OS === 'android' && visibleDrafts.length > 0 ? (
           <View testID="transactions-pending-drafts" style={styles.draftsSection}>
-            <SectionTitle>Pending review drafts ({pendingDrafts.length})</SectionTitle>
-            {pendingDrafts.map((draft) => (
-              <Card key={draft.id}>
-                <View style={styles.draftHeader}>
-                  <View style={styles.draftInfo}>
-                    <AppText style={[typography.name, { color: colors.text1 }]}>
-                      {draft.suggestedNote}
-                    </AppText>
-                    <AppText style={[typography.meta, { color: colors.text3 }]}>
-                      {draft.type === 'income' ? 'Credit' : 'Debit'} · {formatDate(draft.date)} · {draft.sourcePackage}
-                    </AppText>
-                  </View>
-                  <AmountText
-                    value={draft.amount}
-                    tier="exact"
-                    tone={draft.type === 'income' ? 'ok' : 'err'}
-                    style={typography.amount}
-                  />
-                </View>
-                <View style={styles.draftActions}>
-                  <Button
-                    label="Review & add"
-                    variant="primary"
+            <SectionTitle>Pending review drafts ({visibleDrafts.length})</SectionTitle>
+            {visibleDrafts.map((draft) => (
+                <View key={draft.id} style={styles.draftCardShell}>
+                  <Pressable
+                    testID={`transaction-review-draft-${draft.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Review detected transaction: ${draft.suggestedNote}`}
+                    accessibilityHint="Opens the editable transaction form"
                     onPress={() => router.push(buildDraftFormRoute(draft) as Href)}
-                  />
-                  <Button
-                    label="Discard"
-                    variant="soft"
-                    onPress={() => discardDraft(draft.id)}
-                  />
+                    style={({ pressed }) => pressed && styles.draftPressed}>
+                    <Card style={styles.draftCard}>
+                      <View style={styles.draftInfo}>
+                        <AppText style={[typography.name, styles.draftTitle, { color: colors.text1 }]}>
+                          {draft.suggestedNote}
+                        </AppText>
+                        <AppText style={[typography.meta, styles.draftDetails, { color: colors.text3 }]}>
+                          {draft.type === 'income' ? 'Credit' : 'Debit'}: {formatAmount(draft.amount, 'exact', 1)} · {formatDate(draft.date)}
+                        </AppText>
+                      </View>
+                    </Card>
+                  </Pressable>
+                  <View style={styles.draftDiscardButton}>
+                    <IconButton
+                      icon="trash-2"
+                      label="Discard detected draft"
+                      variant="destructive"
+                      onPress={() => discardDraft(draft.id)}
+                    />
+                  </View>
                 </View>
-              </Card>
             ))}
           </View>
-        ) : null}
-        {unlinkedCount > 0 ? (
-          <Pressable
-            testID="unlinked-entry-notice"
-            accessibilityRole="button"
-            accessibilityLabel={`${unlinkedCount} entries have no transaction. Link missing transactions`}
-            onPress={() => router.push('/link-missing')}
-            style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <AppText>{unlinkedCount} entries have no transaction. <AppText weight="semibold" style={{ color: colors.primary }}>Link</AppText></AppText>
-          </Pressable>
         ) : null}
         <View testID="transactions-month-row" style={styles.monthRow}>
           <Pressable
@@ -328,7 +325,7 @@ export default function TransactionsScreen() {
                 router.setParams({ month: currentMonth });
               }}
               style={[styles.todayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText weight="semibold">Today</AppText>
+              <Feather name="calendar" size={18} color={colors.text2} />
             </Pressable>
           ) : null}
         </View>
@@ -365,12 +362,24 @@ export default function TransactionsScreen() {
           </WarningBanner>
         ) : null}
 
-        <SearchField
-          accessibilityLabel="Search transactions"
-          placeholder="Search note or category"
-          value={query}
-          onChangeText={setQuery}
-        />
+        <View testID="transactions-search-section">
+          <SearchField
+            accessibilityLabel="Search transactions"
+            placeholder="Search note or category"
+            value={query}
+            onChangeText={setQuery}
+          />
+          {unlinkedCount > 0 ? (
+            <Pressable
+              testID="unlinked-entry-notice"
+              accessibilityRole="button"
+              accessibilityLabel="Link missing transactions"
+              onPress={() => router.push('/link-missing')}
+              style={[styles.unlinkedNotice, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText weight="semibold" style={{ color: colors.primary }}>Link missing transactions</AppText>
+            </Pressable>
+          ) : null}
+        </View>
 
         {visiblePendingItems.length > 0 ? (
           <View testID="pending-items-section" style={styles.pendingSection}>
@@ -395,7 +404,7 @@ export default function TransactionsScreen() {
                         item={item}
                         today={today}
                         compact
-                        actionLabel={pendingTransactionType(item) === 'income' ? 'Received' : 'Paid'}
+                        iconOnly
                       />
                     )}
                   />
@@ -460,7 +469,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 100 },
   monthRow: { minHeight: 48, marginHorizontal: 20, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
-  todayButton: { minWidth: 44, height: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
+  todayButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 22 },
   monthLabel: { fontSize: 14 },
   monthAdjustable: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   monthPickerTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -478,9 +487,13 @@ const styles = StyleSheet.create({
   dateGroup: { marginTop: 14, marginBottom: 3, fontSize: 11 },
   cashCard: { marginHorizontal: 20, marginTop: 0, minHeight: 56, padding: 12, justifyContent: 'center', gap: 8 },
   draftsSection: { marginHorizontal: 20, marginTop: 8, gap: 8 },
-  draftHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  draftCardShell: { position: 'relative' },
+  draftCard: { marginHorizontal: 0, marginTop: 0, paddingRight: 70, gap: 10 },
   draftInfo: { flex: 1, gap: 2 },
-  draftActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  draftTitle: { paddingRight: 4 },
+  draftDetails: { paddingRight: 4 },
+  draftDiscardButton: { position: 'absolute', top: 14, right: 12, zIndex: 1 },
+  draftPressed: { opacity: 0.8 },
   unlinkedNotice: { minHeight: 44, marginHorizontal: 20, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   balanceSummary: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   balanceTitle: { flex: 1, minWidth: 0 },

@@ -1,8 +1,9 @@
+import { Feather } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FieldTitle } from '../src/components/form/FieldTitle';
@@ -12,9 +13,7 @@ import { MoneyField } from '../src/components/form/MoneyField';
 import { ReadOnlyRow } from '../src/components/form/ReadOnlyRow';
 import { TextField } from '../src/components/form/TextField';
 import { IconButton } from '../src/components/IconButton';
-import { TopAnchoredSheet } from '../src/components/TopAnchoredSheet';
-import { FormShell } from '../src/components/FormShell';
-import { AppText, Button, EmptyState } from '../src/components/ui';
+import { AppText, Button, Card, EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { emergencyFundBaseline } from '../src/domain/ef';
@@ -24,6 +23,7 @@ import { makeGoalFormSchema, type GoalFormInput, type GoalFormOutput } from '../
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { confirmAsync } from '../src/lib/confirm';
+import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
 
@@ -52,7 +52,8 @@ export default function GoalFormScreen() {
   });
   const submitting = useRef(false);
   const [pickerVisible, setPickerVisible] = useState(false);
-  const { control, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting, submitCount } } =
+  const [draftLinks, setDraftLinks] = useState<NonNullable<GoalFormInput['links']>>([]);
+  const { control, getValues, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting } } =
     useForm<GoalFormInput, undefined, GoalFormOutput>({
       resolver: zodResolver(schema),
       mode: 'onTouched',
@@ -67,8 +68,20 @@ export default function GoalFormScreen() {
         }
         : { name: '', target: '', saved: '', year: '', links: [] },
     });
+  const goalName = (useWatch({ control, name: 'name' }) ?? '').trim();
   const links = useWatch({ control, name: 'links' }) ?? [];
   const instruments = useMemo(() => linkableInstruments(data, today), [data, today]);
+  const openLinkPicker = () => {
+    setDraftLinks(links.map((link) => ({ ...link })));
+    setPickerVisible(true);
+  };
+  const saveLinkPicker = () => {
+    setValue('links', draftLinks, { shouldDirty: true, shouldValidate: true });
+    if (draftLinks.length > 0 && getValues('saved').trim() === '') {
+      setValue('saved', '0', { shouldDirty: true, shouldValidate: true });
+    }
+    setPickerVisible(false);
+  };
 
   const save = (values: GoalFormOutput) => {
     if (submitting.current) return;
@@ -104,22 +117,47 @@ export default function GoalFormScreen() {
     });
   };
 
+  const closeAddForm = async () => {
+    if (isDirty) {
+      const discard = await confirmAsync({
+        title: 'Discard changes?',
+        message: 'Your unsaved changes will be lost.',
+        confirmLabel: 'Discard',
+      });
+      if (!discard) return;
+    }
+    router.back();
+  };
+
   if (goalId && !goal) return (
     <FormScreen title="Goal" onClose={() => closeRouteSafely('/(tabs)/goals')} isDirty={false} footer={null}>
       <EmptyState title="Goal not found" />
     </FormScreen>
   );
-  const errorsVisible = submitCount > 0 && Object.keys(errors).length > 0;
   return (
     <FormScreen title="Goal" onClose={() => router.back()} isDirty={isDirty}
+      leftAction={!goal ? {
+        icon: 'x',
+        label: 'Close',
+        hint: 'Close form. Unsaved changes will require confirmation.',
+        onPress: () => { void closeAddForm(); },
+        filled: true,
+      } : undefined}
       headerAction={goal && !locked ? { label: 'Delete goal', onPress: remove } : undefined}
-      footer={(
+      saveAction={!goal ? {
+        label: 'Save goal',
+        disabled: isSubmitting,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={goal ? (
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting || errorsVisible} onPress={() => {
+        <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting} onPress={() => {
           if (!submitting.current) void handleSubmit(save)();
         }} />
       </View>
-    )}>
+    ) : null}>
       <FormErrorBanner message={lastError} />
       {locked ? (
         <>
@@ -176,7 +214,7 @@ export default function GoalFormScreen() {
               </View>
             );
           })}
-          <Button label="Link an asset" icon="plus" onPress={() => setPickerVisible(true)} />
+          <Button label="Link an asset" icon="plus" onPress={openLinkPicker} />
         </View>
       ) : null}
       {links.length === 0 && !locked ? (
@@ -186,59 +224,76 @@ export default function GoalFormScreen() {
               <MoneyField label="Saved amount" accessibilityLabel="Goal saved amount" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.saved?.message} />
             </FieldTitle>
           )} />
-          <Button label="Link an asset" icon="plus" onPress={() => setPickerVisible(true)} />
+          <Button label="Link an asset" icon="plus" onPress={openLinkPicker} />
         </>
       ) : null}
       {locked && links.length === 0 ? (
-        <Button label="Link an asset" icon="plus" onPress={() => setPickerVisible(true)} />
+        <Button label="Link an asset" icon="plus" onPress={openLinkPicker} />
       ) : null}
       <Controller control={control} name="year" render={({ field }) => (
         <FieldTitle title="Target year">
           <IntegerField label="Target year" accessibilityLabel="Goal target year" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.year?.message} icon="calendar-outline" />
         </FieldTitle>
       )} />
-      <TopAnchoredSheet
+      <Modal
         visible={pickerVisible}
-        onClose={() => setPickerVisible(false)}
-        sheetTestID="goal-asset-picker-sheet"
-        contentStyle={[styles.picker, { backgroundColor: colors.surface }]}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setPickerVisible(false)}
+        testID="goal-asset-picker-sheet-modal"
       >
-        <FormShell
-          title="Link an asset"
-          titleAlignment="center"
-          rightActions={[{
-            icon: 'x',
-            label: 'Close',
-            hint: 'Close the asset picker',
-            onPress: () => setPickerVisible(false),
-          }]}
-          bodyTestID="goal-asset-picker-list"
-          footer={<Button label="Done" onPress={() => setPickerVisible(false)} />}>
-          {instruments.filter((instrument) => !links.some((link) => link.instrumentId === instrument.id))
-            .map((instrument) => (
-              <Pressable
-                key={instrument.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Link ${instrument.name}${instrument.typeLabel ? `, ${instrument.typeLabel}` : ''}, current value ${formatAmount(instrument.value, 'exact', 1)}`}
-                onPress={() => {
-                  setValue('links', [...links, {
-                    instrumentId: instrument.id,
-                  }], { shouldDirty: true, shouldValidate: true });
-                  setPickerVisible(false);
-                }}
-                style={[styles.pickerRow, { borderBottomColor: colors.border }]}
-              >
-                <View style={{ flex: 1 }}>
-                  <AppText weight="semibold">{instrument.name}</AppText>
-                  {instrument.typeLabel ? <AppText style={{ color: colors.text3 }}>{instrument.typeLabel}</AppText> : null}
-                  <AppText style={{ color: colors.text3 }}>
-                    {formatAmount(instrument.value, 'exact', 1)}
-                  </AppText>
-                </View>
-              </Pressable>
-            ))}
-        </FormShell>
-      </TopAnchoredSheet>
+        <View style={styles.modalBackdrop} testID="goal-asset-picker-sheet-backdrop">
+          <View style={styles.modalCard} testID="goal-asset-picker-sheet">
+            <Card style={{ gap: 12 }}>
+            <View style={styles.modalHeader}>
+              <IconButton
+                icon="x"
+                label="Close link investments"
+                hint="Close without saving asset link changes."
+                onPress={() => setPickerVisible(false)}
+              />
+              <AppText weight="bold" style={[typography.name, styles.modalTitle]}>Link investments</AppText>
+              <IconButton
+                icon="check"
+                variant="primary"
+                label="Save linked investments"
+                hint="Apply selected asset links."
+                onPress={saveLinkPicker}
+              />
+            </View>
+            {goalName.length > 0 ? <AppText style={[typography.meta, styles.modalSubtitle]}>{goalName}</AppText> : null}
+            <ScrollView style={styles.holdingPickerList} testID="goal-asset-picker-list">
+              {instruments.map((instrument) => {
+                const selected = draftLinks.some((link) => link.instrumentId === instrument.id);
+                return (
+                  <Pressable
+                    key={instrument.id}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={`Link ${instrument.name}${instrument.typeLabel ? `, ${instrument.typeLabel}` : ''}, current value ${formatAmount(instrument.value, 'exact', 1)}`}
+                    accessibilityState={{ checked: selected }}
+                    onPress={() => {
+                      const next = selected
+                        ? draftLinks.filter((link) => link.instrumentId !== instrument.id)
+                        : [...draftLinks, { instrumentId: instrument.id }];
+                      setDraftLinks(next);
+                    }}
+                    style={[styles.holdingPickerRow, { borderBottomColor: colors.border }]}
+                  >
+                    <View style={styles.holdingPickerText}>
+                      <AppText weight="semibold">{instrument.name}</AppText>
+                      <AppText style={typography.meta}>
+                        {formatAmount(instrument.value, 'row', 1)}
+                      </AppText>
+                    </View>
+                    <Feather name={selected ? 'check-square' : 'square'} size={20} color={selected ? colors.primary : colors.text3} />
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            </Card>
+          </View>
+        </View>
+      </Modal>
     </FormScreen>
   );
 }
@@ -247,6 +302,12 @@ const styles = StyleSheet.create({
   linkSection: { gap: 8 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   linkName: { flex: 1, gap: 2 },
-  picker: { alignSelf: 'stretch' },
-  pickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
+  modalBackdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.45)' },
+  modalCard: { maxHeight: '90%', gap: 12 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  modalTitle: { flex: 1, textAlign: 'center' },
+  modalSubtitle: { textAlign: 'center' },
+  holdingPickerList: { maxHeight: 360 },
+  holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
 });

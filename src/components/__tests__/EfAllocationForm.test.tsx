@@ -73,12 +73,21 @@ jest.mock('../../components/ScreenErrorBoundary', () => ({ ScreenErrorBoundary: 
 jest.mock('../../components/form/FormScreen', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    FormScreen: ({ children, footer, stickyHeader, headerAction, ...props }: React.PropsWithChildren<{
+    FormScreen: ({ children, footer, stickyHeader, headerAction, saveAction, leftAction, ...props }: React.PropsWithChildren<{
       footer: React.ReactNode;
       stickyHeader?: React.ReactNode;
       headerAction?: { label: string; onPress: () => void; icon?: string; variant?: string };
+      saveAction?: { label: string; disabled?: boolean; onPress: () => void };
+      leftAction?: { label: string; onPress: () => void; icon?: string; filled?: boolean };
     }>) => ReactModule.createElement('form', { ...props, stickyHeader }, stickyHeader,
-        headerAction ? ReactModule.createElement('headeraction', headerAction) : null, children, footer),
+        leftAction ? ReactModule.createElement('leftaction', leftAction) : null,
+        headerAction ? ReactModule.createElement('headeraction', headerAction) : null,
+        saveAction ? ReactModule.createElement('headeraction', {
+          ...saveAction,
+          label: 'Save',
+          accessibilityLabel: saveAction.label,
+        }) : null,
+        children, footer),
   };
 });
 jest.mock('../../components/Dropdown', () => ({
@@ -248,8 +257,18 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
     expect(renderer.root.findByProps({ accessibilityRole: 'checkbox' }).props.accessibilityState.checked).toBe(true);
+    expect(renderer.root.findAllByProps({ label: 'Done linking investments' })).toHaveLength(0);
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Done linking investments' })).toHaveLength(0);
+    const bucketTitles = renderer.root.findAll((node) => node.type === 'text' && node.children.includes('Safe box'));
+    const bucketTitle = bucketTitles[bucketTitles.length - 1];
+    expect(bucketTitle?.props.style).toEqual(expect.arrayContaining([expect.objectContaining({ textAlign: 'center' })]));
+    const closeLink = renderer.root.findByProps({ label: 'Close link investments' });
+    const saveLink = renderer.root.findByProps({ label: 'Save linked investments' });
+    expect(closeLink.props.icon).toBe('x');
+    expect(saveLink.props.icon).toBe('check');
+    expect(saveLink.props.variant).toBe('primary');
     await act(async () => {
-      renderer.root.findByProps({ label: 'Done linking investments' }).props.onPress();
+      saveLink.props.onPress();
       await Promise.resolve();
     });
     await act(async () => {
@@ -262,7 +281,7 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
     await act(async () => {
-      renderer.root.findByProps({ label: 'Done linking investments' }).props.onPress();
+      renderer.root.findByProps({ label: 'Save linked investments' }).props.onPress();
       await Promise.resolve();
     });
     await act(async () => {
@@ -391,6 +410,61 @@ describe('emergency-fund allocation form', () => {
     expect(errors.length).toBeGreaterThan(0);
   });
 
+  it('excludes insurance policies from the EF asset-linking modal while keeping eligible holdings', async () => {
+    mockState.data = {
+      ...mockAppData,
+      efAllocation: { ...SUGGESTED_EF_ALLOCATION, cash: 50, bank: 50 },
+      efCustomBuckets: [],
+      efBucketLinks: {},
+      policies: [
+        {
+          id: 'policy-life-1',
+          name: 'Endowment Policy',
+          insurer: 'LIC',
+          kind: 'life-savings',
+          premium: 12_000,
+          frequency: 'yearly',
+          startDate: '2026-01-01',
+          status: 'active',
+          premiumYears: 15,
+          trackFrom: '2026-01-01',
+          currentValue: 50_000,
+          valueAsOf: '2026-10-11',
+          sumAssured: 500_000,
+          payments: [{ id: 'pp-1', date: '2026-01-01', amount: 12_000, note: 'Annual premium' }],
+        },
+        {
+          id: 'policy-ulip-1',
+          name: 'ULIP Shield',
+          insurer: 'HDFC Life',
+          kind: 'ulip',
+          premium: 5_000,
+          frequency: 'monthly',
+          startDate: '2026-01-01',
+          status: 'active',
+          premiumYears: 10,
+          trackFrom: '2026-01-01',
+          currentValue: 30_000,
+          valueAsOf: '2026-10-11',
+          sumAssured: 200_000,
+          payments: [],
+        },
+      ],
+    };
+
+    const efRenderer = renderForm();
+    const linkCashButton = efRenderer.root.findByProps({ label: 'Link assets: Cash' });
+    await act(async () => {
+      linkCashButton.props.onPress();
+    });
+    const efModalText = efRenderer.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
+    expect(efModalText).not.toContain('Endowment Policy');
+    expect(efModalText).not.toContain('ULIP Shield');
+    for (const holding of mockAppData.holdings) {
+      expect(efModalText).toContain(holding.name);
+    }
+  });
+
 });
 
 describe('emergency-fund allocation item form', () => {
@@ -408,7 +482,7 @@ describe('emergency-fund allocation item form', () => {
     mockConfirmAsync.mockReset();
   });
 
-  it.each([1.3, 2])('renders the shared-shell add form fields and footer at simulated font scale %s', (fontScale) => {
+  it.each([1.3, 2])('renders the shared-shell add form fields and save action at simulated font scale %s', (fontScale) => {
     const renderer = renderBucketForm();
     expect(renderer.root.findByType('form').props.title).toBe('Allocation item');
     expect(renderer.root.findByProps({ accessibilityLabel: 'Allocation item title' }).props.maxLength).toBe(24);
@@ -419,7 +493,10 @@ describe('emergency-fund allocation item form', () => {
         { value: 'slow', title: 'Slow' },
       ]);
     expect(renderer.root.findByProps({ label: 'Market-linked' }).props.value).toBe(false);
-    expect(renderer.root.findByProps({ label: 'Save' })).toBeDefined();
+    const closeAction = renderer.root.find((node) => String(node.type) === 'leftaction');
+    expect(closeAction.props).toMatchObject({ icon: 'x', label: 'Close', filled: true });
+    expect(renderer.root.findByProps({ label: 'Save', accessibilityLabel: 'Save allocation item' })).toBeDefined();
+    expect(renderer.root.findByType('form').props.footer).toBeUndefined();
     expect(renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' '))
       .toContain('Market-linked: its value goes up and down with the market, for example stocks or equity funds');
     expect(fontScale).toBeGreaterThan(1);

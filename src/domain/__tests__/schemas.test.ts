@@ -11,6 +11,7 @@ import {
   makeGoalFormSchema,
   makeEmergencyFundTargetFormSchema,
   makeHoldingFormSchema,
+  makeHoldingValuationFormSchema,
   makeLiabilityFormSchema,
   makeLiabilityPaymentFormSchema,
   makeLiabilityClosureFormSchema,
@@ -37,10 +38,41 @@ const validInput = {
 };
 
 describe('appDataSchema', () => {
-  it('accepts the typed mock app data and exports schema version twenty-four', () => {
+  it('accepts the typed mock app data and exports schema version twenty-seven', () => {
     expect(appDataSchema.parse(mockAppData)).toEqual(mockAppData);
-    expect(SCHEMA_VERSION).toBe(24);
+    expect(SCHEMA_VERSION).toBe(27);
     expect(new Set(TRANSACTION_CATEGORIES.expense).size).toBe(TRANSACTION_CATEGORIES.expense.length);
+  });
+
+  it('preserves custom Income recurrence and the selected start month', () => {
+    const data = structuredClone(mockAppData);
+    const income = data.budgetPlan?.incomes[0];
+    if (!income) throw new Error('Budget income fixture is missing.');
+    Object.assign(income, {
+      frequency: 'custom',
+      customInterval: { unit: 'weeks', count: 2 },
+      firstDueMonth: '2026-03',
+    });
+
+    const parsed = appDataSchema.safeParse(data);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.budgetPlan?.incomes[0]).toMatchObject({
+        frequency: 'custom',
+        customInterval: { unit: 'weeks', count: 2 },
+        firstDueMonth: '2026-03',
+      });
+    }
+
+    const monthly = structuredClone(mockAppData);
+    const monthlyIncome = monthly.budgetPlan?.incomes[0];
+    if (!monthlyIncome) throw new Error('Budget income fixture is missing.');
+    Object.assign(monthlyIncome, { frequency: 'monthly', firstDueMonth: '2026-03' });
+    const monthlyParsed = appDataSchema.safeParse(monthly);
+    expect(monthlyParsed.success).toBe(true);
+    if (monthlyParsed.success) {
+      expect(monthlyParsed.data.budgetPlan?.incomes[0]?.firstDueMonth).toBe('2026-03');
+    }
   });
 
   it('accepts, trims and bounds custom earned-income categories in AppData', () => {
@@ -366,7 +398,7 @@ describe('appDataSchema', () => {
     it('accepts the last paid date and rejects earlier or future dates', () => {
       expect(schema.safeParse({ stopDate: '2026-05-01' }).success).toBe(true);
       expect(schema.safeParse({ stopDate: '2026-04-30' }).success).toBe(false);
-      expect(schema.safeParse({ stopDate: '2026-06-01' }).success).toBe(false);
+      expect(schema.safeParse({ stopDate: '2026-06-01' }).success).toBe(true);
     });
   });
 
@@ -733,7 +765,7 @@ describe('makeTransactionFormSchema', () => {
       const noLogConstraint = makePlanFormSchema('2026-10-10', { otherNames: [], earliestLogDate: null });
       expect(schema.parse(planValues)).toMatchObject({
         name: 'Long term', amount: 10_000.25, ratePct: 12.25, stepUpPct: 0, tenureYears: 10,
-        trackFrom: '2026-10-10', opening: 0, actualValue: null, actualValueDate: null,
+        trackFrom: '2026-10-10', opening: 0, actualValue: 0, actualValueDate: '2026-10-10',
       });
       expect(schema.safeParse({ ...planValues, type: 'Fixed deposit' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, name: ' another ' }).success).toBe(false);
@@ -755,9 +787,7 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...planValues, tenureYears: '51' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, tenureYears: '1.5' }).success).toBe(false);
       expect(noLogConstraint.safeParse({ ...planValues, startDate: '2027-10-11' }).success).toBe(true);
-      const tooFar = noLogConstraint.safeParse({ ...planValues, startDate: '2027-10-12' });
-      expect(tooFar.success).toBe(false);
-      if (!tooFar.success) expect(tooFar.error.issues.some((issue) => issue.message === 'Start date is too far ahead')).toBe(true);
+      expect(noLogConstraint.safeParse({ ...planValues, startDate: '2027-10-12' }).success).toBe(true);
       const beforeLog = schema.safeParse({ ...planValues, startDate: '2026-10-11' });
       expect(beforeLog.success).toBe(false);
       if (!beforeLog.success) expect(beforeLog.error.issues.some((issue) => issue.message === 'A logged deposit is dated before this start date')).toBe(true);
@@ -766,9 +796,12 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...planValues, opening: '10000000000' }).success).toBe(true);
       expect(schema.safeParse({ ...planValues, opening: '10000000001' }).success).toBe(false);
       expect(schema.safeParse({ ...planValues, actualValue: '20' }).success).toBe(false);
-      expect(schema.safeParse({ ...planValues, actualValueDate: '2026-10-10' }).success).toBe(false);
+      expect(schema.parse({ ...planValues, actualValue: '', actualValueDate: '2026-10-10' })).toMatchObject({
+        actualValue: 0,
+        actualValueDate: '2026-10-10',
+      });
       expect(schema.safeParse({ ...planValues, actualValue: '0', actualValueDate: '2026-10-10' }).success).toBe(true);
-      expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(false);
+      expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({
         ...planValues, valuationMethod: 'accrual', compounding: 'quarterly',
         maturityDate: '2030-10-10', actualValue: '0', actualValueDate: '2026-10-10',
@@ -826,7 +859,7 @@ describe('makeTransactionFormSchema', () => {
       const valid = { kind: 'Deposit', date: '2026-10-10', amount: '100000000', note: '  Monthly  ' };
       expect(schema.parse(valid)).toMatchObject({ amount: 100_000_000, note: 'Monthly' });
       expect(schema.safeParse({ ...valid, date: '2026-08-31' }).success).toBe(false);
-      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(false);
+      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({ ...valid, date: '2026-02-30' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, kind: 'Withdrawal', amount: '101' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, amount: '0' }).success).toBe(false);
@@ -989,7 +1022,7 @@ describe('makeTransactionFormSchema', () => {
       expect(schema.safeParse({ ...valid, amount: '0' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, amount: '1.123' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, date: '2025-12-31' }).success).toBe(false);
-      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(false);
+      expect(schema.safeParse({ ...valid, date: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({ ...valid, date: '2026-02-30' }).success).toBe(false);
       expect(schema.safeParse({ ...valid, kind: 'cash' }).success).toBe(false);
       const oneTimeSchema = makeLiabilityPaymentFormSchema('2026-10-10', {
@@ -1151,9 +1184,9 @@ describe('makeTransactionFormSchema', () => {
       expect(holdingSchema.safeParse({
         name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'unitsPrice', latestPrice: '100', unitCount: '10000000001',
       }).success).toBe(false);
-      expect(holdingSchema.safeParse({
+      expect(holdingSchema.parse({
         name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'manual', invested: '1000',
-      }).success).toBe(false);
+      })).toMatchObject({ invested: 1000, value: 1000 });
 
       // Plan form schema with dynamic valuation fields
       const planSchema = makePlanFormSchema('2026-11-23', { otherNames: [], earliestLogDate: null });
@@ -1181,7 +1214,7 @@ describe('makeTransactionFormSchema', () => {
         date: '2026-11-25',
         amountPaid: '50000',
         note: '',
-      }).success).toBe(false);
+      }).success).toBe(true);
       expect(closureSchema.safeParse({
         date: '2025-12-01',
         amountPaid: '50000',
@@ -1205,12 +1238,7 @@ describe('makeTransactionFormSchema', () => {
     expect(invalidDate.success).toBe(false);
     if (!invalidDate.success) expect(invalidDate.error.issues[0]?.message).toBe('Enter a valid date');
     expect(schema.safeParse({ ...validInput, date: '2026-10-11' }).success).toBe(true);
-    const beyondPlanningHorizon = schema.safeParse({ ...validInput, date: '2028-11-01' });
-    expect(beyondPlanningHorizon.success).toBe(false);
-    if (!beyondPlanningHorizon.success) {
-      expect(beyondPlanningHorizon.error.issues[0]?.message)
-        .toBe('Date cannot be more than 24 months ahead');
-    }
+    expect(schema.safeParse({ ...validInput, date: '2028-11-01' }).success).toBe(true);
   });
 
   it('validates budget-item edit amount and optional due day', () => {
@@ -1223,7 +1251,81 @@ describe('makeTransactionFormSchema', () => {
       expect(editSchema.safeParse({ amount: '1', day, scope: 'month' }).success).toBe(false);
     }
     expect(editSchema.safeParse({ amount: '-1', day: '', scope: 'month' }).success).toBe(false);
-    expect(editSchema.safeParse({ amount: '', day: '', scope: 'month' }).success).toBe(false);
+    expect(editSchema.parse({ amount: '', day: '', scope: 'month' })).toEqual({
+      amount: 0, day: undefined, scope: 'month',
+    });
+    expect(editSchema.parse({ amount: '0', day: '', scope: 'month' })).toEqual({
+      amount: 0, day: undefined, scope: 'month',
+    });
+  });
+
+  it('allows blank submission defaulting to 0 on numeric fields where zero is valid (P18-R13)', () => {
+    const planSchema = makePlanFormSchema('2026-10-10', { otherNames: [], earliestLogDate: null });
+    expect(planSchema.parse({
+      name: 'Zero rate SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: '1000',
+      ratePct: '',
+      stepUpPct: '',
+      tenureYears: '5',
+      startDate: '2026-10-10',
+      trackFrom: '2026-10-10',
+      opening: '',
+      actualValue: '',
+      actualValueDate: '',
+    })).toMatchObject({ ratePct: 0, stepUpPct: 0, opening: 0, actualValue: 0 });
+    expect(planSchema.safeParse({
+      name: 'Bad rate SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: '1000',
+      ratePct: '30.01',
+      stepUpPct: '',
+      tenureYears: '5',
+      startDate: '2026-10-10',
+      trackFrom: '2026-10-10',
+      opening: '',
+      actualValue: '',
+      actualValueDate: '',
+    }).success).toBe(false);
+
+    const valuationSchema = makeHoldingValuationFormSchema('2026-10-10');
+    expect(valuationSchema.parse({ value: '', date: '2026-10-10' })).toEqual({ value: 0, date: '2026-10-10' });
+    expect(valuationSchema.parse({ value: '0', date: '2026-10-10' })).toEqual({ value: 0, date: '2026-10-10' });
+    expect(valuationSchema.safeParse({ value: '-1', date: '2026-10-10' }).success).toBe(false);
+
+    const goalSchema = makeGoalFormSchema('2026-10-10', { otherNames: [], locked: false });
+    expect(goalSchema.parse({
+      name: 'Emergency buffer',
+      target: '10000',
+      saved: '',
+      links: [],
+      year: '2028',
+    })).toMatchObject({ saved: 0 });
+    expect(goalSchema.parse({
+      name: 'Emergency buffer',
+      target: '10000',
+      saved: '0',
+      links: [],
+      year: '2028',
+    })).toMatchObject({ saved: 0 });
+
+    const holdingSchema = makeHoldingFormSchema({ otherNames: [] });
+    expect(holdingSchema.parse({
+      name: 'Zero cash reserve',
+      type: 'Cash',
+      invested: '',
+      value: '',
+      valuationMethod: 'manual',
+    })).toMatchObject({ invested: 0, value: 0 });
+    expect(holdingSchema.parse({
+      name: 'Partial cash reserve',
+      type: 'Cash',
+      invested: '500',
+      value: '',
+      valuationMethod: 'manual',
+    })).toMatchObject({ invested: 500, value: 500 });
   });
 
   it('enforces note length and the category list for the chosen type', () => {

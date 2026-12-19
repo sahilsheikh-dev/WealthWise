@@ -138,11 +138,51 @@ Maintenance rules: new device checks go under Next release device checks (or the
 
 ## Current release
 
-- Latest published version: v1.2.0
+- Latest published version: v1.5.0
+- Release date: 2026-12-05
+- GitHub release:
+  [WealthWise v1.5.0](https://github.com/sahilsheikh-dev/WealthWise/releases/tag/v1.5.0)
+- APK: `WealthWise-android-latest-v1.5.0.apk`, 104,127,025 bytes; the
+  published latest and versioned URLs returned HTTP 200.
+- EAS build: `632b80f7-347b-4562-bbde-753c7e224f4b`, profile
+  `android-apk`, Android `versionCode` 7; artifact verified against EAS.
+- Tag `v1.5.0` points to the approved candidate
+  `a088f380eb02bb9645c755f0832905f316049b62`; release PR #803 merged the
+  candidate to `main` at `849ab7693d150576c4fed5d7804645d179115700`.
+- The release includes the 12 supplied screenshots under
+  `docs/releases/screenshots/v1.5.0/`; the published release note and history
+  are present on `main`.
+
+### Why the README was missed
+
+Release PR #803 merged to `main` with the pre-publication README, which still
+described v1.4.0. Post-publication commit `87ed7d348df2a272cd99745527f18edded3226ee`
+corrected the README and closeout records on `develop`, but that correction
+was not promoted to `main`. The release checklist required the README and
+latest release note to agree, but did not require a branch-specific
+post-publication check on both `main` and `develop`. The correction is
+documentation-only; the published v1.5.0 tag and release asset remain
+unchanged.
+
+### Closeout safeguard
+
+Before closing any release, verify on both `main` and `develop` that the
+README Download block matches the latest published note and that the README
+What's new section, screenshot gallery, release-history row, published note,
+and `CHANGELOG.md` entry all match that release. If a post-publication
+correction is required, use an owner-authorized docs-only PR to `main` and
+then a PR back to `develop`; never retarget the published tag.
+
+## Historical release closeout notes
+
+The following details are retained for earlier releases. See
+[release-history.md](release-history.md) for the current published records.
+
+- Historical release version: v1.2.0
 - Release date: 2026-11-11
 - GitHub release:
   [WealthWise v1.2.0](https://github.com/sahilsheikh-dev/WealthWise/releases/tag/v1.2.0)
-- APK artifact verification: latest and versioned URLs returned HTTP 200 with
+- APK artifact verification at publication: latest and versioned URLs returned HTTP 200 with
   a content length of 112,163,081 bytes; the artifact was byte-verified
   against EAS privately.
 - v1.2.0 was published after release PR #124 merged
