@@ -63,6 +63,7 @@ export async function ensureQuickCaptureChannel(): Promise<void> {
     await Notifications.setNotificationChannelAsync(QUICK_CAPTURE_CHANNEL_ID, {
       name: 'Quick capture',
       importance: AndroidImportance.LOW,
+      sound: null,
       enableVibrate: false,
       showBadge: false,
     });
@@ -71,10 +72,9 @@ export async function ensureQuickCaptureChannel(): Promise<void> {
   }
 }
 
-/**
- * Posts or cancels the opt-in quick-capture notification according to user preference.
- */
-export async function syncQuickCaptureNotification(enabled: boolean): Promise<void> {
+let quickCaptureSyncQueue: Promise<void> = Promise.resolve();
+
+async function runSyncQuickCaptureNotification(enabled: boolean): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
     if (!enabled) {
@@ -99,15 +99,28 @@ export async function syncQuickCaptureNotification(enabled: boolean): Promise<vo
         body: 'Tap to add a transaction in WealthWise.',
         categoryIdentifier: QUICK_CAPTURE_NOTIFICATION_CATEGORY,
         sticky: Platform.OS === 'android',
+        sound: false,
         data: {
           type: QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
           transactionType: 'expense',
         },
-        ...(Platform.OS === 'android' ? { channelId: QUICK_CAPTURE_CHANNEL_ID } : {}),
       },
-      trigger: null,
+      trigger: Platform.OS === 'android' ? { channelId: QUICK_CAPTURE_CHANNEL_ID } : null,
     });
   } catch {
     // Best-effort local notification; never block app runtime.
   }
+}
+
+/**
+ * Posts or cancels the opt-in quick-capture notification according to user preference.
+ * Serializes concurrent sync calls so duplicate triggers never race past the presented check.
+ */
+export function syncQuickCaptureNotification(enabled: boolean): Promise<void> {
+  const next = quickCaptureSyncQueue.then(
+    () => runSyncQuickCaptureNotification(enabled),
+    () => runSyncQuickCaptureNotification(enabled),
+  );
+  quickCaptureSyncQueue = next.catch(() => undefined);
+  return next;
 }
