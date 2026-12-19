@@ -168,9 +168,9 @@ describe('three-month emergency target screens', () => {
     if (!renderer) throw new Error('Emergency fund did not render.');
     const efText = renderedText(renderer.root);
     expect(efText).toContain('₹80.00 K');
-    expect(efText).toContain('0 / 8k');
-    expect(efText).toContain('0 / 32k');
-    expect(efText).toContain('0 / 40k');
+    expect(efText).toContain('₹0 / ₹8.00 K');
+    expect(efText).toContain('₹0 / ₹32.00 K');
+    expect(efText).toContain('₹0 / ₹40.00 K');
     act(() => renderer?.unmount());
   });
 
@@ -318,7 +318,7 @@ describe('three-month emergency target screens', () => {
     expect(text).not.toContain('Under');
     expect(text).not.toContain('On target');
     expect(text).toContain('Add expenses to see cover');
-    expect(text).toContain('2.5k / 10k');
+    expect(text).toContain('₹2.50 K / ₹10.00 K');
     const items = renderer.root.findAll((node) => {
       const testID = node.props.testID;
       return typeof testID === 'string'
@@ -605,5 +605,43 @@ describe('three-month emergency target screens', () => {
       goals?.unmount();
       home?.unmount();
     });
+  });
+
+  it('formats EmergencyFundScreen header target smaller and unhighlighted and allocation rows with currency compact notation (P21-G-R1)', () => {
+    mockData.current = {
+      ...emptyAppData('2026-10-11'),
+      holdings: [{
+        id: 'ef-bank',
+        kind: 'manual',
+        name: 'EF Bank',
+        type: 'Savings account',
+        invested: 30_000,
+        value: 30_000,
+        valueAsOf: '2026-10-11',
+        logs: [],
+      }],
+      goals: [{
+        id: 'goal-ef',
+        name: 'Emergency fund',
+        target: 100_000,
+        saved: 0,
+        year: 2026,
+        auto: 'ef',
+        links: [{ instrumentId: 'ef-bank' }],
+      }],
+    };
+    let screen: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      screen = TestRenderer.create(<EmergencyFundScreen />);
+    });
+    if (!screen) throw new Error('EmergencyFundScreen did not render.');
+    const bankRow = screen.root.findByProps({ testID: 'emergency-fund-allocation-item-bank' });
+    const bankText = renderedText(bankRow);
+    expect(bankText).toContain('₹');
+    const headerRow = screen.root.findByProps({ testID: 'emergency-fund-hero-row' });
+    const targetAmount = headerRow.findAll((node) => node.props?.value === 100_000)[0];
+    expect(targetAmount?.props.tier).toBe('tile');
+    expect(targetAmount?.props.weight).toBeUndefined();
+    act(() => screen?.unmount());
   });
 });
