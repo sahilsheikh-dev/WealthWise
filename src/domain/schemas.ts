@@ -760,15 +760,19 @@ export function makeBudgetItemEditSchema() {
       .refine((day) => Number.isInteger(day) && day >= 1 && day <= 31, 'Enter a day from 1 to 31'),
   ]).optional();
   return z.object({
-    amount: requiredMoneyInputSchema({
+    amount: moneyInputSchema({
       minimum: 0,
       maximum: 1_000_000_000,
       minimumMessage: 'Amount cannot be negative',
       maximumMessage: 'Amount is too large',
+      optional: true,
     }),
     day: daySchema,
     scope: z.enum(['month', 'following']),
-  });
+  }).transform((value) => ({
+    ...value,
+    amount: value.amount ?? 0,
+  }));
 }
 
 export function makeBudgetSectionFormSchema() {
@@ -842,7 +846,7 @@ export function makePlanFormSchema(
     customTypeName: customTypeNameFormSchema,
     frequency: frequencyFormSchema,
     amount: moneyInputSchema({ minimum: 0.01, maximum: 10_000_000, maximumMessage: 'Amount is too large' }),
-    ratePct: optionalRate(30, 'Enter a rate between 0 and 30'),
+    ratePct: optionalRate(30, 'Enter a rate between 0 and 30', true),
     valuationMethod: valuationMethodFormSchema.default('manual'),
     compounding: compoundingFormSchema.default('yearly'),
     maturityDate: z.string().trim().default(''),
@@ -869,8 +873,10 @@ export function makePlanFormSchema(
     customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
     trackFrom: value.trackFrom || value.startDate,
     opening: value.opening ?? 0,
-    actualValue: value.actualValue ?? null,
-    actualValueDate: value.actualValueDate || null,
+    actualValue: value.actualValue ?? 0,
+    actualValueDate: value.actualValue === undefined
+      ? (value.actualValueDate || (today >= value.startDate ? today : value.startDate))
+      : (value.actualValueDate || null),
     maturityDate: value.maturityDate || undefined,
     latestPrice: value.latestPrice,
     priceAsOf: value.latestPrice !== undefined ? (value.priceAsOf || today) : undefined,
@@ -893,8 +899,6 @@ export function makePlanFormSchema(
     }
     if (value.actualValue !== null && value.actualValueDate === null) {
       context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Enter the date for this value' });
-    } else if (value.actualValue === null && value.actualValueDate !== null) {
-      context.addIssue({ code: 'custom', path: ['actualValue'], message: 'Enter the value for this date' });
     }
     if (value.actualValueDate !== null) {
       if (!isValidISO(value.actualValueDate)) {
@@ -939,7 +943,10 @@ export function makeInvestmentEntryFormSchema(
 
 export function makeHoldingValuationFormSchema(_today: ISODate) {
   return z.object({
-    value: moneyInputSchema({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+    value: z.union([
+      z.literal('').transform(() => 0),
+      moneyInputSchema({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+    ]),
     date: dateInputSchema(),
   });
 }
@@ -1073,7 +1080,10 @@ export function makeGoalFormSchema(
     target: moneyInputSchema({ minimum: 0.01, maximum: 10_000_000_000, maximumMessage: 'Amount is too large' }),
     saved: ctx.locked
       ? z.string().transform(() => 0)
-      : moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, maximumMessage: "Saved can't exceed the target" }),
+      : z.union([
+        z.literal('').transform(() => 0),
+        moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, maximumMessage: "Saved can't exceed the target" }),
+      ]),
     links: z.array(z.object({
       instrumentId: idSchema,
     })).default([]),
@@ -1153,9 +1163,6 @@ export function makeHoldingFormSchema(ctx: { otherNames: string[]; entriesExist?
     }
     if (value.valuationMethod === 'accrual' && value.ratePct === undefined) {
       context.addIssue({ code: 'custom', path: ['ratePct'], message: 'Enter an annual rate for accrual valuation' });
-    }
-    if (value.valuationMethod === 'manual' && value.value === undefined) {
-      context.addIssue({ code: 'custom', path: ['value'], message: 'Enter a value' });
     }
     if (value.valuationMethod === 'unitsPrice') {
       if (value.latestPrice === undefined) {
