@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P18-R14 (`#1166`) / CR-277 — Goals row presentation (Done — 2026-12-19):**
+  Updated `app/(tabs)/goals.tsx` to remove projected completion date, asset-tracking count, `Also counted in ... other goal(s)` messages, and the separate `Target` line, and show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility. Added `RouteRenderSmoke.test.tsx` regression coverage and `O186` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-W-R4 (`#1163`) / CR-276 — Liabilities cards & Liability Payments menu (Done — 2026-12-19):**
   Updated `app/liabilities.tsx` to show the header outstanding amount without `Total outstanding` and the debt-free date after `/` in normal text color, display title + balance on line 1 and interest p.a. + next due + right-aligned monthly EMI on line 2, remove `Entries` buttons, and open `/liability-payments` on card tap; updated `app/liability-payments.tsx` to move `Start date`, `Total months`, `Months left`, and `Payoff date` to the Summary card, place context-appropriate actions (`Pay EMI`, `Foreclosure`, `Add payment`, `Edit`/`Edit closure note`, `Delete`) in the top-right three-dot menu, and sort entries chronologically. Updated `RouteRenderSmoke.test.tsx` and added `O185` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-O1-R4 (`#1160`) / CR-275 — Assets cards & Investment Entries menu (Done — 2026-12-19):**

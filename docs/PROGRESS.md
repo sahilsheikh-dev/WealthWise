@@ -97,7 +97,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress ██████████ 97% (310/321)
+Overall progress ██████████ 97% (311/322)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -115,7 +115,7 @@ P14         ██████████ 100% (1/1)
 P15         ██████████ 100% (4/4)
 P16         ██████████ 100% (3/3)
 P17         ██████████ 100% (4/4)
-P18         ██████████ 100% (15/15)
+P18         ██████████ 100% (16/16)
 P19         ██████████ 100% (3/3)
 P20         ██████████ 99% (79/80)
 P21         ██████████ 100% (9/9)
@@ -216,6 +216,7 @@ P45         ██████████ 100% (5/5)
 | P18-R11 | — | Done | Add `capitalizeLabel` (`src/lib/format.ts`) and apply it consistently to `Dropdown` (`src/components/Dropdown.tsx`), `SegmentedControl` (`src/components/form/SegmentedControl.tsx`), `app/(tabs)/transactions.tsx`, and `app/investment-entries.tsx` so user-visible option and group labels are capitalized while stored keys/values remain unchanged. Focused `format.test.ts` and `Dropdown.test.tsx` pass (19 tests); `O163` (`Not run`) added to `device-test-checklist.md`. Issue `#1080`; branch `task/P18-R11-capitalize-option-labels`. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, `Dropdown.tsx`, `SegmentedControl.tsx`, `format.ts`, forms, and tests; related P18-R8 (#1071), CR-259; reason: cross-cutting dropdown and choice label capitalization belongs in Phase P18 UI fix rounds. Dependencies: P18-R8. | 2026-12-18 |
 | P18-R12 | — | Done | Split Home screen greeting and user name (`app/(tabs)/index.tsx`, `src/components/AppHeader.tsx`) into two separate lines with distinct font sizes: greeting + comma on line 1 (`typography.name`, `colors.text2`) and user name on line 2 (`typography.h1` bold, `colors.text1`). Added focused test in `RouteRenderSmoke.test.tsx` (`P18-R12`); added `O167` (`Not run`) to `device-test-checklist.md`. Issue `#1099`; branch `task/P18-R12-home-two-line-greeting`. Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, `app/(tabs)/index.tsx`, `AppHeader.tsx`, and tests; related P18-R11 (#1080); reason: Home header UI polish belongs in Phase P18 UI fix rounds. Dependencies: none. | 2026-12-18 |
 | P18-R13 | — | Done | Audited numeric inputs where `0` is valid (`#1143`, `CR-270`): allowed blank->`0` in `makeBudgetItemEditSchema.amount`, `budgetItemFormSchema.value`, `makePlanFormSchema.ratePct`, `makeHoldingValuationFormSchema.value`, `makeGoalFormSchema.saved`, and manual `makeHoldingFormSchema.value`; excluded `>0` fields, `tenureYears`/`tenureMonths`, `latestPrice`, and accrual/loan `ratePct`. Tests: `schemas.test.ts`, `budgetFormRoundtrip.test.tsx`; `O179` (`Not run`). Placement: rule 4; searched ledger/memory/`schemas.ts`/forms; related `P18-R9`, `P29-U-R7`, `#1143`. | 2026-12-19 |
+| P18-R14 | — | Done | Streamline Goals row presentation (`app/(tabs)/goals.tsx`) under `CR-277` (`#1166`): remove projected completion date, asset-tracking count, `Also counted in ... other goal(s)` messages, and separate `Target` line; show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility. Tests: `RouteRenderSmoke.test.tsx`; `O186` (`Not run`). Placement: rule 4; searched dashboard, register, phase history, roadmap, memory, `app/(tabs)/goals.tsx`, and tests; related `P18-R13`, `#1166`; reason: new UI revision in Phase P18. | 2026-12-19 |
 | P19-A | — | Done | Five-group model and category mapping; five-group suggestions; grouped setup/month editors with compact controls, subtotals and recurring-items summary; v6 schema compatibility and demo data. Commits `acc94df`, `af885c1`; see the P19 gate record. | 2026-10-15 |
 | P19-B | — | Done | Invest category and earned-income sync, reconciliation, Month review sources, and History/Month review/Templates actions with no Budget header menu; commit `221d2ed` and the P19 gate record. | 2026-10-15 |
 | P19-C | — | Done (automated gates pass; device checks outstanding) | Restore/freeze user-owned inputs; Budget header icons; compact expandable Transactions balance card. See the P19-C gate record. | 2026-10-15 |
@@ -1243,6 +1244,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P21-G | P21 | — | complete | 2026-12-19 | Redesign Emergency Fund header/allocation rows and streamline edit form (`CR-274`, `#1157`). | Done; `app/emergency-fund.tsx`, `app/ef-allocation-form.tsx`, `EfAllocationForm.test.tsx`, `EmergencyGoalScreens.test.tsx`, `RouteRenderSmoke.test.tsx` (replaced `Current value`, `Target`, `Total:`/`Remaining:`, `3 months of cover`, and sticky-header assertions), `O183` (`Not run`), ledger/memory updated. | `task/P21-G-ef-layout-and-edit-form`; `#1157`. | Old: `P21` `8/8`, `Overall` `307/318`. New: `P21` `9/9`, `Overall` `308/319`, `O183` (`Not run`). Placement: rule 4; searched ledger/memory/`emergency-fund.tsx`/`ef-allocation-form.tsx`/tests; related `P21-C`, `P21-F`, `#1157`. | current request |
 | P29-O1-R4 | P29 | P29-O1-R3 | complete | 2026-12-19 | Streamline Assets cards and move Investment Entries actions to menu (`CR-275`, `#1160`). | Done; `instrumentCard.ts`, `InstrumentCard.tsx`, `assets.tsx`, `investment-entries.tsx`, `instrumentCard.test.ts`, `RouteRenderSmoke.test.tsx` (replaced `headerAction: 'edit'`, `Entries`/`Stop`/`Record maturity payout`, `progressPct`, backdated/gain-string assertions), `O184` (`Not run`), ledger/memory updated. | `task/P29-O1-R4-assets-and-entries-redesign`; `#1160`. | Old: `P29` `54/54`, `Overall` `308/319`. New: `P29` `55/55`, `Overall` `309/320`, `O184` (`Not run`). Placement: rule 2; searched ledger/memory/`instrumentCard.ts`/`InstrumentCard.tsx`/`assets.tsx`/`investment-entries.tsx`/tests; related `P29-O1`, `P29-U`, `#1160`. | current request |
 | P29-W-R4 | P29 | P29-W-R3 | complete | 2026-12-19 | Redesign Liabilities cards and move Liability Payments actions to menu (`CR-276`, `#1163`). | Done; `liabilities.tsx`, `liability-payments.tsx`, `RouteRenderSmoke.test.tsx` (replaced `Edit Tap liability`/`Edit Tap recurring liability` card-tap, `Entries`, `Fine art debt` type-line, and descending-timeline `right.localeCompare(left)` assertions), `O185` (`Not run`), ledger/memory updated. | `task/P29-W-R4-liabilities-and-entries-redesign`; `#1163`. | Old: `P29` `55/55`, `Overall` `309/320`. New: `P29` `56/56`, `Overall` `310/321`, `O185` (`Not run`). Placement: rule 2; searched ledger/memory/`liabilities.tsx`/`liability-payments.tsx`/tests; related `P29-W`, `P29-W-R3`, `#1163`. | current request |
+| P18-R14 | P18 | — | complete | 2026-12-19 | Streamline Goals row presentation (`CR-277`, `#1166`). | Done; `app/(tabs)/goals.tsx`, `RouteRenderSmoke.test.tsx` (replaced `GoalsScreen` `toContain('Projected')` assertion with `not.toContain('Projected completion')`), `O186` (`Not run`), ledger/memory updated. | `task/P18-R14-goals-row-presentation`; `#1166`. | Old: `P18` `15/15`, `Overall` `310/321`. New: `P18` `16/16`, `Overall` `311/322`, `O186` (`Not run`). Placement: rule 4; searched ledger/memory/`goals.tsx`/tests; related `P18-R13`, `#1166`. | current request |
 
 ## 7. Change-request register
 
@@ -1371,6 +1373,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-274 | Redesign Emergency Fund header/allocation rows and streamline edit form (`P21-G`, `#1157`). | Done; `app/emergency-fund.tsx`, `app/ef-allocation-form.tsx`, tests, `O183` (`Not run`). | `#1157`; `phase/21-emergency-fund`. | Rule 4; searched ledger/`emergency-fund.tsx`/`ef-allocation-form.tsx`; related `P21-C`, `P21-F`. | 2026-12-19 |
 | CR-275 | Streamline Assets cards and move Investment Entries actions to menu (`P29-O1-R4`, `#1160`). | Done; `instrumentCard.ts`, `InstrumentCard.tsx`, `assets.tsx`, `investment-entries.tsx`, tests, `O184` (`Not run`). | `#1160`; `phase/29-income-recurrence`. | Rule 2; searched ledger/`instrumentCard.ts`/`InstrumentCard.tsx`/`assets.tsx`/`investment-entries.tsx`; related `P29-O1`, `P29-U`. | 2026-12-19 |
 | CR-276 | Redesign Liabilities cards and move Liability Payments actions to menu (`P29-W-R4`, `#1163`). | Done; `liabilities.tsx`, `liability-payments.tsx`, tests, `O185` (`Not run`). | `#1163`; `phase/29-income-recurrence`. | Rule 2; searched ledger/`liabilities.tsx`/`liability-payments.tsx`; related `P29-W`, `P29-W-R3`. | 2026-12-19 |
+| CR-277 | Streamline Goals row presentation (`P18-R14`, `#1166`). | Done; `app/(tabs)/goals.tsx`, tests, `O186` (`Not run`). | `#1166`; `phase/18-ui-fix-rounds`. | Rule 4; searched ledger/`goals.tsx`; related `P18-R13`. | 2026-12-19 |
 
 ## 8. Known issues and risks
 
@@ -2372,7 +2375,7 @@ from `documentation` `4886fee`; #856 -> docs `f1f5966`; #857 -> develop
 | P15 | `phase/15-phase-14-audit` | `phase-15-complete` | `e155bcdb527c4f68b2173a8b98b3ca203b848281` | 4 |
 | P16 | `phase/16-data-foundation` | `phase-16-complete` | `9399e23f86bbefe51ec3cf7eeeb350eec7217ae8` | 3 |
 | P17 | `phase/17-cash-flow-budgets-sorting` | `phase-17-complete` | `1e206ad754e95cd53f7cc06e9cba4d2d9b151a68` | 4 |
-| P18 | `phase/18-ui-fix-rounds` | `phase-18-complete` | `3e28f763502fa09b32c00fce1bae95c71285f556` | 15 |
+| P18 | `phase/18-ui-fix-rounds` | `phase-18-complete` | `3e28f763502fa09b32c00fce1bae95c71285f556` | 16 |
 | P19 | `phase/19-budget-model-and-sync` | `phase-19-complete` | `d3477f2e1266e686b611aa819be90dba113a7a5f` | 3 |
 | P20 | `phase/20-budget` | `phase-20-complete` | `567549354ac145032eafe518e20c874ed08d9e1d` | 80 |
 | P21 | `phase/21-emergency-fund` | `phase-21-complete` | `abad2be714e3574f42f2c744a2d75e253ddd5a65` | 9 |

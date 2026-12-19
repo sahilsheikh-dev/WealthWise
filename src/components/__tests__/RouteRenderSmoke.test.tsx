@@ -3768,7 +3768,11 @@ describe('route render smoke audit', () => {
           expect(siblingIds?.at(-1)).toBe('goal-progress-row');
         }
         const visibleText = screen.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
-        expect(visibleText).toContain('Projected');
+        if (screen === goals) {
+          expect(visibleText).not.toContain('Projected completion');
+        } else {
+          expect(visibleText).toContain('Projected');
+        }
         expect(visibleText).not.toMatch(/\b(?:Behind|On track|Ahead)\b|Not reachable with current contributions/);
       }
     } finally {
@@ -6870,6 +6874,60 @@ describe('route render smoke audit', () => {
         entriesRenderer?.unmount();
       });
       routeParams.mockReturnValue({});
+      Object.assign(routeData, previousData);
+    }
+  });
+
+  it('renders Goals rows with saved/target · year and amount left without projected completion or tracking messages (P18-R14)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        instruments: [
+          {
+            id: 'inst-shared',
+            name: 'Shared Fund',
+            kind: 'holding',
+            type: 'Mutual fund',
+            currency: 'INR',
+            investedAmount: 500000,
+            currentValue: 515052,
+            startDate: '2025-01-01',
+            logs: [],
+          },
+        ],
+        goals: [
+          {
+            id: 'goal-1',
+            name: 'House Downpayment',
+            targetAmount: 1000000,
+            savedAmount: 515052,
+            year: 2028,
+            links: [{ instrumentId: 'inst-shared', allocationPct: 50 }],
+          },
+          {
+            id: 'goal-2',
+            name: 'Car Fund',
+            targetAmount: 500000,
+            savedAmount: 100000,
+            year: 2027,
+            links: [{ instrumentId: 'inst-shared', allocationPct: 50 }],
+          },
+        ],
+      });
+      renderer = renderScreen(React.createElement(GoalsScreen));
+      const allTexts = renderer.root
+        .findAll((node) => node.type === 'text')
+        .map((node) => node.children.join(''));
+      expect(allTexts.some((text) => text.includes('Projected completion'))).toBe(false);
+      expect(allTexts.some((text) => text.includes('Tracking 1 asset'))).toBe(false);
+      expect(allTexts.some((text) => text.includes('Also counted in'))).toBe(false);
+      expect(allTexts.some((text) => text.startsWith('Target '))).toBe(false);
+      expect(allTexts.some((text) => text.includes('· 2028'))).toBe(true);
+      expect(allTexts.some((text) => text.endsWith('left'))).toBe(true);
+    } finally {
+      act(() => renderer?.unmount());
       Object.assign(routeData, previousData);
     }
   });
