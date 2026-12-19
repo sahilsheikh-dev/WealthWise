@@ -8,7 +8,6 @@ import { AppHeader } from '../src/components/AppHeader';
 import { ListRow as SharedListRow } from '../src/components/ListRow';
 import {
   AppText,
-  Button,
   Card,
   EmptyState,
   Screen,
@@ -16,13 +15,13 @@ import {
 } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions, useAppData } from '../src/data/useAppData';
-import { isLiabilityClosed, liabilitySummary } from '../src/domain/liability';
+import { isLiabilityClosed, liabilitySummary, payoffDate } from '../src/domain/liability';
 import { liabilitySchedule, type ScheduleRow } from '../src/domain/schedule';
 import type { LiabilityPayment } from '../src/domain/types';
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync } from '../src/lib/confirm';
-import { formatDate } from '../src/lib/format';
+import { formatDate, formatMonth } from '../src/lib/format';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -50,7 +49,7 @@ export default function LiabilityPaymentsScreen() {
     () => liability
       ? liability.payments
         .map((payment, sortCreatedIndex) => ({ ...payment, sortCreatedIndex }))
-        .sort((left, right) => right.date.localeCompare(left.date) || right.id.localeCompare(left.id))
+        .sort((left, right) => left.date.localeCompare(right.date) || left.id.localeCompare(right.id))
       : [],
     [liability],
   );
@@ -82,7 +81,7 @@ export default function LiabilityPaymentsScreen() {
   ].sort((left, right) => {
     const leftDate = 'rowKind' in left ? left.dueDate : left.date;
     const rightDate = 'rowKind' in right ? right.dueDate : right.date;
-    return rightDate.localeCompare(leftDate) || right.id.localeCompare(left.id);
+    return leftDate.localeCompare(rightDate) || left.id.localeCompare(right.id);
   });
   const listRows: ListRow[] = [
     ...datedRows,
@@ -100,14 +99,30 @@ export default function LiabilityPaymentsScreen() {
         title={`${liability.name} entries`}
         showBack
         fallbackHref="/liabilities"
-        rightActions={isLiabilityClosed(liability) ? [] : [{
-          icon: 'plus',
-          label: 'Add liability payment',
-          onPress: () => router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id } }),
-        }]}
         menu={[
+          ...(!isLiabilityClosed(liability) && !summary.cleared && liability.kind === 'recurring'
+            ? [
+              {
+                label: 'Pay EMI',
+                icon: 'credit-card' as const,
+                onPress: () => router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id, mode: 'emi' } }),
+              },
+              {
+                label: 'Foreclosure',
+                icon: 'check-circle' as const,
+                onPress: () => router.push({ pathname: '/liability-closure-form', params: { liabilityId: liability.id } }),
+              },
+            ]
+            : []),
+          ...(!isLiabilityClosed(liability)
+            ? [{
+              label: 'Add payment',
+              icon: 'plus' as const,
+              onPress: () => router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id } }),
+            }]
+            : []),
           {
-            label: 'Edit',
+            label: isLiabilityClosed(liability) ? 'Edit closure note' : 'Edit',
             icon: 'edit-2',
             onPress: () => router.push(isLiabilityClosed(liability)
               ? { pathname: '/liability-closure-note-form', params: { liabilityId: liability.id } }
@@ -140,28 +155,6 @@ export default function LiabilityPaymentsScreen() {
           },
         ]}
       />
-      {!isLiabilityClosed(liability) ? (
-        <View style={styles.actions}>
-          <Button
-            label="Pay EMI"
-            icon="credit-card"
-            variant="primary"
-            style={styles.action}
-            onPress={() => router.push({
-              pathname: '/liability-payment-form',
-              params: { liabilityId: liability.id, mode: liability.kind === 'recurring' ? 'emi' : undefined },
-            })}
-          />
-          {liability.kind === 'recurring' ? (
-            <Button
-              label="Foreclosure"
-              icon="check-circle"
-              style={styles.action}
-              onPress={() => router.push({ pathname: '/liability-closure-form', params: { liabilityId: liability.id } })}
-            />
-          ) : null}
-        </View>
-      ) : null}
       <Card>
         <AppText style={[typography.label, { color: colors.text3 }]}>Summary</AppText>
         <View style={styles.summaryGrid}>
@@ -177,6 +170,36 @@ export default function LiabilityPaymentsScreen() {
             <AppText style={[typography.label, { color: colors.text3 }]}>Interest accrued</AppText>
             <AmountText value={summary.interestAccrued} tier="row" weight="bold" style={[typography.amount, styles.summaryValue]} />
           </View>
+          <View style={styles.summaryCell}>
+            <AppText style={[typography.label, { color: colors.text3 }]}>Start date</AppText>
+            <AppText style={[typography.meta, styles.summaryValue]}>{formatDate(liability.startDate)}</AppText>
+          </View>
+          {liability.kind === 'recurring' && 'monthsLeft' in summary ? (
+            <>
+              <View style={styles.summaryCell}>
+                <AppText style={[typography.label, { color: colors.text3 }]}>Total months</AppText>
+                <AppText style={[typography.meta, styles.summaryValue]}>{liability.tenureMonths}</AppText>
+              </View>
+              <View style={styles.summaryCell}>
+                <AppText style={[typography.label, { color: colors.text3 }]}>Months left</AppText>
+                <AppText style={[typography.meta, styles.summaryValue]}>
+                  {summary.cleared ? '0' : summary.monthsLeft === null ? '—' : String(summary.monthsLeft)}
+                </AppText>
+              </View>
+              <View style={styles.summaryCell}>
+                <AppText style={[typography.label, { color: colors.text3 }]}>Payoff date</AppText>
+                <AppText style={[typography.meta, styles.summaryValue]}>
+                  {isLiabilityClosed(liability)
+                    ? `Closed ${formatDate(closedDate)}`
+                    : summary.cleared
+                      ? 'Cleared'
+                      : summary.monthsLeft === null
+                        ? '—'
+                        : formatMonth(payoffDate(summary.monthsLeft, today).slice(0, 7))}
+                </AppText>
+              </View>
+            </>
+          ) : null}
           <View style={styles.summaryCell}>
             <AppText style={[typography.label, { color: colors.text3 }]}>Next due</AppText>
             <AppText style={[typography.meta, styles.summaryValue]}>
