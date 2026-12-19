@@ -107,13 +107,10 @@ describe('investment return reproduction and spec', () => {
     if (!cashRow) throw new Error('Cash portfolio fixture is missing.');
     const cashCard = buildInstrumentCardModel(cashRow, { asOf: '2024-06-01', totalAssets: 5_400 });
     expect(cashRow.gainPct).toBeNull();
-    expect(cashCard.valueCaption).toBe('Balance');
+    expect(cashCard.valueCaption).toBe('');
     expect(cashCard.subtitle).toEqual([{ text: 'Cash' }]);
     expect(cashCard.progressPct).toBeUndefined();
-    expect(cashCard.description).toEqual([
-      { text: 'Invested ' },
-      { amount: 9_000 },
-    ]);
+    expect(cashCard.description).toEqual([]);
     expect(JSON.stringify(cashCard)).not.toContain('40.0%');
 
     const depositAndWithdrawal = [
@@ -320,8 +317,7 @@ describe('investment return reproduction and spec', () => {
     expect(row.invested).toBe(0);
     expect(row.costRecovered).toBe(true);
     expect(row.gain).toBe(4_000);
-    expect(buildInstrumentCardModel(row, { asOf: '2024-02-01', totalAssets: 0 }).helperLine)
-      .toContain('Cost recovered');
+    expect(buildInstrumentCardModel(row, { asOf: '2024-02-01', totalAssets: 0 }).actions).toEqual([]);
 
     const recurringTemplate = mockAppData.holdings.find((item): item is PlanHolding => item.kind === 'plan');
     if (!recurringTemplate) throw new Error('Recurring plan fixture is missing.');
@@ -336,8 +332,7 @@ describe('investment return reproduction and spec', () => {
     if (!planRow) throw new Error('Plan profit withdrawal fixture is missing.');
     expect(planRow.invested).toBe(0);
     expect(planRow.costRecovered).toBe(true);
-    expect(buildInstrumentCardModel(planRow, { asOf: '2024-02-01', totalAssets: 0 }).helperLine)
-      .toContain('Cost recovered');
+    expect(buildInstrumentCardModel(planRow, { asOf: '2024-02-01', totalAssets: 0 }).actions).toEqual([]);
   });
 
   it('uses the same seven-row net-invested ledger for manual and plan holdings', () => {

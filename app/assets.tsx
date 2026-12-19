@@ -181,7 +181,6 @@ export default function AssetsScreen() {
             <InstrumentCard
               key={row.id}
               model={model}
-              dueTarget={row.kind === 'plan' ? { kind: 'plan', id: row.id } : undefined}
               onAction={(action) => {
                 if (action === 'deposit') {
                   router.push(`/investment-entry-form?holdingId=${encodeURIComponent(holdingId)}&kind=Deposit` as Href);
