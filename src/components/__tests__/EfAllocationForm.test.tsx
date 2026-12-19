@@ -656,4 +656,16 @@ describe('emergency-fund allocation item form', () => {
     expect(mockSaveEfPlan).not.toHaveBeenCalled();
     expect(mockState.writes).toBe(0);
   });
+
+  it('removes redundant Allocation percent title while keeping allocation title, stability info, compact percent input, and edit/link controls (P21-G-R1)', () => {
+    const renderer = renderForm();
+    const titles = renderer.root
+      .findAll((node) => String(node.type) === 'field-title')
+      .map((node) => node.props.title);
+    expect(titles).not.toContain('Allocation percent');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
+    expect(renderer.root.findByProps({ label: 'Edit Cash' })).toBeDefined();
+    expect(renderer.root.findByProps({ label: 'Link assets: Cash' })).toBeDefined();
+    act(() => renderer.unmount());
+  });
 });
