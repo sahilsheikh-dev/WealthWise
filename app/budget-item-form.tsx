@@ -47,9 +47,9 @@ const budgetItemFormSchema = z.object({
   scope: z.enum(['month', 'following']),
   holdingId: z.string(),
 }).superRefine((values, context) => {
-  const amount = Number(values.value);
+  const amount = values.value === '' ? 0 : Number(values.value);
   const maximum = values.mode === 'percent' ? 100 : 1_000_000_000;
-  if (!values.value || !Number.isFinite(amount) || amount < 0 || amount > maximum) {
+  if (!Number.isFinite(amount) || amount < 0 || amount > maximum) {
     context.addIssue({
       code: 'custom',
       path: ['value'],

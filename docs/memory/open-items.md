@@ -2,6 +2,41 @@
 
 # Open items
 
+## O183 Android Emergency Fund header, allocation rows & edit form check (Not run)
+
+- `O183`: In Emergency fund (`app/emergency-fund.tsx`), verify the header omits `Current value` and shows highlighted current value followed by unhighlighted target, progress bar + percentage, and cover message, and each allocation row shows title left and compact `actual/target` right (e.g., `35.4k/1L`) with a fixed-width progress bar and percentage below; in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify redundant target/total copy is removed, `Add allocation` is a full-width plus-icon control below the list, and `Save changes` is in the top-right header (`P21-G` `#1157`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O182 Android Insurance Cover card detail spacing check (Not run)
+
+- `O182`: In Insurance cover (`app/insurance.tsx`), verify policy cards show tighter vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` while remaining readable and accessible at normal and larger font scales (`P23-C-R1` `#1154`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O181 Android Spending Heat Map Income & Day detail check (Not run)
+
+- `O181`: On Spending Heat Map (`app/spending-heatmap.tsx`), select `Income` and verify the `Exclude non-earned inflows` toggle is removed and all income transactions are included; select a date and verify selected-date details render without the `Day detail` heading while other heat-map behavior remains unchanged (`P44-C-R3` `#1151`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O180 Android Settings quick-add/shake helper text & persistent notification check (Not run)
+
+- `O180`: In Settings (`app/settings.tsx`), verify `Quick-add notification` and `Shake to add transaction` toggles no longer show helper text beneath them; enable `Quick-add notification` and verify it stays silently in the Android notification shade without repeated heads-up popups on app activity or unrelated Settings/sort changes, while unrelated reminder and transaction notifications remain intact (`P34-B-R1` `#1148`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O179 Android blank-as-zero numeric inputs check (Not run)
+
+- `O179`: On Budget item (`app/budget-item-form.tsx`), Goal (`app/goal-form.tsx` saved), Holding valuation (`app/holding-valuation-form.tsx`), Recurring SIP (`app/investment-form.tsx` return rate), and manual Holding (`app/investment-form.tsx` value) forms, clear/leave blank numeric fields where `0` is valid and save; verify blank saves as `0` (or invested value for manual holding) and explicit `0` remains valid while strictly positive/required fields still reject blank (`P18-R13` `#1143`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O178 Android Goals and EF asset-linking insurance exclusion check (Not run)
+
+- `O178`: With insurance policies and holdings present, open Goals (`app/goal-form.tsx`) → `Link an asset` and Emergency Fund (`app/ef-allocation-form.tsx`) → `Link assets`; verify insurance policies/payments do not appear in either selector while eligible holdings remain linkable and existing links/insurance records remain intact (`P20-T-R10` `#1142`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O177 Android user-initiated payment confirmation sharing check (Not run)
+
+- `O177`: Share a UPI or card payment confirmation text (e.g., from Messages, a banking/UPI app, or `wealthwise://share-payment?text=...`) to WealthWise; verify `LockGate` is enforced when locked, `/transaction-form` opens with available fields prefilled (amount, notes, date, and identifiable category), all fields remain editable, nothing is saved automatically until explicit user confirmation, and OTP/CVV/MPIN shares are ignored (`P35-D` `#1121`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O176 Android recurring investment mid-plan change scope check (Not run)
 
 - `O176`: Edit an existing recurring investment plan with past recorded deposits and change contribution amount, annual step-up, and/or annual return; verify the `Apply investment changes` popup offers `All investments` and `Future investments only` (and closing cancels without saving); verify `Future investments only` preserves past invested entries and linked transactions while updating future dues and asset details, and `All investments` updates past invested entries, linked transactions, future dues, and asset details (`P29-AC` `#1132`).
@@ -15,7 +50,7 @@
 ## 2026-12-18 Documentation reconciliation & owner-confirmed device checks (O161–O172 Pass)
 
 - **Device checklist (`O161`–`O172`):** Owner confirmed on 2026-12-18 that all `12` previously `Not run` checks (`O161`–`O172`) passed on physical device. Updated `O161`–`O172` from `Not run` to `Pass` in `docs/releases/device-test-checklist.md` using only the metadata already present on the checklist (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`; agent did not observe the tests; no release version assigned). Historical `## O124`–`## O172` sections below are preserved as historical records.
-- **Active roadmap status:** `P7` (`22/22` active Google Sheets parts `P7-E`–`P7-E-R21` `Done`; `10` `P7-A`–`P7-D` Drive implementation parts removed/superseded under `P7-E` `#953` while `P7-A` research/history remain retained, totaling `32/32` closed dashboard rows), `P35` (`18/19` dashboard parts `Done` plus `P35-C-R16` `#931`, with `P35-D` `#1121` `Planned` for user-initiated UPI/card payment confirmation sharing; Android notification transaction detection implemented, iOS automatic capture unsupported), `P43-E` (GitHub issue inventory & execution planning complete under `CR-150`, distinct from ongoing issue-tracking execution), and `P44` (`6/6` Spending Heat Map parts `Done`; candidate add-ons unapproved/uncommitted) are updated in `develop`. Closed verified-complete issues `#1079`–`#1082` and `#438`–`#439` (`P34-B`/`P34-C`) with merge/CI evidence; `11` `status:planned` issues (`#434`–`#436`, `#443`–`#449`, `#1121`) remain open (`CR-265` `#1127`). Remaining active open items are `P33`, `P35-D`, `P36`, `P37`, and owner-side Google OAuth `drive.readonly` CASA/brand verification for external public release.
+- **Active roadmap status:** `P7` (`22/22` active Google Sheets parts `P7-E`–`P7-E-R21` `Done`; `10` `P7-A`–`P7-D` Drive implementation parts removed/superseded under `P7-E` `#953` while `P7-A` research/history remain retained, totaling `32/32` closed dashboard rows), `P35` (`19/19` dashboard parts `Done` plus `P35-C-R16` `#931`; Android notification transaction detection and user-initiated payment confirmation sharing `P35-D` `#1121` implemented, iOS automatic capture unsupported), `P43-E` (GitHub issue inventory & execution planning complete under `CR-150`, distinct from ongoing issue-tracking execution), and `P44` (`6/6` Spending Heat Map parts `Done`; candidate add-ons unapproved/uncommitted) are updated in `develop`. Closed verified-complete issues `#1079`–`#1082` and `#438`–`#439` (`P34-B`/`P34-C`); `10` `status:planned` issues (`#434`–`#436`, `#443`–`#449`) remain open after `P35-D` (`#1121`) implementation. Remaining active open items are `P33`, `P36`, `P37`, and owner-side Google OAuth `drive.readonly` CASA/brand verification for external public release.
 
 ## O173–O174 Android Quick Capture shortcuts, Quick Settings tile, notification & shake checks (Not run)
 
@@ -23,11 +58,10 @@
 - `O174`: In Settings, enable `Shake to add transaction` (off by default), shake in foreground to verify `/transaction-form` opens once, and verify backgrounded/locked/on-form shakes do not trigger (`P34-C` `#439`).
 - Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
 
-## P35-D (`#1121`) — User-initiated UPI/card payment confirmation sharing (Planned — 2026-12-18)
+## P35-D (`#1121`) — User-initiated UPI/card payment confirmation sharing (Done — 2026-12-19)
 
-- **Scope (`Planned` only, `CR-262`):** Plan a user-initiated way to share a UPI or card payment confirmation with WealthWise so the app reads available shared payment details locally, opens `app/transaction-form.tsx` with available fields prefilled (including amount, notes, and category where identifiable), lets the user review and edit all fields, and saves nothing until explicit user confirmation.
-- **Open compatibility & design decisions:** Compatibility research and supported-input/format decisions across payment apps and platforms remain in planned scope; do not assume every payment app or confirmation format is supported.
-- **Implementation status:** Not started. No app code, permissions, platform integrations, or physical-device checklist checks have been added.
+- **Implemented (`CR-262`, `#1121` closed `status:done`):** Compatibility research documented in `/tmp/wealthwise/reports/p35-d-payment-sharing-research.md`; pure local parser `src/domain/paymentSharing.ts`, Android `ACTION_SEND` (`text/plain`) config plugin `plugins/withSharePaymentIntent.js` (`app.json`), `src/lib/sharePaymentIntent.ts`, and `src/components/SharePaymentRuntime.tsx` (`app/_layout.tsx` inside `LockGate`) open `/transaction-form` with available fields prefilled without auto-saving. Merged via PR `#1138` (`12725e7e`) → `phase/35-transaction-auto-detect` and PR `#1139` (`d50a7322`) → `develop`; G1–G6 `0,0,0,0,0,0`.
+- **Physical-device verification:** `O177` remains `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
 
 ## O172 Android Google Sheets connection summary format check (Not run)
 

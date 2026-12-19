@@ -945,8 +945,9 @@ describe('route render smoke audit', () => {
       if (!renderer) throw new Error(`Combined Emergency Fund editor did not render at ${fontScale}x.`);
       expect(visibleText(renderer)).toContain('Edit Emergency Fund');
       expect(findPressable(renderer, 'Save changes')).toBeDefined();
+      expect(findPressable(renderer, 'Add allocation')).toBeDefined();
       expect(renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' })).toBeDefined();
-      expect(visibleText(renderer)).toContain('3 months of cover');
+      expect(visibleText(renderer)).not.toContain('3 months of cover');
       expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
       act(() => renderer?.unmount());
     } finally {
@@ -1327,6 +1328,7 @@ describe('route render smoke audit', () => {
       ['Budget income edit', 'Save income'],
       ['Investment entry add', 'Save investment entry'],
       ['Emergency fund allocation item create', 'Save allocation item'],
+      ['Emergency fund allocation', 'Save changes'],
     ]);
     const keepDiscardAction = new Set(['Budget income add']);
     const hideDiscardAction = new Set([
@@ -2616,6 +2618,23 @@ describe('route render smoke audit', () => {
       )).toHaveLength(1);
       expect(endedCard.findAllByProps({ accessibilityLabel: 'Paid' })).toHaveLength(0);
       const policyPressable = insuranceRoot.findByProps({ testID: `policy-card-${activePolicy.id}` });
+      const flattenStyle = (style: unknown) => Object.assign(
+        {},
+        ...((Array.isArray(style) ? style : [style]).filter((item): item is Record<string, unknown> =>
+          typeof item === 'object' && item !== null)),
+      );
+      const detailRows = policyPressable.findAll((node) => {
+        const flatStyle = flattenStyle(node.props.style);
+        return flatStyle.justifyContent === 'space-between' && typeof flatStyle.paddingVertical === 'number';
+      });
+      expect(detailRows.length).toBeGreaterThanOrEqual(3);
+      for (const detailRow of detailRows) {
+        const flatStyle = flattenStyle(detailRow.props.style);
+        expect(flatStyle.paddingVertical).toBeLessThanOrEqual(3);
+        if (typeof flatStyle.minHeight === 'number') {
+          expect(flatStyle.minHeight).toBeLessThanOrEqual(24);
+        }
+      }
       const policyCard = policyPressable.parent ?? policyPressable;
       const actions = policyCard.findAll((node) => {
         const styles = Array.isArray(node.props.style) ? node.props.style : [node.props.style];
@@ -3001,6 +3020,59 @@ describe('route render smoke audit', () => {
       expect(entriesRenderer.root.findByProps({ testID: 'investment-type-label' })
         .findAllByType('text').map((node) => node.children.join('')).join(' '))
         .toContain('Fine art');
+    } finally {
+      act(() => renderer?.unmount());
+      storeState.data = previousData;
+      Object.assign(routeData, previousRouteData);
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
+  it('excludes insurance policies from GoalForm asset-linking modal while keeping eligible holdings', () => {
+    const storeState = useAppStore((state) => state) as { data: AppData };
+    const previousData = storeState.data;
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousRouteData = { ...routeData };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousParams = routeParams();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      const data: AppData = {
+        ...previousRouteData,
+        policies: [
+          ...previousRouteData.policies,
+          {
+            id: 'goal-test-ulip',
+            name: 'Excluded ULIP Policy',
+            insurer: 'HDFC Life',
+            kind: 'ulip',
+            premium: 5_000,
+            frequency: 'monthly',
+            startDate: '2026-01-01',
+            status: 'active',
+            premiumYears: 10,
+            trackFrom: '2026-01-01',
+            currentValue: 40_000,
+            valueAsOf: '2026-10-12',
+            sumAssured: 200_000,
+            payments: [{ id: 'pp-ulip-1', date: '2026-01-01', amount: 5_000, note: 'Premium' }],
+          },
+        ],
+      };
+      Object.assign(routeData, data);
+      storeState.data = data;
+      routeParams.mockReturnValue({});
+      const goalRenderer = renderScreen(React.createElement(GoalFormScreen));
+      renderer = goalRenderer;
+      act(() => goalRenderer.root.findByProps({ accessibilityLabel: 'Link an asset' }).props.onPress());
+      const modalText = goalRenderer.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
+      expect(modalText).not.toContain('Excluded ULIP Policy');
+      for (const policy of data.policies) {
+        expect(modalText).not.toContain(policy.name);
+      }
+      for (const holding of data.holdings) {
+        expect(modalText).toContain(holding.name);
+      }
     } finally {
       act(() => renderer?.unmount());
       storeState.data = previousData;
@@ -4176,7 +4248,7 @@ describe('route render smoke audit', () => {
       ]));
       expect(labelsFor(React.createElement(EmergencyFundScreen))).toEqual(expect.arrayContaining([
         exactA,
-        expect.stringContaining(`Based on your average monthly expenses, ${exactB}`),
+        expect.stringContaining(`Based on ${exactB} average monthly expenses`),
       ]));
       expect(labelsFor(React.createElement(GoalsScreen)).some((label) =>
         label.includes(`target ${exactA}`) && label.includes(`saved ${exactB}`),

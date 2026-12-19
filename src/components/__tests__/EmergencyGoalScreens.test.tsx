@@ -166,11 +166,11 @@ describe('three-month emergency target screens', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => { renderer = TestRenderer.create(<EmergencyFundScreen />); });
     if (!renderer) throw new Error('Emergency fund did not render.');
-    expect(renderedText(renderer.root)).toContain('Target');
-    expect(renderedText(renderer.root)).toContain('₹80,000');
-    expect(renderedText(renderer.root)).toContain('₹8,000');
-    expect(renderedText(renderer.root)).toContain('₹32,000');
-    expect(renderedText(renderer.root)).toContain('₹40,000');
+    const efText = renderedText(renderer.root);
+    expect(efText).toContain('₹80.00 K');
+    expect(efText).toContain('0 / 8k');
+    expect(efText).toContain('0 / 32k');
+    expect(efText).toContain('0 / 40k');
     act(() => renderer?.unmount());
   });
 
@@ -250,8 +250,7 @@ describe('three-month emergency target screens', () => {
       expect(goalsRenderer.root.findByProps({ accessibilityLabel: 'Track emergency fund' })).toBeDefined();
       expect(homeText).toContain(rowTarget);
       expect(goalsText).toContain(rowTarget);
-      if (linkedValue > 0) expect(emergencyText).toContain(heroTarget);
-      else expect(emergencyText).toContain('Current value');
+      expect(emergencyText).toContain(heroTarget);
       if (raised) {
       expect(homeText).toContain('Raised to the 3-month minimum');
       expect(goalsText).toContain('Raised to the 3-month minimum');
@@ -262,7 +261,7 @@ describe('three-month emergency target screens', () => {
       if (expenses > 0) {
       expect(homeText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(goalsText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
-      expect(emergencyText).toContain('Based on your average monthly expenses');
+      expect(emergencyText).toMatch(/Months covered · Based on ₹.+ average monthly expenses/);
       } else {
       expect(homeText).toContain('Add your monthly income to see cover');
       expect(goalsText).toContain('Add your monthly income to see cover');
@@ -314,9 +313,12 @@ describe('three-month emergency target screens', () => {
       rightActions: [{ icon: 'edit-2', label: 'Edit Emergency Fund' }],
     });
     expect(renderer.root.findAllByProps({ label: 'Edit emergency fund allocation' })).toHaveLength(0);
+    expect(text).not.toContain('Current value');
     expect(text).not.toContain('Over');
     expect(text).not.toContain('Under');
     expect(text).not.toContain('On target');
+    expect(text).toContain('Add expenses to see cover');
+    expect(text).toContain('2.5k / 10k');
     const items = renderer.root.findAll((node) => {
       const testID = node.props.testID;
       return typeof testID === 'string'
