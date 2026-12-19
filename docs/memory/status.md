@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P23-C-R1 (`#1154`) / CR-273 — Insurance Cover policy card detail spacing (Done — 2026-12-19):**
+  Reduced vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` in `app/insurance.tsx` (`detailRow` `minHeight: 24`, `paddingVertical: 2`, `policyCard` `gap: 2`, `policyHeading` `marginBottom: 4`) while preserving readability (`fontScale >= 1.3`) and accessibility. Added spacing regression assertion in `RouteRenderSmoke.test.tsx` and `O182` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P44-C-R3 (`#1151`) / CR-272 — Spending Heat Map Income toggle & Day detail heading removal (Done — 2026-12-19):**
   Removed the `Exclude non-earned inflows` toggle for `Income` (including all income) and removed the `Day detail` section heading from selected-date details in `app/spending-heatmap.tsx` while leaving other heat-map behavior unchanged. Updated `SpendingHeatmapScreen.test.tsx` and added `O181` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P34-B-R1 (`#1148`) / CR-271 — Settings quick-add/shake helper text & persistent notification popup fix (Done — 2026-12-19):**
