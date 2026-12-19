@@ -2,6 +2,11 @@
 
 # Open items
 
+## O182 Android Insurance Cover card detail spacing check (Not run)
+
+- `O182`: In Insurance cover (`app/insurance.tsx`), verify policy cards show tighter vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` while remaining readable and accessible at normal and larger font scales (`P23-C-R1` `#1154`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O181 Android Spending Heat Map Income & Day detail check (Not run)
 
 - `O181`: On Spending Heat Map (`app/spending-heatmap.tsx`), select `Income` and verify the `Exclude non-earned inflows` toggle is removed and all income transactions are included; select a date and verify selected-date details render without the `Day detail` heading while other heat-map behavior remains unchanged (`P44-C-R3` `#1151`).

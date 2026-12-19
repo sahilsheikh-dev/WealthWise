@@ -97,7 +97,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress ██████████ 97% (306/317)
+Overall progress ██████████ 97% (307/318)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -120,7 +120,7 @@ P19         ██████████ 100% (3/3)
 P20         ██████████ 99% (79/80)
 P21         ██████████ 100% (8/8)
 P22         ██████████ 100% (2/2)
-P23         ██████████ 100% (4/4)
+P23         ██████████ 100% (5/5)
 P24         ██████████ 100% (2/2)
 P25         ██████████ 100% (8/8)
 P26         ██████████ 100% (2/2)
@@ -311,7 +311,8 @@ P45         ██████████ 100% (5/5)
 | P22-A-R1 | — | Done | `00faeb2`; six deterministic months ending the injected current month, Rs 1,00,000 earned income per month, Rs 1 crore assets, Rs 10 lakh liabilities, and every goal at or below 87%. Holdings use directly seeded opening values, not six months of accumulated flows. PR #84 merged into P28. | 2026-11-10 |
 | P23-A | P15-F | Done | Schema v11 policy model, migration/archive, pure actions/summary, active-only schedule and budget dues, Undo and demo coverage; no screens. Six final gates pass. | 2026-10-21 |
 | P23-B | — | Done | CR-80/CR-81: schema v12 cover goals, typed insurance categories, domain summary/target/suggestion actions, and Budget reconciliation. 78 suites/914 tests and all six gates pass; native device checks remain. | 2026-10-21 |
-| P23-C | — | Done | CR-82–CR-85: Insurance cover and policy screens, cover targets, premium linking, and Goals/Budget/Home entry points; screen, form, transaction and store tests. Schema v12 preserved. Goals link and compact Home gap/missing row superseded by P23-D. | 2026-10-21 |
+| P23-C | — | Done; Revised by P23-C-R1 | CR-82–CR-85: Insurance cover and policy screens, cover targets, premium linking, and Goals/Budget/Home entry points; screen, form, transaction and store tests. Schema v12 preserved. Goals link and compact Home gap/missing row superseded by P23-D. Revised by P23-C-R1. | 2026-10-21 |
+| P23-C-R1 | — | Done | Reduce excessive vertical spacing between Insurance Cover policy card detail rows (`Type`, `Premium`, `Cover amount`, `Next due`) in `app/insurance.tsx` (`detailRow` `minHeight: 24`, `paddingVertical: 2`, `policyCard` `gap: 2`, `policyHeading` `marginBottom: 4`) while preserving readability (including `fontScale >= 1.3`) and accessibility (`CR-273`, `#1154`). Added regression check in `RouteRenderSmoke.test.tsx` and `O182` (`Not run`). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `app/insurance.tsx`, and `RouteRenderSmoke.test.tsx`; related `P23-C`, `#1154`; reason: sequential UI revision tightening Insurance Cover policy card detail spacing. Dependencies: P23-C. | 2026-12-19 |
 | P23-D | — | Done | CR-91 Home Insurance Card tests now assert the user-owned Home order: after Upcoming and due when present and before Goal Progress, with Insurance content excluded from Goals. | 2026-10-26 |
 | P24-A | P15-K | Done; Revised by P24-A-R1 | DEC-P24A; CR-1 local reminders, lock-gated confirmation, privacy controls and 60-item scheduler complete. Research commit `372476c`; implementation commit `f5a1a38`; all six gates pass. No push or schema change. | 2026-11-01 |
 | P24-A-R1 | — | Done | Fixed `undefined is not a function` (`_this.ensureChannel is not a function`) when enabling payment reminders from `FirstLaunchReminderPrompt` or `app/reminders.tsx` (`CR-180`): extracted standalone `ensureRemindersChannel()` in `src/lib/reminderNotifications.ts` so unbound `requestPermission` / `scheduleTest` callbacks create the Android `reminders` channel before calling `Notifications.requestPermissionsAsync()`, clarified Android 12 vs 13+ and `POST_NOTIFICATIONS` vs Notification Access separation in `app/reminders.tsx`, added `src/lib/__tests__/reminderNotifications.test.ts` and physical-device check `O87` (`Not run`), and updated `CHANGELOG.md` (`[Unreleased]`). Placement: rule 2; searched dashboard, register, phase history, memory, FirstLaunchReminderPrompt.tsx, app/reminders.tsx, reminderNotifications.ts, and reminderPreferences.ts; related P24-A, P29-N, CR-1; reason: fixes permission-request defect in completed P24-A reminders adapter. | 2026-11-27 |
@@ -1235,6 +1236,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P18-R13 | P18 | — | complete | 2026-12-19 | Allow blank->`0` on numeric inputs where `0` is valid (`CR-270`, `#1143`). | Done; `schemas.ts`, `budget-item-form.tsx`, `schemas.test.ts` (superseded `amount:''` & manual `value` blank rejections), `budgetFormRoundtrip.test.tsx`, `progressLedger.test.ts` (`655_000`->`665_000` ledger cap), `O179` (`Not run`). | `task/P18-R13-blank-zero-numeric-inputs`; `#1143`. | Old: `P18` `14/14`, `Overall` `303/314`; `schemas.test.ts:1253`/`:1187` rejected blank; `progressLedger.test.ts:3282` cap `655_000`. New: `P18` `15/15`, `Overall` `304/315`, blank->`0` (or `invested`), cap `665_000`, `O179`. Placement: rule 4; searched ledger/memory/`schemas.ts`/forms; related `P18-R9`, `P29-U-R7`, `#1143`. | current request |
 | P34-B-R1 | P34 | P34-B | complete | 2026-12-19 | Remove Settings quick-add/shake helper text and fix persistent notification popup (`CR-271`, `#1148`). | Done; `app/settings.tsx`, `src/lib/quickCaptureRuntime.ts`, `src/components/QuickCaptureRuntime.tsx`, `SettingsScreen.test.tsx`, `quickCaptureRuntime.test.ts`, `QuickCaptureRuntime.test.tsx`, `O180` (`Not run`), ledger/memory updated. | `task/P34-B-R1-settings-quick-add-notification`; `#1148`. | Old: `P34` `3/3`, `Overall` `304/315`. New: `P34` `4/4`, `Overall` `305/316`, `O180` (`Not run`). Placement: rule 2; searched ledger/memory/`settings.tsx`/`quickCaptureRuntime.ts`/`QuickCaptureRuntime.tsx`/tests; related `P34-B`, `#1148`. | current request |
 | P44-C-R3 | P44 | P44-C | complete | 2026-12-19 | Remove Income non-earned exclusion toggle and Day detail heading on Spending Heat Map (`CR-272`, `#1151`). | Done; `app/spending-heatmap.tsx`, `SpendingHeatmapScreen.test.tsx` (replaced `Exclude non-earned inflows` toggle assertion), `O181` (`Not run`), ledger/memory updated. | `task/P44-C-R3-heatmap-income-and-day-detail`; `#1151`. | Old: `P44` `6/6`, `Overall` `305/316`, `SpendingHeatmapScreen.test.tsx:224-229` toggled `Exclude non-earned inflows`. New: `P44` `7/7`, `Overall` `306/317`, `O181` (`Not run`). Placement: rule 2; searched ledger/memory/`spending-heatmap.tsx`/`heatmap.ts`/tests; related `P44-C`, `P44-C-R2`, `#1151`. | current request |
+| P23-C-R1 | P23 | P23-C | complete | 2026-12-19 | Reduce vertical spacing between Insurance Cover policy card details (`CR-273`, `#1154`). | Done; `app/insurance.tsx`, `RouteRenderSmoke.test.tsx`, `O182` (`Not run`), ledger/memory updated. | `task/P23-C-R1-insurance-card-spacing`; `#1154`. | Old: `P23` `4/4`, `Overall` `306/317`. New: `P23` `5/5`, `Overall` `307/318`, `O182` (`Not run`). Placement: rule 2; searched ledger/memory/`insurance.tsx`/`RouteRenderSmoke.test.tsx`; related `P23-C`, `#1154`. | current request |
 
 ## 7. Change-request register
 
@@ -1359,6 +1361,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-270 | Allow blank->`0` on numeric inputs where `0` is valid (`P18-R13`, `#1143`). | Done; `schemas.ts`, `budget-item-form.tsx`, tests, `O179` (`Not run`). | `#1143`; `phase/18-ui-fix-rounds`. | Rule 4; searched ledger/`schemas.ts`/forms; related `P18-R9`, `P29-U-R7`. | 2026-12-19 |
 | CR-271 | Remove Settings quick-add/shake helper text and fix persistent notification popup (`P34-B-R1`, `#1148`). | Done; `app/settings.tsx`, `src/lib/quickCaptureRuntime.ts`, `src/components/QuickCaptureRuntime.tsx`, tests, `O180` (`Not run`). | `#1148`; `phase/34-quick-capture`. | Rule 2; searched ledger/`settings.tsx`/`quickCaptureRuntime.ts`/`QuickCaptureRuntime.tsx`; related `P34-B` (`#438`). | 2026-12-19 |
 | CR-272 | Remove Income non-earned exclusion toggle and Day detail heading on Spending Heat Map (`P44-C-R3`, `#1151`). | Done; `app/spending-heatmap.tsx`, `SpendingHeatmapScreen.test.tsx`, `O181` (`Not run`). | `#1151`; `phase/44-spending-heatmap`. | Rule 2; searched ledger/`spending-heatmap.tsx`/`heatmap.ts`; related `P44-C`, `P44-C-R2`. | 2026-12-19 |
+| CR-273 | Reduce vertical spacing between Insurance Cover policy card details (`P23-C-R1`, `#1154`). | Done; `app/insurance.tsx`, `RouteRenderSmoke.test.tsx`, `O182` (`Not run`). | `#1154`; `phase/23-insurance`. | Rule 2; searched ledger/`insurance.tsx`/`RouteRenderSmoke.test.tsx`; related `P23-C`. | 2026-12-19 |
 
 ## 8. Known issues and risks
 
@@ -2365,7 +2368,7 @@ from `documentation` `4886fee`; #856 -> docs `f1f5966`; #857 -> develop
 | P20 | `phase/20-budget` | `phase-20-complete` | `567549354ac145032eafe518e20c874ed08d9e1d` | 80 |
 | P21 | `phase/21-emergency-fund` | `phase-21-complete` | `abad2be714e3574f42f2c744a2d75e253ddd5a65` | 8 |
 | P22 | `phase/22-demo-data` | `phase-22-complete` | `6cb4fa0a42be2c60ee3d4bf162bb41d6a2f0ea58` | 2 |
-| P23 | `phase/23-insurance` | `phase-23-complete` | `04988e8366949c0cde04912ca1f472c4b31c227f` | 4 |
+| P23 | `phase/23-insurance` | `phase-23-complete` | `04988e8366949c0cde04912ca1f472c4b31c227f` | 5 |
 | P24 | `phase/24-reminders` | `phase-24-complete` | `afe54225c10d2a402d79fdc751c7c75225000e43` | 2 |
 | P25 | `phase/25-release-and-backups` | `phase-25-complete` | `f99445790f44a20e022201452ddd4755ecc9d243` | 8 |
 | P26 | `phase/26-accessibility-and-performance` | `phase-26-complete` | `643ef5bbb5b8481332d1416754d71b0647431f2f` | 2 |
