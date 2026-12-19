@@ -3009,6 +3009,59 @@ describe('route render smoke audit', () => {
     }
   });
 
+  it('excludes insurance policies from GoalForm asset-linking modal while keeping eligible holdings', () => {
+    const storeState = useAppStore((state) => state) as { data: AppData };
+    const previousData = storeState.data;
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousRouteData = { ...routeData };
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const previousParams = routeParams();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      const data: AppData = {
+        ...previousRouteData,
+        policies: [
+          ...previousRouteData.policies,
+          {
+            id: 'goal-test-ulip',
+            name: 'Excluded ULIP Policy',
+            insurer: 'HDFC Life',
+            kind: 'ulip',
+            premium: 5_000,
+            frequency: 'monthly',
+            startDate: '2026-01-01',
+            status: 'active',
+            premiumYears: 10,
+            trackFrom: '2026-01-01',
+            currentValue: 40_000,
+            valueAsOf: '2026-10-12',
+            sumAssured: 200_000,
+            payments: [{ id: 'pp-ulip-1', date: '2026-01-01', amount: 5_000, note: 'Premium' }],
+          },
+        ],
+      };
+      Object.assign(routeData, data);
+      storeState.data = data;
+      routeParams.mockReturnValue({});
+      const goalRenderer = renderScreen(React.createElement(GoalFormScreen));
+      renderer = goalRenderer;
+      act(() => goalRenderer.root.findByProps({ accessibilityLabel: 'Link an asset' }).props.onPress());
+      const modalText = goalRenderer.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
+      expect(modalText).not.toContain('Excluded ULIP Policy');
+      for (const policy of data.policies) {
+        expect(modalText).not.toContain(policy.name);
+      }
+      for (const holding of data.holdings) {
+        expect(modalText).toContain(holding.name);
+      }
+    } finally {
+      act(() => renderer?.unmount());
+      storeState.data = previousData;
+      Object.assign(routeData, previousRouteData);
+      routeParams.mockReturnValue(previousParams);
+    }
+  });
+
   it('keeps Home spending collapsed and asks before changing a due', async () => {
     const routeModule = jest.requireMock('../../data/useAppData') as { useAppData: () => AppData };
     const routeData = routeModule.useAppData();
