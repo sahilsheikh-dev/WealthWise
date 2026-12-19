@@ -11,7 +11,7 @@ import { FormScreen } from '../src/components/form/FormScreen';
 import { MoneyField } from '../src/components/form/MoneyField';
 import { PercentField } from '../src/components/form/PercentField';
 import { IconButton } from '../src/components/IconButton';
-import { AppText, Button, Card } from '../src/components/ui';
+import { AppText, Card } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { emergencyFundBaseline } from '../src/domain/ef';
@@ -101,7 +101,6 @@ export default function EfAllocationFormScreen() {
     bucketMetadata.map(({ id }) => [id, Number(allocationValues[id] ?? 0)]),
   );
   const allocationCheck = validateAllocation(numericAllocation, true, customBuckets);
-  const allocationTotal = typeof allocationCheck === 'object' ? allocationCheck.total : 0;
   const allocationIsValid = typeof allocationCheck === 'object' && allocationCheck.valid;
   const allocationError = typeof allocationCheck === 'object' && !allocationCheck.valid
     ? allocationCheck.issues.join('. ')
@@ -169,29 +168,12 @@ export default function EfAllocationFormScreen() {
         onClose={() => router.back()}
         isDirty={isDirty}
         showDiscardAction={false}
-        headerAction={{
-          icon: 'plus',
-          label: 'Add allocation item',
-          variant: 'default',
-          onPress: () => router.push('/ef-bucket-form'),
+        saveAction={{
+          label: 'Save changes',
+          disabled: isSubmitting || !allocationIsValid || !targetValidation.success,
+          onPress: () => save(),
         }}
-        stickyHeader={(
-          <View style={styles.totals} accessibilityLabel={`Total ${allocationTotal.toFixed(1)} percent. Remaining ${(100 - allocationTotal).toFixed(1)} percent.`}>
-            <AppText style={typography.meta}>Total: {allocationTotal.toFixed(2)}%</AppText>
-            <AppText style={typography.meta}>Remaining: {(100 - allocationTotal).toFixed(2)}%</AppText>
-          </View>
-        )}
-        footer={(
-          <View>
-            <Button
-              label="Save changes"
-              icon="save"
-              variant="primary"
-              disabled={isSubmitting || !allocationIsValid || !targetValidation.success}
-              onPress={() => save()}
-            />
-          </View>
-        )}
+        footer={null}
       >
         <Controller control={control} name="target" render={({ field }) => (
           <FieldTitle title="Target amount">
@@ -208,26 +190,6 @@ export default function EfAllocationFormScreen() {
             />
           </FieldTitle>
         )} />
-        {minimumTarget > 0 ? (
-          <AppText style={[typography.meta, { color: colors.text3 }]}>
-            Minimum: {formatAmount(minimumTarget, 'exact', 1)} (3 months of cover)
-          </AppText>
-        ) : (
-          <AppText style={[typography.meta, { color: colors.text3 }]}>
-            Add monthly expenses to calculate your three-month minimum.
-          </AppText>
-        )}
-        <View style={styles.targetPreview}>
-          <AppText style={[typography.meta, { color: colors.text3 }]}>Effective target</AppText>
-          <AmountText
-            value={Math.max(Number(targetValue) || 0, minimumTarget)}
-            tier="row"
-            weight="semibold"
-          />
-        </View>
-        <AppText style={[typography.meta, { color: colors.text3 }]}>
-          Set your goal target and target mix for linked emergency assets. Allocation percentages must total 100%.
-        </AppText>
         <FormErrorBanner message={lastError} />
         <Controller
           control={control}
@@ -269,6 +231,13 @@ export default function EfAllocationFormScreen() {
                 </View>
               );
               })}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Add allocation"
+                onPress={() => router.push('/ef-bucket-form')}
+                style={[styles.addAllocationControl, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
+                <Feather name="plus" size={20} color={colors.text1} />
+              </Pressable>
             </View>
           )}
         />
@@ -342,13 +311,20 @@ export default function EfAllocationFormScreen() {
 }
 
 const styles = StyleSheet.create({
-  targetPreview: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   bucketList: { gap: 2 },
   bucketRow: { minHeight: 62, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth },
   bucketLabel: { flex: 1, minWidth: 100, gap: 2 },
   accessCaption: { fontSize: 10, lineHeight: 13 },
   percentWrap: { width: 82 },
-  totals: { minHeight: 40, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  addAllocationControl: {
+    width: '100%',
+    minHeight: 44,
+    marginTop: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.45)' },
   modalCard: { maxHeight: '90%', gap: 12 },
   modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
