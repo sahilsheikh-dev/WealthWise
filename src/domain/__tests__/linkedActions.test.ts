@@ -10,10 +10,11 @@ import {
   addLiability, addLiabilityPayment, deleteLiability, deleteLiabilityPayment, updateLiability, updateLiabilityPayment,
 } from '../liabilityActions';
 import { behindBy } from '../sip';
+import { planSchedule } from '../schedule';
 import { mockAppData } from '../../mock/data';
 import type { AppData, OneTimeLiability, PlanHolding, RecurringLiability } from '../types';
 
-const makePlan = (): Omit<PlanHolding, 'id' | 'kind' | 'logs'> => ({
+const makePlan = (overrides: Partial<Omit<PlanHolding, 'id' | 'kind' | 'logs'>> = {}): Omit<PlanHolding, 'id' | 'kind' | 'logs'> => ({
   name: 'Monthly SIP',
   type: 'Mutual fund / SIP',
   frequency: 'monthly',
@@ -26,6 +27,7 @@ const makePlan = (): Omit<PlanHolding, 'id' | 'kind' | 'logs'> => ({
   opening: 0,
   actualValue: null,
   actualValueDate: null,
+  ...overrides,
 });
 const makeLiability = (): Omit<RecurringLiability, 'id' | 'payments' | 'emi' | 'settlement'> & { emi: number | null } => ({
   kind: 'recurring',
@@ -127,6 +129,73 @@ describe('linked log and payment actions', () => {
     data = deletePlan(data, 'p', { linkedTransactions: 'delete' });
     expect(data.transactions).toEqual([]);
     expect(validateIntegrity(data)).toEqual([]);
+  });
+
+  it('supports future-only vs all-investments scope when editing a recurring plan partway through', () => {
+    let base = addPlan(empty(), makePlan({
+      startDate: '2025-07-01',
+      trackFrom: '2025-07-01',
+      amount: 10_000,
+      stepUpPct: 0,
+      ratePct: 12,
+      tenureYears: 3,
+      actualValue: 20_000,
+      actualValueDate: '2025-08-05',
+    }), () => 'plan-scope');
+    base = addInvestmentEntry(base, 'plan-scope', { date: '2025-07-05', amount: 10_000, note: 'July', kind: 'Deposit' }, idSequence('e1', 't1'), '2026-08-01');
+    base = addInvestmentEntry(base, 'plan-scope', { date: '2025-08-05', amount: 10_000, note: 'August', kind: 'Deposit' }, idSequence('e2', 't2'), '2026-08-01');
+
+    // Future investments only: preserves past logs & transactions, updates future slots
+    const futureOnly = updatePlan(base, 'plan-scope', { amount: 15_000, stepUpPct: 10, ratePct: 14 }, 'future');
+    const futurePlan = futureOnly.holdings[0] as PlanHolding;
+    expect(futurePlan.amount).toBe(15_000);
+    expect(futurePlan.stepUpPct).toBe(10);
+    expect(futurePlan.ratePct).toBe(14);
+    expect(futurePlan.logs.map((entry) => entry.amount)).toEqual([10_000, 10_000]);
+    expect(futureOnly.transactions.map((tx) => tx.amount)).toEqual([10_000, 10_000]);
+    const futureSchedule = planSchedule(futurePlan, '2026-08-01');
+    expect(futureSchedule.rows[0]?.paidAmount).toBe(10_000);
+    expect(futureSchedule.rows[2]?.amount).toBe(15_000);
+    expect(validateIntegrity(futureOnly)).toEqual([]);
+
+    // All investments: updates past logs, linked transactions, and future slots
+    const allInvestments = updatePlan(base, 'plan-scope', { amount: 15_000, stepUpPct: 10, ratePct: 14 }, 'all');
+    const allPlan = allInvestments.holdings[0] as PlanHolding;
+    expect(allPlan.amount).toBe(15_000);
+    expect(allPlan.stepUpPct).toBe(10);
+    expect(allPlan.ratePct).toBe(14);
+    expect(allPlan.logs.map((entry) => entry.amount)).toEqual([15_000, 15_000]);
+    expect(allInvestments.transactions.map((tx) => tx.amount)).toEqual([15_000, 15_000]);
+    const allSchedule = planSchedule(allPlan, '2026-08-01');
+    expect(allSchedule.rows[0]?.paidAmount).toBe(15_000);
+    expect(allSchedule.rows[2]?.amount).toBe(15_000);
+    expect(validateIntegrity(allInvestments)).toEqual([]);
+
+    // Scope 'all' with null actualValue, already-matching entry, withdrawal, and unrelated transaction
+    let noSnap = addPlan(empty(), makePlan({
+      startDate: '2025-07-01',
+      trackFrom: '2025-07-01',
+      amount: 10_000,
+      actualValue: null,
+      actualValueDate: null,
+    }), () => 'plan-nosnap');
+    noSnap = addInvestmentEntry(noSnap, 'plan-nosnap', { date: '2025-07-05', amount: 15_000, note: 'July', kind: 'Deposit' }, idSequence('n1', 'nt1'), '2026-08-01');
+    noSnap = addInvestmentEntry(noSnap, 'plan-nosnap', { date: '2025-08-05', amount: 10_000, note: 'Aug', kind: 'Deposit' }, idSequence('n2', 'nt2'), '2026-08-01');
+    noSnap = addInvestmentEntry(noSnap, 'plan-nosnap', { date: '2025-08-10', amount: 1_000, note: 'Wd', kind: 'Withdrawal' }, idSequence('n3', 'nt3'), '2026-08-01');
+    noSnap = {
+      ...noSnap,
+      transactions: [
+        ...noSnap.transactions,
+        { id: 'other-tx', type: 'expense', amount: 250, date: '2025-08-11', category: 'Food', note: 'Lunch' },
+      ],
+    };
+    const allNoSnap = updatePlan(noSnap, 'plan-nosnap', { amount: 15_000 }, 'all');
+    const updatedNoSnap = allNoSnap.holdings[0] as PlanHolding;
+    expect(updatedNoSnap.actualValue).toBeNull();
+    expect(updatedNoSnap.logs.map((entry) => entry.amount)).toEqual([15_000, 15_000, 1_000]);
+    expect(allNoSnap.transactions.find((tx) => tx.id === 'nt2')?.amount).toBe(15_000);
+    expect(allNoSnap.transactions.find((tx) => tx.id === 'nt3')?.amount).toBe(1_000);
+    expect(allNoSnap.transactions.find((tx) => tx.id === 'other-tx')?.amount).toBe(250);
   });
 
   it('creates an auto-EMI loan, syncs payments and removes linked transactions', () => {
@@ -236,7 +305,7 @@ describe('linked log and payment actions', () => {
     expect(() => updatePlan(data, 'p', { actualValue: 10 })).toThrow('Actual value and snapshot date');
     const withLinkedLog = addInvestmentEntry(data, 'p', { date: '2026-07-01', amount: 20, note: '', kind: 'Deposit' }, idSequence('linked-log', 'linked-log-tx'), '2026-07-01');
     const noteOnly = updateInvestmentEntry(withLinkedLog, 'p', 'linked-log', { note: 'private' }, '2026-07-01');
-    expect(noteOnly.transactions[0]).toMatchObject({ amount: 20, note: 'Monthly SIP installment' });
+    expect(noteOnly.transactions[0]).toMatchObject({ amount: 20, note: 'Monthly SIP deposit' });
     const withTxn = addInvestmentEntry(noteOnly, 'p', { date: '2026-07-02', amount: 30, note: '', kind: 'Deposit' }, idSequence('linked', 'tx'), '2026-07-02');
     const noteUpdate = updateInvestmentEntry(withTxn, 'p', 'linked', { note: 'changed' }, '2026-07-02');
     expect(findLinkedTransaction(noteUpdate, 'holding-entry', 'linked')).toMatchObject({ amount: 30 });

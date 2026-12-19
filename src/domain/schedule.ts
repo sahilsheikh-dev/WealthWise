@@ -1,5 +1,6 @@
-import { addMonths } from './dates';
+import { addDays, addMonths } from './dates';
 import { loanState } from './liability';
+import { holdingValue } from './portfolio';
 import {
   classifySlot,
   generateSlots,
@@ -10,9 +11,11 @@ import {
   type SlotSummary,
 } from './slots';
 import { policySchedule } from './policySchedule';
+import { holdingCapabilities } from './holdingCapabilities';
 import { PERIODS_PER_YEAR, scheduledDate, totalPeriods } from './sip';
 import type {
   AppData,
+  Holding,
   ISODate,
   Liability,
   PlanHolding,
@@ -71,12 +74,21 @@ function planSlots(plan: PlanHolding, first: number, count: number) {
   );
 }
 
-function planRows(plan: PlanHolding, asOf: ISODate): ScheduleRow[] {
+export function planVisibleSlots(plan: PlanHolding) {
   const first = firstPlanIndex(plan);
   const slots = planSlots(plan, first, totalPeriods(plan));
+  const stopDate = plan.stopDate;
+  return slots.filter((slot) =>
+    (!stopDate || slot.dueDate <= stopDate)
+    && (!plan.maturityDate || slot.dueDate <= plan.maturityDate),
+  );
+}
+
+function planRows(plan: PlanHolding, asOf: ISODate): ScheduleRow[] {
+  const visibleSlots = planVisibleSlots(plan);
   const deposits = plan.logs.filter((entry) => entry.kind === 'Deposit' && entry.date >= plan.trackFrom);
-  const matches = matchEntriesFIFO(slots, deposits.filter((entry) => entry.date <= asOf));
-  return slots.map((slot) => {
+  const matches = matchEntriesFIFO(visibleSlots, deposits.filter((entry) => entry.date <= asOf));
+  return visibleSlots.map((slot) => {
     const payment = matches.get(slot.index);
     return payment
       ? {
@@ -100,20 +112,29 @@ function planRows(plan: PlanHolding, asOf: ISODate): ScheduleRow[] {
 }
 
 export function planSchedule(plan: PlanHolding, asOf: ISODate): PlanSchedule {
+  if (!holdingCapabilities(plan.type).recurring) {
+    const rows: ScheduleRow[] = [];
+    return { rows, summary: summarizeSlots(rows) };
+  }
   const rows = planRows(plan, asOf);
   return { rows, summary: summarizeSlots(rows) };
 }
 
 export function planNextRows(plan: PlanHolding, asOf: ISODate, count: number): ScheduleRow[] {
   const take = Math.max(0, Math.floor(count));
-  if (take === 0) return [];
+  if (take === 0 || !holdingCapabilities(plan.type).recurring) return [];
   const total = totalPeriods(plan);
   const first = firstPlanIndex(plan);
   const depositCount = plan.logs.reduce((count, entry) =>
     count + (entry.kind === 'Deposit' && entry.date >= plan.trackFrom ? 1 : 0), 0);
   const firstUnpaid = Math.min(total, first + depositCount);
   const end = Math.min(total, firstUnpaid + take);
-  return planSlots(plan, firstUnpaid, end).map((slot) => ({
+  const visibleSlots = planSlots(plan, firstUnpaid, end)
+    .filter((slot) =>
+      (!plan.stopDate || slot.dueDate <= plan.stopDate)
+      && (!plan.maturityDate || slot.dueDate <= plan.maturityDate),
+    );
+  return visibleSlots.map((slot) => ({
     id: slot.id,
     index: slot.index,
     dueDate: slot.dueDate,
@@ -122,8 +143,33 @@ export function planNextRows(plan: PlanHolding, asOf: ISODate, count: number): S
   }));
 }
 
+export function maturitySchedule(holding: Holding, asOf: ISODate): PlanSchedule {
+  const maturityDate = holding.maturityDate;
+  if (!maturityDate) return { rows: [], summary: summarizeSlots([]) };
+
+  const amount = holdingValue(holding, maturityDate);
+  if (!Number.isFinite(amount) || amount <= 0) return { rows: [], summary: summarizeSlots([]) };
+
+  const payout = orderedByDate(holding.logs.filter((entry) =>
+    entry.kind === 'Withdrawal' && entry.date >= maturityDate && entry.date <= asOf,
+  ))[0];
+  const row: ScheduleRow = {
+    id: `maturity:${holding.id}`,
+    index: 0,
+    dueDate: maturityDate,
+    amount,
+    status: payout
+      ? 'paid'
+      : classifySlot(maturityDate, addDays(maturityDate, 1), asOf),
+    ...(payout ? { paidOn: payout.date, paidAmount: payout.amount, entryId: payout.id } : {}),
+  };
+  return { rows: [row], summary: summarizeSlots([row]) };
+}
+
 function liabilityDueDate(liability: RecurringLiability, index: number): ISODate {
-  return addMonths(liability.startDate, index);
+  return liability.emiStartDate
+    ? addMonths(liability.emiStartDate, index - 1)
+    : addMonths(liability.startDate, index);
 }
 
 function recurringLiabilitySchedule(liability: RecurringLiability, asOf: ISODate): LiabilitySchedule {

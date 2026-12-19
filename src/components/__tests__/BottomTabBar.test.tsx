@@ -46,28 +46,28 @@ describe('shared bottom tab bar', () => {
     if (!renderer) throw new Error('Bottom tab bar did not render.');
     const root = renderer.root;
 
-    const tabs = ['index', 'transactions', 'goals', 'budget']
+    const tabs = ['index', 'goals', 'budget', 'transactions']
       .map((key) => root.findByProps({ testID: `bottom-tab-${key}` }));
     expect(tabs.map((tab) => tab.props.accessibilityLabel)).toEqual([
-      'Home', 'Transactions', 'Goals', 'Budget',
+      'Home', 'Goals', 'Budget', 'Transactions',
     ]);
     expect(tabs.map((tab) => tab.props.accessibilityState.selected)).toEqual([
-      false, false, false, true,
+      false, false, true, false,
     ]);
     expect(tabs.map((tab) => tab.props.testID)).toEqual([
-      'bottom-tab-index', 'bottom-tab-transactions', 'bottom-tab-goals', 'bottom-tab-budget',
+      'bottom-tab-index', 'bottom-tab-goals', 'bottom-tab-budget', 'bottom-tab-transactions',
     ]);
 
     const icons = root.findAll((node) => String(node.type) === 'feather');
-    expect(icons.map((icon) => icon.props.name)).toEqual(['home', 'repeat', 'target', 'pie-chart']);
+    expect(icons.map((icon) => icon.props.name)).toEqual(['home', 'target', 'pie-chart', 'repeat']);
     expect(icons.map((icon) => icon.props.color)).toEqual([
-      'inactive', 'inactive', 'inactive', 'primary',
+      'inactive', 'inactive', 'primary', 'inactive',
     ]);
-    const labels = ['index', 'transactions', 'goals', 'budget']
+    const labels = ['index', 'goals', 'budget', 'transactions']
       .map((key) => root.findByProps({ testID: `bottom-tab-label-${key}` }));
-    expect(labels.map((label) => label.props.children)).toEqual(['Home', 'Transactions', 'Goals', 'Budget']);
+    expect(labels.map((label) => label.props.children)).toEqual(['Home', 'Goals', 'Budget', 'Transactions']);
 
-    act(() => tabs[1]?.props.onPress());
+    act(() => tabs[3]?.props.onPress());
     expect(onSelect).toHaveBeenCalledWith('transactions');
   });
 
@@ -88,9 +88,9 @@ describe('shared bottom tab bar', () => {
     expect(barStyles.every((style) => !('height' in style))).toBe(true);
     expect(itemStyles).toEqual(expect.objectContaining({ minHeight: 44 }));
     expect(label.props.allowFontScaling).toBe(true);
-    expect(label.props.adjustsFontSizeToFit).toBe(true);
-    expect(label.props.minimumFontScale).toBe(0.75);
-    expect(label.props.numberOfLines).toBe(1);
+    expect(label.props.adjustsFontSizeToFit).toBeUndefined();
+    expect(label.props.minimumFontScale).toBeUndefined();
+    expect(label.props.numberOfLines).toBeUndefined();
     expect(label.props.style).toEqual(expect.arrayContaining([
       expect.objectContaining({ textAlign: 'center', flexShrink: 1 }),
     ]));
@@ -98,7 +98,7 @@ describe('shared bottom tab bar', () => {
 
   it.each([1, 1.3, 2])('keeps tab labels scalable without fixed-height clipping at font scale %s', (fontScale) => {
     const renderer = renderBar('transactions', 0);
-    const tabs = ['index', 'transactions', 'goals', 'budget']
+    const tabs = ['index', 'goals', 'budget', 'transactions']
       .map((key) => renderer.root.findByProps({ testID: `bottom-tab-${key}` }));
     expect(tabs).toHaveLength(4);
     for (const tab of tabs) {
@@ -106,9 +106,9 @@ describe('shared bottom tab bar', () => {
         testID: `bottom-tab-label-${String(tab.props.testID).replace('bottom-tab-', '')}`,
       });
       expect(label.props.allowFontScaling).toBe(true);
-      expect(label.props.adjustsFontSizeToFit).toBe(true);
-      expect(label.props.minimumFontScale).toBe(0.75);
-      expect(label.props.numberOfLines).toBe(1);
+      expect(label.props.adjustsFontSizeToFit).toBeUndefined();
+      expect(label.props.minimumFontScale).toBeUndefined();
+      expect(label.props.numberOfLines).toBeUndefined();
       expect(label.props.style).toEqual(expect.arrayContaining([
         expect.objectContaining({ lineHeight: undefined }),
       ]));

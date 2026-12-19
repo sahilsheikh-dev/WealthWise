@@ -7,7 +7,6 @@ export const TEXT_ACTIONS_ALLOWED = [
   'Deposit',
   'Withdraw',
   'Pay EMI',
-  'Log installment',
   'Entries',
   'Schedule',
   'Payments',
@@ -48,6 +47,7 @@ export function IconButton({
   disabled = false,
   hint,
   labelPosition = 'none',
+  testID,
 }: {
   icon: keyof typeof Feather.glyphMap;
   label?: string;
@@ -56,21 +56,23 @@ export function IconButton({
   disabled?: boolean;
   hint?: string;
   labelPosition?: 'none' | 'below';
+  testID?: string;
 }) {
   const { colors } = useTheme();
   const backgroundColor = variant === 'primary'
-    ? colors.primary
+    ? colors.primaryDim
     : variant === 'destructive'
       ? colors.errDim
       : colors.surface2;
   const iconColor = variant === 'primary'
-    ? colors.surface
+    ? colors.primary
     : variant === 'destructive'
       ? colors.err
       : colors.text2;
   const showLabel = labelPosition === 'below' && Boolean(label);
   const button = (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label ?? icon}
       accessibilityHint={hint}

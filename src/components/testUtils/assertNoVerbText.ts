@@ -4,11 +4,15 @@ import { TEXT_ACTIONS_ALLOWED } from '../IconButton';
 
 const EMPTY_STATE_CTA_TEXTS = new Set([
   'Add your monthly income to see cover',
+  'Add expenses to see cover',
+  'Add monthly expenses to calculate your three-month minimum.',
   'Add your first investment',
   'Add a liability',
+  'Add details',
   'Add category',
   'Add entry',
   'Add payment',
+  'Add cover goal',
   'Add one more of tenure, interest rate or EMI so we can work out the rest',
 ]);
 

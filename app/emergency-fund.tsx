@@ -11,7 +11,7 @@ import {
   activeEfBucketMetadata,
   resolveEfAllocation,
 } from '../src/domain/efAllocation';
-import { goalAssetValueFor, goalSavedFor } from '../src/domain/goalLinks';
+import { goalSavedFor } from '../src/domain/goalLinks';
 import { effectiveEmergencyTarget, ensureEfGoal } from '../src/domain/goals';
 import { holdingValue } from '../src/domain/portfolio';
 import { formatAmount } from '../src/lib/amountDisplay';
@@ -25,7 +25,7 @@ export default function EmergencyFundScreen() {
   const { colors } = useTheme();
   const data = useAppData();
   const asOf = todayISO();
-  const baseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, asOf);
+  const baseline = emergencyFundBaseline(data.transactions, asOf);
   const base = baseline.amount;
   const emergencyGoal = ensureEfGoal(data.goals, { expenseBaseline: base, asOf })
     .find((goal) => goal.auto === 'ef');
@@ -35,7 +35,7 @@ export default function EmergencyFundScreen() {
   const covered = monthsCovered(balance, base);
   const target = effectiveEmergencyTarget(emergencyGoal, base);
   const { allocation, repaired } = resolveEfAllocation(data);
-  const targetAmounts = allocateAmounts(balance, allocation, data.efCustomBuckets);
+  const targetAmounts = allocateAmounts(target.target, allocation, data.efCustomBuckets);
   const links = emergencyGoal.links;
   const hasLinkedAssets = links.some((link) =>
     data.holdings.some((holding) => holding.id === link.instrumentId));
@@ -45,9 +45,8 @@ export default function EmergencyFundScreen() {
       const link = links.find((item) => item.instrumentId === id);
       return holding && link ? [{ holding, link }] : [];
     });
-    const actual = holdings.reduce((sum, item) => sum + goalAssetValueFor(
-      emergencyGoal, data, item.holding.id, holdingValue(item.holding, asOf),
-    ), 0);
+    const actual = holdings.reduce((sum, item) =>
+      sum + holdingValue(item.holding, asOf), 0);
     const planned = targetAmounts[bucket.id] ?? 0;
     return {
       bucket,
@@ -68,7 +67,7 @@ export default function EmergencyFundScreen() {
         showDefaultMenu={false}
         rightActions={[{
           icon: 'edit-2',
-          label: 'Edit allocation',
+          label: 'Edit Emergency Fund',
           onPress: () => router.push('/ef-allocation-form'),
         }]}
       />
@@ -90,10 +89,10 @@ export default function EmergencyFundScreen() {
             ? `Based on your average monthly expenses, ${formatAmount(base, 'exact', 1)}`
             : baseline.source === 'salary'
               ? 'Based on your monthly income'
-              : 'Add your monthly income to see cover'}>
+              : 'Add expenses to see cover'}>
           {baseline.source === 'expenses' ? 'Based on your average monthly expenses' : baseline.source === 'salary'
             ? 'Based on your monthly income'
-            : 'Add your monthly income to see cover'}
+            : 'Add expenses to see cover'}
         </AppText>
       </Card>
 
@@ -101,7 +100,7 @@ export default function EmergencyFundScreen() {
         <AppText weight="semibold" style={styles.allocationTitle}>Allocation</AppText>
         {repaired ? (
           <AppText style={[typography.meta, { color: colors.text2 }]}>
-            Your allocation was adjusted to total 100%. Check it in Edit allocation.
+            Your allocation was adjusted to total 100%. Check it in Edit Emergency Fund.
           </AppText>
         ) : null}
         {!hasLinkedAssets ? (

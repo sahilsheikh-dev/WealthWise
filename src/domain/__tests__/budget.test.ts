@@ -8,6 +8,7 @@ import {
 } from '../schemas';
 import { mockAppData } from '../../mock/data';
 import { validateIntegrity } from '../links';
+import { clearDue } from '../dues';
 import { INSURANCE_BUDGET_CATEGORIES } from '../policyCategories';
 import { buildDemoData } from '../../mock/demoData';
 import {
@@ -37,9 +38,11 @@ import {
   MissingPlannedIncomeError,
   monthlyCommitments,
   isItemDueInMonth,
+  isIncomeDueInMonth,
   nextDueMonth,
   outstandingAt,
   plannedForMonth,
+  plannedIncomeOf,
   projectedCashFlow,
   renameSection,
   resolveBudgetPlan,
@@ -95,6 +98,108 @@ const quarterlyPolicy: Policy = {
 };
 
 describe('budget plans and monthly views', () => {
+  it('applies shared income recurrence rules to due and non-due months', () => {
+    const quarterly = {
+      id: 'quarterly-income',
+      name: 'Quarterly',
+      category: 'Freelance' as const,
+      amount: 3000,
+      frequency: 'quarterly' as const,
+      firstDueMonth: '2026-01',
+    };
+    const yearly = {
+      id: 'yearly-income',
+      name: 'Yearly',
+      category: 'Other' as const,
+      amount: 12000,
+      frequency: 'yearly' as const,
+      firstDueMonth: '2026-04',
+    };
+    expect(isIncomeDueInMonth(quarterly, '2026-04')).toBe(true);
+    expect(isIncomeDueInMonth(quarterly, '2026-03')).toBe(false);
+    expect(isIncomeDueInMonth(yearly, '2026-04')).toBe(true);
+    expect(isIncomeDueInMonth(yearly, '2027-04')).toBe(true);
+    expect(isIncomeDueInMonth(yearly, '2027-03')).toBe(false);
+    expect(plannedIncomeOf({ incomes: [quarterly, yearly] }, '2026-04')).toBe(15000);
+    expect(plannedIncomeOf({ incomes: [quarterly, yearly] }, '2026-05')).toBe(0);
+  });
+  it('covers frozen start-month and repeat guards with real outcomes', () => {
+    const recurringWithoutStart: BudgetItem = {
+      id: 'quarterly-no-start',
+      sectionId: 'survival',
+      name: 'Quarterly no start',
+      mode: 'amount',
+      value: 300,
+      frequency: 'quarterly',
+    };
+    expect(() => isItemDueInMonth(recurringWithoutStart, '2026-04'))
+      .toThrow('Choose the first due month for a recurring item.');
+    expect(() => nextDueMonth(recurringWithoutStart, '2026-04'))
+      .toThrow('Choose the first due month for a recurring item.');
+    expect(() => plannedForMonth(recurringWithoutStart, '2026-04'))
+      .toThrow('Choose the first due month for a recurring item.');
+
+    const data = emptyAppData('2026-10-10');
+    expect(clearMonthBudget(data, '2026-03')).toEqual(data);
+    expect(setBudgetRepeat(data, false, null)).toEqual(data);
+    expect(ensureCurrentMonthBudget(data, '2026-10-10', () => 'new-id')).toEqual(data);
+
+    const planWithRepeat = {
+      ...createDefaultBudgetPlan('2026-10'),
+      repeatMonthly: true,
+      repeatFrom: '2027-01',
+    };
+    const repeated = { ...data, budgetPlan: planWithRepeat };
+    expect(ensureCurrentMonthBudget(repeated, '2026-10-10', () => 'new-id')).toEqual(repeated);
+
+    const monthBudget = createDefaultBudgetPlan('2026-10');
+    expect(budgetOverview({
+      ...data,
+      budgetPlan: {
+        ...monthBudget,
+        incomes: [],
+        items: [],
+      },
+    }, '2026-03', '2026-10-10').summary.stacked).toBeDefined();
+
+    const snapshot = monthBudgetFromLines('2026-10', [], { incomes: [] });
+    const stored = {
+      ...data,
+      monthBudgets: [snapshot],
+    };
+    expect(clearMonthBudget(stored, '2026-10').monthBudgets).toHaveLength(0);
+    expect(restoreBudgetPlanAndMonth(data, null, '2026-10', null)).toEqual(data);
+    expect(() => restoreBudgetPlanAndMonth(data, null, '2026-10', {
+      ...snapshot,
+      month: '2026-11',
+    })).toThrow('Cannot restore a budget to a different month.');
+
+    expect(effectiveMonthBudget(stored, '2026-10', '2026-10-10').virtual).toBe(false);
+    const percentItem: BudgetItem = {
+      id: 'pct',
+      sectionId: 'survival',
+      name: 'Percent',
+      value: 10,
+      mode: 'percent',
+      frequency: 'monthly',
+    };
+    const percentPlan = {
+      ...createDefaultBudgetPlan('2026-10'),
+      repeatMonthly: true,
+      repeatFrom: '2026-10',
+      incomes: [],
+      items: [percentItem],
+    };
+    const percentData = { ...data, budgetPlan: percentPlan };
+    expect(effectiveMonthBudget(percentData, '2026-11', '2026-10-10').budget).toBeNull();
+    expect(effectiveMonthBudget(percentData, '2025-12', '2026-10-10').budget).toBeNull();
+    expect(effectiveMonthBudget(percentData, '2026-11', '2026-10-10').virtual).toBe(false);
+    expect(setBudgetRepeat({
+      ...data,
+      budgetPlan: { ...createDefaultBudgetPlan('2026-10'), repeatMonthly: false, repeatFrom: '2026-10' },
+    }, true, '2026-11').budgetPlan?.repeatFrom).toBe('2026-11');
+  });
+
   it('schedules all recurring frequencies across year boundaries and reports the next due month', () => {
     const item = (frequency: BudgetItem['frequency'], firstDueMonth?: string): BudgetItem => ({
       id: `${frequency}-item`,
@@ -125,6 +230,84 @@ describe('budget plans and monthly views', () => {
     expect(nextDueMonth(quarterly, '2026-12')).toBe('2027-02');
     expect(nextDueMonth(item('half-yearly', '2026-08'), '2027-02')).toBe('2027-08');
     expect(nextDueMonth(item('yearly', '2026-12'), '2027-12')).toBe('2028-12');
+  });
+
+  it('projects once-only items and income in one month, preserves frozen snapshots, and never repeats', () => {
+    const income = Object.assign({
+      id: 'one-time-income',
+      name: 'One-time income',
+      category: 'Freelance' as const,
+      amount: 1_000,
+      frequency: 'monthly' as const,
+      firstDueMonth: '2026-03',
+    }, { frequency: 'once' });
+    const budgetPlan = budgetPlanFromLines([{
+      category: 'One-time expense',
+      mode: 'amount',
+      value: 250,
+      frequency: 'monthly',
+      firstDueMonth: '2026-03',
+    }], {
+      incomes: [income],
+      repeatMonthly: true,
+      repeatFrom: '2026-03',
+    });
+    const item = budgetPlan.items[0];
+    if (!item) throw new Error('Once-only Budget item fixture is missing.');
+    Object.assign(item, { frequency: 'once' });
+    const onceItem = item;
+    const oncePolicy = Object.assign({
+      ...policy,
+      trackFrom: '2026-03-15',
+      endDate: '2026-12-31',
+    }, { frequency: 'once' });
+
+    expect(isItemDueInMonth(onceItem, '2026-02')).toBe(false);
+    expect(isItemDueInMonth(onceItem, '2026-03')).toBe(true);
+    expect(isItemDueInMonth(onceItem, '2026-04')).toBe(false);
+    expect(plannedForMonth(onceItem, '2026-03')).toBe(250);
+    expect(plannedForMonth(onceItem, '2026-04')).toBe(0);
+    expect(nextDueMonth(onceItem, '2026-02')).toBe('2026-03');
+    expect(nextDueMonth(onceItem, '2026-04')).toBeUndefined();
+    expect(isIncomeDueInMonth(income, '2026-03')).toBe(true);
+    expect(isIncomeDueInMonth(income, '2026-04')).toBe(false);
+    expect(plannedIncomeOf({ incomes: [income] }, '2026-03')).toBe(1_000);
+    expect(plannedIncomeOf({ incomes: [income] }, '2026-04')).toBe(0);
+
+    const data = { ...emptyAppData('2026-02-01'), budgetPlan, policies: [oncePolicy] };
+    expect(budgetMonthView(data, '2026-03', '2026-02-01')).toMatchObject({
+      plannedIncome: 1_000,
+      plannedSpend: 310,
+    });
+    expect(projectedCashFlow(data, '2026-03', '2026-02-01')).toEqual({
+      opening: 0, closing: 690, projected: true,
+    });
+    expect(effectiveMonthBudget(data, '2026-04', '2026-02-01')).toMatchObject({
+      virtual: true,
+      budget: { source: 'plan' },
+    });
+    expect(budgetMonthView(data, '2026-04', '2026-02-01')).toMatchObject({
+      plannedIncome: 0,
+      plannedSpend: 0,
+    });
+    expect(projectedCashFlow(data, '2026-04', '2026-02-01')).toEqual({
+      opening: 690, closing: 690, projected: true,
+    });
+
+    const snapshot = monthBudgetFromLines('2026-03', [{
+      category: 'One-time expense',
+      planned: 300,
+      frequency: 'monthly',
+      firstDueMonth: '2026-03',
+    }], {
+      incomes: [{ id: 'snapshot-income', name: 'Saved income', category: 'Salary', amount: 1_500 }],
+      source: 'custom',
+    });
+    const snapshotItem = snapshot.items[0];
+    if (!snapshotItem) throw new Error('Frozen once-only snapshot fixture is missing.');
+    Object.assign(snapshotItem, { frequency: 'once' });
+    expect(budgetMonthView({ ...emptyAppData('2026-04-01'), monthBudgets: [snapshot] }, '2026-03', '2026-04-01'))
+      .toMatchObject({ plannedIncome: 1_500, plannedSpend: 300 });
   });
 
   it('uses recurring planned amounts for future totals and projections while retaining frozen snapshots', () => {
@@ -163,17 +346,17 @@ describe('budget plans and monthly views', () => {
     });
     const overview = budgetOverview(data, '2026-05', '2026-03-15');
     const overviewRows = overview.sections.flatMap((section) => section.items);
-    expect(overviewRows).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        title: 'Streaming', planned: 0, frequency: 'quarterly', nextDueMonth: '2026-07',
-      }),
-      expect.objectContaining({
-        title: 'Maintenance', planned: 0, frequency: 'half-yearly', nextDueMonth: '2026-10',
-      }),
-      expect.objectContaining({
-        title: 'Domain renewal', planned: 0, frequency: 'yearly', nextDueMonth: '2026-12',
-      }),
+    expect(overviewRows.map((row) => row.title)).not.toEqual(expect.arrayContaining([
+      'Streaming',
+      'Maintenance',
+      'Domain renewal',
     ]));
+    const aprilOverviewRows = budgetOverview(data, '2026-04', '2026-03-15').sections.flatMap((section) => section.items);
+    expect(aprilOverviewRows).toEqual(expect.arrayContaining([
+      expect.objectContaining({ title: 'Streaming', planned: 1_500, frequency: 'quarterly' }),
+      expect.objectContaining({ title: 'Maintenance', planned: 3_000, frequency: 'half-yearly' }),
+    ]));
+    expect(aprilOverviewRows.every((row) => row.nextDueMonth === undefined)).toBe(true);
     expect(projectedCashFlow(data, '2026-04', '2026-03-15')).toEqual({
       opening: 0, closing: 5_300, projected: true,
     });
@@ -229,6 +412,359 @@ describe('budget plans and monthly views', () => {
     });
   });
 
+  describe('asset maturity budget entries', () => {
+    it('shows a planned maturity receipt in Budget income and projected cash flow', () => {
+      const today = '2026-01-15';
+      const holding = {
+        id: 'fixed-deposit',
+        kind: 'manual' as const,
+        name: 'Fixed deposit',
+        type: 'Fixed deposit' as const,
+        invested: 1_000,
+        value: 1_250,
+        valueAsOf: '2026-01-01',
+        maturityDate: '2026-02-15',
+        logs: [],
+      };
+      const data = {
+        ...emptyAppData(today),
+        holdings: [holding],
+        monthBudgets: [monthBudgetFromLines('2026-02', [], { incomes: [] })],
+      };
+
+      const incomeItems = budgetOverview(data, '2026-02', today)
+        .sections.find(({ id }) => id === 'income')?.items ?? [];
+      expect(incomeItems).toContainEqual(expect.objectContaining({
+        title: 'Fixed deposit maturity',
+        planned: 1_250,
+        actual: 0,
+        kind: 'income',
+        editable: false,
+        source: { kind: 'maturity', parentId: 'fixed-deposit' },
+      }));
+      expect(projectedCashFlow(data, '2026-02', today).closing).toBe(1_250);
+    });
+
+    it('counts a linked maturity receipt once in Budget actual income', () => {
+      const today = '2026-02-28';
+      const holding = {
+        id: 'fixed-deposit',
+        kind: 'manual' as const,
+        name: 'Fixed deposit',
+        type: 'Fixed deposit' as const,
+        invested: 1_000,
+        value: 1_250,
+        valueAsOf: '2026-01-01',
+        maturityDate: '2026-02-15',
+        logs: [{
+          id: 'maturity-payout',
+          date: '2026-02-20',
+          amount: 1_250,
+          note: 'Fixed deposit maturity',
+          kind: 'Withdrawal' as const,
+        }],
+      };
+      const data = {
+        ...emptyAppData(today),
+        holdings: [holding],
+        transactions: [{
+          id: 'maturity-transaction',
+          type: 'income' as const,
+          amount: 1_250,
+          category: 'Withdrawal',
+          note: 'Fixed deposit withdrawal',
+          date: '2026-02-20',
+          source: { kind: 'holding-entry' as const, parentId: holding.id, entryId: 'maturity-payout' },
+        }],
+        monthBudgets: [monthBudgetFromLines('2026-02', [], { incomes: [] })],
+      };
+
+      const incomeItems = budgetOverview(data, '2026-02', today)
+        .sections.find(({ id }) => id === 'income')?.items ?? [];
+      expect(incomeItems.filter((item) => item.actual > 0)).toEqual([
+        expect.objectContaining({
+          title: 'Fixed deposit maturity',
+          planned: 1_250,
+          actual: 1_250,
+          source: { kind: 'maturity', parentId: 'fixed-deposit' },
+        }),
+      ]);
+      expect(incomeItems.reduce((total, item) => total + item.actual, 0)).toBe(1_250);
+    });
+  });
+
+  describe('budget linked and unlinked investment mix', () => {
+    it('attributes a monthly manual-holding deposit to its linked Budget item', () => {
+      const month = '2026-09';
+      const today = '2026-09-10';
+      const amount = 5_000;
+      const item: BudgetItem = {
+        id: 'monthly-savings',
+        sectionId: 'savings-investments',
+        name: 'Monthly savings',
+        mode: 'amount',
+        value: amount,
+        frequency: 'monthly',
+        firstDueMonth: month,
+        dueDay: 10,
+        holdingId: 'manual-savings',
+      };
+      const sections: BudgetSection[] = [{
+        id: 'savings-investments',
+        name: 'Savings and Investments',
+        type: 'invest',
+      }];
+      const snapshot = monthBudgetFromLines(month, [{
+        category: item.name,
+        planned: item.value,
+        dueDay: item.dueDay,
+        frequency: item.frequency,
+        firstDueMonth: item.firstDueMonth,
+      }], { incomes: [], sections });
+      snapshot.items = [item];
+      const data: AppData = {
+        ...emptyAppData(today),
+        holdings: [{
+          id: 'manual-savings',
+          kind: 'manual',
+          name: 'Savings reserve',
+          type: 'Savings account',
+          invested: amount,
+          value: amount,
+          valueAsOf: today,
+          logs: [{
+            id: 'monthly-deposit',
+            date: today,
+            amount,
+            note: item.name,
+            kind: 'Deposit',
+          }],
+        }],
+        budgetPlan: {
+          sections,
+          items: [item],
+          incomes: [],
+          repeatMonthly: true,
+          repeatFrom: month,
+        },
+        monthBudgets: [snapshot],
+        transactions: [{
+          id: 'monthly-investment',
+          type: 'invest',
+          amount,
+          category: 'Other investments',
+          note: item.name,
+          date: today,
+          source: { kind: 'holding-entry', parentId: 'manual-savings', entryId: 'monthly-deposit' },
+        }],
+      };
+
+      const items = budgetOverview(data, month, today).sections
+        .find((section) => section.id === 'savings-investments')?.items ?? [];
+
+      expect(items).toContainEqual(expect.objectContaining({
+        title: item.name,
+        planned: amount,
+        actual: amount,
+      }));
+      expect(items).not.toContainEqual(expect.objectContaining({
+        title: 'Other investments',
+        planned: 0,
+        actual: amount,
+      }));
+      expect(items.reduce((sum, row) => sum + row.actual, 0)).toBe(amount);
+    });
+
+    it('never counts linked plans twice across linked and unlinked item mixes', () => {
+      for (let seed = 0; seed < 200; seed += 1) {
+        const linkedCount = seed % 4;
+        const holdingId = seed % 2 === 0 ? 'plan' : 'manual';
+        const items: BudgetItem[] = Array.from({ length: 5 }, (_, index) => ({
+          id: `item-${index}`,
+          sectionId: 'invest',
+          name: `Investment ${index}`,
+          mode: 'amount',
+          value: index < linkedCount ? 100 : 200,
+          frequency: 'monthly',
+          firstDueMonth: '2026-03',
+          ...(index < linkedCount ? { holdingId } : {}),
+        }));
+        const data: AppData = {
+          ...emptyAppData('2026-03-01'),
+          budgetPlan: {
+            sections: [{ id: 'invest', name: 'Investments', type: 'invest' }],
+            incomes: [{ id: 'income', name: 'Salary', category: 'Salary', amount: 10_000 }],
+            repeatMonthly: true,
+            repeatFrom: '2026-03',
+            items,
+          },
+          holdings: [{
+            id: 'plan', kind: 'plan', name: 'SIP', type: 'Mutual fund / SIP',
+            frequency: 'monthly', amount: 100, ratePct: 0, stepUpPct: 0, tenureYears: 1,
+            startDate: '2026-03-01', trackFrom: '2026-03-01', opening: 0,
+            actualValue: null, actualValueDate: null, logs: [],
+          }],
+        };
+        const view = budgetMonthView(data, '2026-03', '2026-03-01');
+        const linkedRows = view.lines.filter((line) => line.category.startsWith('Investment'));
+        expect(linkedRows.reduce((sum, line) => sum + line.actual, 0)).toBeGreaterThanOrEqual(0);
+        expect(Number.isFinite(view.plannedSpend)).toBe(true);
+      }
+    });
+
+    it('covers recurring edge branches for starts, percentages, invalid months, and frozen views', () => {
+      const percent = {
+        id: 'percent', sectionId: 'invest', name: 'Percent contribution', mode: 'percent' as const,
+        value: 12, frequency: 'monthly' as const, firstDueMonth: '2027-01',
+      };
+      expect(isItemDueInMonth(percent, '2026-12')).toBe(false);
+      expect(isItemDueInMonth(percent, '2027-01')).toBe(true);
+      expect(plannedForMonth(percent, '2026-12')).toBe(0);
+      expect(nextDueMonth(percent, '2026-12')).toBe('2027-01');
+
+      const monthly = {
+        id: 'monthly', sectionId: 'daily', name: 'Monthly', mode: 'amount' as const,
+        value: 400, frequency: 'monthly' as const,
+      };
+      expect(isItemDueInMonth(monthly, '2026-03')).toBe(true);
+      expect(nextDueMonth(monthly, '2025-12')).toBe('2026-01');
+      expect(nextDueMonth(monthly, '2027-01')).toBe('2027-02');
+
+      expect(() => isItemDueInMonth(monthly, '2026-13')).toThrow(RangeError);
+      expect(() => plannedForMonth(monthly, '2026-13')).toThrow(RangeError);
+      expect(() => nextDueMonth(monthly, '2026-13')).toThrow(RangeError);
+
+      const data = emptyAppData('2026-03-15');
+      data.budgetPlan = {
+        sections: [{ id: 'daily', name: 'Daily', type: 'spend' }],
+        incomes: incomes(1_000),
+        repeatMonthly: true,
+        repeatFrom: '2026-03',
+        items: [monthly],
+      };
+      data.monthBudgets = [monthBudgetFromLines('2026-04', [{
+        category: 'Monthly', planned: 777, frequency: 'monthly',
+      }], { incomes: incomes(1_000), source: 'custom' })];
+      expect(budgetMonthView(data, '2026-04', '2026-03-15').plannedSpend).toBe(777);
+      expect(projectedCashFlow(data, '2026-04', '2026-03-15')).toEqual({
+        opening: 0, closing: 223, projected: true,
+      });
+    });
+
+    it('validates investment holding links and rejects invalid, missing, and duplicate links', () => {
+      const manual = {
+        id: 'manual', kind: 'manual' as const, name: 'Cash', type: 'Cash' as const,
+        invested: 1_000, value: 1_000, valueAsOf: '2026-03-01', logs: [],
+      };
+      const data: AppData = {
+        ...emptyAppData('2026-03-15'),
+        holdings: [manual],
+        budgetPlan: {
+          sections: [
+            { id: 'invest', name: 'Investments', type: 'invest' },
+            { id: 'expense', name: 'Expenses', type: 'spend' },
+          ],
+          incomes: [],
+          repeatMonthly: true,
+          repeatFrom: '2026-03',
+          items: [{
+            id: 'existing', sectionId: 'invest', name: 'Existing fund',
+            mode: 'amount', value: 100, frequency: 'monthly',
+            firstDueMonth: '2026-03', holdingId: 'manual',
+          }],
+        },
+        monthBudgets: [{
+          month: '2026-03', source: 'custom', linkedIncluded: true, incomes: [],
+          sections: [
+            { id: 'invest', name: 'Investments', type: 'invest' },
+            { id: 'expense', name: 'Expenses', type: 'spend' },
+          ],
+          items: [{
+            id: 'existing', sectionId: 'invest', name: 'Existing fund',
+            mode: 'amount', value: 100, frequency: 'monthly',
+            firstDueMonth: '2026-03', holdingId: 'manual',
+          }],
+        }],
+      };
+      const baseInput = {
+        id: 'new', sectionId: 'invest', name: 'New fund', mode: 'amount' as const,
+        value: 100, frequency: 'monthly' as const, firstDueMonth: '2026-03',
+        holdingId: undefined as string | undefined,
+      };
+      const validData = {
+        ...data,
+        budgetPlan: { ...data.budgetPlan!, items: [] },
+        monthBudgets: [{ ...data.monthBudgets![0], items: [] }],
+      };
+      expect(addItem(validData, '2026-03', { ...baseInput, holdingId: 'manual' }, 'month', '2026-03-15'))
+        .toBeDefined();
+      expect(() => addItem(data, '2026-03', { ...baseInput, sectionId: 'expense', holdingId: 'manual' }, 'month', '2026-03-15'))
+        .toThrow('A holding can only be linked');
+      expect(() => addItem(data, '2026-03', { ...baseInput, holdingId: 'missing' }, 'month', '2026-03-15'))
+        .toThrow('Linked asset does not exist');
+      expect(() => addItem({
+        ...data,
+        budgetPlan: { ...data.budgetPlan!, items: [data.budgetPlan!.items[0]!] },
+      }, '2026-03', { ...baseInput, name: 'Duplicate linked fund', holdingId: 'manual' }, 'month', '2026-03-15'))
+        .toThrow('This holding is already linked');
+      expect(() => editBudgetStructureItem(data, '2026-03', {
+        itemId: 'existing',
+        patch: { holdingId: 'missing' },
+      }, 'month', '2026-03-15')).toThrow('Linked asset does not exist');
+      expect(() => editBudgetStructureItem(data, '2026-03', {
+        itemId: 'missing',
+        patch: { holdingId: 'manual' },
+      }, 'month', '2026-03-15')).toThrow('The budget item no longer exists');
+    });
+
+    it('rejects new and edited Budget links to fixed deposits', () => {
+      const section = { id: 'invest', name: 'Investments', type: 'invest' as const };
+      const item = {
+        id: 'item',
+        sectionId: 'invest',
+        name: 'Fixed deposit',
+        mode: 'amount' as const,
+        value: 100,
+        frequency: 'monthly' as const,
+        firstDueMonth: '2026-03',
+      };
+      const data: AppData = {
+        ...emptyAppData('2026-03-15'),
+        holdings: [{
+          id: 'fd', kind: 'manual', name: 'FD', type: 'Fixed deposit',
+          invested: 100, value: 100, valueAsOf: '2026-03-01', logs: [],
+        }],
+        budgetPlan: {
+          sections: [section],
+          incomes: [],
+          repeatMonthly: true,
+          repeatFrom: '2026-03',
+          items: [],
+        },
+        monthBudgets: [{
+          month: '2026-03', source: 'custom', linkedIncluded: true, incomes: [],
+          sections: [section], items: [],
+        }],
+      };
+
+      expect(() => addItem(data, '2026-03', { ...item, holdingId: 'fd' }, 'month', '2026-03-15'))
+        .toThrow('Fixed deposits cannot be linked to recurring Budget schedules.');
+
+      const withUnlinkedItem: AppData = {
+        ...data,
+        budgetPlan: { ...data.budgetPlan!, items: [item] },
+        monthBudgets: [{
+          ...data.monthBudgets![0]!,
+          items: [item],
+        }],
+      };
+      expect(() => editBudgetStructureItem(withUnlinkedItem, '2026-03', {
+        itemId: 'item',
+        patch: { holdingId: 'fd' },
+      }, 'month', '2026-03-15')).toThrow('Fixed deposits cannot be linked to recurring Budget schedules.');
+    });
+  });
+
   it('projects cash flow through the 24-month plan horizon without mutating data', () => {
     const data = emptyAppData('2026-01-15');
     data.transactions = [
@@ -258,7 +794,7 @@ describe('budget plans and monthly views', () => {
   it('maps every budget category to exactly one requested group and demonstrates each in mock budget data', () => {
     expect(BUDGET_GROUPS.map(({ name, weight, categories }) => [name, weight, categories])).toEqual([
       ['Survival (Needs)', 50, ['Living', 'Rent', 'Utilities', 'Recharge', 'Food', 'Transport', 'Family', 'Health', 'Bills', 'Education', 'EMI']],
-      ['Savings and Investments', 20, ['Mutual fund / SIP', 'Stocks / ETF', 'Fixed deposit / RD', 'Gold / Silver', 'Other investments']],
+      ['Savings and Investments', 20, ['Mutual fund / SIP', 'Stocks / ETF', 'Real estate', 'Fixed deposit / RD', 'Gold / Silver', 'Other investments']],
       ['Wants', 15, ['Shopping', 'Other', 'Eating out', 'Entertainment', 'Fashion', 'Subscriptions', 'Personal spending', 'Travel']],
       ['Festival, Donations, Culture', 5, ['Festival', 'Donation', 'Gifts', 'Culture']],
       ['Unexpected Extras', 10, ['Unexpected']],
@@ -460,7 +996,7 @@ describe('budget plans and monthly views', () => {
       expect(edited.budgetPlan).toEqual(before.budgetPlan);
       const editedSnapshot = edited.monthBudgets?.find((row) => row.month === '2026-03');
       expect(editedSnapshot?.source).toBe('custom');
-      expect(monthBudgetLines(editedSnapshot)).toContainEqual({ category: 'Food', planned: 1_500 });
+      expect(monthBudgetLines(editedSnapshot)).toContainEqual({ category: 'Food', planned: 1_500, dueDay: 5 });
     });
 
     it('updates the current snapshot and plan together for following months', () => {
@@ -511,7 +1047,7 @@ describe('budget plans and monthly views', () => {
       expect(edited.monthBudgets?.find((row) => row.month === '2026-04')).toBeUndefined();
       expect(edited.monthBudgets?.find((row) => row.month === '2026-05')).toEqual(customLater);
       expect(monthBudgetLines(effectiveMonthBudget(edited, '2026-04', today).budget))
-        .toContainEqual({ category: 'Food', planned: 2_000 });
+        .toContainEqual({ category: 'Food', planned: 2_000, dueDay: 5 });
     });
 
     it('adds absent lines to both scopes and leaves other stored months unchanged', () => {
@@ -688,6 +1224,28 @@ describe('budget plans and monthly views', () => {
     expect(() => monthlyCommitments(data, '2026-13')).toThrow(RangeError);
   });
 
+  it('shows a policy premium on its selected next due date in the Insurance section', () => {
+    const duePolicy = {
+      ...policy,
+      startDate: '2026-01-01',
+      trackFrom: '2026-03-08',
+      endDate: '2026-04-30',
+      payments: [],
+    };
+    const rows = linkedRecurringForMonth({
+      ...emptyAppData('2026-03-01'),
+      policies: [duePolicy],
+    }, '2026-03', '2026-03-01').filter((row) => row.kind === 'policy');
+    expect(rows).toEqual([
+      expect.objectContaining({
+        category: 'Health premium',
+        dueDate: '2026-03-08',
+        status: 'upcoming',
+        amount: 60,
+      }),
+    ]);
+  });
+
   it('projects paid and unpaid recurring schedule rows by month and category', () => {
     const data = {
       ...emptyAppData('2026-03-01'),
@@ -728,6 +1286,18 @@ describe('budget plans and monthly views', () => {
     expect(linkedRecurringForMonth(data, '2026-03', '2026-03-04')
       .find((row) => row.kind === 'plan')?.status).toBe('upcoming');
     expect(() => linkedRecurringForMonth(data, '2026-13', '2026-03-31')).toThrow(RangeError);
+  });
+
+  it('derives scheduled premium categories from policy kind', () => {
+    const empty = emptyAppData('2026-03-01');
+    const data = {
+      ...empty,
+      policies: [policy],
+    };
+    expect(monthlyCommitments(data, '2026-03').find((item) => item.kind === 'policy')?.category)
+      .toBe('Health premium');
+    expect(linkedRecurringForMonth(data, '2026-03', '2026-03-31')
+      .find((item) => item.kind === 'policy')?.category).toBe('Health premium');
   });
 
   it('matches calendar months, including leap February and demo schedule rows', () => {
@@ -917,6 +1487,72 @@ describe('budget plans and monthly views', () => {
     expect(unplanned.income.extra).toBe(0);
   });
 
+  it('reconciles custom earned-income categories as planned income instead of non-earned money', () => {
+    const income = { id: 'consulting', name: 'Consulting', category: 'Freelance', amount: 1_000 };
+    const plan = budgetPlanFromLines([], { incomes: [income] });
+    const snapshot = monthBudgetFromLines('2026-03', [], { incomes: [income] });
+    const planIncome = plan.incomes[0];
+    const snapshotIncome = snapshot.incomes[0];
+    if (!planIncome || !snapshotIncome) throw new Error('Custom income fixtures are missing.');
+    Object.assign(planIncome, { category: 'Consulting' });
+    Object.assign(snapshotIncome, { category: 'Consulting' });
+    const data = {
+      ...emptyAppData('2026-03-01'),
+      budgetPlan: plan,
+      monthBudgets: [snapshot],
+      transactions: [{
+        id: 'consulting-actual', type: 'income' as const, amount: 750,
+        category: 'Consulting', note: '', date: '2026-03-10',
+      }],
+    };
+
+    const view = budgetMonthView(data, '2026-03');
+
+    expect(view.income).toMatchObject({
+      planned: 1_000,
+      actual: 750,
+      bySource: [{ category: 'Consulting', amount: 750 }],
+    });
+    expect(view.otherMoneyIn).toBe(0);
+    expect(transactionCategoryLabel('Consulting', 'income')).toBe('Consulting');
+    expect(filterTransactions(data.transactions, {
+      month: '2026-03', type: 'income', query: '', category: 'Consulting',
+    })).toEqual([expect.objectContaining({ category: 'Consulting', amount: 750 })]);
+  });
+
+  it('shows planned and actual amounts for every non-earned income category', () => {
+    const snapshot = monthBudgetFromLines('2026-03', [], {
+      incomes: [{ id: 'salary', name: 'Salary', category: 'Salary', amount: 1_200 }],
+    });
+    snapshot.otherIncomes = [
+      { id: 'loan', name: 'Loan proceeds', category: 'Loan proceeds', amount: 300 },
+      { id: 'borrowed', name: 'Borrowed', category: 'Borrowed', amount: 100 },
+      { id: 'withdrawal', name: 'Withdrawal', category: 'Withdrawal', amount: 50 },
+      { id: 'custom-inflow', name: 'Refund', category: 'Refund', amount: 25 },
+    ];
+    const data = {
+      ...emptyAppData('2026-03-01'),
+      monthBudgets: [snapshot],
+      transactions: [
+        { id: 'salary-transaction', type: 'income' as const, amount: 1_200, category: 'Salary', note: '', date: '2026-03-01' },
+        { id: 'loan-transaction', type: 'income' as const, amount: 300, category: 'Loan proceeds', note: '', date: '2026-03-02' },
+        { id: 'borrowed-transaction', type: 'income' as const, amount: 100, category: 'Borrowed', note: '', date: '2026-03-03' },
+        { id: 'withdrawal-transaction', type: 'income' as const, amount: 50, category: 'Withdrawal', note: '', date: '2026-03-04' },
+        { id: 'refund-transaction', type: 'income' as const, amount: 25, category: 'Refund', note: '', date: '2026-03-05' },
+      ],
+    };
+
+    const overview = budgetOverview(data, '2026-03', '2026-03-15');
+    const income = overview.sections.find((section) => section.id === 'income');
+    expect(overview.stacked.income).toEqual({ planned: 1_675, actual: 1_675 });
+    expect(income?.items).toEqual(expect.arrayContaining([
+      expect.objectContaining({ title: 'Loan proceeds', planned: 300, actual: 300, editable: false }),
+      expect.objectContaining({ title: 'Borrowed', planned: 100, actual: 100, editable: false }),
+      expect.objectContaining({ title: 'Withdrawal', planned: 50, actual: 50, editable: false }),
+      expect.objectContaining({ title: 'Refund', planned: 25, actual: 25, editable: false }),
+    ]));
+  });
+
   it('reconciles every transaction in 500 seeded budget-month cases (seed 19052026)', () => {
     const seed = 19_052_026;
     console.info(`budget reconciliation property seed: ${seed}`);
@@ -1028,6 +1664,84 @@ describe('budget plans and monthly views', () => {
     expect(outstandingAt(emptyAppData('2026-03-01'), '2026-03-31')).toEqual({ count: 0, amount: 0 });
   });
 
+  it('attributes one-time linked holding entries to their Budget line without a duplicate investment row', () => {
+    const month = '2026-03';
+    const today = '2026-03-15';
+    const section: BudgetSection = {
+      id: 'savings-investments',
+      name: 'Savings and Investments',
+      type: 'invest',
+    };
+    const item: BudgetItem = {
+      id: 'emergency-savings',
+      sectionId: section.id,
+      name: 'Emergency savings',
+      mode: 'amount',
+      value: 5_000,
+      frequency: 'once',
+      firstDueMonth: month,
+      dueDay: 10,
+      holdingId: 'manual-savings',
+    };
+    const siblingItem: BudgetItem = {
+      ...item,
+      id: 'tax-free-fd',
+      name: 'Tax-free FD',
+      value: 2_000,
+    };
+    const snapshot = monthBudgetFromLines(month, [
+      { category: item.name, planned: item.value, frequency: 'once', firstDueMonth: month, dueDay: 10 },
+      { category: siblingItem.name, planned: siblingItem.value, frequency: 'once', firstDueMonth: month, dueDay: 10 },
+    ], { incomes: [], sections: [section] });
+    snapshot.items = [item, siblingItem];
+    const data: AppData = {
+      ...emptyAppData(today),
+      holdings: [{
+        id: 'manual-savings',
+        kind: 'manual',
+        name: 'Savings reserve',
+        type: 'Savings account',
+        invested: 10_000,
+        value: 10_000,
+        valueAsOf: today,
+        logs: [],
+      }],
+      budgetPlan: {
+        sections: [section],
+        items: [item, siblingItem],
+        incomes: [],
+        repeatMonthly: true,
+        repeatFrom: month,
+      },
+      monthBudgets: [snapshot],
+    };
+    const paid = clearDue(data, { kind: 'holding', id: 'manual-savings' }, {
+      date: today,
+      actualAmount: item.value,
+      note: item.name,
+      newId: (() => { let id = 0; return () => `paid-${++id}`; })(),
+    }).data;
+
+    const overview = budgetOverview(paid, month, today);
+    const savings = overview.sections.find((row) => row.id === section.id);
+    expect(savings?.items).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        kind: 'line',
+        title: item.name,
+        planned: item.value,
+        actual: item.value,
+      }),
+      expect.objectContaining({
+        kind: 'line',
+        title: siblingItem.name,
+        planned: siblingItem.value,
+        actual: 0,
+      }),
+    ]));
+    expect(savings?.items).toHaveLength(2);
+    expect(overview.stacked.invest).toEqual({ planned: 7_000, actual: 5_000 });
+  });
+
   it('keeps deleted custom categories on their section or the unbudgeted system row', () => {
     const plan = budgetPlanFromLines([{ category: 'Pet care', value: 100 }], { incomes: [] });
     plan.sections = [{ id: 'pets', name: 'Pets', type: 'spend' }, ...plan.sections];
@@ -1102,13 +1816,14 @@ describe('budget plans and monthly views', () => {
       ], {
         linkedIncluded: true,
         incomes: [
-          { id: 'salary-one', name: 'Primary salary', category: 'Salary' as const, amount: 6_000 },
-          { id: 'salary-two', name: 'Second salary', category: 'Salary' as const, amount: 4_000 },
+          { id: 'salary-one', name: 'Primary salary', category: 'Primary salary', amount: 6_000 },
+          { id: 'salary-two', name: 'Second salary', category: 'Second salary', amount: 4_000 },
           { id: 'freelance', name: 'Freelance', category: 'Freelance' as const, amount: 1_000 },
         ],
       })],
       transactions: [
-        { id: 'salary', type: 'income' as const, amount: 7_000, category: 'Salary', note: '', date: '2026-03-02' },
+        { id: 'salary-primary', type: 'income' as const, amount: 6_000, category: 'Primary salary', note: '', date: '2026-03-02' },
+        { id: 'salary-second', type: 'income' as const, amount: 1_000, category: 'Second salary', note: '', date: '2026-03-02' },
         { id: 'freelance-earned', type: 'income' as const, amount: 400, category: 'Freelance', note: '', date: '2026-03-03' },
         { id: 'food', type: 'expense' as const, amount: 200, category: 'Food', note: '', date: '2026-03-04' },
         { id: 'rent', type: 'expense' as const, amount: 700, category: 'Rent', note: '', date: '2026-03-08' },
@@ -1160,8 +1875,150 @@ describe('budget plans and monthly views', () => {
     });
     expect(overview.sections.reduce((sum, section) => sum + section.planned, 0)).toBe(13_125);
     expect(overview.sections.reduce((sum, section) => sum + section.actual, 0)).toBe(8_425);
-    expect(overview.pace).toMatchObject({ days: 31, actual: [0, 0, 0, 200, 200, 200, 200, 900, 900, 925, 925, 925, 925, 925, 925] });
-    expect(overview.pace?.planned.at(-1)).toBe(2_025);
+    expect(overview.pace).toMatchObject({
+      days: 31,
+      elapsedDays: 15,
+      sections: expect.arrayContaining([
+        expect.objectContaining({ id: 'income', plannedToDate: 5_322.58, actualToDate: 7_400 }),
+        expect.objectContaining({ id: 'survival', plannedToDate: 725.81, actualToDate: 900 }),
+        expect.objectContaining({ id: 'savings-investments', plannedToDate: 48.39, actualToDate: 100 }),
+        expect.objectContaining({ id: 'debt-repayments', plannedToDate: 229.84, actualToDate: 25 }),
+      ]),
+    });
+    expect(overview.pace?.sections.find(({ id }) => id === 'survival')?.actual)
+      .toEqual([0, 0, 0, 200, 200, 200, 200, 900, 900, 900, 900, 900, 900, 900, 900]);
+  });
+
+  it('attributes income strictly by selected income item without cross-matching Others/Other to Anand Returns', () => {
+    const data: AppData = {
+      ...emptyAppData('2026-12-01'),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [
+          { id: 'inc-salary', name: 'Salary', category: 'Salary', amount: 50_000 },
+          { id: 'inc-anand', name: 'Anand Returns', category: 'Other', amount: 10_000 },
+        ],
+      })],
+      transactions: [
+        { id: 'tx-others', type: 'income', amount: 4_000, category: 'Others', note: '', date: '2026-12-05' },
+        { id: 'tx-other', type: 'income', amount: 2_000, category: 'Other', note: '', date: '2026-12-06' },
+      ],
+    };
+
+    const beforeAnand = budgetOverview(data, '2026-12', '2026-12-10')
+      .sections.find(({ id }) => id === 'income')?.items ?? [];
+    expect(beforeAnand.map(({ title, planned, actual }) => [title, planned, actual])).toEqual([
+      ['Salary', 50_000, 0],
+      ['Anand Returns', 10_000, 0],
+      ['Other', 0, 2_000],
+      ['Others', 0, 4_000],
+    ]);
+
+    data.transactions.push({
+      id: 'tx-anand', type: 'income', amount: 10_000, category: 'Anand Returns', note: '', date: '2026-12-10',
+    });
+    const afterAnand = budgetOverview(data, '2026-12', '2026-12-10')
+      .sections.find(({ id }) => id === 'income')?.items ?? [];
+    expect(afterAnand.map(({ title, planned, actual }) => [title, planned, actual])).toEqual([
+      ['Salary', 50_000, 0],
+      ['Anand Returns', 10_000, 10_000],
+      ['Other', 0, 2_000],
+      ['Others', 0, 4_000],
+    ]);
+  });
+
+  it('routes bank/cash deposits to Savings and Investments, excludes withdrawals from invest, and routes liability/closure/policy records to their sections', () => {
+    const data: AppData = {
+      ...emptyAppData('2026-12-01'),
+      holdings: [
+        {
+          id: 'bank-1', kind: 'manual', name: 'HDFC Savings', type: 'Savings account',
+          invested: 10_000, value: 10_000, valueAsOf: '2026-12-01',
+          logs: [
+            { id: 'dep-bank', date: '2026-12-05', amount: 5_000, kind: 'Deposit', note: 'Bank deposit' },
+            { id: 'wd-bank', date: '2026-12-06', amount: 1_500, kind: 'Withdrawal', note: 'ATM withdrawal' },
+          ],
+        },
+        {
+          id: 'cash-1', kind: 'manual', name: 'Wallet Cash', type: 'Cash',
+          invested: 2_000, value: 2_000, valueAsOf: '2026-12-01',
+          logs: [
+            { id: 'dep-cash', date: '2026-12-07', amount: 1_000, kind: 'Deposit', note: 'Cash deposit' },
+          ],
+        },
+      ],
+      liabilities: [
+        {
+          id: 'loan-1', kind: 'one-time', name: 'Friend Loan', type: 'Borrowed money',
+          principal: 3_000, ratePct: 0, startDate: '2026-11-01', dueDate: '2026-12-20',
+          payments: [{ id: 'pay-1', date: '2026-12-08', amount: 800, kind: 'Payment', note: 'Repay' }],
+        },
+        {
+          id: 'loan-2', kind: 'recurring', name: 'Bike Loan', type: 'Car loan',
+          principal: 10_000, ratePct: 10, tenureMonths: 12, startDate: '2026-11-01', emi: 900,
+          payments: [], settlement: null,
+          closure: { date: '2026-12-09', paymentId: 'pay-close', chargeTransactionId: 'tx-closure' },
+        },
+      ],
+      policies: [
+        {
+          id: 'pol-1', name: 'Health Cover', insurer: 'Care', kind: 'health', premium: 1_200,
+          frequency: 'monthly', startDate: '2026-11-01', trackFrom: '2026-11-01',
+          premiumYears: 5, currentValue: null, valueAsOf: null, status: 'active',
+          payments: [{ id: 'pol-pay-1', date: '2026-12-10', amount: 1_200, note: 'Premium' }],
+        },
+      ],
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [{ id: 'inc-salary', name: 'Salary', category: 'Salary', amount: 50_000 }],
+      })],
+      transactions: [
+        { id: 'tx-salary', type: 'income', amount: 50_000, category: 'Salary', note: '', date: '2026-12-01' },
+        {
+          id: 'tx-dep-bank', type: 'invest', amount: 5_000, category: 'Other investments', note: 'HDFC Savings deposit', date: '2026-12-05',
+          source: { kind: 'holding-entry', parentId: 'bank-1', entryId: 'dep-bank' },
+        },
+        {
+          id: 'tx-wd-bank', type: 'income', amount: 1_500, category: 'Withdrawal', note: 'HDFC Savings withdrawal', date: '2026-12-06',
+          source: { kind: 'holding-entry', parentId: 'bank-1', entryId: 'wd-bank' },
+        },
+        {
+          id: 'tx-dep-cash', type: 'invest', amount: 1_000, category: 'Other investments', note: 'Wallet Cash deposit', date: '2026-12-07',
+          source: { kind: 'holding-entry', parentId: 'cash-1', entryId: 'dep-cash' },
+        },
+        {
+          id: 'tx-loan-pay', type: 'expense', amount: 800, category: 'Other', note: 'Friend Loan payment', date: '2026-12-08',
+          source: { kind: 'liability-payment', parentId: 'loan-1', entryId: 'pay-1' },
+        },
+        {
+          id: 'tx-closure', type: 'expense', amount: 250, category: 'Other', note: 'Loan closure charges', date: '2026-12-09',
+          source: { kind: 'liability-closure-charge', parentId: 'loan-2', entryId: 'tx-closure' },
+        },
+        {
+          id: 'tx-pol-pay', type: 'expense', amount: 1_200, category: 'Health premium', note: 'Health Cover premium', date: '2026-12-10',
+          source: { kind: 'policy-payment', parentId: 'pol-1', entryId: 'pol-pay-1' },
+        },
+      ],
+    };
+
+    const overview = budgetOverview(data, '2026-12', '2026-12-15');
+    expect(overview.stacked.income.actual).toBe(51_500);
+    expect(overview.stacked.invest.actual).toBe(6_000);
+    expect(overview.stacked.spend.actual).toBe(2_250);
+
+    const investSection = overview.sections.find((s) => s.id === 'savings-investments');
+    expect(investSection?.actual).toBe(6_000);
+    expect(investSection?.items.map((i) => [i.title, i.actual])).toEqual([
+      ['HDFC Savings', 5_000],
+      ['Wallet Cash', 1_000],
+    ]);
+
+    const debtSection = overview.sections.find((s) => s.id === 'debt-repayments');
+    expect(debtSection?.actual).toBe(1_050);
+
+    const wantsSection = overview.sections.find((s) => s.id === 'wants');
+    expect(wantsSection?.actual).toBe(0);
+
+    const insuranceSection = overview.sections.find((s) => s.id === 'insurance');
+    expect(insuranceSection?.actual).toBe(1_200);
   });
 
   it('derives future overviews from plan edits and describes negative left as over budget', () => {
@@ -1465,6 +2322,44 @@ describe('budget plans and monthly views', () => {
       expect(after.transactions).toEqual(transactions);
     });
 
+    it('creates only the missing monthly budget when adding income during first setup', () => {
+      const priorMonth = monthBudgetFromLines('2026-02', [{ category: 'Food', planned: 250 }], {
+        incomes: [{ id: 'existing-income', name: 'Existing', category: 'Salary', amount: 2_500 }],
+      });
+      const before = { ...emptyAppData(today), monthBudgets: [priorMonth] };
+      const added = addIncomeItem(before, '2026-03', {
+        id: 'setup-income',
+        name: 'Salary',
+        category: 'Salary',
+        amount: 5_000,
+      }, 'following', today);
+
+      expect(added.monthBudgets).toHaveLength(2);
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-03')).toMatchObject({
+        month: '2026-03',
+        source: 'custom',
+        incomes: [{ id: 'setup-income', name: 'Salary', category: 'Salary', amount: 5_000 }],
+        items: [],
+      });
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-03')?.sections)
+        .toEqual(expect.arrayContaining([
+          expect.objectContaining({ id: 'income', system: 'income' }),
+        ]));
+      expect(added.monthBudgets?.find((budget) => budget.month === '2026-02')).toEqual(priorMonth);
+      expect(added.transactions).toBe(before.transactions);
+      expect(added.goals).toBe(before.goals);
+      expect(added.budgetPlan?.incomes).toEqual(
+        added.monthBudgets?.find((budget) => budget.month === '2026-03')?.incomes,
+      );
+      expect(() => addIncomeItem(added, '2026-03', {
+        id: 'setup-income',
+        name: 'Salary',
+        category: 'Salary',
+        amount: 5_000,
+      }, 'following', today)).toThrow('Income item IDs must be unique');
+      expect(added.monthBudgets).toHaveLength(2);
+    });
+
     it.each<BudgetItemScope>(['month', 'following'])('edits income details and category for %s scope', (scope) => {
       const before = fixture('2026-03', false);
       const original = before.monthBudgets?.[0]?.incomes[0];
@@ -1479,6 +2374,7 @@ describe('budget plans and monthly views', () => {
         category: 'Freelance',
         amount: 2_500.25,
         day: 17,
+        frequency: 'monthly',
       };
       expect(updated.monthBudgets?.[0]?.incomes).toContainEqual(expected);
       if (scope === 'following') {
@@ -1487,6 +2383,28 @@ describe('budget plans and monthly views', () => {
         expect(updated.budgetPlan).toEqual(before.budgetPlan);
       }
       expect(updated.transactions).toEqual(before.transactions);
+    });
+
+    it('trims and bounds custom earned-income categories for add and edit actions', () => {
+      const before = fixture('2026-03', false);
+      const added = addIncomeItem(before, '2026-03', {
+        id: 'custom-income', name: 'Consulting', category: '  Consulting  ', amount: 500,
+      }, 'month', today);
+      expect(added.monthBudgets?.[0]?.incomes).toContainEqual(expect.objectContaining({
+        id: 'custom-income', category: 'Consulting',
+      }));
+      const current = before.monthBudgets?.[0]?.incomes[0];
+      if (!current) throw new Error('Income category edit fixture missing.');
+      const edited = editBudgetIncome(before, '2026-03', {
+        incomeId: current.id,
+        values: { name: current.name, category: '  Consulting  ', amount: current.amount },
+      }, 'month', today);
+      expect(edited.monthBudgets?.[0]?.incomes).toContainEqual(expect.objectContaining({ category: 'Consulting' }));
+      for (const category of ['   ', 'x'.repeat(61)]) {
+        expect(() => addIncomeItem(before, '2026-03', {
+          id: 'invalid-custom-income', name: 'Consulting', category, amount: 500,
+        }, 'month', today)).toThrow(BudgetMutationError);
+      }
     });
 
     it('validates income edits and handles a virtual or snapshot-only income', () => {
@@ -1510,7 +2428,7 @@ describe('budget plans and monthly views', () => {
         incomeId: original.id, values: { ...values, name: 'x'.repeat(41) },
       }, 'month', today), 'invalid-name');
       expectError(() => editBudgetIncome(before, '2026-03', {
-        incomeId: original.id, values: { ...values, category: 'Invalid' as never },
+        incomeId: original.id, values: { ...values, category: '' as never },
       }, 'month', today), 'invalid-item');
       for (const amount of [Number.POSITIVE_INFINITY, 0, 0.001, 1_000_000_001]) {
         expectError(() => editBudgetIncome(before, '2026-03', {
@@ -1804,7 +2722,7 @@ describe('budget plans and monthly views', () => {
       expect(insuranceDues).toEqual([expect.objectContaining({
         title: 'Insurance',
         amount: 365,
-        source: { kind: 'budget', category: 'Insurance', type: 'expense' },
+        source: { kind: 'budget', itemId: 'manual-insurance', category: 'Insurance', type: 'expense', month: '2026-03' },
       })]);
     });
 
@@ -1945,6 +2863,89 @@ describe('budget plans and monthly views', () => {
       expect(budgetOverview(data, '2026-03', today).sections
         .find((section) => section.id === 'insurance')?.items)
         .not.toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'linked' })]));
+    });
+
+    it('omits December one-time items in January+ and formats singular custom recurrence labels', () => {
+      const plan = budgetPlanFromLines([
+        {
+          category: 'Gifts',
+          planned: 1_500,
+          frequency: 'once',
+          firstDueMonth: '2026-12',
+        },
+        {
+          category: 'Groceries',
+          planned: 2_000,
+          frequency: 'monthly',
+          firstDueMonth: '2026-12',
+          dueDay: 5,
+        },
+      ], {
+        incomes: incomes(10_000),
+        repeatMonthly: true,
+        repeatFrom: '2026-12',
+      });
+      plan.items[1] = {
+        ...plan.items[1]!,
+        frequency: 'custom',
+        customInterval: { unit: 'months', count: 1 },
+      };
+      const data = applyBudgetPlanToMonth({
+        ...emptyAppData('2026-12-01'),
+        budgetPlan: plan,
+      }, '2026-12', { newId: () => 'id', today: '2026-12-01' });
+      const decRows = budgetOverview(data, '2026-12', '2026-12-01').sections.flatMap((s) => s.items);
+      expect(decRows).toEqual(expect.arrayContaining([
+        expect.objectContaining({ title: 'Gifts', planned: 1_500 }),
+        expect.objectContaining({ title: 'Groceries', planned: 2_000, recurrenceLabel: 'Every 1 month' }),
+      ]));
+      const janRows = budgetOverview(data, '2027-01', '2026-12-01').sections.flatMap((s) => s.items);
+      expect(janRows.map((row) => row.title)).not.toContain('Gifts');
+    });
+
+    it('attributes budget-item transactions only to the selected item when multiple items share a section and subcategory', () => {
+      const month = '2026-12';
+      const data = {
+        ...emptyAppData('2026-12-10'),
+        monthBudgets: [{
+          month,
+          source: 'custom' as const,
+          sections: [
+            { id: 'income', name: 'Income', type: 'spend' as const, system: 'income' as const },
+            { id: 'needs', name: 'Needs', type: 'spend' as const },
+          ],
+          incomes: incomes(20_000),
+          otherIncomes: [],
+          items: [
+            { id: 'item-1', sectionId: 'needs', name: 'Subscription', mode: 'amount' as const, value: 500 },
+            { id: 'item-2', sectionId: 'needs', name: 'Subscription', mode: 'amount' as const, value: 1_000 },
+          ],
+          linkedIncluded: false,
+        }],
+        transactions: [
+          {
+            id: 'tx-item-2',
+            type: 'expense' as const,
+            amount: 1_000,
+            category: 'Subscription',
+            note: '',
+            date: '2026-12-10',
+            source: { kind: 'budget-item' as const, parentId: 'item-2', entryId: 'budget:2026-12:item-2' },
+          },
+        ],
+      };
+
+      const overview = budgetOverview(data, month, '2026-12-10');
+      const needsRows = overview.sections.find((s) => s.id === 'needs')?.items ?? [];
+      expect(needsRows).toEqual([
+        expect.objectContaining({ id: 'line:2026-12:item-1', title: 'Subscription', planned: 500, actual: 0 }),
+        expect.objectContaining({ id: 'line:2026-12:item-2', title: 'Subscription', planned: 1_000, actual: 1_000 }),
+      ]);
+
+      const dues = pendingItems(data, month, '2026-12-10').filter((d) => d.kind === 'budget');
+      expect(dues).toHaveLength(1);
+      expect(dues[0]?.source).toEqual(expect.objectContaining({ kind: 'budget', itemId: 'item-1' }));
+      expect(dues[0]?.amount).toBe(500);
     });
   });
 });

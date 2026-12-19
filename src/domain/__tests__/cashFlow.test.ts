@@ -6,7 +6,6 @@ import {
   monthPositions,
   normalizeMoney,
   recordMoneyMovement,
-  reviewableMonths,
   shortfallForMonth,
   surplusForMonth,
 } from '../cashFlow';
@@ -245,18 +244,7 @@ describe('cash flow positions', () => {
     }
   });
 
-  it('lists closed nonzero months newest first and excludes current and one-rupee-zero rows', () => {
-    const data = {
-      ...seedData(),
-      transactions: [
-        tx('old', '2026-01-01', 'income', 10, 'Salary'),
-        tx('break-even', '2026-02-01', 'expense', 10, 'Food'),
-        tx('new', '2026-03-01', 'expense', 20, 'Food'),
-        tx('one', '2026-04-01', 'income', 1, 'Salary'),
-      ],
-    };
-    expect(reviewableMonths(data, '2026-04-15').map(({ month }) => month)).toEqual(['2026-03', '2026-01']);
-    expect(reviewableMonths(seedData(), '2026-04-15')).toEqual([]);
+  it('keeps empty month cash-flow helpers at zero after removing the review list', () => {
     expect(monthPositions([])).toEqual([]);
     expect(shortfallForMonth(seedData(), '2026-04')).toBe(0);
     expect(surplusForMonth(seedData(), '2026-04')).toBe(0);
@@ -340,7 +328,7 @@ describe('cash-flow allocations and movements', () => {
     expect(validateIntegrity(result)).toEqual([]);
     expect(() => allocateSurplus(surplusData(), {
       date: '2026-03-01', allocations: [{ kind: 'invest', instrumentId: 'asset', amount: 1 }],
-    }, ids(), '2026-02-28')).toThrow('Date cannot be in the future');
+    }, ids(), '2026-02-28')).toThrow('Allocations must be positive and no greater than the available amount.');
   });
 
   it('records borrowed, new and existing loan proceeds, repayments, withdrawals and own funds', () => {
@@ -509,7 +497,7 @@ describe('cash-flow allocations and movements', () => {
     const data = { ...seedData(), liabilities: [recurringLiability] };
     expect(() => recordMoneyMovement(data, {
       kind: 'own-funds', amount: 1, date: '2026-03-01', note: 'Future',
-    }, ids(), '2026-02-28')).toThrow('future');
+    }, ids(), '2026-02-28')).not.toThrow();
     expect(() => recordMoneyMovement(data, {
       kind: 'own-funds', amount: 0, date: '2026-02-01', note: 'Zero',
     }, ids(), '2026-02-28')).toThrow('greater than zero');

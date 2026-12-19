@@ -1,9 +1,18 @@
 import { emptyAppData } from '../actions';
 import { budgetCategoryChoiceSections } from '../budgetCategories';
-import { INSURANCE_BUDGET_CATEGORIES } from '../policyCategories';
+import {
+  GENERIC_INSURANCE_CATEGORY,
+  INSURANCE_BUDGET_CATEGORIES,
+  policyPremiumCategory,
+} from '../policyCategories';
 import { budgetPlanFromLines, monthBudgetFromLines } from '../../testFixtures/budget';
 
 describe('budget-aware transaction categories', () => {
+  it('derives typed premium categories from policy kind and uses the generic savings category', () => {
+    expect(policyPremiumCategory('health')).toBe('Health premium');
+    expect(policyPremiumCategory('life-savings')).toBe(GENERIC_INSURANCE_CATEGORY);
+  });
+
   it('groups the titles-only insurance transaction categories in the Insurance section', () => {
     const sections = budgetCategoryChoiceSections(
       emptyAppData('2026-03-01'),
@@ -161,5 +170,32 @@ describe('budget-aware transaction categories', () => {
       .toBe('other-not-in-budget');
     expect(budgetCategoryChoiceSections(systemOnly, '2026-03', '2026-03-15', 'invest')[0]?.id)
       .toBe('other-not-in-budget');
+  });
+
+  it('sorts sections and categories inside sections when sortSpec is provided', () => {
+    const data = {
+      ...emptyAppData('2026-03-01'),
+      monthBudgets: [monthBudgetFromLines('2026-03', [
+        { category: 'Rent', planned: 2_000 },
+        { category: 'Food', planned: 500 },
+        { category: 'Movies', planned: 300 },
+      ], {
+        incomes: [{ id: 'salary', name: 'Salary', category: 'Salary' as const, amount: 10_000 }],
+      })],
+      transactions: [
+        { id: 't1', type: 'expense' as const, amount: 400, category: 'Food', note: '', date: '2026-03-05' },
+        { id: 't2', type: 'expense' as const, amount: 1_800, category: 'Rent', note: '', date: '2026-03-06' },
+      ],
+    };
+    // Sort by name ascending
+    const byName = budgetCategoryChoiceSections(data, '2026-03', '2026-03-15', 'expense', { key: 'name', dir: 'asc' });
+    const survivalByName = byName.find((s) => s.id === 'survival');
+    expect(survivalByName?.categories.filter((c) => ['Food', 'Rent'].includes(c.category)).map((c) => c.category))
+      .toEqual(['Food', 'Rent']);
+
+    // Sort by planned descending
+    const byPlannedDesc = budgetCategoryChoiceSections(data, '2026-03', '2026-03-15', 'expense', { key: 'planned', dir: 'desc' });
+    const survivalByPlanned = byPlannedDesc.find((s) => s.id === 'survival');
+    expect(survivalByPlanned?.categories.slice(0, 2).map((c) => c.category)).toEqual(['Rent', 'Food']);
   });
 });

@@ -102,6 +102,7 @@ export function StatPill({
   onPress,
   accessibilityHint,
   accessibilityLabel,
+  testID,
 }: {
   label: string;
   value: ReactNode;
@@ -109,6 +110,7 @@ export function StatPill({
   onPress?: () => void;
   accessibilityHint?: string;
   accessibilityLabel?: string;
+  testID?: string;
 }) {
   const { colors } = useTheme();
   const spokenLabel = accessibilityLabel ?? `${label}${typeof value === 'string' ? `, ${value}` : ''}`;
@@ -116,7 +118,11 @@ export function StatPill({
     <>
       <View style={styles.statPillText}>
         <AppText style={[typography.label, styles.statLabel, { color: colors.text3 }]}>{label}</AppText>
-        <AppText style={[styles.statValue, { color: toneColor(colors, tone) }]} numberOfLines={2}>
+        <AppText
+          style={[styles.statValue, { color: toneColor(colors, tone) }]}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          numberOfLines={2}>
           {value}
         </AppText>
       </View>
@@ -126,6 +132,7 @@ export function StatPill({
   if (onPress) {
     return (
       <Pressable
+        testID={testID}
         accessibilityRole="button"
         accessibilityLabel={spokenLabel}
         accessibilityHint={accessibilityHint ?? `Opens ${label} details`}
@@ -137,6 +144,7 @@ export function StatPill({
   }
   return (
     <View
+      testID={testID}
       accessible
       accessibilityLabel={spokenLabel}
       style={[styles.statPill, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
@@ -304,7 +312,7 @@ export function Button({
   disabled?: boolean;
   icon?: keyof typeof Feather.glyphMap;
   style?: StyleProp<ViewStyle>;
-} & Pick<PressableProps, 'accessibilityHint' | 'accessibilityLabel'>) {
+} & Pick<PressableProps, 'accessibilityHint' | 'accessibilityLabel' | 'testID'>) {
   const { colors } = useTheme();
   const backgroundColor = variant === 'primary' ? colors.primaryDim : colors.surface2;
   const foregroundColor = variant === 'primary' ? colors.primary : variant === 'danger-text' ? colors.err : colors.text2;
@@ -391,16 +399,22 @@ export function SearchField({
   placeholder,
   accessibilityLabel,
   onClear,
+  style,
+  testID,
 }: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
   accessibilityLabel: string;
   onClear?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View
+      testID={testID}
+      style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
       <Feather name="search" size={16} color={colors.text3} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
@@ -411,11 +425,11 @@ export function SearchField({
         style={[styles.searchInput, { color: colors.text1 }]}
         returnKeyType="search"
       />
-      {value.length > 0 && onClear ? (
+      {value.length > 0 ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          onPress={onClear}
+          onPress={onClear ?? (() => onChangeText(''))}
           style={styles.searchClear}>
           <Feather name="x" size={16} color={colors.text3} />
         </Pressable>
@@ -426,9 +440,9 @@ export function SearchField({
 
 const bottomTabs = [
   { key: 'index', label: 'Home', accessibleLabel: 'Home', route: '/(tabs)' as const, icon: 'home' as const },
-  { key: 'transactions', label: 'Transactions', accessibleLabel: 'Transactions', route: '/(tabs)/transactions' as const, icon: 'repeat' as const },
   { key: 'goals', label: 'Goals', accessibleLabel: 'Goals', route: '/(tabs)/goals' as const, icon: 'target' as const },
   { key: 'budget', label: 'Budget', accessibleLabel: 'Budget', route: '/(tabs)/budget' as const, icon: 'pie-chart' as const },
+  { key: 'transactions', label: 'Transactions', accessibleLabel: 'Transactions', route: '/(tabs)/transactions' as const, icon: 'repeat' as const },
 ] as const;
 
 export type BottomTabKey = typeof bottomTabs[number]['key'];
@@ -468,9 +482,6 @@ export function BottomTabBar({
           <AppText
             testID={`bottom-tab-label-${tab.key}`}
             allowFontScaling
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
-            numberOfLines={1}
             style={[typography.navLabel, styles.bottomTabLabel, { color }]}>
             {tab.label}
           </AppText>
@@ -513,7 +524,7 @@ const styles = StyleSheet.create({
   actionButton: { flexGrow: 1 },
   searchField: { minHeight: 48, marginHorizontal: 20, marginTop: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.button },
   searchInput: { flex: 1, minWidth: 0, paddingVertical: 8, fontSize: 12, fontFamily: 'Montserrat_500Medium' },
-  searchClear: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
+  searchClear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   bottomTabBar: { paddingTop: 10, paddingHorizontal: 4, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-around' },
   bottomTabBarOverlay: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bottomTab: { flex: 1, minWidth: 0, minHeight: 44, paddingVertical: 4, alignItems: 'center', justifyContent: 'center', gap: 3 },

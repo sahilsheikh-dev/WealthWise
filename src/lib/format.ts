@@ -61,14 +61,36 @@ export function formatINRCompact(amount: number): string {
   return `${sign}₹${(absolute / 10_000_000).toFixed(2)} Cr`;
 }
 
+const weekdayNames = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
 export function formatDate(date: ISODate): string {
   const [year, month, day] = date.split('-').map(Number);
   return `${day} ${shortMonthNames[(month ?? 1) - 1]} ${year}`;
 }
 
+/** Formats an ISO date as a readable full date, e.g. `Tuesday, November 10, 2026`. */
+export function formatFullDate(date: ISODate): string {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return `${weekdayNames[parsed.getUTCDay()]}, ${monthNames[parsed.getUTCMonth()]} ${parsed.getUTCDate()}, ${parsed.getUTCFullYear()}`;
+}
+
 export function formatMonth(month: string): string {
   const [year, index] = month.split('-').map(Number);
   return `${monthNames[(index ?? 1) - 1]} ${year}`;
+}
+
+/** Capitalizes the first character of a user-visible option or choice label without altering stored keys. */
+export function capitalizeLabel(value: string): string {
+  if (!value) return value;
+  return `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
 }
 
 // Inline examples: 0 -> ₹0; 12 -> ₹12; 1234 -> ₹1,234; 123456 -> ₹1,23,456; 1234567 -> ₹12,34,567; -12345678 -> -₹1,23,45,678.

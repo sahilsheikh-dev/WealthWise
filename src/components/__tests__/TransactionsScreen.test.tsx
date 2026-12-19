@@ -2,11 +2,13 @@ import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import TransactionsScreen from '../../../app/(tabs)/transactions';
+import { IconButton } from '../IconButton';
 import { monthSummary } from '../../domain/transactions';
 import { THEME_IDS, type ThemeId, type Transaction } from '../../domain/types';
 import { shiftMonth } from '../../domain/dates';
-import { formatMonth } from '../../lib/format';
+import { formatINR } from '../../lib/format';
 import { todayISO } from '../../lib/clock';
+import { monthBudgetFromLines } from '../../testFixtures/budget';
 import { assertNoVerbText } from '../testUtils/assertNoVerbText';
 
 const mockData: { transactions: Transaction[]; [key: string]: unknown } = {
@@ -27,9 +29,10 @@ const mockData: { transactions: Transaction[]; [key: string]: unknown } = {
 const mockThemeId: { current: ThemeId } = { current: 'light' };
 let mockFontScale = 1;
 let mockTxMonth = '2026-10';
+const mockSetTxMonth = jest.fn((month: string) => { mockTxMonth = month; });
 
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), setParams: jest.fn() },
   useLocalSearchParams: jest.fn(() => ({})),
 }));
 jest.mock('../../data/store', () => ({
@@ -41,7 +44,7 @@ jest.mock('../../data/useAppData', () => ({
 }));
 jest.mock('../../data/uiStore', () => ({
   useUIStore: (selector: (state: { txMonth: string; setTxMonth: jest.Mock }) => unknown) =>
-    selector({ txMonth: mockTxMonth, setTxMonth: jest.fn((month: string) => { mockTxMonth = month; }) }),
+    selector({ txMonth: mockTxMonth, setTxMonth: mockSetTxMonth }),
 }));
 jest.mock('../../theme/useTheme', () => ({
   useTheme: () => {
@@ -87,6 +90,9 @@ jest.mock('../AppHeader', () => ({
   },
 }));
 jest.mock('@expo/vector-icons', () => ({ Feather: () => null }));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+}));
 jest.mock('react-native', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   const node = (name: string) => ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) =>
@@ -98,9 +104,12 @@ jest.mock('react-native', () => {
     Pressable: node('pressable'),
     ScrollView: node('scrollview'),
     View: node('view'),
+    TextInput: node('text-input'),
+    Keyboard: { addListener: () => ({ remove: jest.fn() }) },
+    KeyboardAvoidingView: node('keyboard-avoiding-view'),
     Modal: ({ visible, children, ...props }: { visible: boolean; children?: React.ReactNode; [key: string]: unknown }) =>
       visible ? ReactModule.createElement('modal', props, children) : null,
-    StyleSheet: { create: (styles: object) => styles, hairlineWidth: 1 },
+    StyleSheet: { create: (styles: object) => styles, hairlineWidth: 1, absoluteFill: {} },
     useWindowDimensions: () => ({ fontScale: mockFontScale }),
   };
 });
@@ -163,6 +172,42 @@ function renderedText(root: TestRenderer.ReactTestInstance): string {
 }
 
 describe('Transactions available-balance card', () => {
+  it('shows undated one-time income as planned with a Received action', () => {
+    const previousMonthBudgets = mockData.monthBudgets;
+    const previousMonth = mockTxMonth;
+    const month = todayISO().slice(0, 7);
+    mockTxMonth = month;
+    mockData.monthBudgets = [monthBudgetFromLines(month, [], {
+      incomes: [{
+        id: 'undated-once',
+        name: 'Undated one-time income',
+        category: 'Freelance',
+        amount: 750,
+        frequency: 'once',
+        firstDueMonth: month,
+      }],
+    })];
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      act(() => { renderer = TestRenderer.create(<TransactionsScreen />); });
+      if (!renderer) throw new Error('Transactions renderer was not created.');
+      const row = renderer.root.findByProps({ testID: `pending-item-income:${month}:undated-once` });
+      expect(renderedText(row)).toContain('Undated one-time income');
+      expect(renderedText(row)).toContain('Planned');
+      expect(row.props.style).toEqual(expect.arrayContaining([
+        expect.objectContaining({ alignItems: 'center' }),
+      ]));
+      const action = row.findByType(IconButton);
+      expect(action.props.icon).toBe('check');
+      expect(action.props.label).toBe('Mark Undated one-time income as Received');
+      expect(action.props.hint).toBe('Enter the amount and date to record received.');
+    } finally {
+      if (previousMonthBudgets === undefined) delete mockData.monthBudgets;
+      else mockData.monthBudgets = previousMonthBudgets;
+      mockTxMonth = previousMonth;
+    }
+  });
+
   it('shows the normalized investment category label on transaction rows', () => {
     const previousTransactions = mockData.transactions;
     mockData.transactions = [{
@@ -218,7 +263,7 @@ describe('Transactions available-balance card', () => {
         node.children.join('') === 'Transactions',
       )).toHaveLength(1);
       expect(renderer.root.findAllByProps({ testID: 'unlinked-entry-notice' })).toHaveLength(0);
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Link missing transactions' })).toBeDefined();
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Link missing transactions' })).toHaveLength(0);
     } finally {
       mockFontScale = 1;
     }
@@ -238,7 +283,7 @@ describe('Transactions available-balance card', () => {
       rates: null,
     });
     expect(text).toContain('No earned income logged this month');
-    expect(text).toContain('Available balance');
+    expect(text).toContain('Closing balance');
     expect(text).not.toContain('NaN');
     const balanceCard = renderer.root.findByProps({ testID: 'available-balance-card' });
     expect(balanceCard.findAllByProps({ testID: 'available-balance-toggle' })).toHaveLength(0);
@@ -261,12 +306,20 @@ describe('Transactions available-balance card', () => {
 
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
     expect(renderer.root.findAllByProps({ accessibilityLabel: 'Record money movement' })).toHaveLength(0);
+    expect(renderer.root.findAll((node) => String(node.type) === 'button')
+      .map((node) => node.props.accessibilityLabel))
+      .toEqual(expect.arrayContaining(['Filter', 'Spending heat map', 'Add transaction']));
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Filter' }).props.onPress());
+    expect(renderer.root.findByProps({ testID: 'transaction-filter-panel' })).toBeDefined();
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Spending heat map' }).props.onPress());
+    expect(router.push).toHaveBeenCalledWith('/spending-heatmap');
+    router.push.mockClear();
     act(() => renderer?.root.findByProps({ accessibilityLabel: 'Add transaction' }).props.onPress());
     expect(router.push).toHaveBeenCalledWith('/transaction-form');
     expect(renderer.root.findAll((node) => String(node.type) === 'modal')).toHaveLength(0);
   });
 
-  it('shows and routes the unlinked-entry notice and header action at font scale 2.0', () => {
+  it('shows the labeled unlinked-entry action below search and routes at font scale 2.0', () => {
     const previousHoldings = mockData.holdings;
     mockData.holdings = [{
       id: 'unlinked-manual',
@@ -291,11 +344,13 @@ describe('Transactions available-balance card', () => {
       const currentRenderer = renderer;
 
       const notice = currentRenderer.root.findByProps({ testID: 'unlinked-entry-notice' });
-      expect(notice.props.accessibilityLabel).toBe('2 entries have no transaction. Link missing transactions');
+      const searchSection = currentRenderer.root.findByProps({ testID: 'transactions-search-section' });
+      expect(searchSection.findAllByProps({ testID: 'unlinked-entry-notice' }).length).toBeGreaterThan(0);
+      expect(notice.props.accessibilityLabel).toBe('Link missing transactions');
       expect(notice.findAllByType('text')
         .flatMap((node) => node.children.filter((child): child is string => typeof child === 'string'))
         .join(''))
-        .toBe('2 entries have no transaction. Link');
+        .toBe('Link missing transactions');
       expect(flattenStyles(notice.props.style)).toEqual(expect.arrayContaining([
         expect.objectContaining({ minHeight: 44, flexWrap: 'wrap', flexDirection: 'row' }),
       ]));
@@ -310,23 +365,26 @@ describe('Transactions available-balance card', () => {
       act(() => notice.props.onPress());
       expect(router.push).toHaveBeenCalledWith('/link-missing');
       router.push.mockClear();
-      act(() => currentRenderer.root.findByProps({ accessibilityLabel: 'Link missing transactions' }).props.onPress());
-      expect(router.push).toHaveBeenCalledWith('/link-missing');
+      expect(currentRenderer.root.findAllByProps({ accessibilityLabel: 'Link missing transactions' }).length).toBeGreaterThan(0);
     } finally {
       mockData.holdings = previousHoldings;
       mockFontScale = 1;
     }
   });
 
-  it('keeps the Review action and routes its selected month to Budget', () => {
+  it('keeps the balance card without the removed month review action', () => {
     const previousTransactions = mockData.transactions;
+    const previousTxMonth = mockTxMonth;
+    const month = shiftMonth(todayISO().slice(0, 7), -1);
+    const priorMonth = shiftMonth(month, -1);
+    mockTxMonth = month;
     mockData.transactions = [
-      { id: 'prior-income', type: 'income', amount: 1_000, category: 'Salary', note: 'Prior pay', date: '2026-09-02' },
-      { id: 'prior-expense', type: 'expense', amount: 400, category: 'Food', note: 'Prior food', date: '2026-09-03' },
-      { id: 'income', type: 'income', amount: 300, category: 'Salary', note: 'Pay', date: '2026-10-01' },
-      { id: 'borrowed', type: 'income', amount: 20, category: 'Borrowed', note: 'Friend', date: '2026-10-02' },
-      { id: 'expense', type: 'expense', amount: 50, category: 'Food', note: 'Meal', date: '2026-10-03' },
-      { id: 'invest', type: 'invest', amount: 40, category: 'Stocks / ETF', note: 'ETF', date: '2026-10-04' },
+      { id: 'prior-income', type: 'income', amount: 1_000, category: 'Salary', note: 'Prior pay', date: `${priorMonth}-02` },
+      { id: 'prior-expense', type: 'expense', amount: 400, category: 'Food', note: 'Prior food', date: `${priorMonth}-03` },
+      { id: 'income', type: 'income', amount: 300, category: 'Salary', note: 'Pay', date: `${month}-01` },
+      { id: 'borrowed', type: 'income', amount: 20, category: 'Borrowed', note: 'Friend', date: `${month}-02` },
+      { id: 'expense', type: 'expense', amount: 50, category: 'Food', note: 'Meal', date: `${month}-03` },
+      { id: 'invest', type: 'invest', amount: 40, category: 'Stocks / ETF', note: 'ETF', date: `${month}-04` },
     ];
     const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
     const { router } = jest.requireMock('expo-router') as { router: { push: jest.Mock } };
@@ -352,7 +410,7 @@ describe('Transactions available-balance card', () => {
       ).map((node) => node.props.accessibilityLabel);
       expect([...new Set(collapsedFigures)]).toEqual(['₹830']);
       const collapsedLabels = cashCard.findAllByType('text').map((node) => node.children.join(' '));
-      expect(collapsedLabels).toContain('Available balance');
+      expect(collapsedLabels).toContain('Closing balance');
       expect(collapsedLabels.some((label) => label.includes('From') && label.includes('Sep'))).toBe(false);
       expect(collapsedLabels).not.toContain('Brought forward');
       expect(cashCard.findAll((node) =>
@@ -365,23 +423,20 @@ describe('Transactions available-balance card', () => {
       )).toHaveLength(0);
       expect(cashCard.findAll((node) =>
         String(node.type) === 'view' && node.props.testID === 'available-balance-divider',
-      )).toHaveLength(1);
+      )).toHaveLength(0);
 
-      const reviewLabel = `Review ${formatMonth('2026-09')}`;
-      expect(currentRenderer.root.findAllByProps({ accessibilityLabel: reviewLabel }).length).toBeGreaterThan(0);
-      expect(currentRenderer.root.findAllByProps({ accessibilityLabel: 'Dismiss month review reminder' })).toHaveLength(0);
-      const reviewButton = currentRenderer.root.findAll((node) => String(node.type) === 'pressable')
-        .find((node) => node.findAllByType('text').some((text) =>
-          text.children.join(' ').replace(/\s+/g, ' ').trim() === reviewLabel,
-        ));
-      if (!reviewButton) throw new Error('Review action was not rendered.');
-      act(() => reviewButton.props.onPress());
-      expect(router.push).toHaveBeenCalledWith({ pathname: '/(tabs)/budget', params: { month: '2026-09' } });
-      expect(cashCard.findAllByProps({ accessibilityLabel: reviewLabel }).length).toBeGreaterThan(0);
+      expect(currentRenderer.root.findAll((node) =>
+        node.findAllByType('text').some((text) => text.children.join(' ').includes('Review ')),
+      )).toHaveLength(0);
+      expect(router.push).not.toHaveBeenCalledWith(expect.objectContaining({
+        pathname: '/(tabs)/budget',
+        params: expect.objectContaining({ month }),
+      }));
       expect(cashCard.findAllByType('text').map((node) => node.children.join(' ')).join(' '))
         .not.toContain('NaN');
     } finally {
       mockData.transactions = previousTransactions;
+      mockTxMonth = previousTxMonth;
       routeParams.mockReturnValue({});
     }
   });
@@ -453,6 +508,31 @@ describe('Transactions available-balance card', () => {
       expect(text).toContain('Closing balance');
       expect(text).not.toContain('Available balance');
     } finally {
+      mockTxMonth = previousMonth;
+    }
+  });
+
+  it.each([
+    { income: 100, expense: 100, closing: 0 },
+    { income: 100, expense: 102, closing: -2 },
+  ])('shows a zero or negative closing balance ($closing)', ({ income, expense, closing }) => {
+    const previousMonth = mockTxMonth;
+    const previousTransactions = mockData.transactions;
+    const month = shiftMonth(todayISO().slice(0, 7), -1);
+    mockTxMonth = month;
+    mockData.transactions = [
+      { id: 'balance-income', type: 'income', amount: income, category: 'Salary', note: '', date: `${month}-01` },
+      { id: 'balance-expense', type: 'expense', amount: expense, category: 'Food', note: '', date: `${month}-02` },
+    ];
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      act(() => { renderer = TestRenderer.create(<TransactionsScreen />); });
+      if (!renderer) throw new Error('Transactions renderer was not created.');
+      const balanceCard = renderer.root.findByProps({ testID: 'available-balance-card' });
+      expect(balanceCard.findByProps({ accessibilityLabel: formatINR(closing) })).toBeDefined();
+      expect(renderedText(balanceCard)).toContain('Closing balance');
+    } finally {
+      mockData.transactions = previousTransactions;
       mockTxMonth = previousMonth;
     }
   });
@@ -564,6 +644,81 @@ describe('Transactions sorting', () => {
     routeParams.mockReturnValue({});
   });
 
+  it('returns to the current month without clearing filters, search, or sort', async () => {
+    const previousMonth = mockTxMonth;
+    const currentMonth = todayISO().slice(0, 7);
+    const pastMonth = shiftMonth(currentMonth, -1);
+    const previousTransactions = mockData.transactions;
+    const routeParams = jest.requireMock('expo-router').useLocalSearchParams as jest.Mock;
+    const router = jest.requireMock('expo-router').router as { setParams: jest.Mock };
+    const previousParams = routeParams();
+    mockTxMonth = currentMonth;
+    routeParams.mockReturnValue({ month: currentMonth });
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      act(() => { renderer = TestRenderer.create(<TransactionsScreen />); });
+      if (!renderer) throw new Error('Transactions renderer was not created.');
+      expect(renderer.root.findAllByProps({ accessibilityLabel: 'Go to current month' })).toHaveLength(0);
+      act(() => renderer?.unmount());
+
+      mockTxMonth = pastMonth;
+      mockData.transactions = [
+        { id: 'food-expense', type: 'expense', amount: 50, category: 'Food', note: 'Food lunch', date: `${pastMonth}-10` },
+        { id: 'food-income', type: 'income', amount: 100, category: 'Food', note: 'Food income', date: `${pastMonth}-11` },
+      ];
+      routeParams.mockReturnValue({ month: pastMonth, category: 'Food' });
+      mockSetTxMonth.mockClear();
+      router.setParams.mockClear();
+      await act(async () => {
+        renderer = TestRenderer.create(<TransactionsScreen />);
+        await Promise.resolve();
+      });
+      if (!renderer) throw new Error('Transactions renderer was not created.');
+      const todayButton = renderer.root.findByProps({ accessibilityLabel: 'Go to current month' });
+      openFilterPanel(renderer);
+      const expenseFilter = renderer.root.findAll((node) =>
+        String(node.type) === 'chip' && node.props.label === 'Expense',
+      )[0];
+      if (!expenseFilter) throw new Error('Expense filter was not rendered.');
+      act(() => expenseFilter.props.onPress());
+      const search = renderer.root.findAll((node) => String(node.type) === 'searchfield')[0];
+      if (!search) throw new Error('Search field was not rendered.');
+      act(() => search.props.onChangeText('Food'));
+      const sortChip = renderer.root.findAll((node) => String(node.type) === 'chip')
+        .find((node) => typeof node.props.label === 'string' && node.props.label.startsWith('Sort:'));
+      if (!sortChip) throw new Error('Sort chip was not rendered.');
+      act(() => sortChip.props.onPress());
+      const amountOption = renderer.root.findAll((node) => String(node.type) === 'pressable').find((node) =>
+        node.findAll((child) => String(child.type) === 'text')
+          .some((textNode) => textNode.children.join('') === 'Amount'),
+      );
+      if (!amountOption) throw new Error('Amount sort option was not rendered.');
+      act(() => amountOption.props.onPress());
+
+      await act(async () => {
+        todayButton.props.onPress();
+        await Promise.resolve();
+      });
+      expect(mockSetTxMonth).toHaveBeenLastCalledWith(currentMonth);
+      expect(router.setParams).toHaveBeenCalledWith({ month: currentMonth });
+      expect(renderer.root.findByProps({ label: 'Category: Food ×' })).toBeDefined();
+      expect(renderer.root.findAll((node) =>
+        String(node.type) === 'chip' && node.props.label === 'Expense',
+      )[0]?.props.selected).toBe(true);
+      expect(renderer.root.findAll((node) => String(node.type) === 'searchfield')[0]?.props.value).toBe('Food');
+      expect(renderer.root.findAll((node) => String(node.type) === 'chip')
+        .some((node) => typeof node.props.label === 'string' && node.props.label.startsWith('Sort: Amount')))
+        .toBe(true);
+    } finally {
+      act(() => renderer?.unmount());
+      mockData.transactions = previousTransactions;
+      mockTxMonth = previousMonth;
+      routeParams.mockReturnValue(previousParams);
+      mockSetTxMonth.mockClear();
+      router.setParams.mockClear();
+    }
+  });
+
   it('changes only the order after the active type filter and search', async () => {
     mockData.transactions = [
       { id: 'a', type: 'expense', amount: 500, category: 'Food', note: 'Food groceries', date: '2026-10-10' },
@@ -608,5 +763,108 @@ describe('Transactions sorting', () => {
       note: 'Cash withdrawal',
       date: '2026-10-10',
     }];
+  });
+
+  it('displays renamed budget item in categoryLabel and itemTitle for linked transactions', async () => {
+    mockTxMonth = '2026-11';
+    mockData.monthBudgets = [{
+      month: '2026-11',
+      source: 'custom',
+      linkedIncluded: true,
+      incomes: [],
+      sections: [{ id: 'sec-spend', name: 'Living', type: 'spend' }],
+      items: [{
+        id: 'item-food-id',
+        sectionId: 'sec-spend',
+        name: 'Supermarket',
+        mode: 'amount',
+        value: 10_000,
+        frequency: 'monthly',
+      }],
+    }];
+    mockData.transactions = [{
+      id: 'tx-food',
+      type: 'expense',
+      amount: 450,
+      category: 'Supermarket',
+      note: '',
+      date: '2026-11-10',
+    }];
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    await act(async () => {
+      renderer = TestRenderer.create(<TransactionsScreen />);
+      await Promise.resolve();
+    });
+    if (!renderer) throw new Error('Transactions renderer was not created.');
+
+    const items = renderer.root.findAll((node) => String(node.type) === 'listitem');
+    expect(items.length).toBeGreaterThan(0);
+    const txItem = items.find((node) => node.props.amount?.includes('450'));
+    expect(txItem).toBeDefined();
+    expect(txItem?.props.title).toBe('Supermarket');
+    expect(txItem?.props.subtitle).toBe('Supermarket');
+
+    mockTxMonth = '2026-10';
+    mockData.transactions = [{
+      id: 'withdrawal',
+      type: 'income',
+      amount: 5_000,
+      category: 'Withdrawal',
+      note: 'Cash withdrawal',
+      date: '2026-10-10',
+    }];
+    mockData.monthBudgets = [];
+  });
+
+  it('preserves transaction title note when budget category item is renamed', async () => {
+    mockTxMonth = '2026-11';
+    mockData.monthBudgets = [{
+      month: '2026-11',
+      source: 'custom',
+      linkedIncluded: true,
+      incomes: [],
+      sections: [{ id: 'sec-spend', name: 'Living', type: 'spend' }],
+      items: [{
+        id: 'item-bills-id',
+        sectionId: 'sec-spend',
+        name: 'Credit Card Bills',
+        mode: 'amount',
+        value: 5_000,
+        frequency: 'monthly',
+      }],
+    }];
+    mockData.transactions = [{
+      id: 'tx-bills',
+      type: 'expense',
+      amount: 1_200,
+      category: 'Credit Card Bills',
+      note: 'Bills', // preserved name/note
+      date: '2026-11-18',
+    }];
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    await act(async () => {
+      renderer = TestRenderer.create(<TransactionsScreen />);
+      await Promise.resolve();
+    });
+    if (!renderer) throw new Error('Transactions renderer was not created.');
+
+    const items = renderer.root.findAll((node) => String(node.type) === 'listitem');
+    const txItem = items.find((node) => node.props.amount?.includes('1,200'));
+    expect(txItem).toBeDefined();
+    expect(txItem?.props.title).toBe('Bills'); // name/note is preserved as 'Bills'
+    expect(txItem?.props.subtitle).toBe('Credit Card Bills'); // budget category item is updated to 'Credit Card Bills'
+
+    mockTxMonth = '2026-10';
+    mockData.transactions = [{
+      id: 'withdrawal',
+      type: 'income',
+      amount: 5_000,
+      category: 'Withdrawal',
+      note: 'Cash withdrawal',
+      date: '2026-10-10',
+    }];
+    mockData.monthBudgets = [];
   });
 });

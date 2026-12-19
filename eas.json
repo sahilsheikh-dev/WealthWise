@@ -5,14 +5,28 @@
   },
   "build": {
     "development": {
+      "environment": "development",
       "developmentClient": true,
       "distribution": "internal"
     },
     "preview": {
+      "environment": "preview",
       "distribution": "internal"
     },
+    "testing": {
+      "extends": "preview",
+      "environment": "preview"
+    },
     "production": {
+      "environment": "production",
       "autoIncrement": true
+    },
+    "android-apk": {
+      "extends": "production",
+      "environment": "production",
+      "android": {
+        "buildType": "apk"
+      }
     }
   },
   "submit": {

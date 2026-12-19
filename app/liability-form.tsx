@@ -5,7 +5,9 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Switch, View } from 'react-native';
 
 import { Dropdown } from '../src/components/Dropdown';
+import { OptionalDateField } from '../src/components/OptionalDateField';
 import { DateField } from '../src/components/form/DateField';
+import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
 import { HelperText } from '../src/components/form/HelperText';
 import { IntegerField } from '../src/components/form/IntegerField';
@@ -25,6 +27,8 @@ import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync, confirmAsync } from '../src/lib/confirm';
 
+import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
+
 const kindOptions = [
   { label: 'Recurring (EMI)', value: 'recurring' },
   { label: 'One-time', value: 'one-time' },
@@ -34,7 +38,7 @@ export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenEr
 
 export default function LiabilityFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const liabilityId = Array.isArray(id) ? id[0] : id;
+  const liabilityId = singleParam(id);
   const data = useAppStore((state) => state.data);
   const actions = useAppActions();
   const today = useMemo(() => todayISO(), []);
@@ -59,10 +63,12 @@ export default function LiabilityFormScreen() {
             kind: 'recurring',
             name: liability.name,
             type: liability.type,
+            customTypeName: liability.customTypeName ?? '',
             principal: String(liability.principal),
             ratePct: String(liability.ratePct),
             tenureMonths: String(liability.tenureMonths),
             startDate: liability.startDate,
+            emiStartDate: liability.emiStartDate ?? '',
             emi: String(liability.emi),
             dueDate: '',
             received: false,
@@ -71,22 +77,26 @@ export default function LiabilityFormScreen() {
             kind: 'one-time',
             name: liability.name,
             type: liability.type,
+            customTypeName: liability.customTypeName ?? '',
             principal: String(liability.principal),
             ratePct: String(liability.ratePct),
             startDate: liability.startDate,
             dueDate: liability.dueDate ?? '',
             tenureMonths: '',
             emi: '',
+            emiStartDate: '',
             received: false,
           }
         : {
           kind: 'recurring',
           name: '',
           type: 'Other',
+          customTypeName: '',
           principal: '',
           ratePct: '',
           tenureMonths: '',
           startDate: today,
+          emiStartDate: today,
           emi: '',
           dueDate: '',
           received: true,
@@ -96,6 +106,7 @@ export default function LiabilityFormScreen() {
   const principal = useWatch({ control, name: 'principal' });
   const rate = useWatch({ control, name: 'ratePct' });
   const startDate = useWatch({ control, name: 'startDate' });
+  const emiStartDate = useWatch({ control, name: 'emiStartDate' }) ?? startDate;
   const liabilityType = useWatch({ control, name: 'type' });
   const tenure = useWatch({ control, name: 'tenureMonths' }) ?? '';
   const emi = useWatch({ control, name: 'emi' }) ?? '';
@@ -136,7 +147,7 @@ export default function LiabilityFormScreen() {
   const calculatedTenure = calculated?.solved === 'tenure' ? calculated.tenureMonths : null;
   const [pastInstallmentsMode, setPastInstallmentsMode] = useState<PastDuesMode | 'show'>('settle');
   const [outstandingBalance, setOutstandingBalance] = useState('');
-  const previewPastDues = !liabilityId && kind === 'recurring' && startDate < today
+  const previewPastDues = !liabilityId && kind === 'recurring' && emiStartDate < today
     && calculated?.ratePct !== null && calculated?.ratePct !== undefined
     && calculated.tenureMonths !== null && calculated.emi !== null
     ? pendingDues({
@@ -147,6 +158,7 @@ export default function LiabilityFormScreen() {
       principal: principalValue,
       ratePct: calculated.ratePct,
       startDate,
+      emiStartDate,
       tenureMonths: calculated.tenureMonths,
       emi: calculated.emi,
       payments: [],
@@ -215,7 +227,7 @@ export default function LiabilityFormScreen() {
     });
   };
   if (liabilityId && !liability) return (
-    <FormScreen title="Liability" onClose={() => router.back()} isDirty={false} footer={null}>
+    <FormScreen title="Liability" onClose={() => closeRouteSafely('/liabilities')} isDirty={false} footer={null}>
       <EmptyState title="Liability not found" />
     </FormScreen>
   );
@@ -223,11 +235,18 @@ export default function LiabilityFormScreen() {
   return (
     <FormScreen title="Liability" onClose={() => router.back()} isDirty={isDirty}
       headerAction={liability ? { label: 'Delete liability', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      saveAction={!liability ? {
+        label: 'Save liability',
+        disabled: isSubmitting || errorsVisible,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={liability ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || errorsVisible} onPress={() => {
         if (!submitting.current) void handleSubmit(save)();
       }} />
-    </View>}>
+    </View> : null}>
       {liability ? <ReadOnlyRow label="Liability kind" value={liability.kind === 'recurring' ? 'Recurring (EMI)' : 'One-time'} /> : (
         <Controller control={control} name="kind" render={({ field }) => (
           <SegmentedControl
@@ -242,10 +261,21 @@ export default function LiabilityFormScreen() {
         )} />
       )}
       <Controller control={control} name="name" render={({ field }) => (
-        <TextField label="Name" accessibilityLabel="Liability name" maxLength={40} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.name?.message} />
+        <FieldTitle title="Name">
+          <TextField label="Name" accessibilityLabel="Liability name" maxLength={40} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.name?.message} />
+        </FieldTitle>
       )} />
       <Controller control={control} name="type" render={({ field }) => (
-        <Dropdown label="Type" accessibilityLabel="Liability type" options={LIABILITY_TYPES.map((type) => ({ value: type, title: type }))} value={field.value} onChange={field.onChange} error={errors.type?.message} />
+        <>
+          <Dropdown label="Liability type" accessibilityLabel="Liability type" options={LIABILITY_TYPES.map((type) => ({ value: type, title: type }))} value={field.value} onChange={field.onChange} error={errors.type?.message} />
+          {field.value === 'Custom' ? (
+            <Controller control={control} name="customTypeName" render={({ field: customField }) => (
+              <FieldTitle title="Custom type name">
+                <TextField label="Custom type name" accessibilityLabel="Custom liability type name" maxLength={30} value={customField.value ?? ''} onChangeText={customField.onChange} onBlur={customField.onBlur} error={errors.customTypeName?.message} />
+              </FieldTitle>
+            )} />
+          ) : null}
+        </>
       )} />
       {!liabilityId ? (
         <Controller control={control} name="received" render={({ field }) => (
@@ -273,10 +303,14 @@ export default function LiabilityFormScreen() {
         )} />
       ) : null}
       <Controller control={control} name="principal" render={({ field }) => (
-        <MoneyField label={kind === 'one-time' ? 'Amount borrowed' : 'Principal'} accessibilityLabel={kind === 'one-time' ? 'Amount borrowed' : 'Liability principal'} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.principal?.message} />
+        <FieldTitle title={kind === 'one-time' ? 'Amount borrowed' : 'Principal'}>
+          <MoneyField label={kind === 'one-time' ? 'Amount borrowed' : 'Principal'} accessibilityLabel={kind === 'one-time' ? 'Amount borrowed' : 'Liability principal'} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.principal?.message} />
+        </FieldTitle>
       )} />
       <Controller control={control} name="ratePct" render={({ field }) => (
-        <PercentField label="Annual interest rate" accessibilityLabel="Annual interest rate" value={field.value ?? ''} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.ratePct?.message} />
+        <FieldTitle title="Annual interest rate">
+          <PercentField label="Annual interest rate" accessibilityLabel="Annual interest rate" value={field.value ?? ''} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.ratePct?.message} />
+        </FieldTitle>
       )} />
       {kind === 'recurring' ? (
         <Chip
@@ -286,15 +320,22 @@ export default function LiabilityFormScreen() {
         />
       ) : null}
       <Controller control={control} name="startDate" render={({ field }) => (
-        <DateField label="Start date" value={field.value} onChange={field.onChange} maximumDate={today} error={errors.startDate?.message} accessibilityLabel="Liability start date" />
+        <DateField label="Loan taken date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.startDate?.message} accessibilityLabel="Liability loan taken date" />
       )} />
       {kind === 'recurring' ? (
         <>
+          <Controller control={control} name="emiStartDate" render={({ field }) => (
+            <DateField label="EMI start date" value={field.value ?? ''} onChange={field.onChange} maximumDate="2100-12-31" error={errors.emiStartDate?.message} accessibilityLabel="Liability EMI start date" />
+          )} />
           <Controller control={control} name="tenureMonths" render={({ field }) => (
-            <IntegerField label="Tenure (months)" accessibilityLabel="Liability tenure in months" value={field.value ?? ''} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.tenureMonths?.message} icon="calendar-outline"/>
+            <FieldTitle title="Tenure (months)">
+              <IntegerField label="Tenure (months)" accessibilityLabel="Liability tenure in months" value={field.value ?? ''} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.tenureMonths?.message} icon="calendar-outline"/>
+            </FieldTitle>
           )} />
           <Controller control={control} name="emi" render={({ field }) => (
-            <MoneyField label="EMI (optional)" accessibilityLabel="Liability EMI" value={field.value ?? ''} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.emi?.message} />
+            <FieldTitle title="EMI (optional)">
+              <MoneyField label="EMI (optional)" accessibilityLabel="Liability EMI" value={field.value ?? ''} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.emi?.message} />
+            </FieldTitle>
           )} />
           {solverInputCount < 2 ? (
             <HelperText>Add one more of tenure, interest rate or EMI so we can work out the rest</HelperText>
@@ -330,17 +371,17 @@ export default function LiabilityFormScreen() {
         </>
       ) : (
         <Controller control={control} name="dueDate" render={({ field }) => (
-          <TextField
-            label="Due date (optional, YYYY-MM-DD)"
+          <OptionalDateField
+            label="Due date (optional)"
             accessibilityLabel="Liability due date"
             value={field.value ?? ''}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
+            fallbackDate={today}
+            onChange={field.onChange}
             error={errors.dueDate?.message}
           />
         )} />
       )}
-      {!liabilityId && !received && kind === 'recurring' && startDate < today ? (
+      {!liabilityId && !received && kind === 'recurring' && emiStartDate < today ? (
         <View style={{ gap: 8 }}>
           <AppText weight="semibold">Past installments</AppText>
           <SegmentedControl
@@ -359,12 +400,14 @@ export default function LiabilityFormScreen() {
           ) : null}
           {pastInstallmentsMode === 'settle' ? (
             <>
-              <MoneyField
-                label="Outstanding balance today"
-                accessibilityLabel="Outstanding balance today"
-                value={outstandingBalance}
-                onChangeText={setOutstandingBalance}
-              />
+              <FieldTitle title="Outstanding balance today">
+                <MoneyField
+                  label="Outstanding balance today"
+                  accessibilityLabel="Outstanding balance today"
+                  value={outstandingBalance}
+                  onChangeText={setOutstandingBalance}
+                />
+              </FieldTitle>
               <HelperText>
                 If this loan started in the past, enter what you still owe so old EMIs do not show as due.
               </HelperText>

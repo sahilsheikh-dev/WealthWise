@@ -1,37 +1,58 @@
 import { z } from 'zod';
 
 import { formatINR } from '../lib/format';
-import { addDays, isValidISO, monthKey, shiftMonth } from './dates';
+import { addMonths, isValidISO } from './dates';
 import { EF_BUCKETS, EF_BUCKET_META } from './efAllocation';
 import { solveLoan } from './liability';
 import { budgetGroupFor } from './budgetGroups';
+import { holdingCapabilities } from './holdingCapabilities';
+import { isInsuranceBudgetCategory } from './policyCategories';
 import {
   EARNED_INCOME_CATEGORIES,
-  COVER_POLICY_TYPES,
+  NON_EARNED_INCOME_CATEGORIES,
+  HOLDING_TYPES,
+  LIABILITY_TYPES,
   THEME_IDS,
   type AppData,
   type ISODate,
   type Transaction,
 } from './types';
 
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 27;
 
-const isoDateSchema = z.string().refine(isValidISO, 'Enter a valid date');
+export function makeStopRecurringFormSchema(
+  today: ISODate,
+  logs: { date: ISODate; kind: 'Deposit' | 'Withdrawal' }[],
+) {
+  const lastPaidDate = logs
+    .filter((entry) => entry.kind === 'Deposit')
+    .map((entry) => entry.date)
+    .sort()
+    .at(-1);
+  return z.object({
+    stopDate: z.string()
+      .refine((value) => isValidISO(value) && value >= '1900-01-01', 'Enter a valid stop date')
+      .refine((value) => !lastPaidDate || value >= lastPaidDate, 'Stop date cannot be before the last paid entry'),
+  });
+}
+
+const isoDateSchema = z.string().refine(
+  (value) => isValidISO(value) && value >= '1900-01-01',
+  'Enter a valid date',
+);
 const idSchema = z.string().min(1);
 const moneySchema = z.number().finite().min(-100_000_000_000).max(100_000_000_000);
 const frequencySchema = z.enum(['daily', 'weekly', 'monthly', 'yearly']);
-const holdingTypeSchema = z.enum([
-  'Mutual fund / SIP',
-  'Stocks / ETF',
-  'Fixed deposit',
-  'Recurring deposit',
-  'EPFO / PF',
-  'Savings account',
-  'Cash',
-  'Gold',
-  'Silver',
-  'Other',
-]);
+const holdingTypeSchema = z.enum(HOLDING_TYPES);
+const valuationFields = {
+  valuationMethod: z.enum(['balance', 'balanceInterest', 'accrual', 'manual', 'unitsPrice']).optional(),
+  ratePct: moneySchema.min(0).max(100).optional(),
+  compounding: z.enum(['monthly', 'quarterly', 'halfYearly', 'yearly', 'simple']).optional(),
+  maturityDate: isoDateSchema.optional(),
+  latestPrice: moneySchema.positive().optional(),
+  priceAsOf: isoDateSchema.optional(),
+  unitCount: moneySchema.min(0).optional(),
+};
 const investmentEntrySchema = z.object({
   id: idSchema,
   date: isoDateSchema,
@@ -39,6 +60,7 @@ const investmentEntrySchema = z.object({
   note: z.string(),
   kind: z.enum(['Deposit', 'Withdrawal']),
   snapshotAdjustment: moneySchema.optional(),
+  price: moneySchema.positive().optional(),
 });
 const liabilityPaymentSchema = z.object({
   id: idSchema,
@@ -56,7 +78,15 @@ const transactionSchema = z.object({
   note: z.string(),
   date: isoDateSchema,
   source: z.object({
-    kind: z.enum(['holding-entry', 'liability-payment', 'policy-payment', 'liability-origin']),
+    kind: z.enum([
+      'holding-entry',
+      'liability-payment',
+      'liability-closure-charge',
+      'policy-payment',
+      'liability-origin',
+      'budget-income',
+      'budget-item',
+    ]),
     parentId: idSchema,
     entryId: idSchema,
   }).optional(),
@@ -67,7 +97,7 @@ const goalSchema = z.object({
   name: z.string(),
   target: moneySchema,
   saved: moneySchema,
-  year: z.number().int().finite(),
+  year: z.number().int().finite().min(1900).max(2100),
   auto: z.literal('ef').optional(),
   links: z.array(z.object({
     instrumentId: idSchema,
@@ -75,22 +105,33 @@ const goalSchema = z.object({
   })).default([]),
 });
 
-const manualHoldingSchema = z.object({
+export const manualHoldingSchema = z.object({
   id: idSchema,
   kind: z.literal('manual'),
   name: z.string(),
   type: holdingTypeSchema,
+  customTypeName: z.string().trim().min(1).max(30).optional(),
   invested: moneySchema,
   value: moneySchema,
   valueAsOf: isoDateSchema.optional(),
+  ...valuationFields,
   logs: z.array(investmentEntrySchema),
+}).superRefine((holding, context) => {
+  if (holding.valuationMethod === 'accrual' && holding.ratePct === undefined) {
+    context.addIssue({ code: 'custom', path: ['ratePct'], message: 'Accrual valuation requires an annual rate' });
+  }
+  if ((holding.latestPrice === undefined) !== (holding.priceAsOf === undefined)) {
+    context.addIssue({ code: 'custom', path: ['priceAsOf'], message: 'Latest price and price date must both be set or both be absent' });
+  }
 });
 
-const planHoldingSchema = z.object({
+export const planHoldingSchema = z.object({
   id: idSchema,
   kind: z.literal('plan'),
   name: z.string(),
   type: holdingTypeSchema,
+  customTypeName: z.string().trim().min(1).max(30).optional(),
+  ...valuationFields,
   frequency: frequencySchema,
   amount: moneySchema,
   ratePct: moneySchema,
@@ -101,8 +142,16 @@ const planHoldingSchema = z.object({
   opening: moneySchema,
   actualValue: moneySchema.nullable(),
   actualValueDate: isoDateSchema.nullable(),
+  stopDate: isoDateSchema.optional(),
   logs: z.array(investmentEntrySchema),
 }).superRefine((holding, context) => {
+  if (!holdingCapabilities(holding.type).recurring) {
+    context.addIssue({
+      code: 'custom',
+      path: ['type'],
+      message: `${holding.type} does not support a recurring deposit schedule.`,
+    });
+  }
   if ((holding.actualValue === null) !== (holding.actualValueDate === null)) {
     context.addIssue({
       code: 'custom',
@@ -110,12 +159,16 @@ const planHoldingSchema = z.object({
       message: 'Actual value and snapshot date must both be set or both be null',
     });
   }
+  if ((holding.latestPrice === undefined) !== (holding.priceAsOf === undefined)) {
+    context.addIssue({ code: 'custom', path: ['priceAsOf'], message: 'Latest price and price date must both be set or both be absent' });
+  }
 });
 
 const liabilityBaseSchema = {
   id: idSchema,
   name: z.string(),
-  type: z.enum(['Home loan', 'Car loan', 'Personal loan', 'Education loan', 'Credit card', 'Borrowed money', 'Other']),
+  type: z.enum(LIABILITY_TYPES),
+  customTypeName: z.string().trim().min(1).max(30).optional(),
   principal: moneySchema.positive(),
   ratePct: moneySchema.min(0).max(100),
   startDate: isoDateSchema,
@@ -125,15 +178,38 @@ const liabilitySettlementSchema = z.object({
   asOf: isoDateSchema,
   balance: moneySchema.min(0),
 });
+const liabilityClosureSchema = z.object({
+  date: isoDateSchema,
+  paymentId: idSchema,
+  note: z.string().max(200).optional(),
+  chargeTransactionId: idSchema.optional(),
+});
 const recurringLiabilitySchema = z.object({
   ...liabilityBaseSchema,
   kind: z.literal('recurring'),
   tenureMonths: z.number().int().min(1).max(1200),
   emi: moneySchema.positive(),
+  emiStartDate: isoDateSchema.optional(),
   settlement: liabilitySettlementSchema.nullable(),
+  closure: liabilityClosureSchema.optional(),
 }).superRefine((liability, context) => {
   if (liability.settlement !== null && liability.settlement.asOf < liability.startDate) {
     context.addIssue({ code: 'custom', path: ['settlement', 'asOf'], message: 'Settlement cannot predate the liability start date' });
+  }
+  if (liability.emiStartDate && liability.emiStartDate < liability.startDate) {
+    context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
+  }
+  if (liability.closure) {
+    if (liability.closure.date < (liability.emiStartDate ?? addMonths(liability.startDate, 1))) {
+      context.addIssue({ code: 'custom', path: ['closure', 'date'], message: 'Closure cannot predate the first payment' });
+    }
+    if (liability.settlement?.asOf !== liability.closure.date || liability.settlement.balance !== 0) {
+      context.addIssue({ code: 'custom', path: ['closure'], message: 'Closed liabilities require a zero settlement on the closure date' });
+    }
+    const payment = liability.payments.find((entry) => entry.id === liability.closure?.paymentId);
+    if (!payment || payment.kind !== 'Prepayment' || payment.date !== liability.closure.date) {
+      context.addIssue({ code: 'custom', path: ['closure', 'paymentId'], message: 'Closure must reference its dated prepayment' });
+    }
   }
   if (liability.payments.some((payment) => payment.kind === 'Payment')) {
     context.addIssue({ code: 'custom', path: ['payments'], message: 'Recurring liabilities use EMI or prepayment entries' });
@@ -158,14 +234,16 @@ const policyPaymentSchema = z.object({
   date: isoDateSchema,
   amount: moneySchema.positive(),
   note: z.string(),
+  dueDate: isoDateSchema.optional(),
 });
-const policySchema = z.object({
+export const policySchema = z.object({
   id: idSchema,
   name: z.string().min(1).max(40),
   insurer: z.string().max(40),
   kind: policyKindSchema,
   premium: moneySchema.positive().max(10_000_000),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly']),
+  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
+  customIntervalMonths: z.number().int().min(1).max(120).optional(),
   startDate: isoDateSchema,
   status: z.enum(['active', 'lapsed', 'matured', 'cancelled']),
   policyNumber: z.string().max(30).optional(),
@@ -189,30 +267,10 @@ const policySchema = z.object({
   if ((policy.currentValue === null) !== (policy.valueAsOf === null)) {
     context.addIssue({ code: 'custom', path: ['valueAsOf'], message: 'Current value and value date must both be set or both be null' });
   }
-});
-const coverGoalSchema = z.object({
-  type: z.enum(COVER_POLICY_TYPES),
-  targetMode: z.enum(['income-multiple', 'amount', 'active-only']),
-  targetValue: moneySchema.min(0).optional(),
-}).superRefine((goal, context) => {
-  if (goal.targetMode === 'income-multiple'
-    && (goal.targetValue === undefined || goal.targetValue < 1 || goal.targetValue > 50)) {
-    context.addIssue({ code: 'custom', path: ['targetValue'], message: 'Income multiple must be between 1 and 50' });
-  }
-  if (goal.targetMode === 'active-only' && goal.targetValue !== undefined) {
-    context.addIssue({ code: 'custom', path: ['targetValue'], message: 'Active-only goals do not have a target value' });
+  if (policy.frequency === 'custom' && policy.customIntervalMonths === undefined) {
+    context.addIssue({ code: 'custom', path: ['customIntervalMonths'], message: 'Custom frequency requires an interval in months.' });
   }
 });
-const coverGoalsSchema = z.array(coverGoalSchema).length(COVER_POLICY_TYPES.length)
-  .superRefine((goals, context) => {
-    const seen = new Set<string>();
-    goals.forEach((goal, index) => {
-      if (seen.has(goal.type)) {
-        context.addIssue({ code: 'custom', path: [index, 'type'], message: 'Cover goal types must be unique' });
-      }
-      seen.add(goal.type);
-    });
-  });
 
 const expenseBudgetCategories = [
   'Living', 'Food', 'Transport', 'Family', 'Shopping', 'Health', 'Bills', 'Education',
@@ -221,37 +279,94 @@ const expenseBudgetCategories = [
   'Entertainment', 'Fashion', 'Culture', 'Unexpected', 'Rent', 'Utilities', 'Recharge',
   'Subscriptions', 'Personal spending', 'Travel',
 ] as const;
-const investmentBudgetCategories = ['Mutual fund / SIP', 'Stocks / ETF', 'Fixed deposit / RD', 'Gold / Silver', 'Other investments'] as const;
+const investmentBudgetCategories = ['Mutual fund / SIP', 'Stocks / ETF', 'Real estate', 'Fixed deposit / RD', 'Gold / Silver', 'Other investments'] as const;
 export const BUDGET_CATEGORIES = [
   ...expenseBudgetCategories.filter((category) => category !== 'Other'),
   'Other',
   ...investmentBudgetCategories,
 ] as const;
-const earnedIncomeCategories = EARNED_INCOME_CATEGORIES;
-const nonEarnedIncomeCategories = ['Withdrawal', 'Borrowed', 'Loan proceeds', 'Own funds'] as const;
+const budgetIncomeFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
+const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
+const budgetFirstDueMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional();
+const budgetRecurrenceIntervalSchema = z.strictObject({
+  unit: z.enum(['days', 'weeks', 'months', 'years']),
+  count: z.number().int().min(1).max(9999),
+});
 const budgetIncomeSchema = z.object({
   id: idSchema,
   name: z.string().min(1).max(40),
-  category: z.enum(earnedIncomeCategories),
+  category: z.string().trim().min(1).max(60),
+  amount: moneySchema.positive().max(1_000_000_000),
+  day: z.number().int().min(1).max(31).optional(),
+  frequency: budgetIncomeFrequencySchema,
+  firstDueMonth: budgetFirstDueMonthSchema,
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
+}).superRefine((item, context) => {
+  const frequency = item.frequency ?? 'monthly';
+  if (frequency !== 'monthly' && item.firstDueMonth === undefined) {
+    context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Choose the first due month.' });
+  }
+  if (frequency === 'custom') {
+    if (item.day === undefined) {
+      context.addIssue({ code: 'custom', path: ['day'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['customInterval'],
+      message: 'Custom interval details are only valid for custom Budget income.',
+    });
+  }
+});
+const budgetOtherIncomeSchema = z.strictObject({
+  id: idSchema,
+  name: z.string().min(1).max(40),
+  category: z.string().min(1).max(60),
   amount: moneySchema.positive().max(1_000_000_000),
   day: z.number().int().min(1).max(31).optional(),
 });
 const budgetDueDaySchema = z.number().int().min(1).max(31).optional();
-const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly']).optional();
-const budgetFirstDueMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional();
 const budgetItemSchedulingFields = {
   frequency: budgetItemFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
+  carryForward: z.boolean().optional(),
+  snapshotPlanned: moneySchema.min(0).max(1_000_000_000).optional(),
 };
 function validateBudgetItemScheduling(
-  item: { mode: 'amount' | 'percent'; frequency?: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly'; firstDueMonth?: string },
+  item: {
+    mode: 'amount' | 'percent';
+    frequency?: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
+    firstDueMonth?: string;
+    dueDay?: number;
+    customInterval?: { unit: 'days' | 'weeks' | 'months' | 'years'; count: number };
+    snapshotPlanned?: number;
+  },
   context: z.RefinementCtx,
 ): void {
-  if ((item.frequency ?? 'monthly') !== 'monthly' && item.firstDueMonth === undefined) {
+  const frequency = item.frequency ?? 'monthly';
+  if (frequency !== 'monthly' && item.firstDueMonth === undefined) {
     context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Choose the first due month.' });
   }
-  if (item.mode === 'percent' && (item.frequency ?? 'monthly') !== 'monthly') {
+  if (item.mode === 'percent' && frequency !== 'monthly') {
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
+  }
+  if (frequency === 'custom') {
+    if (item.dueDay === undefined) {
+      context.addIssue({ code: 'custom', path: ['dueDay'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined || item.snapshotPlanned !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['customInterval'],
+      message: 'Custom interval details are only valid for custom Budget items.',
+    });
   }
 }
 const budgetSectionSchema = z.strictObject({
@@ -280,6 +395,7 @@ const budgetItemSchema = z.strictObject({
   value: moneySchema.min(0).max(1_000_000_000),
   dueDay: budgetDueDaySchema,
   ...budgetItemSchedulingFields,
+  holdingId: idSchema.optional(),
 }).superRefine((item, context) => {
   if (item.mode === 'percent' && item.value > 100) {
     context.addIssue({ code: 'custom', path: ['value'], message: 'Percent cannot exceed 100%' });
@@ -306,12 +422,27 @@ const budgetPlanSchema = z.object({
   const itemNames = new Set<string>();
   const itemCounts = new Map<string, number>();
   plan.items.forEach((item, index) => {
+    if (item.snapshotPlanned !== undefined) {
+      context.addIssue({ code: 'custom', path: ['items', index, 'snapshotPlanned'], message: 'Plan items cannot contain a frozen month total.' });
+    }
     const section = plan.sections.find((row) => row.id === item.sectionId);
     const isInsuranceSection = section?.system === 'insurance';
     if (!sectionIds.has(item.sectionId)) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'Choose an existing section' });
     if (itemIds.has(item.id)) context.addIssue({ code: 'custom', path: ['items', index, 'id'], message: 'Item IDs must be unique' });
     if (itemNames.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (systemIds.has(item.sectionId) && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || item.frequency === 'once'
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });
@@ -333,6 +464,7 @@ const monthBudgetSchema = z.object({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
   source: z.enum(['plan', 'custom']),
   incomes: z.array(budgetIncomeSchema).max(1000),
+  otherIncomes: z.array(budgetOtherIncomeSchema).max(1000).optional(),
   sections: z.array(budgetSectionSchema).max(12),
   items: z.array(budgetItemSchema).max(100),
   linkedIncluded: z.boolean().optional(),
@@ -357,6 +489,18 @@ const monthBudgetSchema = z.object({
     if (ids.has(item.id)) context.addIssue({ code: 'custom', path: ['items', index, 'id'], message: 'Item IDs must be unique' });
     if (names.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (sectionSystemIds.has(item.sectionId) && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || item.frequency === 'once'
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });
@@ -439,7 +583,6 @@ export const appDataSchema = z.object({
   holdings: z.array(z.discriminatedUnion('kind', [manualHoldingSchema, planHoldingSchema])),
   liabilities: z.array(z.discriminatedUnion('kind', [recurringLiabilitySchema, oneTimeLiabilitySchema])),
   policies: z.array(policySchema),
-  coverGoals: coverGoalsSchema,
   budget: budgetSchema.nullable(),
   budgetPlan: budgetPlanSchema.nullable(),
   monthBudgets: z.array(monthBudgetSchema).optional(),
@@ -466,14 +609,16 @@ export const TRANSACTION_CATEGORIES = {
     'Subscriptions', 'Personal spending', 'Travel',
   ],
   income: ['Salary', 'Freelance', 'Rental', 'Business', 'Interest', 'Withdrawal', 'Borrowed', 'Loan proceeds', 'Own funds', 'Other'],
-  invest: ['Mutual fund / SIP', 'Stocks / ETF', 'Fixed deposit / RD', 'Gold / Silver', 'Other investments', 'Other'],
+  invest: ['Mutual fund / SIP', 'Stocks / ETF', 'Real estate', 'Fixed deposit / RD', 'Gold / Silver', 'Other investments', 'Other'],
 } as const satisfies Record<Transaction['type'], readonly string[]>;
 
 export const INVESTMENT_FORM_CATEGORIES = TRANSACTION_CATEGORIES.invest
   .filter((category) => category !== 'Other');
+export const CUSTOM_EXPENSE_CATEGORY_SENTINEL = '__custom-expense-category__';
+export const CUSTOM_INCOME_CATEGORY_SENTINEL = '__custom-income-category__';
 
 export { EARNED_INCOME_CATEGORIES };
-export const NON_EARNED_INCOME_CATEGORIES = nonEarnedIncomeCategories;
+export { NON_EARNED_INCOME_CATEGORIES };
 
 type MoneyOptions = {
   minimum?: number;
@@ -521,30 +666,35 @@ export function makeTransactionFormSchema(
     withdrawable: Record<string, number>;
     mode: 'create' | 'edit-unlinked' | 'edit-linked';
     allowUnlinkedInvestment?: boolean;
-    budgetCategoriesForMonth?: (type: 'expense' | 'invest', date: ISODate) => readonly string[];
+    budgetCategoriesForMonth?: (type: 'income' | 'expense' | 'invest', date: ISODate) => readonly string[];
   } = { instruments: [], withdrawable: {}, mode: 'create' },
 ) {
-  const latestMonth = shiftMonth(monthKey(today), 24);
   return z.object({
     amount: amountInputSchema,
-    date: dateInputSchema()
-      .refine((date) => !isValidISO(date) || date.slice(0, 7) <= latestMonth, 'Date cannot be more than 24 months ahead'),
+    date: dateInputSchema(),
     note: z.string().trim().max(60, 'Keep the note under 60 characters'),
     type: z.enum(['income', 'expense', 'invest']),
     category: z.string(),
+    customCategory: z.string().trim().max(60, 'Keep the category under 60 characters').optional(),
     instrumentId: z.string().trim().optional().transform((id) => id || undefined),
     linkToPolicy: z.boolean().optional(),
   }).superRefine((value, context) => {
     const allowedCategories: readonly string[] = TRANSACTION_CATEGORIES[value.type];
-    const customBudgetCategories = value.type === 'income'
-      ? []
-      : options.budgetCategoriesForMonth?.(value.type, value.date) ?? [];
-    if (
+    const customBudgetCategories = options.budgetCategoriesForMonth?.(value.type, value.date) ?? [];
+    const customExpense = value.type === 'expense' && value.category === CUSTOM_EXPENSE_CATEGORY_SENTINEL;
+    const customIncome = value.type === 'income' && value.category === CUSTOM_INCOME_CATEGORY_SENTINEL;
+    if (!customExpense && !customIncome && (
       !allowedCategories.includes(value.category) &&
       !legacyCategories[value.type]?.includes(value.category) &&
       !customBudgetCategories.includes(value.category)
-    ) {
+    )) {
       context.addIssue({ code: 'custom', path: ['category'], message: 'Choose a category' });
+    }
+    if (customExpense && (!value.customCategory || value.customCategory.length > 30)) {
+      context.addIssue({ code: 'custom', path: ['customCategory'], message: 'Enter a category' });
+    }
+    if (customIncome && !value.customCategory) {
+      context.addIssue({ code: 'custom', path: ['customCategory'], message: 'Enter an income category' });
     }
 
     const instrumentId = value.instrumentId;
@@ -589,6 +739,15 @@ export function makeTransactionFormSchema(
     ) {
       context.addIssue({ code: 'custom', path: ['instrumentId'], message: 'Only investment transactions can be linked' });
     }
+  }).transform((value) => {
+    const { customCategory, ...transaction } = value;
+    return {
+      ...transaction,
+      category: (value.type === 'expense' && value.category === CUSTOM_EXPENSE_CATEGORY_SENTINEL)
+        || (value.type === 'income' && value.category === CUSTOM_INCOME_CATEGORY_SENTINEL)
+        ? customCategory ?? ''
+        : value.category,
+    };
   });
 }
 
@@ -601,15 +760,19 @@ export function makeBudgetItemEditSchema() {
       .refine((day) => Number.isInteger(day) && day >= 1 && day <= 31, 'Enter a day from 1 to 31'),
   ]).optional();
   return z.object({
-    amount: requiredMoneyInputSchema({
+    amount: moneyInputSchema({
       minimum: 0,
       maximum: 1_000_000_000,
       minimumMessage: 'Amount cannot be negative',
       maximumMessage: 'Amount is too large',
+      optional: true,
     }),
     day: daySchema,
     scope: z.enum(['month', 'following']),
-  });
+  }).transform((value) => ({
+    ...value,
+    amount: value.amount ?? 0,
+  }));
 }
 
 export function makeBudgetSectionFormSchema() {
@@ -657,19 +820,13 @@ export type TransactionFormOutput = z.output<ReturnType<typeof makeTransactionFo
 export type MonthAllocationFormInput = z.input<ReturnType<typeof makeMonthAllocationFormSchema>>;
 export type MonthAllocationFormOutput = z.output<ReturnType<typeof makeMonthAllocationFormSchema>>;
 
-const holdingTypeFormSchema = z.enum([
-  'Mutual fund / SIP',
-  'Stocks / ETF',
-  'Fixed deposit',
-  'Recurring deposit',
-  'EPFO / PF',
-  'Savings account',
-  'Cash',
-  'Gold',
-  'Silver',
-  'Other',
-]);
+const holdingTypeFormSchema = z.enum(HOLDING_TYPES);
+const customTypeNameFormSchema = z.string().trim()
+  .max(30, 'Enter a custom type name up to 30 characters')
+  .default('');
 const frequencyFormSchema = z.enum(['daily', 'weekly', 'monthly', 'yearly']);
+const valuationMethodFormSchema = z.enum(['balance', 'balanceInterest', 'accrual', 'manual', 'unitsPrice']);
+const compoundingFormSchema = z.enum(['monthly', 'quarterly', 'halfYearly', 'yearly', 'simple']);
 const optionalRate = (max: number, message: string, emptyZero = false) => {
   const rate = z.string().trim()
     .refine((value) => /^\d+(\.\d{1,2})?$/.test(value), message)
@@ -686,24 +843,55 @@ export function makePlanFormSchema(
     name: z.string().trim().min(1, 'Enter a name up to 40 characters').max(40, 'Enter a name up to 40 characters')
       .refine((name) => !ctx.otherNames.some((other) => other.toLocaleLowerCase() === name.toLocaleLowerCase()), 'A holding with this name already exists'),
     type: holdingTypeFormSchema,
+    customTypeName: customTypeNameFormSchema,
     frequency: frequencyFormSchema,
     amount: moneyInputSchema({ minimum: 0.01, maximum: 10_000_000, maximumMessage: 'Amount is too large' }),
-    ratePct: optionalRate(30, 'Enter a rate between 0 and 30'),
+    ratePct: optionalRate(30, 'Enter a rate between 0 and 30', true),
+    valuationMethod: valuationMethodFormSchema.default('manual'),
+    compounding: compoundingFormSchema.default('yearly'),
+    maturityDate: z.string().trim().default(''),
     stepUpPct: optionalRate(50, 'Enter a step-up between 0 and 50', true),
     tenureYears: z.string().trim().refine((value) => /^\d+$/.test(value), 'Enter whole years from 1 to 50')
       .transform(Number).refine((value) => value >= 1 && value <= 50, 'Enter whole years from 1 to 50'),
-    startDate: dateInputSchema().refine((date) => !isValidISO(date) || date <= addDays(today, 366), 'Start date is too far ahead'),
+    startDate: dateInputSchema(),
     trackFrom: z.string().trim(),
     opening: moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, optional: true }),
     actualValue: moneyInputSchema({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER, optional: true }),
     actualValueDate: z.string().trim(),
+    latestPrice: z.union([z.literal(''), moneyInputSchema({ minimum: 0.0001, maximum: 10_000_000_000 })])
+      .default('').transform((val) => val === '' ? undefined : val),
+    priceAsOf: z.string().trim().default(''),
+    unitCount: z.union([
+      z.literal(''),
+      z.string().trim()
+        .refine((v) => /^\d+(\.\d{1,6})?$/.test(v), 'Enter a valid unit count')
+        .transform(Number)
+        .refine((v) => v >= 0 && v <= 10_000_000_000, 'Unit count is out of range'),
+    ]).default('').transform((val) => val === '' ? undefined : val),
   }).transform((value) => ({
     ...value,
+    customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
     trackFrom: value.trackFrom || value.startDate,
     opening: value.opening ?? 0,
-    actualValue: value.actualValue ?? null,
-    actualValueDate: value.actualValueDate || null,
+    actualValue: value.actualValue ?? 0,
+    actualValueDate: value.actualValue === undefined
+      ? (value.actualValueDate || (today >= value.startDate ? today : value.startDate))
+      : (value.actualValueDate || null),
+    maturityDate: value.maturityDate || undefined,
+    latestPrice: value.latestPrice,
+    priceAsOf: value.latestPrice !== undefined ? (value.priceAsOf || today) : undefined,
+    unitCount: value.unitCount,
   })).superRefine((value, context) => {
+    if (value.type === 'Custom' && !value.customTypeName) {
+      context.addIssue({ code: 'custom', path: ['customTypeName'], message: 'Enter a custom type name up to 30 characters' });
+    }
+    if (!holdingCapabilities(value.type).recurring) {
+      context.addIssue({
+        code: 'custom',
+        path: ['type'],
+        message: `${value.type} does not support a recurring deposit schedule.`,
+      });
+    }
     if (isValidISO(value.trackFrom) && value.trackFrom < value.startDate) {
       context.addIssue({ code: 'custom', path: ['trackFrom'], message: "Tracking can't start before the plan" });
     } else if (value.trackFrom && !isValidISO(value.trackFrom)) {
@@ -711,20 +899,19 @@ export function makePlanFormSchema(
     }
     if (value.actualValue !== null && value.actualValueDate === null) {
       context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Enter the date for this value' });
-    } else if (value.actualValue === null && value.actualValueDate !== null) {
-      context.addIssue({ code: 'custom', path: ['actualValue'], message: 'Enter the value for this date' });
     }
     if (value.actualValueDate !== null) {
       if (!isValidISO(value.actualValueDate)) {
         context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Enter a valid date' });
-      } else if (value.actualValueDate > today) {
-        context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Date cannot be in the future' });
       } else if (value.actualValueDate < value.startDate) {
         context.addIssue({ code: 'custom', path: ['actualValueDate'], message: 'Value date is before the plan started' });
       }
+      if (value.maturityDate && (!isValidISO(value.maturityDate) || value.maturityDate < value.startDate)) {
+        context.addIssue({ code: 'custom', path: ['maturityDate'], message: 'Enter a maturity date on or after the plan start date' });
+      }
     }
     if (ctx.earliestLogDate && value.startDate > ctx.earliestLogDate) {
-      context.addIssue({ code: 'custom', path: ['startDate'], message: 'A logged installment is dated before this start date' });
+      context.addIssue({ code: 'custom', path: ['startDate'], message: 'A logged deposit is dated before this start date' });
     }
   });
 }
@@ -735,9 +922,13 @@ export function makeInvestmentEntryFormSchema(
 ) {
   return z.object({
     kind: z.enum(['Deposit', 'Withdrawal']),
-    date: dateInputSchema().refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future')
+    date: dateInputSchema()
       .refine((date) => !isValidISO(date) || ctx.startDate === null || date >= ctx.startDate, 'Date is before the plan started'),
     amount: moneyInputSchema({ minimum: 0.01, maximum: 100_000_000, maximumMessage: 'Amount is too large' }),
+    price: z.union([
+      z.literal(''),
+      moneyInputSchema({ minimum: 0.01, maximum: Number.MAX_SAFE_INTEGER }),
+    ]).default('').transform((value) => value === '' ? undefined : value),
     note: z.string().trim().max(60, 'Keep the note under 60 characters'),
   }).superRefine((value, context) => {
     if (value.kind === 'Withdrawal' && value.amount > ctx.currentValue) {
@@ -750,6 +941,16 @@ export function makeInvestmentEntryFormSchema(
   });
 }
 
+export function makeHoldingValuationFormSchema(_today: ISODate) {
+  return z.object({
+    value: z.union([
+      z.literal('').transform(() => 0),
+      moneyInputSchema({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+    ]),
+    date: dateInputSchema(),
+  });
+}
+
 export function makeLiabilityFormSchema(
   today: ISODate,
   ctx: { otherNames: string[]; earliestPaymentDate: ISODate | null },
@@ -757,11 +958,12 @@ export function makeLiabilityFormSchema(
   const common = {
     name: z.string().trim().min(1, 'Enter a name up to 40 characters').max(40, 'Enter a name up to 40 characters')
       .refine((name) => !ctx.otherNames.some((other) => other.toLocaleLowerCase() === name.toLocaleLowerCase()), 'A liability with this name already exists'),
-    type: z.enum(['Home loan', 'Car loan', 'Personal loan', 'Education loan', 'Credit card', 'Borrowed money', 'Other']),
+    type: z.enum(LIABILITY_TYPES),
+    customTypeName: customTypeNameFormSchema,
     principal: moneyInputSchema({ minimum: 0.01, maximum: 1_000_000_000, maximumMessage: 'Amount is too large' }),
     ratePct: optionalRate(60, 'Enter a rate between 0 and 60', true),
-    startDate: dateInputSchema()
-      .refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future'),
+    startDate: dateInputSchema(),
+    emiStartDate: z.string().optional(),
     received: z.boolean().default(false),
   };
   const recurring = z.object({
@@ -777,10 +979,22 @@ export function makeLiabilityFormSchema(
         .transform(Number).refine((value) => value >= 1 && value <= 600, 'Enter whole months from 1 to 600'),
     ]),
     emi: moneyInputSchema({ minimum: 0.01, maximum: 1_000_000_000, optional: true }),
+    emiStartDate: z.union([
+      z.literal('').transform(() => undefined),
+      dateInputSchema(),
+    ]).optional(),
     dueDate: z.string().optional(),
   }).superRefine((value, context) => {
+    if (value.type === 'Custom' && !value.customTypeName) {
+      context.addIssue({ code: 'custom', path: ['customTypeName'], message: 'Enter a custom type name up to 30 characters' });
+    }
     if (ctx.earliestPaymentDate && value.startDate > ctx.earliestPaymentDate) {
       context.addIssue({ code: 'custom', path: ['startDate'], message: 'A payment is dated before this start date' });
+    }
+    if (value.emiStartDate && !isValidISO(value.emiStartDate)) {
+      context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'Enter a valid EMI start date' });
+    } else if (value.emiStartDate && value.emiStartDate < value.startDate) {
+      context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
     }
     const knownCount = [value.ratePct, value.tenureMonths, value.emi]
       .filter((field) => field !== null && field !== undefined).length;
@@ -819,6 +1033,8 @@ export function makeLiabilityFormSchema(
     }
     return {
       ...value,
+      customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
+      emiStartDate: value.emiStartDate,
       ratePct: solved.ratePct,
       tenureMonths: solved.tenureMonths,
       emi: solved.emi,
@@ -831,6 +1047,9 @@ export function makeLiabilityFormSchema(
     emi: z.string().optional(),
     dueDate: z.string().trim(),
   }).superRefine((value, context) => {
+    if (value.type === 'Custom' && !value.customTypeName) {
+      context.addIssue({ code: 'custom', path: ['customTypeName'], message: 'Enter a custom type name up to 30 characters' });
+    }
     if (ctx.earliestPaymentDate && value.startDate > ctx.earliestPaymentDate) {
       context.addIssue({ code: 'custom', path: ['startDate'], message: 'A payment is dated before this start date' });
     }
@@ -841,8 +1060,9 @@ export function makeLiabilityFormSchema(
         context.addIssue({ code: 'custom', path: ['dueDate'], message: 'Due date cannot be before the liability started' });
       }
     }
-  }).transform(({ tenureMonths: _tenureMonths, emi: _emi, dueDate, ...value }) => ({
+  }).transform(({ tenureMonths: _tenureMonths, emi: _emi, emiStartDate: _emiStartDate, dueDate, customTypeName, ...value }) => ({
     ...value,
+    ...(value.type === 'Custom' && customTypeName ? { customTypeName } : {}),
     dueDate: dueDate || null,
   }));
   return z.discriminatedUnion('kind', [recurring, oneTime]);
@@ -852,10 +1072,7 @@ export function makeGoalFormSchema(
   today: ISODate,
   ctx: { otherNames: string[]; locked: boolean; existingYear?: number; minTarget?: number },
 ) {
-  const year = Number(today.slice(0, 4));
-  const yearMessage = `Enter a year between ${year} and ${year + 60}`;
-  const isAllowedYear = (value: number) =>
-    (value >= year && value <= year + 60) || value === ctx.existingYear;
+  const yearMessage = 'Enter a year between 1900 and 2100';
   return z.object({
     name: z.string().transform((name) => name.trim())
       .refine((name) => ctx.locked || (name.length >= 1 && name.length <= 40), 'Enter a name up to 40 characters')
@@ -863,33 +1080,133 @@ export function makeGoalFormSchema(
     target: moneyInputSchema({ minimum: 0.01, maximum: 10_000_000_000, maximumMessage: 'Amount is too large' }),
     saved: ctx.locked
       ? z.string().transform(() => 0)
-      : moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, maximumMessage: "Saved can't exceed the target" }),
+      : z.union([
+        z.literal('').transform(() => 0),
+        moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, maximumMessage: "Saved can't exceed the target" }),
+      ]),
     links: z.array(z.object({
       instrumentId: idSchema,
     })).default([]),
     year: z.string().trim().refine((value) => /^\d+$/.test(value), yearMessage)
-      .transform(Number).refine(isAllowedYear, yearMessage),
+        .transform(Number).refine((value) => value >= 1900 && value <= 2100, yearMessage),
   }).superRefine((value, context) => {
     if (!ctx.locked && value.saved > value.target) {
       context.addIssue({ code: 'custom', path: ['saved'], message: "Saved can't exceed the target" });
     }
-    if (ctx.locked && (ctx.minTarget ?? 0) > 0 && value.target < (ctx.minTarget ?? 0)) {
+    const minTarget = ctx.minTarget;
+    if (ctx.locked && minTarget !== undefined && minTarget > 0 && value.target < minTarget) {
       context.addIssue({
         code: 'custom',
         path: ['target'],
-        message: `Emergency fund target must be at least 3 months of cover (${formatINR(ctx.minTarget ?? 0)})`,
+        message: `Emergency fund target must be at least 3 months of cover (${formatINR(minTarget)})`,
       });
     }
   });
 }
 
-export function makeHoldingFormSchema(ctx: { otherNames: string[] }) {
+export function makeEmergencyFundTargetFormSchema(minimumTarget: number) {
+  return z.object({
+    target: moneyInputSchema({
+      minimum: 0.01,
+      maximum: 10_000_000_000,
+      maximumMessage: 'Amount is too large',
+    }),
+  }).superRefine(({ target }, context) => {
+    if (minimumTarget > 0 && target < minimumTarget) {
+      context.addIssue({
+        code: 'custom',
+        path: ['target'],
+        message: `The emergency fund target must be at least 3 months of cover (${formatINR(minimumTarget)})`,
+      });
+    }
+  });
+}
+
+export function makeHoldingFormSchema(ctx: { otherNames: string[]; entriesExist?: boolean; today?: ISODate }) {
   return z.object({
     name: z.string().trim().min(1, 'Enter a name up to 40 characters').max(40, 'Enter a name up to 40 characters')
       .refine((name) => !ctx.otherNames.some((other) => other.toLocaleLowerCase() === name.toLocaleLowerCase()), 'A holding with this name already exists'),
     type: holdingTypeFormSchema,
-    invested: moneyInputSchema({ minimum: 0, maximum: 10_000_000_000 }),
-    value: moneyInputSchema({ minimum: 0, maximum: 10_000_000_000 }),
+    customTypeName: customTypeNameFormSchema,
+    invested: moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, optional: true }),
+    value: moneyInputSchema({ minimum: 0, maximum: 10_000_000_000, optional: true }),
+    valuationMethod: valuationMethodFormSchema.default('manual'),
+    ratePct: z.union([z.literal(''), optionalRate(100, 'Enter a rate between 0 and 100')])
+      .default('').transform((value) => value === '' ? undefined : value),
+    compounding: compoundingFormSchema.default('yearly'),
+    maturityDate: z.string().trim().default('').transform((value) => value || undefined),
+    unitCount: z.union([
+      z.literal(''),
+      z.string().trim()
+        .refine((v) => /^\d+(\.\d{1,6})?$/.test(v), 'Enter a valid unit count')
+        .transform(Number)
+        .refine((v) => v >= 0 && v <= 10_000_000_000, 'Unit count is out of range'),
+    ]).default('').transform((val) => val === '' ? undefined : val),
+    latestPrice: z.union([
+      z.literal(''),
+      moneyInputSchema({ minimum: 0.0001, maximum: 10_000_000_000 }),
+    ]).default('').transform((val) => val === '' ? undefined : val),
+    priceAsOf: z.string().trim().default('').transform((val) => val || undefined),
+  }).superRefine((value, context) => {
+    if (value.type === 'Custom' && !value.customTypeName) {
+      context.addIssue({ code: 'custom', path: ['customTypeName'], message: 'Enter a custom type name up to 30 characters' });
+    }
+    if (ctx.entriesExist && !holdingCapabilities(value.type).entries) {
+      context.addIssue({
+        code: 'custom',
+        path: ['type'],
+        message: 'Remove the existing entries before changing this holding to Fixed deposit.',
+      });
+    }
+    if (value.maturityDate && !isValidISO(value.maturityDate)) {
+      context.addIssue({ code: 'custom', path: ['maturityDate'], message: 'Enter a valid maturity date' });
+    }
+    if (value.valuationMethod === 'accrual' && value.ratePct === undefined) {
+      context.addIssue({ code: 'custom', path: ['ratePct'], message: 'Enter an annual rate for accrual valuation' });
+    }
+    if (value.valuationMethod === 'unitsPrice') {
+      if (value.latestPrice === undefined) {
+        context.addIssue({ code: 'custom', path: ['latestPrice'], message: 'Enter unit price' });
+      }
+      if (value.unitCount === undefined && value.invested === undefined) {
+        context.addIssue({ code: 'custom', path: ['unitCount'], message: 'Enter units purchased or purchase amount' });
+      }
+    }
+  }).transform(({ customTypeName, value, invested, valuationMethod, ratePct, compounding, maturityDate, unitCount, latestPrice, priceAsOf, ...rest }) => {
+    let resolvedValue = value;
+    let resolvedInvested = invested;
+    let resolvedUnitCount = unitCount;
+
+    if (valuationMethod === 'unitsPrice') {
+      if (latestPrice !== undefined) {
+        if (resolvedUnitCount !== undefined && (resolvedInvested === undefined || resolvedInvested === 0)) {
+          resolvedInvested = Math.round(resolvedUnitCount * latestPrice * 100) / 100;
+        } else if (resolvedInvested !== undefined && resolvedUnitCount === undefined && latestPrice > 0) {
+          resolvedUnitCount = Math.round((resolvedInvested / latestPrice) * 1000000) / 1000000;
+        }
+        if (resolvedValue === undefined && resolvedUnitCount !== undefined) {
+          resolvedValue = Math.round(resolvedUnitCount * latestPrice * 100) / 100;
+        }
+      }
+    } else if (valuationMethod === 'balance' || valuationMethod === 'accrual') {
+      if (resolvedValue === undefined) {
+        resolvedValue = resolvedInvested;
+      }
+    }
+
+    return {
+      ...rest,
+      invested: resolvedInvested ?? 0,
+      value: resolvedValue ?? resolvedInvested ?? 0,
+      valuationMethod,
+      ratePct,
+      compounding,
+      maturityDate,
+      unitCount: resolvedUnitCount,
+      latestPrice,
+      priceAsOf: latestPrice !== undefined ? (priceAsOf || ctx.today) : undefined,
+      ...(rest.type === 'Custom' && customTypeName ? { customTypeName } : {}),
+    };
   });
 }
 
@@ -898,7 +1215,7 @@ export function makeLiabilityPaymentFormSchema(
   ctx: { startDate: ISODate; outstandingExcludingThis: number; oneTime?: boolean },
 ) {
   return z.object({
-    date: dateInputSchema().refine((date) => !isValidISO(date) || date <= today, 'Date cannot be in the future')
+    date: dateInputSchema()
       .refine((date) => !isValidISO(date) || date >= ctx.startDate, 'Date is before the liability started'),
     amount: moneyInputSchema({ minimum: 0.01, maximum: Number.MAX_SAFE_INTEGER }),
     kind: ctx.oneTime ? z.literal('Payment') : z.enum(['EMI', 'Prepayment']),
@@ -916,6 +1233,21 @@ export function makeLiabilityPaymentFormSchema(
   });
 }
 
+export function makeLiabilityClosureFormSchema(today: ISODate, firstPaymentDate: ISODate) {
+  return z.object({
+    date: dateInputSchema()
+      .refine((date) => !isValidISO(date) || date >= firstPaymentDate, 'Date cannot be before the first payment'),
+    amountPaid: moneyInputSchema({ minimum: 0.01, maximum: 100_000_000_000 }),
+    note: z.string().trim().max(200, 'Keep the note under 200 characters'),
+  });
+}
+
+export function makeLiabilityClosureNoteSchema() {
+  return z.object({
+    note: z.string().trim().max(200, 'Keep the note under 200 characters'),
+  });
+}
+
 export type PlanFormInput = z.input<ReturnType<typeof makePlanFormSchema>>;
 export type PlanFormOutput = z.output<ReturnType<typeof makePlanFormSchema>>;
 export type InvestmentEntryFormInput = z.input<ReturnType<typeof makeInvestmentEntryFormSchema>>;
@@ -924,6 +1256,10 @@ export type LiabilityFormInput = z.input<ReturnType<typeof makeLiabilityFormSche
 export type LiabilityFormOutput = z.output<ReturnType<typeof makeLiabilityFormSchema>>;
 export type LiabilityPaymentFormInput = z.input<ReturnType<typeof makeLiabilityPaymentFormSchema>>;
 export type LiabilityPaymentFormOutput = z.output<ReturnType<typeof makeLiabilityPaymentFormSchema>>;
+export type LiabilityClosureFormInput = z.input<ReturnType<typeof makeLiabilityClosureFormSchema>>;
+export type LiabilityClosureFormOutput = z.output<ReturnType<typeof makeLiabilityClosureFormSchema>>;
+export type LiabilityClosureNoteFormInput = z.input<ReturnType<typeof makeLiabilityClosureNoteSchema>>;
+export type LiabilityClosureNoteFormOutput = z.output<ReturnType<typeof makeLiabilityClosureNoteSchema>>;
 export type GoalFormInput = z.input<ReturnType<typeof makeGoalFormSchema>>;
 export type GoalFormOutput = z.output<ReturnType<typeof makeGoalFormSchema>>;
 export type HoldingFormInput = z.input<ReturnType<typeof makeHoldingFormSchema>>;
@@ -945,7 +1281,7 @@ function profileFields() {
 }
 
 export function makeOnboardingFormSchema() {
-  return z.object(profileFields());
+  return z.object(profileFields()).pick({ name: true });
 }
 
 export function makeProfileFormSchema() {

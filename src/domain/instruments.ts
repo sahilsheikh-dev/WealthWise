@@ -1,6 +1,11 @@
 import { NotFoundError } from './actions';
 import { investCategoryFor, LinkedTransactionError } from './links';
-import { snapshotAdjustmentForEntry, updateInvestmentEntry } from './investmentActions';
+import { holdingCapabilities } from './holdingCapabilities';
+import {
+  applySnapshotAdjustment,
+  snapshotAdjustmentForEntry,
+  updateInvestmentEntry,
+} from './investmentActions';
 import { holdingValue } from './portfolio';
 import type {
   AppData,
@@ -17,6 +22,7 @@ export type Instrument = {
   kind: 'holding';
   name: string;
   type: HoldingType;
+  customTypeName?: string;
   valueNow: number;
   canWithdraw: boolean;
 };
@@ -42,9 +48,7 @@ export type UnlinkedEntry =
   | { kind: 'holding'; holdingId: string; holdingName: string; holdingKind: Holding['kind']; entry: InvestmentEntry }
   | { kind: 'liability'; liabilityId: string; liabilityName: string; entry: LiabilityPayment };
 
-function assertDate(date: ISODate, today: ISODate): void {
-  if (date > today) throw new Error('Date cannot be in the future');
-}
+function assertDate(_date: ISODate, _today: ISODate): void {}
 
 function assertAmount(amount: number): void {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('Amount must be greater than zero');
@@ -75,6 +79,7 @@ function instrument(data: AppData, id: string, asOf: ISODate): Instrument {
     kind: 'holding',
     name: holding.name,
     type: holding.type,
+    ...(holding.customTypeName ? { customTypeName: holding.customTypeName } : {}),
     valueNow,
     canWithdraw: valueNow > 0,
   };
@@ -103,21 +108,20 @@ function entryForTransaction(
 
 function removeLinkedEntry(data: AppData, source: InstrumentSource): AppData {
   if (source.kind === 'holding-entry') {
+    const holdings = data.holdings.map((holding) => {
+      if (holding.id !== source.parentId) return holding;
+      const entry = holding.logs.find((row) => row.id === source.entryId);
+      const adjustment = entry
+        ? entry.snapshotAdjustment ?? snapshotAdjustmentForEntry(holding, entry)
+        : undefined;
+      return {
+        ...applySnapshotAdjustment(holding, adjustment === undefined ? undefined : -adjustment),
+        logs: holding.logs.filter((row) => row.id !== source.entryId),
+      };
+    });
     return {
       ...data,
-      holdings: data.holdings.map((holding) => holding.id === source.parentId
-        ? {
-          ...holding,
-          ...(holding.kind === 'manual'
-            ? {
-              value: holding.value - (
-                holding.logs.find((entry) => entry.id === source.entryId)?.snapshotAdjustment ?? 0
-              ),
-            }
-            : {}),
-          logs: holding.logs.filter((entry) => entry.id !== source.entryId),
-        }
-        : holding),
+      holdings,
     };
   }
   return data;
@@ -137,6 +141,9 @@ function appendEntry(
   assertDate(date, today);
   const holding = data.holdings.find((item) => item.id === targetId);
   if (!holding) throw new NotFoundError('Investment', targetId);
+  if (kind === 'Deposit' && !holdingCapabilities(holding.type).entries) {
+    throw new Error('Fixed deposit does not allow deposits or investment entries. Use a withdrawal for maturity payout.');
+  }
   assertHoldingDate(holding, date);
   const entry: InvestmentEntry = { id: entryId, date, amount, kind, note };
   if (kind === 'Withdrawal') assertWithdrawalFits(holding, entry, today);
@@ -146,11 +153,7 @@ function appendEntry(
     data: {
       ...data,
       holdings: data.holdings.map((item) => item.id === holding.id
-        ? {
-          ...item,
-          ...(item.kind === 'manual' && adjustment !== undefined ? { value: item.value + adjustment } : {}),
-          logs: [...item.logs, adjustedEntry],
-        }
+        ? { ...applySnapshotAdjustment(item, adjustment), logs: [...item.logs, adjustedEntry] }
         : item),
     },
     source: { kind: 'holding-entry', parentId: holding.id, entryId },
@@ -205,6 +208,7 @@ export function updateLinkedTransaction(
     const updatedData = updateInvestmentEntry(data, source.parentId, source.entryId, {
       amount: nextAmount,
       date: nextDate,
+      ...(patch.note === undefined ? {} : { note: patch.note }),
     }, options.today);
     return replaceTransaction(updatedData, {
       ...transaction,
@@ -316,7 +320,7 @@ export function createMissingTransactions(data: AppData, newId: () => string): A
         category: withdrawal ? 'Withdrawal' : investCategoryFor(holding.type),
         note: withdrawal
           ? `${item.holdingName} withdrawal`
-          : item.holdingKind === 'plan' ? `${item.holdingName} installment` : `${item.holdingName} deposit`,
+          : `${item.holdingName} deposit`,
         date: item.entry.date,
         source: { kind: 'holding-entry', parentId: item.holdingId, entryId: item.entry.id },
       };

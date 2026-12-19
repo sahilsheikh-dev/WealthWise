@@ -49,15 +49,23 @@ function sum(rows: Transaction[], predicate: (row: Transaction) => boolean): num
 
 export function monthPositions(transactions: Transaction[]): MonthPosition[] {
   if (transactions.length === 0) return [];
-  const months = transactions.map((row) => monthKey(row.date)).sort();
-  const first = months[0];
-  const last = months[months.length - 1];
-  if (!first || !last) return [];
+  const rowsByMonth = new Map<string, Transaction[]>();
+  let first = '';
+  let last = '';
+  for (const transaction of transactions) {
+    const month = monthKey(transaction.date);
+    const rows = rowsByMonth.get(month);
+    if (rows) rows.push(transaction);
+    else rowsByMonth.set(month, [transaction]);
+    if (first === '' || month < first) first = month;
+    if (month > last) last = month;
+  }
+  if (first === '' || last === '') return [];
   const positions: MonthPosition[] = [];
   let month = first;
   let opening = 0;
   while (month <= last) {
-    const rows = transactions.filter((row) => monthKey(row.date) === month);
+    const rows = rowsByMonth.get(month) ?? [];
     const income = sum(rows, (row) => row.type === 'income');
     const earnedIncome = sum(rows, (row) =>
       row.type === 'income' && !(NON_EARNED_INCOME_CATEGORIES as readonly string[]).includes(row.category),
@@ -110,13 +118,6 @@ export function availableBalance(
     spent: position.expense,
     invested: position.invest,
   };
-}
-
-export function reviewableMonths(data: AppData, today: ISODate): MonthPosition[] {
-  const currentMonth = monthKey(today);
-  return monthPositions(data.transactions)
-    .filter((position) => position.month < currentMonth && Math.abs(position.closing) >= 1)
-    .sort((a, b) => b.month.localeCompare(a.month));
 }
 
 export class AllocationMismatchError extends Error {
@@ -249,7 +250,6 @@ export function allocateSurplus(
   newId: () => string,
   today: ISODate,
 ): AppData {
-  if (input.date > today) throw new Error('Date cannot be in the future.');
   const month = monthKey(input.date);
   assertAllocations(input.allocations, surplusForMonth(data, month));
   return input.allocations.reduce((result, allocation) => {
@@ -286,7 +286,6 @@ export function recordMoneyMovement(
   newId: () => string,
   today: ISODate,
 ): AppData {
-  if (movement.date > today) throw new Error('Date cannot be in the future.');
   if (!Number.isFinite(movement.amount) || movement.amount <= 0) {
     throw new AllocationMismatchError('Amount must be greater than zero.');
   }

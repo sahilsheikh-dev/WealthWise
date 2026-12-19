@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { Dropdown, type DropdownOption } from '../src/components/Dropdown';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
+import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
 import { ReadOnlyRow } from '../src/components/form/ReadOnlyRow';
 import { SwitchRow } from '../src/components/form/SwitchRow';
@@ -18,6 +19,8 @@ import type { EfCustomBucket } from '../src/domain/types';
 import { confirmAsync } from '../src/lib/confirm';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
+
+import { closeRouteSafely } from '../src/lib/routeParams';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
@@ -144,9 +147,21 @@ export default function EfBucketFormScreen() {
     if (!useAppStore.getState().lastError) router.back();
   };
 
+  const closeAddForm = async () => {
+    if (isDirty) {
+      const discard = await confirmAsync({
+        title: 'Discard changes?',
+        message: 'Your unsaved changes will be lost.',
+        confirmLabel: 'Discard',
+      });
+      if (!discard) return;
+    }
+    router.back();
+  };
+
   if (editing && !bucket) {
     return (
-      <FormScreen title="Allocation item" onClose={() => router.back()} footer={null}>
+      <FormScreen title="Allocation item" onClose={() => closeRouteSafely('/emergency-fund')} footer={null}>
         <EmptyState title="Allocation item not found" />
       </FormScreen>
     );
@@ -157,8 +172,16 @@ export default function EfBucketFormScreen() {
       title="Allocation item"
       onClose={() => router.back()}
       isDirty={isDirty}
+      leftAction={!editing ? {
+        icon: 'x',
+        label: 'Close',
+        hint: 'Close form. Unsaved changes will require confirmation.',
+        onPress: () => { void closeAddForm(); },
+        filled: true,
+      } : undefined}
       headerAction={editing ? { label: 'Remove allocation item', onPress: () => { void remove(); } } : undefined}
-      footer={(
+      saveAction={!editing ? { label: 'Save allocation item', disabled: isSubmitting, onPress: submit } : undefined}
+      footer={editing ? (
         <Button
           label="Save"
           icon="save"
@@ -166,21 +189,23 @@ export default function EfBucketFormScreen() {
           disabled={isSubmitting}
           onPress={submit}
         />
-      )}>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       {isFixed ? (
         <ReadOnlyRow label="Title" value={bucketLabel} />
       ) : (
         <Controller control={control} name="name" render={({ field }) => (
-          <TextField
-            label="Title"
-            accessibilityLabel="Allocation item title"
-            maxLength={24}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={errors.name?.message}
-          />
+          <FieldTitle title="Title">
+            <TextField
+              label="Title"
+              accessibilityLabel="Allocation item title"
+              maxLength={24}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.name?.message}
+            />
+          </FieldTitle>
         )} />
       )}
       {isFixed ? (

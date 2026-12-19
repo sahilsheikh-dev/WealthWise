@@ -14,20 +14,18 @@ export function InstrumentCard({
   model,
   onAction,
   dueTarget,
-  goalCount,
 }: {
   model: InstrumentCardModel;
   onAction: (action: InstrumentCardAction['id']) => void;
   dueTarget?: DueTarget;
-  goalCount?: number;
 }) {
   const { colors } = useTheme();
-  const actionIcons: Record<Exclude<InstrumentCardAction['id'], 'edit'>, 'plus' | 'arrow-down-left' | 'calendar' | 'list' | 'check-circle'> = {
+  const actionIcons: Record<Exclude<InstrumentCardAction['id'], 'edit'>, 'plus' | 'arrow-down-left' | 'list' | 'check-circle' | 'refresh-cw' | 'pause' | 'play'> = {
     deposit: 'plus',
     withdraw: 'arrow-down-left',
-    schedule: 'calendar',
     entries: 'list',
-    confirm: 'check-circle',
+    update: 'refresh-cw',
+    stop: 'pause',
   };
   return (
     <Pressable
@@ -49,12 +47,9 @@ export function InstrumentCard({
         value={<AmountText value={model.value} tier="tile" weight="bold" style={typography.amount} />}
         valueCaption={<AppText style={[typography.meta, { color: colors.text3 }]}>{model.valueCaption}</AppText>}
       />
-      {goalCount ? (
-        <AppText style={[typography.meta, { color: colors.primary }]}>
-          Goals: {goalCount}
-        </AppText>
+      {model.progressPct !== undefined ? (
+        <ProgressBar percent={model.progressPct} tone={model.statuses.some((status) => status.tone === 'err') ? 'err' : 'primary'} />
       ) : null}
-      <ProgressBar percent={model.progressPct} tone={model.statuses.some((status) => status.tone === 'err') ? 'err' : 'primary'} />
       {model.progressCaption ? (
         <AppText style={[typography.meta, styles.progressCaption, { color: colors.text3 }]}>{model.progressCaption}</AppText>
       ) : null}
@@ -79,6 +74,16 @@ export function InstrumentCard({
         style={[typography.meta, styles.description, { color: colors.text2 }]}>
         {renderAmountSegments(model.description)}
       </AppText>
+      {model.completionLine ? (
+        <AppText style={[typography.meta, styles.description, { color: colors.text2 }]}>
+          {model.completionLine}
+        </AppText>
+      ) : null}
+      {model.helperLine ? (
+        <AppText style={[typography.meta, styles.helperLine, { color: colors.text3 }]}>
+          {model.helperLine}
+        </AppText>
+      ) : null}
       {model.statuses.length ? (
         <View style={styles.statuses}>
           {model.statuses.map((status) => <StatusBadge key={status.label} label={status.label} tone={status.tone} />)}
@@ -97,7 +102,7 @@ export function InstrumentCard({
               }}
               disabled={action.disabled}
               accessibilityHint={action.accessibilityHint}
-              icon={actionIcons[action.id]}
+              icon={action.id === 'stop' && action.label === 'Resume investment' ? 'play' : actionIcons[action.id]}
               variant={action.id === 'deposit' ? 'primary' : 'soft'}
               style={styles.action}
             />
@@ -128,6 +133,7 @@ const styles = StyleSheet.create({
   progressCaption: { marginTop: 5 },
   nextLine: { marginTop: 5 },
   description: { marginTop: 7, lineHeight: 18 },
+  helperLine: { marginTop: 5 },
   statuses: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
   actions: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   action: { flexGrow: 1 },

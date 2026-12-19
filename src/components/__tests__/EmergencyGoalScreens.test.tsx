@@ -8,7 +8,6 @@ import HomeScreen from '../../../app/(tabs)';
 import GoalsScreen from '../../../app/(tabs)/goals';
 import EmergencyFundScreen from '../../../app/emergency-fund';
 import { emptyAppData } from '../../domain/actions';
-import { defaultCoverGoals } from '../../domain/coverGoals';
 import { homeSummary } from '../../domain/summary';
 import { THEME_IDS, type AppData, type Policy, type ThemeId } from '../../domain/types';
 import { assertNoVerbText } from '../testUtils/assertNoVerbText';
@@ -72,7 +71,21 @@ jest.mock('../../components/ui', () => {
     ProgressBar: node('progress'),
     Screen: node('screen'),
     SectionTitle: node('section'),
-    StatPill: node('pill'),
+    StatPill: ({ label, value, onPress, accessibilityLabel, accessibilityRole, testID }: {
+      label: string;
+      value: React.ReactNode;
+      onPress?: () => void;
+      accessibilityLabel?: string;
+      accessibilityRole?: string;
+      testID?: string;
+    }) => ReactModule.createElement('pill', {
+      label,
+      value,
+      onPress,
+      accessibilityLabel,
+      accessibilityRole: accessibilityRole ?? 'button',
+      testID,
+    }),
     StatPillRow: node('pillrow'),
     StatusBadge: node('badge'),
   };
@@ -87,9 +100,13 @@ jest.mock('react-native', () => {
     Modal: node('modal'),
     Pressable: node('pressable'),
     Platform: { OS: 'ios' },
-    StyleSheet: { create: (styles: object) => styles, hairlineWidth: 1 },
+    StyleSheet: { create: (styles: object) => styles, hairlineWidth: 1, absoluteFill: {} },
     Text: node('text'),
     View: node('view'),
+    TextInput: node('text-input'),
+    ScrollView: node('scroll-view'),
+    Keyboard: { addListener: () => ({ remove: jest.fn() }) },
+    KeyboardAvoidingView: node('keyboard-avoiding-view'),
     useWindowDimensions: () => ({ fontScale: mockFontScale.current }),
   };
 });
@@ -134,7 +151,7 @@ const scenarios = [
   { label: 'without expense history or salary', stored: 100_000, expenses: 0, salary: null, linkedValue: 0, rowTarget: '₹1,00,000', heroTarget: '₹0', raised: false },
   { label: 'below the minimum', stored: 50_000, expenses: 20_000, salary: null, linkedValue: 0, rowTarget: '₹60,000', heroTarget: '₹0', raised: true },
   { label: 'above the minimum', stored: 80_000, expenses: 20_000, salary: null, linkedValue: 0, rowTarget: '₹80,000', heroTarget: '₹0', raised: false },
-  { label: 'salary fallback', stored: 100_000, expenses: 0, salary: 75_000, linkedValue: 200_000, rowTarget: '₹2,25,000', heroTarget: '₹2.00 L', raised: true },
+  { label: 'legacy salary ignored without expenses', stored: 100_000, expenses: 0, salary: 75_000, linkedValue: 200_000, rowTarget: '₹1,00,000', heroTarget: '₹2.00 L', raised: false },
 ] as const;
 
 function renderedText(root: TestRenderer.ReactTestInstance): string {
@@ -144,8 +161,21 @@ function renderedText(root: TestRenderer.ReactTestInstance): string {
 }
 
 describe('three-month emergency target screens', () => {
+  it('uses the edited target to compute the allocation bucket targets', () => {
+    mockData.current = fixture(80_000, 20_000);
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => { renderer = TestRenderer.create(<EmergencyFundScreen />); });
+    if (!renderer) throw new Error('Emergency fund did not render.');
+    expect(renderedText(renderer.root)).toContain('Target');
+    expect(renderedText(renderer.root)).toContain('₹80,000');
+    expect(renderedText(renderer.root)).toContain('₹8,000');
+    expect(renderedText(renderer.root)).toContain('₹32,000');
+    expect(renderedText(renderer.root)).toContain('₹40,000');
+    act(() => renderer?.unmount());
+  });
+
   it('shows the Home asset, emergency fund and liability pills with net worth as assets minus liabilities', async () => {
-    const data = fixture(300_000, 0, 75_000, 200_000);
+    const data = fixture(300_000, 75_000, null, 200_000);
     mockData.current = {
       ...data,
       liabilities: [{
@@ -167,10 +197,20 @@ describe('three-month emergency target screens', () => {
     });
     if (!home) throw new Error('Home did not render.');
 
+    const summaryCard = home.root.findAll((node) => String(node.type) === 'card')
+      .find((card) => renderedText(card).includes('Net Worth'));
+    if (!summaryCard) throw new Error('Home summary card is missing.');
+    expect(summaryCard.findAll((node) => String(node.type) === 'pillrow').map((row) =>
+      row.findAll((node) => String(node.type) === 'pill').map((pill) => pill.props.label),
+    )).toEqual([
+      ['Assets', 'Liabilities'],
+      ['Emergency fund', 'Insurance'],
+    ]);
+
     const pills = home.root.findAll((node) =>
-      ['Assets', 'Emergency fund', 'Liabilities'].includes(node.props.label));
+      ['Assets', 'Emergency fund', 'Liabilities', 'Insurance'].includes(node.props.label));
     expect([...new Set(pills.map((pill) => pill.props.label))])
-      .toEqual(['Assets', 'Liabilities', 'Emergency fund']);
+      .toEqual(['Assets', 'Liabilities', 'Emergency fund', 'Insurance']);
     expect(pills.some((pill) => pill.props.accessibilityLabel === 'Assets, ₹2,00,000')).toBe(true);
     expect(pills.some((pill) =>
       pill.props.accessibilityLabel === 'Emergency fund, ₹2,00,000, 2.6 months of cover')).toBe(true);
@@ -223,22 +263,15 @@ describe('three-month emergency target screens', () => {
       expect(homeText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(goalsText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(emergencyText).toContain('Based on your average monthly expenses');
-      } else if (salary !== null) {
-        expect(homeText).toContain('Based on your monthly income');
-        expect(goalsText).toContain('Based on your monthly income');
-        expect(emergencyText).toContain('Based on your monthly income');
-        expect(homeText).toContain('2.6 mo');
-        expect(goalsText).toContain('2.6 mo of cover');
-        expect(emergencyText).toContain('2.6 mo');
       } else {
       expect(homeText).toContain('Add your monthly income to see cover');
       expect(goalsText).toContain('Add your monthly income to see cover');
-      expect(emergencyText).toContain('Add your monthly income to see cover');
+      expect(emergencyText).toContain('Add expenses to see cover');
       }
     },
   );
 
-  it('keeps normal allocation rows detail-first with a final progress bar and one header edit action', () => {
+  it('keeps normal allocation rows detail-first with a final progress bar and one combined header edit action', () => {
     const empty = emptyAppData('2026-10-11');
     mockData.current = {
       ...empty,
@@ -278,7 +311,7 @@ describe('three-month emergency target screens', () => {
       title: 'Emergency fund',
       showBack: true,
       showDefaultMenu: false,
-      rightActions: [{ icon: 'edit-2', label: 'Edit allocation' }],
+      rightActions: [{ icon: 'edit-2', label: 'Edit Emergency Fund' }],
     });
     expect(renderer.root.findAllByProps({ label: 'Edit emergency fund allocation' })).toHaveLength(0);
     expect(text).not.toContain('Over');
@@ -379,7 +412,7 @@ describe('three-month emergency target screens', () => {
         await Promise.resolve();
       });
       if (!home || !goals || !emergency) throw new Error(`${scenario.name}: a screen did not render.`);
-      const repairMessage = 'Your allocation was adjusted to total 100%. Check it in Edit allocation.';
+      const repairMessage = 'Your allocation was adjusted to total 100%. Check it in Edit Emergency Fund.';
       expect(renderedText(emergency.root)).toContain(repairMessage);
       expect(emergency.root.findAllByType('text').filter((node) =>
         node.children.join('') === repairMessage)).toHaveLength(1);
@@ -391,7 +424,7 @@ describe('three-month emergency target screens', () => {
     }
   });
 
-  it.each([1.3, 2])('renders the Home Insurance Card after Emergency fund with ordered details and a final bar at font scale %s', async (fontScale) => {
+  it.each([1.3, 2])('renders Assets/Liabilities then Emergency fund/Insurance in Home row 2 at font scale %s', async (fontScale) => {
     const empty = emptyAppData('2026-10-11');
     const policy: Policy = {
       id: 'home-term-life',
@@ -412,7 +445,17 @@ describe('three-month emergency target screens', () => {
     const data: AppData = {
       ...empty,
       policies: [policy],
-      coverGoals: defaultCoverGoals(),
+      liabilities: [{
+        id: 'upcoming-friend-payment',
+        kind: 'one-time',
+        name: 'Friend',
+        type: 'Borrowed money',
+        principal: 20_000,
+        ratePct: 0,
+        startDate: '2026-01-01',
+        dueDate: '2026-10-20',
+        payments: [],
+      }],
       transactions: [{
         id: 'recent-salary',
         type: 'income',
@@ -433,37 +476,31 @@ describe('three-month emergency target screens', () => {
 
     const cards = renderer.root.findAll((node) => String(node.type) === 'card');
     expect(cards.length).toBeGreaterThanOrEqual(2);
-    const cardType = cards[0]!.type;
-    expect(renderedText(cards[0]!)).toContain('Net Worth');
-    expect(cards[0]!.findByProps({ label: 'Emergency fund' })).toBeDefined();
-    const insurancePressable = renderer.root.findByProps({ testID: 'home-insurance-card' });
-    expect(insurancePressable.props.accessibilityRole).toBe('button');
-    expect(insurancePressable.props.accessibilityLabel).toBe('Open Insurance');
-    expect(insurancePressable.parent).toBeDefined();
-    expect(cards[1]).toBe(insurancePressable.findByType(cardType));
-    const detailRowIds = [
-      'home-insurance-row-total-cover',
-      'home-insurance-row-yearly-premium',
-      'home-insurance-row-next-renewal',
-    ];
-    expect(Array.from(new Set(insurancePressable.findAll((node) =>
-      typeof node.props.testID === 'string' && detailRowIds.includes(node.props.testID),
-    ).map((node) => node.props.testID)))).toEqual([
-      'home-insurance-row-total-cover',
-      'home-insurance-row-yearly-premium',
-      'home-insurance-row-next-renewal',
+    const netWorthCard = cards.at(0);
+    if (!netWorthCard) throw new Error('Home summary card is missing.');
+    expect(renderedText(netWorthCard)).toContain('Net Worth');
+    const summaryRows = netWorthCard.findAll((node) => String(node.type) === 'pillrow');
+    expect(summaryRows).toHaveLength(2);
+    expect(summaryRows.map((row) =>
+      row.findAll((node) => String(node.type) === 'pill').map((pill) => pill.props.label),
+    )).toEqual([
+      ['Assets', 'Liabilities'],
+      ['Emergency fund', 'Insurance'],
     ]);
-    const insuranceCard = insurancePressable.findByType(cardType);
-    expect(lastChildTestID(insuranceCard)).toBe('home-insurance-term-progress');
-    expect(insurancePressable.findByProps({ testID: 'home-insurance-term-progress' })
-      .findByProps({ testID: 'goal-progress-row' })).toBeDefined();
-    const totalRow = insurancePressable.findByProps({ testID: 'home-insurance-row-total-cover' });
-    const rowStackStyles = totalRow.findAll((node) =>
-      String(JSON.stringify(node.props.style)).includes('"flexDirection":"column"'));
-    expect(rowStackStyles.length > 0).toBe(fontScale >= 1.3);
-    expect(renderedText(insuranceCard)).toContain('₹20,00,000');
-    expect(renderedText(insuranceCard)).toContain('Yearly premium');
-    expect(renderedText(insuranceCard)).toContain('Term cover');
+    expect(netWorthCard.findByProps({ label: 'Emergency fund' })).toBeDefined();
+    const insurancePressable = renderer.root.findByProps({ testID: 'home-insurance-card' });
+    expect(insurancePressable.props.accessibilityLabel).toContain('Insurance');
+    expect(insurancePressable.parent).toBeDefined();
+    expect(netWorthCard.findByProps({ label: 'Assets' })).toBeDefined();
+    expect(netWorthCard.findByProps({ label: 'Liabilities' })).toBeDefined();
+    expect(netWorthCard.findByProps({ label: 'Emergency fund' })).toBeDefined();
+    expect(netWorthCard.findByProps({ label: 'Insurance' })).toBeDefined();
+    expect(insurancePressable.props.accessibilityLabel).toBe(
+      'Insurance, total cover ₹20,00,000',
+    );
+    expect(renderer.root.findAll((node) =>
+      String(node.type) === 'section' && renderedText(node).toLowerCase().includes('insurance'),
+    )).toHaveLength(0);
 
     const beforeSummary = homeSummary({ ...data, policies: [] }, '2026-10-11');
     const afterSummary = homeSummary(data, '2026-10-11');
@@ -497,7 +534,6 @@ describe('three-month emergency target screens', () => {
     mockData.current = {
       ...empty,
       policies: [policy],
-      coverGoals: defaultCoverGoals(),
       budgetPlan: null,
       monthBudgets: [],
       transactions: [],
@@ -509,8 +545,8 @@ describe('three-month emergency target screens', () => {
     });
     if (!renderer) throw new Error('Home did not render.');
     const card = renderer.root.findByProps({ testID: 'home-insurance-card' });
-    expect(card.findAllByProps({ testID: 'home-insurance-term-progress' })).toHaveLength(0);
-    expect(card.findByProps({ testID: 'home-insurance-row-next-renewal' })).toBeDefined();
+    expect(card.props.label).toBe('Insurance');
+    expect(card.props.accessibilityLabel).toContain('Insurance');
     await act(async () => renderer?.unmount());
 
     mockData.current = { ...empty, policies: [] };
@@ -520,13 +556,11 @@ describe('three-month emergency target screens', () => {
     });
     if (!renderer) throw new Error('Empty Home did not render.');
     const emptyCard = renderer.root.findByProps({ testID: 'home-insurance-card' });
-    expect(emptyCard.findByProps({ title: 'No policies yet' })).toBeDefined();
+    expect(emptyCard.props.value).toBe('No policies yet');
     expect(emptyCard.findAllByProps({ testID: 'home-insurance-row-total-cover' })).toHaveLength(0);
     expect(emptyCard.findAllByProps({ testID: 'home-insurance-term-progress' })).toHaveLength(0);
-    const addPolicy = emptyCard.findByProps({ label: 'Add policy' });
-    const stopPropagation = jest.fn();
-    act(() => addPolicy.props.onPress({ stopPropagation }));
-    expect(stopPropagation).toHaveBeenCalledTimes(1);
+    act(() => emptyCard.props.onPress());
+    expect(mockPush).toHaveBeenLastCalledWith('/policy-form');
     expect(mockPush).toHaveBeenLastCalledWith('/policy-form');
     await act(async () => renderer?.unmount());
   });
@@ -551,7 +585,6 @@ describe('three-month emergency target screens', () => {
         sumAssured: 2_000_000,
         payments: [],
       }],
-      coverGoals: defaultCoverGoals(),
     };
     let goals: TestRenderer.ReactTestRenderer | undefined;
     let home: TestRenderer.ReactTestRenderer | undefined;

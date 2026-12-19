@@ -25,10 +25,21 @@ jest.mock('../ui', () => {
 });
 jest.mock('@expo/vector-icons', () => {
   const ReactModule = jest.requireActual<typeof React>('react');
-  return { Feather: ({ name }: { name: string }) => ReactModule.createElement('icon', { name }) };
+  return { Feather: ({ name, color }: { name: string; color?: string }) => ReactModule.createElement('icon', { name, color }) };
 });
 jest.mock('../../theme/useTheme', () => ({
-  useTheme: () => ({ colors: { border: 'gray', text2: 'gray', err: 'red', surface: 'white' } }),
+  useTheme: () => ({
+    colors: {
+      border: 'gray',
+      text2: 'gray',
+      err: 'red',
+      errDim: 'pink',
+      primary: 'indigo',
+      primaryDim: 'lavender',
+      surface: 'white',
+      surface2: 'lightgray',
+    },
+  }),
 }));
 
 describe('FormShell', () => {
@@ -102,6 +113,32 @@ describe('FormShell', () => {
     }
   });
 
+  it('styles filled primary save tick with dim background and primary icon color matching destructive shape', () => {
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <FormShell
+          title="New item"
+          leftAction={{ icon: 'arrow-left', label: 'Back', hint: 'Go back', onPress: jest.fn(), filled: true }}
+          rightActions={[
+            { icon: 'check', label: 'Save item', hint: 'Save item', onPress: jest.fn(), variant: 'primary', filled: true },
+            { icon: 'trash-2', label: 'Delete item', hint: 'Delete item', onPress: jest.fn(), variant: 'destructive', filled: true },
+          ]}
+          footer={null}>
+          {React.createElement('field')}
+        </FormShell>,
+      );
+    });
+    if (!renderer) throw new Error('FormShell renderer was not created.');
+    const saveButton = renderer.root.findByProps({ accessibilityLabel: 'Save item' });
+    const deleteButton = renderer.root.findByProps({ accessibilityLabel: 'Delete item' });
+    expect(JSON.stringify(saveButton.props.style)).toContain('"backgroundColor":"lavender"');
+    expect(JSON.stringify(saveButton.props.style)).toContain('"borderRadius":22');
+    expect(saveButton.find((node) => String(node.type) === 'icon').props.color).toBe('indigo');
+    expect(JSON.stringify(deleteButton.props.style)).toContain('"backgroundColor":"pink"');
+    expect(deleteButton.find((node) => String(node.type) === 'icon').props.color).toBe('red');
+  });
+
   it('keeps the shared header, body and footer implementation in FormShell', () => {
     const sourceRoot = join(process.cwd(), 'src/components');
     const formScreen = readFileSync(join(sourceRoot, 'form/FormScreen.tsx'), 'utf8');
@@ -113,13 +150,14 @@ describe('FormShell', () => {
       'app/investment-form.tsx',
       'app/liability-form.tsx',
       'app/liability-payment-form.tsx',
+      'app/liability-closure-form.tsx',
+      'app/liability-closure-note-form.tsx',
       'app/goal-form.tsx',
       'app/ef-allocation-form.tsx',
       'app/ef-bucket-form.tsx',
       'app/policy-form.tsx',
       'app/investment-entry-form.tsx',
       'app/clear-dues.tsx',
-      'app/profile-form.tsx',
       'app/onboarding.tsx',
       'app/erase-data.tsx',
       'app/budget-section-form.tsx',

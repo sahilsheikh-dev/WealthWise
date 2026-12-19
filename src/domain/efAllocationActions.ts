@@ -6,6 +6,7 @@ import {
   validateAllocation,
 } from './efAllocation';
 import { linkEmergencyGoalAssets } from './goalLinks';
+import { updateEmergencyFundTarget } from './goalActions';
 import type { AppData, EfCustomBucket } from './types';
 
 export class InvalidAllocationError extends Error {
@@ -71,6 +72,34 @@ function assertValidLinks(data: AppData, holdingIds: readonly string[]): void {
   }
 }
 
+export function repairEfLinkedHoldings(data: AppData): { data: AppData; repaired: boolean } {
+  const holdingIds = new Set(data.holdings.map((holding) => holding.id));
+  const efBucketLinks = Object.fromEntries(
+    Object.entries(data.efBucketLinks).map(([bucketId, holdingIdsForBucket]) => [
+      bucketId,
+      holdingIdsForBucket.filter((holdingId) => holdingIds.has(holdingId)),
+    ]),
+  );
+  const bucketIds = Object.values(efBucketLinks).flat();
+  const efGoalId = data.goals.find((goal) => goal.auto === 'ef')?.id;
+  const goals = data.goals.map((goal) => {
+    if (goal.id !== efGoalId && goal.auto !== 'ef') return goal;
+    const links = goal.links.filter((link) => holdingIds.has(link.instrumentId));
+    const withBuckets = bucketIds.reduce((current, holdingId) => {
+      if (current.some((link) => link.instrumentId === holdingId)) return current;
+      return [...current, { instrumentId: holdingId }];
+    }, links);
+    return { ...goal, links: withBuckets };
+  });
+  const repaired =
+    JSON.stringify(data.efBucketLinks) !== JSON.stringify(efBucketLinks) ||
+    JSON.stringify(data.goals) !== JSON.stringify(goals);
+  return {
+    data: repaired ? { ...data, efBucketLinks, goals } : data,
+    repaired,
+  };
+}
+
 export function setEfAllocation(data: AppData, allocation: EfAllocation): AppData {
   const check = validateAllocation(allocation, true, data.efCustomBuckets);
 
@@ -102,12 +131,16 @@ export type EfPlanDraft = {
   customBuckets: EfCustomBucket[];
   allocation: EfAllocation;
   links: Record<string, string[]>;
+  target?: number;
 };
+
+export type EfPlanOptions = { expenseBaseline?: number };
 
 export function saveEfPlan(
   data: AppData,
   plan: EfPlanDraft,
   newId: () => string,
+  options: EfPlanOptions = {},
 ): AppData {
   const existingIds = new Set(data.efCustomBuckets.map(({ id }) => id));
   const ids = new Map<string, string>();
@@ -148,10 +181,13 @@ export function saveEfPlan(
     throw new InvalidEfCustomBucketError('An investment can only be linked once to an option.');
   }
   const linkedData = linkEmergencyGoalAssets(data, linkedHoldingIds);
-  return {
+  const nextData = {
     ...linkedData,
     efCustomBuckets: customBuckets,
     efAllocation: resolveEfAllocation({ ...linkedData, efCustomBuckets: customBuckets, efAllocation: allocation }).allocation,
     efBucketLinks: links,
   };
+  return plan.target === undefined
+    ? nextData
+    : updateEmergencyFundTarget(nextData, plan.target, { expenseBaseline: options.expenseBaseline ?? 0 });
 }
