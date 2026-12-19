@@ -2,6 +2,11 @@
 
 # Open items
 
+## O183 Android Emergency Fund header, allocation rows & edit form check (Not run)
+
+- `O183`: In Emergency fund (`app/emergency-fund.tsx`), verify the header omits `Current value` and shows highlighted current value followed by unhighlighted target, progress bar + percentage, and cover message, and each allocation row shows title left and compact `actual/target` right (e.g., `35.4k/1L`) with a fixed-width progress bar and percentage below; in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify redundant target/total copy is removed, `Add allocation` is a full-width plus-icon control below the list, and `Save changes` is in the top-right header (`P21-G` `#1157`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O182 Android Insurance Cover card detail spacing check (Not run)
 
 - `O182`: In Insurance cover (`app/insurance.tsx`), verify policy cards show tighter vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` while remaining readable and accessible at normal and larger font scales (`P23-C-R1` `#1154`).

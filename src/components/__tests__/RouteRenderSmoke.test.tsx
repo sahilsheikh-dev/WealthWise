@@ -945,8 +945,9 @@ describe('route render smoke audit', () => {
       if (!renderer) throw new Error(`Combined Emergency Fund editor did not render at ${fontScale}x.`);
       expect(visibleText(renderer)).toContain('Edit Emergency Fund');
       expect(findPressable(renderer, 'Save changes')).toBeDefined();
+      expect(findPressable(renderer, 'Add allocation')).toBeDefined();
       expect(renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' })).toBeDefined();
-      expect(visibleText(renderer)).toContain('3 months of cover');
+      expect(visibleText(renderer)).not.toContain('3 months of cover');
       expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
       act(() => renderer?.unmount());
     } finally {
@@ -1327,6 +1328,7 @@ describe('route render smoke audit', () => {
       ['Budget income edit', 'Save income'],
       ['Investment entry add', 'Save investment entry'],
       ['Emergency fund allocation item create', 'Save allocation item'],
+      ['Emergency fund allocation', 'Save changes'],
     ]);
     const keepDiscardAction = new Set(['Budget income add']);
     const hideDiscardAction = new Set([
@@ -4246,7 +4248,7 @@ describe('route render smoke audit', () => {
       ]));
       expect(labelsFor(React.createElement(EmergencyFundScreen))).toEqual(expect.arrayContaining([
         exactA,
-        expect.stringContaining(`Based on your average monthly expenses, ${exactB}`),
+        expect.stringContaining(`Based on ${exactB} average monthly expenses`),
       ]));
       expect(labelsFor(React.createElement(GoalsScreen)).some((label) =>
         label.includes(`target ${exactA}`) && label.includes(`saved ${exactB}`),

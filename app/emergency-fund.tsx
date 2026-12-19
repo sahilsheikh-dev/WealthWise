@@ -21,6 +21,16 @@ import { useTheme } from '../src/theme/useTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
+function formatShortCompact(amount: number): string {
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? '-' : '';
+  const trim = (val: number) => String(Number(val.toFixed(1)));
+  if (abs < 1_000) return `${sign}${Math.round(abs)}`;
+  if (abs < 100_000) return `${sign}${trim(abs / 1_000)}k`;
+  if (abs < 10_000_000) return `${sign}${trim(abs / 100_000)}L`;
+  return `${sign}${trim(abs / 10_000_000)}Cr`;
+}
+
 export default function EmergencyFundScreen() {
   const { colors } = useTheme();
   const data = useAppData();
@@ -48,14 +58,20 @@ export default function EmergencyFundScreen() {
     const actual = holdings.reduce((sum, item) =>
       sum + holdingValue(item.holding, asOf), 0);
     const planned = targetAmounts[bucket.id] ?? 0;
+    const rawPct = planned > 0 ? (actual / planned) * 100 : actual > 0 ? 100 : 0;
     return {
       bucket,
       targetPct: allocation[bucket.id] ?? 0,
       planned,
       actual,
-      percent: planned > 0 ? Math.min(100, actual / planned * 100) : actual > 0 ? 100 : 0,
+      percent: Math.min(100, Math.max(0, rawPct)),
     };
   });
+  const overallPct = target.target > 0 ? Math.min(100, Math.max(0, (balance / target.target) * 100)) : 0;
+  const coveredValue = covered === null ? null : Math.trunc(covered * 10) / 10;
+  const coveredLabel = coveredValue === null
+    ? '—'
+    : `${Number.isInteger(coveredValue) ? coveredValue.toFixed(0) : coveredValue.toFixed(1)} Months covered`;
   const openGoalEditor = () => router.push({ pathname: '/goal-form', params: { id: emergencyGoal.id } });
 
   return (
@@ -72,27 +88,31 @@ export default function EmergencyFundScreen() {
         }]}
       />
       <Card>
-        <AppText style={[typography.label, { color: colors.text3 }]}>Current value</AppText>
-        <AmountText value={balance} tier="hero" tone="primary" weight="bold" style={[typography.big, styles.amount]} />
-        <View style={styles.summaryLine}>
-          <AppText style={[typography.meta, { color: colors.text2 }]}>Target</AppText>
-          <AmountText value={target.target} tier="row" weight="semibold" />
+        <View style={styles.heroAmountRow}>
+          <AmountText value={balance} tier="hero" tone="primary" weight="bold" style={typography.big} />
+          <AppText weight="bold" style={[typography.big, { color: colors.text3 }]}> / </AppText>
+          <AmountText value={target.target} tier="hero" weight="bold" style={typography.big} />
         </View>
-        <ProgressBar percent={target.target > 0 ? Math.min(100, balance / target.target * 100) : 0} />
-        <View style={styles.summaryLine}>
-          <AppText style={[typography.meta, { color: colors.text2 }]}>Months of cover</AppText>
-          <AppText weight="semibold">{covered === null ? '—' : `${Math.trunc(covered * 10) / 10} mo`}</AppText>
+        <View style={styles.progressRow}>
+          <View style={styles.progressTrack}>
+            <ProgressBar percent={overallPct} />
+          </View>
+          <AppText style={[typography.meta, styles.percentLabel, { color: colors.text2 }]}>
+            {Math.round(overallPct)}%
+          </AppText>
         </View>
         <AppText
-          style={[typography.meta, { color: colors.text3 }]}
+          style={[typography.meta, styles.coverMessage, { color: colors.text3 }]}
           accessibilityLabel={baseline.source === 'expenses'
-            ? `Based on your average monthly expenses, ${formatAmount(base, 'exact', 1)}`
+            ? `${coveredLabel} · Based on ${formatAmount(base, 'exact', 1)} average monthly expenses`
             : baseline.source === 'salary'
-              ? 'Based on your monthly income'
+              ? `${coveredLabel} · Based on your monthly income`
               : 'Add expenses to see cover'}>
-          {baseline.source === 'expenses' ? 'Based on your average monthly expenses' : baseline.source === 'salary'
-            ? 'Based on your monthly income'
-            : 'Add expenses to see cover'}
+          {baseline.source === 'expenses'
+            ? `${coveredLabel} · Based on ₹${formatShortCompact(base)} average monthly expenses`
+            : baseline.source === 'salary'
+              ? `${coveredLabel} · Based on your monthly income`
+              : 'Add expenses to see cover'}
         </AppText>
       </Card>
 
@@ -109,25 +129,26 @@ export default function EmergencyFundScreen() {
             <Button label="Link assets" icon="link" onPress={openGoalEditor} />
           </View>
         ) : null}
-        {bucketRows.map(({ bucket, targetPct, planned, actual, percent }) => (
+        {bucketRows.map(({ bucket, planned, actual, percent }) => (
           <View
             key={bucket.id}
             testID={`emergency-fund-allocation-item-${bucket.id}`}
             style={[styles.bucketRow, { borderBottomColor: colors.border }]}>
             <View style={styles.bucketHeader}>
               <AppText weight="semibold" style={styles.bucketName}>{bucket.label}</AppText>
+              <AppText
+                style={[typography.meta, { color: colors.text2 }]}
+                accessibilityLabel={`${formatAmount(actual, 'exact', 1)} of ${formatAmount(planned, 'exact', 1)}`}>
+                {formatShortCompact(actual)}/{formatShortCompact(planned)}
+              </AppText>
             </View>
-            <View style={styles.amountLine}>
-              <AppText style={[typography.meta, { color: colors.text3 }]}>Available amount</AppText>
-              <AmountText value={actual} tier="row" weight="semibold" />
-            </View>
-            <View style={styles.amountLine}>
-              <AppText style={[typography.meta, { color: colors.text3 }]}>Target amount</AppText>
-              <AmountText value={planned} tier="row" />
-            </View>
-            <AppText style={[typography.meta, { color: colors.text3 }]}>Target {targetPct}%</AppText>
-            <View testID={`emergency-fund-progress-${bucket.id}`} style={styles.progressBar}>
-              <ProgressBar percent={percent} />
+            <View testID={`emergency-fund-progress-${bucket.id}`} style={styles.progressRow}>
+              <View style={styles.progressTrack}>
+                <ProgressBar percent={percent} />
+              </View>
+              <AppText style={[typography.meta, styles.percentLabel, { color: colors.text2 }]}>
+                {Math.round(percent)}%
+              </AppText>
             </View>
           </View>
         ))}
@@ -137,13 +158,14 @@ export default function EmergencyFundScreen() {
 }
 
 const styles = StyleSheet.create({
-  amount: { marginTop: 5 },
-  summaryLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  heroAmountRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
+  coverMessage: { marginTop: 8 },
   allocationTitle: { marginBottom: 8 },
-  bucketRow: { gap: 5, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  bucketHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bucketRow: { gap: 6, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  bucketHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   bucketName: { flex: 1 },
-  amountLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  progressBar: { width: '100%' },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  progressTrack: { flex: 1 },
+  percentLabel: { width: 42, textAlign: 'right' },
   emptyAllocation: { gap: 8 },
 });

@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P21-G (`#1157`) / CR-274 — Emergency Fund header/allocation layout & edit form (Done — 2026-12-19):**
+  Updated `app/emergency-fund.tsx` to remove `Current value`, show highlighted current value + unhighlighted target, progress bar + percentage, and `N Months covered · Based on ₹<compact> average monthly expenses`, and format allocation rows with left title, right compact `actual/target`, and fixed-width progress bar + percentage below. Updated `app/ef-allocation-form.tsx` to remove redundant target/effective-target/total/remaining copy, move `Add allocation` below the list as a full-width plus-icon control, and move `Save changes` to the top-right header action (`saveAction`). Updated `EfAllocationForm.test.tsx`, `EmergencyGoalScreens.test.tsx`, `RouteRenderSmoke.test.tsx`, and added `O183` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P23-C-R1 (`#1154`) / CR-273 — Insurance Cover policy card detail spacing (Done — 2026-12-19):**
   Reduced vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` in `app/insurance.tsx` (`detailRow` `minHeight: 24`, `paddingVertical: 2`, `policyCard` `gap: 2`, `policyHeading` `marginBottom: 4`) while preserving readability (`fontScale >= 1.3`) and accessibility. Added spacing regression assertion in `RouteRenderSmoke.test.tsx` and `O182` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P44-C-R3 (`#1151`) / CR-272 — Spending Heat Map Income toggle & Day detail heading removal (Done — 2026-12-19):**
