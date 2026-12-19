@@ -2063,14 +2063,17 @@ export function budgetMonthView(
     const group = budgetGroupFor(category);
     const itemSectionId = budget?.items.find((item) => item.name === category)?.sectionId
       ?? data.budgetPlan?.items.find((item) => item.name === category)?.sectionId;
+    const debtSectionId = budget?.sections.find((section) => section.system === 'debt')?.id;
     const insuranceSectionId = budget?.sections.find((section) => section.system === 'insurance')?.id;
-    const sectionId = itemSectionId && budget?.sections.some((section) => section.id === itemSectionId)
-      ? itemSectionId
-      : category === 'Insurance' && insuranceSectionId
+    const sectionId = (row.source?.kind === 'liability-payment' || row.source?.kind === 'liability-closure-charge') && debtSectionId
+      ? debtSectionId
+      : (isInsuranceBudgetCategory(category) || row.source?.kind === 'policy-payment') && insuranceSectionId
         ? insuranceSectionId
-      : group && budget?.sections.some((section) => section.id === group.id)
-        ? group.id
-        : 'other-not-in-budget';
+        : itemSectionId && budget?.sections.some((section) => section.id === itemSectionId)
+          ? itemSectionId
+          : group && budget?.sections.some((section) => section.id === group.id)
+            ? group.id
+            : 'other-not-in-budget';
     unbudgetedAmounts.set(sectionId, (unbudgetedAmounts.get(sectionId) ?? 0) + row.amount);
   }
   const unbudgetedByGroup = [
@@ -2239,6 +2242,7 @@ function overviewSectionFor(
   category: string,
   budget: MonthBudget,
   plan: BudgetPlan | null,
+  transactionType?: Transaction['type'],
 ): string {
   if (category === 'EMI') return budget.sections.find((section) => section.system === 'debt')?.id ?? 'debt-repayments';
   if (isInsuranceBudgetCategory(category)) return budget.sections.find((section) => section.system === 'insurance')?.id ?? 'insurance';
@@ -2246,16 +2250,18 @@ function overviewSectionFor(
     ?? plan?.items.find((row) => row.name === category);
   if (item && budget.sections.some((section) => section.id === item.sectionId)) return item.sectionId;
   const group = budgetGroupFor(category);
-  return group && budget.sections.some((section) => section.id === group.id)
-    ? group.id
-    : 'other-not-in-budget';
+  if (group && budget.sections.some((section) => section.id === group.id)) return group.id;
+  if (transactionType === 'invest') {
+    return budget.sections.find((section) => section.type === 'invest')?.id ?? 'savings-investments';
+  }
+  return 'other-not-in-budget';
 }
 
 function overviewSourceKind(
   kind: NonNullable<Transaction['source']>['kind'],
 ): 'plan' | 'liability' | 'policy' | null {
   if (kind === 'holding-entry') return 'plan';
-  if (kind === 'liability-payment') return 'liability';
+  if (kind === 'liability-payment' || kind === 'liability-closure-charge') return 'liability';
   if (kind === 'policy-payment') return 'policy';
   return null;
 }
@@ -2319,7 +2325,13 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const itemsForSection = (id: string): BudgetOverviewItem[] => {
     let items = sectionItems.get(id);
     if (!items) {
-      const definition = { id, name: 'Other (not in budget)', type: 'spend' as const };
+      const definition: BudgetSection = id === 'savings-investments'
+        ? { id, name: 'Savings and Investments', type: 'invest' }
+        : id === 'debt-repayments'
+          ? { id, name: 'Debt repayments', type: 'spend', system: 'debt' }
+          : id === 'insurance'
+            ? { id, name: 'Insurance', type: 'spend', system: 'insurance' }
+            : { id, name: 'Other (not in budget)', type: 'spend' };
       overviewDefinitions.push(definition);
       items = [];
       sectionItems.set(id, items);
@@ -2328,7 +2340,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   };
   const plannedEarnedCategories = new Set([
     ...EARNED_INCOME_CATEGORIES,
-    ...budget.incomes.map((income) => income.category),
+    ...budget.incomes.map((income) => income.name.trim()),
   ]);
   const activeIncomeIds = new Set(budget.incomes.map((income) => income.id));
   const actualEarnedByIncomeId = new Map<string, number>();
@@ -2366,13 +2378,14 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     const planned = plannedIncomeOf({ incomes: [income] }, month);
     const incomeDue = planned > 0;
     if (!incomeDue) continue;
+    const incomeKey = income.name.trim();
     const linkedActual = actualEarnedByIncomeId.get(income.id) ?? 0;
     const unlinkedApplied = Math.min(
       Math.max(0, normalizeMoney(planned - linkedActual)),
-      remainingEarned.get(income.category) ?? 0,
+      remainingEarned.get(incomeKey) ?? 0,
     );
-    remainingEarned.set(income.category, normalizeMoney(
-      (remainingEarned.get(income.category) ?? 0) - unlinkedApplied,
+    remainingEarned.set(incomeKey, normalizeMoney(
+      (remainingEarned.get(incomeKey) ?? 0) - unlinkedApplied,
     ));
     const actual = normalizeMoney(linkedActual + unlinkedApplied);
     itemsForSection(incomeSectionId).push({
@@ -2385,7 +2398,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
         : {}),
       kind: 'income',
       editable: true,
-      source: { kind: 'income', incomeId: income.id, category: income.category },
+      source: { kind: 'income', incomeId: income.id, category: incomeKey },
     });
   }
   for (const category of actualEarnedByCategory.keys()) {
@@ -2499,7 +2512,12 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       }
     }
     const category = row.category;
-    const sectionRows = itemsForSection(overviewSectionFor(category, budget, data.budgetPlan));
+    const sectionRows = itemsForSection(overviewSectionFor(
+      category,
+      budget,
+      data.budgetPlan,
+      row.kind === 'plan' ? 'invest' : undefined,
+    ));
     const itemId = row.kind === 'policy' ? `linked:policy:${category}` : row.id;
     const existingPolicyItem = row.kind === 'policy'
       ? sectionRows.find((item) => item.id === itemId)
@@ -2538,7 +2556,7 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
     const source = transaction.source;
     if (!source) continue;
     const kind = overviewSourceKind(source.kind);
-    if (!kind || matchedEntryIds.has(source.entryId)) continue;
+    if (!kind || (kind === 'plan' && transaction.type !== 'invest') || matchedEntryIds.has(source.entryId)) continue;
     const isKnownParent = kind === 'plan'
       ? data.holdings.some((holding) => holding.id === source.parentId)
       : kind === 'liability'
@@ -2559,7 +2577,12 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       : kind === 'liability'
         ? data.liabilities.find((liability) => liability.id === source.parentId)?.name ?? 'Liability'
         : data.policies.find((policy) => policy.id === source.parentId)?.name ?? 'Policy';
-    const sectionRows = itemsForSection(overviewSectionFor(category, budget, data.budgetPlan));
+    const sectionRows = itemsForSection(overviewSectionFor(
+      category,
+      budget,
+      data.budgetPlan,
+      kind === 'plan' ? 'invest' : undefined,
+    ));
     const id = kind === 'policy'
       ? `linked:policy:${category}`
       : `linked:${kind}:${source.parentId}:${source.entryId}`;
@@ -2667,7 +2690,10 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
       continue;
     }
 
-    const sectionId = overviewSectionFor(category, budget, data.budgetPlan);
+    const categoryType = actualTransactions.find(
+      (transaction) => budgetCategoryForTransaction(transaction, customCategories) === category,
+    )?.type;
+    const sectionId = overviewSectionFor(category, budget, data.budgetPlan, categoryType);
     const line = view.lines.find((row) => row.category === category);
     const planned = normalizeMoney(Math.max(
       0,
@@ -2730,12 +2756,18 @@ export function budgetOverview(data: AppData, monthInput: string, today: ISODate
   const dailyActualBySection = new Map<string, Map<number, number>>();
   for (const transaction of actualTransactions) {
     if (transaction.type !== 'income' && transaction.type !== 'expense' && transaction.type !== 'invest') continue;
+    const paceCategory = transaction.source?.kind === 'liability-payment' || transaction.source?.kind === 'liability-closure-charge'
+      ? 'EMI'
+      : transaction.source?.kind === 'policy-payment'
+        ? (isInsuranceBudgetCategory(transaction.category) ? transaction.category : 'Insurance')
+        : budgetCategoryForTransaction(transaction, customCategories);
     const sectionId = transaction.type === 'income'
       ? incomeSectionId
       : overviewSectionFor(
-        budgetCategoryForTransaction(transaction, customCategories),
+        paceCategory,
         budget,
         data.budgetPlan,
+        transaction.type,
       );
     const day = Number(transaction.date.slice(8, 10));
     const dailyActual = dailyActualBySection.get(sectionId) ?? new Map<number, number>();

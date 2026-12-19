@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch, type Control, type FieldErrors } from 'r
 import { Modal, View } from 'react-native';
 
 import { AmountText } from '../src/components/AmountText';
+import { ApplyScopeDialog } from '../src/components/ApplyScopeDialog';
 import { Dropdown } from '../src/components/Dropdown';
 import { OptionalDateField } from '../src/components/OptionalDateField';
 import { DateField } from '../src/components/form/DateField';
@@ -25,6 +26,7 @@ import { useUIStore } from '../src/data/uiStore';
 import { useAppActions } from '../src/data/useAppData';
 import { pendingDues, type PastDuesMode } from '../src/domain/dues';
 import { holdingCapabilities } from '../src/domain/holdingCapabilities';
+import type { PlanUpdateScope } from '../src/domain/planActions';
 import {
   makeHoldingFormSchema,
   makePlanFormSchema,
@@ -171,6 +173,8 @@ function PlanEditor({
   const planType = useWatch({ control, name: 'type' });
   const opening = useWatch({ control, name: 'opening' });
   const [pastDepositsMode, setPastDepositsMode] = useState<PastDuesMode | 'show'>('settle');
+  const [scopeDialogOpen, setScopeDialogOpen] = useState(false);
+  const [pendingValues, setPendingValues] = useState<PlanFormOutput | null>(null);
   const previewValues: [number, number, number, number] = [
     Number(amount), Number(ratePct), Number(stepUpPct || '0'), Number(tenureYears),
   ];
@@ -205,31 +209,55 @@ function PlanEditor({
       frequency: frequency as Frequency,
     })
     : null;
+  const applyPlanUpdate = (values: PlanFormOutput, scope: PlanUpdateScope) => {
+    if (!plan) return;
+    actions.updatePlan(plan.id, values, scope);
+    const state = useAppStore.getState();
+    if (!state.lastError) router.back();
+  };
+  const shouldPromptScope = (target: PlanHolding, values: PlanFormOutput) => (
+    target.logs.some((entry) => entry.kind === 'Deposit')
+    && (
+      values.amount !== target.amount
+      || values.stepUpPct !== target.stepUpPct
+      || values.ratePct !== target.ratePct
+      || values.frequency !== target.frequency
+      || values.tenureYears !== target.tenureYears
+      || values.startDate !== target.startDate
+      || values.trackFrom !== target.trackFrom
+    )
+  );
   const save = async (values: PlanFormOutput) => {
     if (submitting.current) return;
+    if (plan && shouldPromptScope(plan, values)) {
+      setPendingValues(values);
+      setScopeDialogOpen(true);
+      return;
+    }
     submitting.current = true;
     try {
-      if (plan) actions.updatePlan(plan.id, values);
-      else {
-        const configuredValues = dirtyFields.valuationMethod
-          ? values
-          : { ...values, valuationMethod: suggestedValuationMethod(values.type, false, values.ratePct) };
-        if (previewPastDues?.count && pastDepositsMode !== 'show') {
-          const confirmed = pastDepositsMode !== 'record' || await confirmAsync({
-            title: 'Record past deposits?',
-            message: `This will record ${previewPastDues.count} deposits totalling ${formatAmount(previewPastDues.amount, 'exact', 1)} on their due dates.`,
-            confirmLabel: `Record ${previewPastDues.count} deposits`,
-            cancelLabel: 'Cancel',
-          });
-          if (!confirmed) return;
-          actions.addPlanWithHistory({ ...configuredValues, trackFrom: startDate }, pastDepositsMode, true);
-        } else if (previewPastDues?.count) {
-          actions.addPlan({ ...configuredValues, trackFrom: startDate });
-        } else actions.addPlan(configuredValues);
+      if (plan) {
+        applyPlanUpdate(values, 'future');
+        return;
       }
+      const configuredValues = dirtyFields.valuationMethod
+        ? values
+        : { ...values, valuationMethod: suggestedValuationMethod(values.type, false, values.ratePct) };
+      if (previewPastDues?.count && pastDepositsMode !== 'show') {
+        const confirmed = pastDepositsMode !== 'record' || await confirmAsync({
+          title: 'Record past deposits?',
+          message: `This will record ${previewPastDues.count} deposits totalling ${formatAmount(previewPastDues.amount, 'exact', 1)} on their due dates.`,
+          confirmLabel: `Record ${previewPastDues.count} deposits`,
+          cancelLabel: 'Cancel',
+        });
+        if (!confirmed) return;
+        actions.addPlanWithHistory({ ...configuredValues, trackFrom: startDate }, pastDepositsMode, true);
+      } else if (previewPastDues?.count) {
+        actions.addPlan({ ...configuredValues, trackFrom: startDate });
+      } else actions.addPlan(configuredValues);
       const state = useAppStore.getState();
       if (!state.lastError) {
-        if (!plan && fromTransaction) {
+        if (fromTransaction) {
           const created = state.data.holdings.at(-1);
           if (created) useUIStore.getState().setLastCreatedInstrumentId(created.id);
         }
@@ -300,6 +328,26 @@ function PlanEditor({
       {preview ? <AppText style={[typography.meta, { color: colors.text2 }]}>
         Projected {formatAmount(preview.futureValue, 'exact', 1)} from {formatAmount(preview.totalContributions, 'exact', 1)} of contributions
       </AppText> : null}
+      <ApplyScopeDialog<PlanUpdateScope>
+        visible={scopeDialogOpen}
+        title="Apply investment changes"
+        description="Update past invested records too, or apply these changes only to future investments."
+        options={[
+          { value: 'all', label: 'All investments' },
+          { value: 'future', label: 'Future investments only' },
+        ]}
+        onClose={() => {
+          setScopeDialogOpen(false);
+          setPendingValues(null);
+        }}
+        onApply={(scope) => {
+          setScopeDialogOpen(false);
+          if (!pendingValues) return;
+          const valuesToApply = pendingValues;
+          setPendingValues(null);
+          applyPlanUpdate(valuesToApply, scope);
+        }}
+      />
     </FormScreen>
   );
 }

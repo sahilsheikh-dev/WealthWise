@@ -16,9 +16,7 @@ import { AppText, EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
 import { useAppActions } from '../src/data/useAppData';
-import { useSort } from '../src/data/useSort';
 import { effectiveMonthBudget } from '../src/domain/budget';
-import { EARNED_INCOME_CATEGORIES } from '../src/domain/types';
 import { todayISO } from '../src/lib/clock';
 import { formatMonth } from '../src/lib/format';
 import {
@@ -26,7 +24,6 @@ import {
   BUDGET_RECURRENCE_OPTIONS,
   budgetStartMonths,
 } from '../src/lib/budgetRecurrenceOptions';
-import { SORT_OPTIONS } from '../src/lib/sorting';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -37,21 +34,12 @@ const budgetIncomeFormSchema = z.object({
   amount: z.string().trim().regex(/^\d+(?:\.\d{1,2})?$/, 'Enter a valid income amount.')
     .transform(Number).pipe(z.number().positive().max(1_000_000_000)),
   day: z.string(),
-  category: z.string().refine(
-    (category) => category === '__custom-income-category__'
-      || EARNED_INCOME_CATEGORIES.some((known) => known === category),
-    'Choose an income category.',
-  ),
-  customCategory: z.string().trim().max(60, 'Keep the category under 60 characters').optional(),
   scope: z.enum(['month', 'following']),
   frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
   firstDueMonth: z.string(),
   intervalUnit: z.enum(['days', 'weeks', 'months', 'years']),
   intervalCount: z.string(),
 }).superRefine((values, context) => {
-  if (values.category === '__custom-income-category__' && !values.customCategory) {
-    context.addIssue({ code: 'custom', path: ['customCategory'], message: 'Enter an income category.' });
-  }
   if (values.day !== '' && (!/^\d+$/.test(values.day) || Number(values.day) < 1 || Number(values.day) > 31)) {
     context.addIssue({ code: 'custom', path: ['day'], message: 'Enter a day from 1 to 31.' });
   }
@@ -83,11 +71,6 @@ function isMonthKey(value: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
 
-const incomeCategoryOptions: readonly DropdownOption[] = [
-  ...EARNED_INCOME_CATEGORIES.map((category) => ({ value: category, title: category })),
-  { value: '__custom-income-category__', title: 'Custom' },
-];
-
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 export default function BudgetIncomeFormScreen() {
@@ -109,17 +92,11 @@ export default function BudgetIncomeFormScreen() {
   const lastError = useAppStore((state) => state.lastError);
   const actions = useAppActions();
   const setActionToast = useUIStore((state) => state.setActionToast);
-  const budgetSorting = useSort('budgetSpending');
   const today = todayISO();
   const income = editing
     ? effectiveMonthBudget(data, month, today).budget?.incomes.find((item) => item.id === incomeId)
     : undefined;
   const firstDueMonths = budgetStartMonths(month, income?.firstDueMonth);
-  const requestedCategory = firstParam(params.category);
-  const initialCategory = EARNED_INCOME_CATEGORIES.find((category) => category === requestedCategory);
-  const customIncomeCategory = income && !EARNED_INCOME_CATEGORIES.some((category) => category === income.category)
-    ? income.category
-    : '';
   const requestedScope = firstParam(params.scope);
   const {
     control,
@@ -135,8 +112,6 @@ export default function BudgetIncomeFormScreen() {
       day: income?.day !== undefined
         ? String(income.day)
         : firstParam(params.day),
-      category: income && customIncomeCategory ? '__custom-income-category__' : income?.category ?? initialCategory ?? 'Salary',
-      customCategory: customIncomeCategory,
       scope: requestedScope === 'month' ? 'month' : 'following',
       frequency: income?.frequency ?? 'monthly',
       firstDueMonth: income?.firstDueMonth ?? month,
@@ -145,7 +120,6 @@ export default function BudgetIncomeFormScreen() {
     },
   });
   const frequency = useWatch({ control, name: 'frequency' });
-  const category = useWatch({ control, name: 'category' });
   const [scopeDialogOpen, setScopeDialogOpen] = useState(false);
   const [deleteScopeDialogOpen, setDeleteScopeDialogOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<z.output<typeof budgetIncomeFormSchema> | null>(null);
@@ -207,9 +181,7 @@ export default function BudgetIncomeFormScreen() {
     const updatedValues = {
       name: values.name,
       amount: values.amount,
-      category: values.category === '__custom-income-category__'
-        ? values.customCategory?.trim() ?? ''
-        : values.category,
+      category: values.name.trim(),
       ...(values.day === '' ? {} : { day: Number(values.day) }),
       frequency: values.frequency,
       ...(values.frequency !== 'monthly'
@@ -307,43 +279,6 @@ export default function BudgetIncomeFormScreen() {
           </FieldTitle>
         )}
       />
-      <Controller
-        control={control}
-        name="category"
-        render={({ field }) => (
-          <Dropdown
-            label="Category"
-            accessibilityLabel="Income category"
-            value={field.value}
-            options={incomeCategoryOptions}
-            sortOptions={SORT_OPTIONS.budgetSpending}
-            sortSpec={budgetSorting.spec}
-            onSortChange={budgetSorting.setSpec}
-            onChange={field.onChange}
-            error={errors.category?.message}
-          />
-        )}
-      />
-      {category === '__custom-income-category__' ? (
-        <Controller
-          control={control}
-          name="customCategory"
-          render={({ field }) => (
-            <FieldTitle title="Custom income category">
-              <TextField
-                label="Custom income category"
-                accessibilityLabel="Custom income category"
-                value={field.value ?? ''}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                placeholder="Enter an income category"
-                maxLength={60}
-                error={errors.customCategory?.message}
-              />
-            </FieldTitle>
-          )}
-        />
-      ) : null}
       <Controller
         control={control}
         name="frequency"

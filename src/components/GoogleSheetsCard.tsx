@@ -390,6 +390,10 @@ export function GoogleSheetsCard({
     }
   };
 
+  const rawTitle = (sheetsMeta.config.spreadsheetTitle ?? 'WealthWise Sheet').trim();
+  const spreadsheetDisplayName = rawTitle.toLowerCase().endsWith('.gsheet')
+    ? rawTitle
+    : `${rawTitle}.gsheet`;
   const statusText = !oauthConfigured
     ? `Not configured — ${missingConfigMessage ?? 'OAuth client ID missing'}`
     : sheetsMeta.state.connectionStatus === 'revoked'
@@ -397,7 +401,7 @@ export function GoogleSheetsCard({
       : sheetsMeta.state.connectionStatus === 'conflict'
         ? 'Conflict detected — choose Local or Sheet'
         : isSignedIn && hasSpreadsheet
-          ? `Connected: ${sheetsMeta.config.spreadsheetTitle ?? 'WealthWise Sheet'}`
+          ? `Connected: ${spreadsheetDisplayName}`
           : isSignedIn
             ? 'Signed in — choose a Google Sheet'
             : 'Not connected';
@@ -405,43 +409,37 @@ export function GoogleSheetsCard({
   return (
     <Card>
       <View style={styles.content}>
-        <AppText style={[typography.label, { color: colors.text2 }]}>
-          Google Sheets integration
-        </AppText>
         <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
           Syncs your financial tabs, Dashboard charts, 12-month projections, and basic profile details via Google Sheets and Drive access (drive.file and drive.readonly). Security settings and credentials are never exported. Local saves stay mandatory.
         </AppText>
 
-        <View
-          style={[
-            styles.statusBox,
-            { backgroundColor: colors.surface2, borderColor: colors.border },
-          ]}
-        >
-          <AppText style={[typography.name, { color: colors.text1 }]} testID="google-sheets-status">
-            {statusText}
-          </AppText>
-          {sheetsMeta.state.accountEmail ? (
-            <AppText style={[typography.meta, { color: colors.text3 }]} testID="google-sheets-account">
-              Account: {sheetsMeta.state.accountEmail}
+        {isSignedIn || !oauthConfigured || sheetsMeta.state.connectionStatus === 'revoked' ? (
+          <View
+            style={[
+              styles.statusBox,
+              { backgroundColor: colors.surface2, borderColor: colors.border },
+            ]}
+          >
+            <AppText style={[typography.name, { color: colors.text1 }]} testID="google-sheets-status">
+              {statusText}
             </AppText>
-          ) : null}
-          {sheetsMeta.config.spreadsheetTitle && hasSpreadsheet ? (
-            <AppText style={[typography.meta, { color: colors.text3 }]} testID="google-sheets-sheet-title">
-              Spreadsheet: {sheetsMeta.config.spreadsheetTitle}
-            </AppText>
-          ) : null}
-          {sheetsMeta.state.lastSyncedAt ? (
-            <AppText style={[typography.meta, { color: colors.text3 }]}>
-              Last synced: {formatDate(sheetsMeta.state.lastSyncedAt.slice(0, 10))}
-            </AppText>
-          ) : null}
-          {sheetsMeta.state.pendingQueue.length > 0 ? (
-            <AppText style={[typography.meta, { color: colors.info }]}>
-              Queued changes waiting for sync: {sheetsMeta.state.pendingQueue.length}
-            </AppText>
-          ) : null}
-        </View>
+            {sheetsMeta.state.accountEmail ? (
+              <AppText style={[typography.name, { color: colors.text1 }]} testID="google-sheets-account">
+                Account: {sheetsMeta.state.accountEmail}
+              </AppText>
+            ) : null}
+            {sheetsMeta.state.lastSyncedAt ? (
+              <AppText style={[typography.meta, { color: colors.text3 }]}>
+                Last synced: {formatDate(sheetsMeta.state.lastSyncedAt.slice(0, 10))}
+              </AppText>
+            ) : null}
+            {sheetsMeta.state.pendingQueue.length > 0 ? (
+              <AppText style={[typography.meta, { color: colors.info }]}>
+                Queued changes waiting for sync: {sheetsMeta.state.pendingQueue.length}
+              </AppText>
+            ) : null}
+          </View>
+        ) : null}
 
         {hasLegacyAppsScript ? (
           <View
@@ -520,12 +518,12 @@ export function GoogleSheetsCard({
                 style={styles.halfBtn}
                 testID="google-sheets-change-btn"
               />
-              <IconButton
-                icon="x"
+              <Button
                 label="Disconnect"
-                variant="destructive"
                 onPress={() => void handleDisconnect()}
                 disabled={controlsDisabled}
+                variant="danger-text"
+                style={styles.halfBtn}
                 testID="google-sheets-disconnect-btn"
               />
             </View>
@@ -535,19 +533,19 @@ export function GoogleSheetsCard({
         {isSignedIn && !hasSpreadsheet ? (
           <View style={styles.buttonRow}>
             <Button
-              label="Choose Sheet"
+              label="Select Sheet"
               onPress={() => void handleOpenSheetPopup()}
               disabled={controlsDisabled}
               variant="primary"
               style={styles.halfBtn}
               testID="google-sheets-choose-btn"
             />
-            <IconButton
-              icon="x"
+            <Button
               label="Disconnect"
-              variant="destructive"
               onPress={() => void handleDisconnect()}
               disabled={controlsDisabled}
+              variant="danger-text"
+              style={styles.halfBtn}
               testID="google-sheets-disconnect-btn"
             />
           </View>
@@ -587,13 +585,16 @@ export function GoogleSheetsCard({
             ]}
             testID="google-sheets-setup-panel"
           >
-            <View style={styles.modalHeader}>
-              <AppText style={[typography.h1, { color: colors.text1, flex: 1 }]}>
-                {creatingNewSheet
-                  ? 'New Google Sheet'
-                  : hasSpreadsheet
-                    ? 'Change Sheet'
-                    : 'Choose Sheet'}
+            <View style={styles.modalHeader} testID="google-sheets-modal-header">
+              <IconButton
+                icon="x"
+                label="Close"
+                onPress={handleCloseModal}
+                disabled={controlsDisabled}
+                testID="google-sheets-modal-close-btn"
+              />
+              <AppText style={[typography.h1, styles.modalTitle, { color: colors.text1 }]} testID="google-sheets-modal-title">
+                {creatingNewSheet ? 'New Google Sheet' : hasSpreadsheet ? 'Change sheet' : 'Select sheet'}
               </AppText>
               {!creatingNewSheet ? (
                 <IconButton
@@ -604,14 +605,9 @@ export function GoogleSheetsCard({
                   disabled={controlsDisabled}
                   testID="google-sheets-new-sheet-icon-btn"
                 />
-              ) : null}
-              <IconButton
-                icon="x"
-                label="Close"
-                onPress={handleCloseModal}
-                disabled={controlsDisabled}
-                testID="google-sheets-modal-close-btn"
-              />
+              ) : (
+                <View style={styles.headerSpacer} />
+              )}
             </View>
 
             {creatingNewSheet ? (
@@ -661,6 +657,7 @@ export function GoogleSheetsCard({
                   onChangeText={setSheetSearchQuery}
                   placeholder="Search Google Sheets"
                   accessibilityLabel="Search Google Sheets"
+                  style={styles.popupSearch}
                   testID="google-sheets-search-input"
                 />
                 <ScrollView style={styles.sheetScroll} contentContainerStyle={styles.sheetList}>
@@ -804,6 +801,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  modalTitle: {
+    flex: 1,
+    textAlign: 'center',
+  },
+  headerSpacer: {
+    width: 44,
+    height: 44,
+  },
+  popupSearch: {
+    marginHorizontal: 0,
+    marginTop: 0,
+    width: '100%',
   },
   sheetScroll: {
     maxHeight: 280,

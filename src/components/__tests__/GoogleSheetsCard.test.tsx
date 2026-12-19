@@ -103,6 +103,29 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
     expect(tree.root.findAllByProps({ testID: 'google-sheets-disconnect-btn' })).toHaveLength(0);
   });
 
+  it('omits Not connected box and duplicate Google Sheets integration heading when disconnected', async () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(
+        <GoogleSheetsCard
+          data={emptyAppData('2026-12-01')}
+          sheetsMeta={makeMeta()}
+          onUpdateSheetsMeta={jest.fn(async () => undefined)}
+          onImportPreview={jest.fn()}
+          client={makeMockClient()}
+        />,
+      );
+    });
+
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).not.toContain('Google Sheets integration');
+    expect(rendered).not.toContain('Not connected');
+    expect(tree.root.findAllByProps({ testID: 'google-sheets-status' })).toHaveLength(0);
+    const connectBtn = tree.root.findByProps({ testID: 'google-sheets-connect-btn' });
+    expect(connectBtn.props.label).toBe('Sign in with Google');
+    expect(connectBtn.props.disabled).toBe(false);
+  });
+
   it('transitions from Sign in with Google to Choose Sheet + Disconnect icon, and creates a new sheet via + in popup', async () => {
     const onUpdateSheetsMeta = jest.fn(async (_next: PersistedGoogleSheetsMeta) => undefined);
     const createMock = jest.fn(async (title: string) => ({ id: 'sheet-new', name: title }));
@@ -143,21 +166,31 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
       tree.update(renderCard());
     });
 
-    // Signed in with no sheet linked: shows Choose Sheet + Disconnect cross icon only
-    expect(tree.root.findByProps({ testID: 'google-sheets-choose-btn' }).props.label).toBe('Choose Sheet');
+    // Signed in with no sheet linked: shows Select Sheet + Disconnect button only
+    expect(tree.root.findByProps({ testID: 'google-sheets-choose-btn' }).props.label).toBe('Select Sheet');
     const disconnectBtn = tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' });
     expect(disconnectBtn.props.label).toBe('Disconnect');
-    expect(disconnectBtn.props.icon).toBe('x');
     expect(tree.root.findAllByProps({ testID: 'google-sheets-change-btn' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'google-sheets-enter-url-btn' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'google-sheets-create-btn' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'google-sheets-setup-cancel-btn' })).toHaveLength(0);
 
-    // Open Choose Sheet popup -> click + icon -> edit default name -> create
+    // Open Select Sheet popup -> verify left close (x), centered 'Select sheet' title, right (+), and aligned search bar
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-choose-btn' }).props.onPress();
     });
     expect(tree.root.findByProps({ testID: 'google-sheets-picker-modal' }).props.visible).toBe(true);
+    expect(tree.root.findByProps({ testID: 'google-sheets-modal-title' }).props.children).toBe('Select sheet');
+    const headerJson = JSON.stringify(tree.toJSON());
+    const closeIdx = headerJson.indexOf('google-sheets-modal-close-btn');
+    const titleIdx = headerJson.indexOf('Select sheet');
+    const plusIdx = headerJson.indexOf('google-sheets-new-sheet-icon-btn');
+    expect(closeIdx).toBeGreaterThan(-1);
+    expect(titleIdx).toBeGreaterThan(closeIdx);
+    expect(plusIdx).toBeGreaterThan(titleIdx);
+    expect(tree.root.findByProps({ testID: 'google-sheets-search-input' }).props.style).toEqual(
+      expect.objectContaining({ marginHorizontal: 0, width: '100%' }),
+    );
 
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-new-sheet-icon-btn' }).props.onPress();
@@ -201,14 +234,22 @@ describe('GoogleSheetsCard (Google Sheets only UI & popup flow)', () => {
       tree = TestRenderer.create(renderCard());
     });
 
-    // Linked state: shows Change Sheet + Disconnect cross icon, no Choose Sheet
+    // Linked state: shows Connected with .gsheet extension, Account with same font style, no separate Spreadsheet line
+    const status = tree.root.findByProps({ testID: 'google-sheets-status' });
+    const account = tree.root.findByProps({ testID: 'google-sheets-account' });
+    expect(status.props.children).toBe('Connected: WealthWise Finance.gsheet');
+    expect(account.props.children).toEqual(['Account: ', 'owner@example.com']);
+    expect(status.props.style).toEqual(account.props.style);
+    expect(tree.root.findAllByProps({ testID: 'google-sheets-sheet-title' })).toHaveLength(0);
+
     expect(tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.label).toBe('Change Sheet');
     expect(tree.root.findAllByProps({ testID: 'google-sheets-choose-btn' })).toHaveLength(0);
-    expect(tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' })).toBeTruthy();
+    expect(tree.root.findByProps({ testID: 'google-sheets-disconnect-btn' }).props.label).toBe('Disconnect');
 
     await act(async () => {
       tree.root.findByProps({ testID: 'google-sheets-change-btn' }).props.onPress();
     });
+    expect(tree.root.findByProps({ testID: 'google-sheets-modal-title' }).props.children).toBe('Change sheet');
 
     // Search filters sheets by name
     const searchInput = tree.root
