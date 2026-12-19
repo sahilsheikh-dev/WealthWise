@@ -211,7 +211,7 @@ describe('emergency-fund allocation form', () => {
       }],
     };
     const renderer = renderForm();
-    act(() => renderer.root.findByProps({ label: 'Add allocation item' }).props.onPress());
+    act(() => renderer.root.findByProps({ accessibilityLabel: 'Add allocation' }).props.onPress());
     expect(mockPush).toHaveBeenCalledWith('/ef-bucket-form');
     act(() => renderer.root.findByProps({ label: 'Edit Cash' }).props.onPress());
     expect(mockPush).toHaveBeenLastCalledWith({
@@ -243,8 +243,11 @@ describe('emergency-fund allocation form', () => {
     };
     const renderer = renderForm();
     const totalText = renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
-    expect(totalText).toContain('Total: 100.00%');
-    expect(totalText).toContain('Remaining: 0.00%');
+    expect(totalText).not.toContain('Total:');
+    expect(totalText).not.toContain('Remaining:');
+    expect(totalText).not.toContain('Effective target');
+    expect(totalText).not.toContain('3 months of cover');
+    expect(totalText).not.toContain('Allocation percentages must total 100%');
 
     await act(async () => {
       renderer.root.findByProps({ label: 'Link assets: Safe box' }).props.onPress();
@@ -285,7 +288,7 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
     await act(async () => {
-      renderer.root.findByProps({ label: 'Save changes' }).props.onPress();
+      renderer.root.findByProps({ accessibilityLabel: 'Save changes' }).props.onPress();
       await Promise.resolve();
     });
 
@@ -298,15 +301,15 @@ describe('emergency-fund allocation form', () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a sticky total bar, compact fields, and the header add action', () => {
+  it('removes sticky total bar, places full-width plus-icon add control below the list, and moves Save changes to top-right header', () => {
     const renderer = renderForm();
     const form = renderer.root.findByType('form');
-    expect(form.props.stickyHeader).toBeDefined();
+    expect(form.props.stickyHeader).toBeUndefined();
+    expect(form.props.headerAction).toBeUndefined();
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Save changes' })).toBeDefined();
     expect(renderer.root.findAllByProps({ accessibilityLabel: 'Show all buckets' })).toHaveLength(0);
-    expect(renderer.root.findByProps({ label: 'Add allocation item' }).props).toMatchObject({
-      icon: 'plus',
-      variant: 'default',
-    });
+    const addControl = renderer.root.findByProps({ accessibilityLabel: 'Add allocation' });
+    expect(addControl).toBeDefined();
     const cashPercent = renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' });
     expect(cashPercent.props.size).toBe('compact');
   });
@@ -328,7 +331,7 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
     await act(async () => {
-      renderer.root.findByProps({ label: 'Save changes' }).props.onPress();
+      renderer.root.findByProps({ accessibilityLabel: 'Save changes' }).props.onPress();
       await Promise.resolve();
     });
 
@@ -364,7 +367,7 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
 
-    expect(renderer.root.findByProps({ label: 'Save changes' }).props.disabled).toBe(true);
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Save changes' }).props.disabled).toBe(true);
     expect(mockSaveEfPlan).not.toHaveBeenCalled();
     expect(mockState.writes).toBe(0);
   });
@@ -395,11 +398,11 @@ describe('emergency-fund allocation form', () => {
       await Promise.resolve();
     });
 
-    expect(renderer.root.findByProps({ label: 'Save changes' }).props.disabled).toBe(true);
-    expect(renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' '))
-      .toContain('Total: 99.99%');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Save changes' }).props.disabled).toBe(true);
+    const invalidText = renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
+    expect(invalidText).not.toContain('Total: 99.99%');
     await act(async () => {
-      renderer.root.findByProps({ label: 'Save changes' }).props.onPress();
+      renderer.root.findByProps({ accessibilityLabel: 'Save changes' }).props.onPress();
       await Promise.resolve();
     });
     expect(mockSaveEfPlan).not.toHaveBeenCalled();
@@ -652,5 +655,17 @@ describe('emergency-fund allocation item form', () => {
     });
     expect(mockSaveEfPlan).not.toHaveBeenCalled();
     expect(mockState.writes).toBe(0);
+  });
+
+  it('removes redundant Allocation percent title while keeping allocation title, stability info, compact percent input, and edit/link controls (P21-G-R1)', () => {
+    const renderer = renderForm();
+    const titles = renderer.root
+      .findAll((node) => String(node.type) === 'field-title')
+      .map((node) => node.props.title);
+    expect(titles).not.toContain('Allocation percent');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Cash allocation percentage' })).toBeDefined();
+    expect(renderer.root.findByProps({ label: 'Edit Cash' })).toBeDefined();
+    expect(renderer.root.findByProps({ label: 'Link assets: Cash' })).toBeDefined();
+    act(() => renderer.unmount());
   });
 });

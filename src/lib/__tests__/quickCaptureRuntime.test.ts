@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import * as QuickActions from 'expo-quick-actions';
 import { Platform } from 'react-native';
 
@@ -25,8 +26,9 @@ jest.mock('expo-notifications', () => ({
   dismissNotificationAsync: jest.fn(async () => undefined),
   cancelScheduledNotificationAsync: jest.fn(async () => undefined),
   scheduleNotificationAsync: jest.fn(async () => 'id'),
+  getPresentedNotificationsAsync: jest.fn(async () => []),
   setNotificationChannelAsync: jest.fn(async () => undefined),
-  AndroidImportance: { DEFAULT: 3, HIGH: 4 },
+  AndroidImportance: { MIN: 1, LOW: 2, DEFAULT: 3, HIGH: 4 },
 }));
 
 describe('quickCaptureRuntime (P34-B)', () => {
@@ -66,22 +68,51 @@ describe('quickCaptureRuntime (P34-B)', () => {
     );
   });
 
-  it('schedules the quick-capture notification when enabled and cancels it when disabled', async () => {
+  it('schedules the quick-capture notification on a low-importance channel and avoids re-posting when already presented', async () => {
     await syncQuickCaptureNotification(true);
+    expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(
+      'quick-capture',
+      expect.objectContaining({
+        name: 'Quick capture',
+        importance: AndroidImportance.LOW,
+      }),
+    );
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         identifier: QUICK_CAPTURE_NOTIFICATION_ID,
         content: expect.objectContaining({
           title: 'Quick capture',
           categoryIdentifier: QUICK_CAPTURE_NOTIFICATION_CATEGORY,
+          sticky: true,
+          sound: false,
           data: {
             type: QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
             transactionType: 'expense',
           },
         }),
-        trigger: null,
+        trigger: { channelId: 'quick-capture' },
       }),
     );
+
+    jest.clearAllMocks();
+    (Notifications.getPresentedNotificationsAsync as jest.Mock).mockResolvedValueOnce([
+      { request: { identifier: QUICK_CAPTURE_NOTIFICATION_ID } },
+    ]);
+    await syncQuickCaptureNotification(true);
+    expect(Notifications.dismissNotificationAsync).not.toHaveBeenCalled();
+    expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+
+    jest.clearAllMocks();
+    let presentedAfterFirstPost: { request: { identifier: string } }[] = [];
+    (Notifications.getPresentedNotificationsAsync as jest.Mock).mockImplementation(
+      async () => presentedAfterFirstPost,
+    );
+    (Notifications.scheduleNotificationAsync as jest.Mock).mockImplementationOnce(async () => {
+      presentedAfterFirstPost = [{ request: { identifier: QUICK_CAPTURE_NOTIFICATION_ID } }];
+      return QUICK_CAPTURE_NOTIFICATION_ID;
+    });
+    await Promise.all([syncQuickCaptureNotification(true), syncQuickCaptureNotification(true)]);
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
 
     jest.clearAllMocks();
     await syncQuickCaptureNotification(false);
