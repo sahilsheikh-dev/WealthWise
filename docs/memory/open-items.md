@@ -2,6 +2,11 @@
 
 # Open items
 
+## O187 Android Home section sorting, Goal Progress parity & inline Net Worth check (Not run)
+
+- `O187`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` appears beside the hero amount with the amount first and `Net Worth` after it, `Goal Progress` rows match the revised Goals presentation, and the filter/sort icons beside `Upcoming and due` and `Goal Progress` open sort options whose selections persist across navigation and app restarts (`P18-R15` `#1169`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O186 Android Goals row presentation check (Not run)
 
 - `O186`: In Goals (`app/(tabs)/goals.tsx`), verify goal rows omit projected completion date, asset-tracking count, `also counted in other goals` messages, and the separate `Target` line, and show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility (`P18-R14` `#1166`).
