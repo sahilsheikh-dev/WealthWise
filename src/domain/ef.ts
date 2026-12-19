@@ -29,12 +29,10 @@ export type EmergencyFundBaseline = { amount: number; source: 'expenses' | 'sala
 
 export function emergencyFundBaseline(
   transactions: Transaction[],
-  monthlySalary: number | null,
   asOf: ISODate,
 ): EmergencyFundBaseline {
   const expenses = monthlyBaseline(transactions, 'expense', asOf);
   if (expenses > 0) return { amount: expenses, source: 'expenses' };
-  if (monthlySalary !== null && monthlySalary > 0) return { amount: monthlySalary, source: 'salary' };
   return { amount: 0, source: null };
 }
 

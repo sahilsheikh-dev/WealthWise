@@ -24,6 +24,8 @@ import { currentInstallmentAmount } from '../src/domain/sip';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync, confirmAsync } from '../src/lib/confirm';
 
+import { closeRouteSafely } from '../src/lib/routeParams';
+
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 export default function InvestmentEntryFormScreen() {
@@ -107,19 +109,25 @@ export default function InvestmentEntryFormScreen() {
       if (!useAppStore.getState().lastError) router.back();
     });
   };
-  if (!holding || (entryId && !entry)) return <FormScreen title="Investment entry" onClose={() => router.back()} isDirty={false} footer={null}><EmptyState title="Investment entry not found" /></FormScreen>;
+  if (!holding || (entryId && !entry)) return <FormScreen title="Investment entry" onClose={() => closeRouteSafely('/assets')} isDirty={false} footer={null}><EmptyState title="Investment entry not found" /></FormScreen>;
   if (!entry && requestedKind === 'Deposit' && capabilities && !capabilities.entries) {
-    return <FormScreen title="Investment entry" onClose={() => router.back()} isDirty={false} footer={null}><EmptyState title="Fixed deposits do not accept new deposits. Record a maturity withdrawal instead." /></FormScreen>;
+    return <FormScreen title="Investment entry" onClose={() => closeRouteSafely('/assets')} isDirty={false} footer={null}><EmptyState title="Fixed deposits do not accept new deposits. Record a maturity withdrawal instead." /></FormScreen>;
   }
+  const submit = () => {
+    if (submitting.current) return;
+    void handleSubmit((values) => persist(values))();
+  };
   return (
     <FormScreen title="Investment entry" onClose={() => router.back()} isDirty={isDirty}
       headerAction={entry ? { label: 'Delete investment entry', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {
-        if (submitting.current) return;
-        void handleSubmit((values) => persist(values))();
-      }} />
-    </View>}>
+      saveAction={!entry ? {
+        label: 'Save investment entry',
+        disabled: isSubmitting || Object.keys(errors).length > 0,
+        onPress: submit,
+      } : undefined}
+      footer={entry ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Button label="Save" icon="save" variant="primary" style={{flex: 1}} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={submit} />
+      </View> : null}>
       {entry ? <ReadOnlyRow label="Entry type" value={entry.kind} /> : (
         <Controller control={control} name="kind" render={({ field }) => (
           <SegmentedControl
@@ -132,7 +140,7 @@ export default function InvestmentEntryFormScreen() {
         )} />
       )}
       {!capabilities?.entries ? <ReadOnlyRow label="Purpose" value="Maturity payout" /> : null}
-      <Controller control={control} name="date" render={({ field }) => <DateField label="Entry date" value={field.value} onChange={field.onChange} maximumDate={today} error={errors.date?.message} accessibilityLabel="Entry date" />} />
+      <Controller control={control} name="date" render={({ field }) => <DateField label="Entry date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.date?.message} accessibilityLabel="Entry date" />} />
       <Controller control={control} name="amount" render={({ field }) => (
         <FieldTitle title="Amount">
           <MoneyField value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.amount?.message} />

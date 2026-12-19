@@ -20,13 +20,14 @@ import { isLiabilityClosed, loanState } from '../src/domain/liability';
 import { makeLiabilityPaymentFormSchema, type LiabilityPaymentFormInput, type LiabilityPaymentFormOutput } from '../src/domain/schemas';
 import { todayISO } from '../src/lib/clock';
 import { confirmAsync } from '../src/lib/confirm';
+import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 export default function LiabilityPaymentFormScreen() {
   const params = useLocalSearchParams<{ liabilityId?: string; paymentId?: string; mode?: string; kind?: 'EMI' | 'Payment'; amount?: string; date?: string }>();
-  const liabilityId = Array.isArray(params.liabilityId) ? params.liabilityId[0] : params.liabilityId;
-  const paymentId = Array.isArray(params.paymentId) ? params.paymentId[0] : params.paymentId;
+  const liabilityId = singleParam(params.liabilityId);
+  const paymentId = singleParam(params.paymentId);
   const requestedKind = Array.isArray(params.kind) ? params.kind[0] : params.kind;
   const requestedAmount = Array.isArray(params.amount) ? params.amount[0] : params.amount;
   const requestedDate = Array.isArray(params.date) ? params.date[0] : params.date;
@@ -117,12 +118,12 @@ export default function LiabilityPaymentFormScreen() {
     });
   };
   if (!liability || (paymentId && !payment)) return (
-    <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={false} footer={null}>
+    <FormScreen title="Liability payment" onClose={() => closeRouteSafely('/liabilities')} isDirty={false} footer={null}>
       <EmptyState title="Liability payment not found" />
     </FormScreen>
   );
   if (isLiabilityClosed(liability)) return (
-    <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={false} footer={null}>
+    <FormScreen title="Liability payment" onClose={() => closeRouteSafely('/liabilities')} isDirty={false} footer={null}>
       <EmptyState title="Payments are read-only for a closed loan" />
     </FormScreen>
   );
@@ -136,13 +137,20 @@ export default function LiabilityPaymentFormScreen() {
   return (
     <FormScreen title="Liability payment" onClose={() => router.back()} isDirty={isDirty}
       headerAction={payment ? { label: 'Delete payment', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      saveAction={!payment ? {
+        label: 'Save liability payment',
+        disabled: isSubmitting || Object.keys(errors).length > 0,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={payment ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || Object.keys(errors).length > 0} onPress={() => {
         if (!submitting.current) void handleSubmit(save)();
       }} />
-    </View>}>
+    </View> : null}>
       <Controller control={control} name="date" render={({ field }) => (
-        <DateField label="Payment date" value={field.value} onChange={(next) => { field.onChange(next); void form.trigger('amount'); }} maximumDate={today} error={errors.date?.message} accessibilityLabel="Payment date" />
+        <DateField label="Payment date" value={field.value} onChange={(next) => { field.onChange(next); void form.trigger('amount'); }} maximumDate="2100-12-31" error={errors.date?.message} accessibilityLabel="Payment date" />
       )} />
       <Controller control={control} name="amount" render={({ field }) => (
         <FieldTitle title="Amount">

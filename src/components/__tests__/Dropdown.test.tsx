@@ -12,6 +12,7 @@ jest.mock('react-native', () => {
   const node = (name: string) => ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
     ReactModule.createElement(name, props, children);
   return {
+    Modal: node('modal'),
     Pressable: node('pressable'),
     ScrollView: node('scrollview'),
     TextInput: node('input'),
@@ -27,6 +28,8 @@ jest.mock('../ui', () => {
   return {
     AppText: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
       ReactModule.createElement('text', props, children),
+    Chip: ({ label, onPress, ...props }: React.PropsWithChildren<{ label: string; onPress?: () => void }>) =>
+      ReactModule.createElement('chip', { accessibilityLabel: label, onPress, ...props }, label),
   };
 });
 jest.mock('../TopAnchoredSheet', () => {
@@ -100,7 +103,7 @@ describe('Dropdown', () => {
     expect(sheet.props.sheetTestID).toBe('dropdown-sheet');
     expect(JSON.stringify(sheet.props.contentStyle)).toContain('"flexShrink":1');
     expect(sheet.findAllByType('text').map((node) => node.children.join(''))).toEqual([
-      'Search', '3 results', 'Essentials', 'Food', 'Rent', 'Other', 'Pets',
+      '3 results', 'Essentials', 'Food', 'Rent', 'Other', 'Pets',
     ]);
     expect(sheet.findByProps({ accessibilityLabel: 'Food' }).props.accessibilityRole).toBe('radio');
     expect(sheet.findByProps({ accessibilityLabel: 'Food' }).props.accessibilityState).toEqual({ selected: true });
@@ -244,5 +247,98 @@ describe('Dropdown', () => {
     if (!sheet) throw new Error('Dropdown sheet was not rendered.');
     act(() => sheet.props.onClose());
     expect(renderer.root.findAll((node) => String(node.type) === 'sheet')).toHaveLength(0);
+  });
+
+  it('renders SortChip and sorts options and groups when sortOptions and sortSpec are provided', () => {
+    const sortOptions = [
+      { key: 'name', label: 'Name' },
+      { key: 'planned', label: 'Planned' },
+    ];
+    const onSortChange = jest.fn();
+    const dropdownOptions = [
+      { value: 'rent', title: 'Rent', group: 'Essentials', planned: 2000 },
+      { value: 'food', title: 'Food', group: 'Essentials', planned: 500 },
+      { value: 'pets', title: 'Pets', group: 'Other', planned: 100 },
+      { value: 'custom', title: 'Custom' },
+    ];
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <Dropdown
+          label="Category"
+          accessibilityLabel="Category"
+          value="food"
+          options={dropdownOptions}
+          onChange={jest.fn()}
+          sortOptions={sortOptions}
+          sortSpec={{ key: 'name', dir: 'asc' }}
+          onSortChange={onSortChange}
+        />,
+      );
+    });
+    if (!renderer) throw new Error('Dropdown renderer was not created.');
+    act(() => renderer?.root.findByProps({ testID: 'dropdown-control' }).props.onPress());
+    const sheet = renderer.root.findAll((node) => String(node.type) === 'sheet')[0];
+    if (!sheet) throw new Error('Dropdown sheet was not rendered.');
+
+    // SortChip chip is present inside sheet
+    const sortChips = renderer.root.findAll((node) =>
+      typeof node.props.accessibilityLabel === 'string' && node.props.accessibilityLabel.startsWith('Sort:'),
+    );
+    expect(sortChips.length).toBeGreaterThanOrEqual(1);
+
+    // Options within Essentials are sorted by name asc: Food before Rent
+    const optionTitles = renderer.root.findAll((node) =>
+      String(node.type) === 'pressable' && node.props.accessibilityRole === 'radio',
+    ).map((node) => node.findAllByType('text').map((t) => t.children.join('')).join(''));
+
+    expect(optionTitles.indexOf('Food')).toBeLessThan(optionTitles.indexOf('Rent'));
+    // Custom option is at the end
+    expect(optionTitles[optionTitles.length - 1]).toBe('Custom');
+  });
+
+  it('does not render separate Search title text above the search input', () => {
+    const onChange = jest.fn();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <Dropdown label="Category" accessibilityLabel="Category" value="food" options={options} onChange={onChange} />,
+      );
+    });
+    if (!renderer) throw new Error('Dropdown renderer was not created.');
+    act(() => renderer?.root.findByProps({ testID: 'dropdown-control' }).props.onPress());
+    const sheet = renderer.root.findAll((node) => String(node.type) === 'sheet')[0];
+    if (!sheet) throw new Error('Dropdown sheet was not rendered.');
+    const textChildren = sheet.findAllByType('text').map((node) => node.children.join(''));
+    expect(textChildren).not.toContain('Search');
+    const input = renderer.root.findByProps({ accessibilityLabel: 'Search' });
+    expect(input.props.placeholder).toBe('Search');
+  });
+
+  it('capitalizes lowercase option and group display labels while preserving lowercase stored values', () => {
+    const onChange = jest.fn();
+    const lowercaseOptions = [
+      { value: 'monthly', title: 'monthly', group: 'recurring' },
+      { value: 'custom_key', title: 'yearly' },
+    ];
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <Dropdown label="Frequency" accessibilityLabel="Frequency" value="monthly" options={lowercaseOptions} onChange={onChange} />,
+      );
+    });
+    if (!renderer) throw new Error('Dropdown renderer was not created.');
+    const controlText = renderer.root.findByProps({ testID: 'dropdown-control' }).findAllByType('text').map((n) => n.children.join(''));
+    expect(controlText).toContain('Monthly');
+    act(() => renderer?.root.findByProps({ testID: 'dropdown-control' }).props.onPress());
+    const sheet = renderer.root.findAll((node) => String(node.type) === 'sheet')[0];
+    if (!sheet) throw new Error('Dropdown sheet was not rendered.');
+    const sheetText = sheet.findAllByType('text').map((n) => n.children.join(''));
+    expect(sheetText).toContain('Recurring');
+    expect(sheetText).toContain('Monthly');
+    expect(sheetText).toContain('Yearly');
+    const yearlyRow = renderer.root.findByProps({ accessibilityRole: 'radio', accessibilityLabel: 'Yearly' });
+    act(() => yearlyRow.props.onPress());
+    expect(onChange).toHaveBeenCalledWith('custom_key');
   });
 });

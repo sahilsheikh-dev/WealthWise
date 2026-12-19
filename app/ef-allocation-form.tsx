@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AmountText } from '../src/components/AmountText';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
@@ -69,13 +69,14 @@ export default function EfAllocationFormScreen() {
   const actions = useAppActions();
   const [formError, setFormError] = useState<string | undefined>();
   const [linkingBucketId, setLinkingBucketId] = useState<string | null>(null);
+  const [draftBucketLinks, setDraftBucketLinks] = useState<string[]>([]);
   const today = useMemo(() => todayISO(), []);
-  const baseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, today).amount;
+  const baseline = emergencyFundBaseline(data.transactions, today).amount;
   const minimumTarget = emergencyMinimumTarget(baseline);
   const emergencyGoal = data.goals.find((goal) => goal.auto === 'ef');
   const targetSchema = useMemo(() => makeEmergencyFundTargetFormSchema(
-    emergencyMinimumTarget(emergencyFundBaseline(data.transactions, data.settings.monthlySalary, today).amount),
-  ), [data.settings.monthlySalary, data.transactions, today]);
+    emergencyMinimumTarget(emergencyFundBaseline(data.transactions, today).amount),
+  ), [data.transactions, today]);
   const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<AllocationFormValues>({
     defaultValues: toFormValues(
       data.efAllocation,
@@ -140,6 +141,22 @@ export default function EfAllocationFormScreen() {
   const setLinksForBucket = (bucketId: string, holdingIds: string[]) => {
     setValue('links', { ...links, [bucketId]: holdingIds }, { shouldDirty: true });
   };
+  const openLinkingModal = (bucketId: string) => {
+    setFormError(undefined);
+    setDraftBucketLinks([...(links[bucketId] ?? [])]);
+    setLinkingBucketId(bucketId);
+  };
+  const saveLinkingModal = () => {
+    if (linkingBucketId !== null) {
+      setLinksForBucket(linkingBucketId, draftBucketLinks);
+    }
+    setFormError(undefined);
+    setLinkingBucketId(null);
+  };
+  const closeLinkingModal = () => {
+    setFormError(undefined);
+    setLinkingBucketId(null);
+  };
 
   const linkedBucketName = bucketMetadata.find(({ id }) => id === linkingBucketId)?.label;
   const accessLabel = (access: EfCustomBucket['access']) =>
@@ -151,6 +168,7 @@ export default function EfAllocationFormScreen() {
         title="Edit Emergency Fund"
         onClose={() => router.back()}
         isDirty={isDirty}
+        showDiscardAction={false}
         headerAction={{
           icon: 'plus',
           label: 'Add allocation item',
@@ -170,7 +188,7 @@ export default function EfAllocationFormScreen() {
               icon="save"
               variant="primary"
               disabled={isSubmitting || !allocationIsValid || !targetValidation.success}
-              onPress={save}
+              onPress={() => save()}
             />
           </View>
         )}
@@ -196,7 +214,7 @@ export default function EfAllocationFormScreen() {
           </AppText>
         ) : (
           <AppText style={[typography.meta, { color: colors.text3 }]}>
-            Add monthly expenses or income to calculate your three-month minimum.
+            Add monthly expenses to calculate your three-month minimum.
           </AppText>
         )}
         <View style={styles.targetPreview}>
@@ -246,7 +264,7 @@ export default function EfAllocationFormScreen() {
                   <IconButton
                     icon="link-2"
                     label={`Link assets: ${metadata.label}`}
-                    onPress={() => setLinkingBucketId(metadata.id)}
+                    onPress={() => openLinkingModal(metadata.id)}
                   />
                 </View>
               );
@@ -262,15 +280,30 @@ export default function EfAllocationFormScreen() {
         visible={linkingBucketId !== null}
         transparent
         animationType="slide"
-        onRequestClose={() => setLinkingBucketId(null)}>
+        onRequestClose={closeLinkingModal}>
         <View style={styles.modalBackdrop}>
           <Card style={styles.modalCard}>
-            <AppText weight="bold" style={typography.name}>Link investments</AppText>
-            <AppText style={typography.meta}>{linkedBucketName ?? 'Choose holdings for this option.'}</AppText>
-            <View style={styles.holdingPickerList}>
+            <View style={styles.modalHeader}>
+              <IconButton
+                icon="x"
+                label="Close link investments"
+                hint="Close without saving asset link changes."
+                onPress={closeLinkingModal}
+              />
+              <AppText weight="bold" style={[typography.name, styles.modalTitle]}>Link investments</AppText>
+              <IconButton
+                icon="check"
+                variant="primary"
+                label="Save linked investments"
+                hint="Apply selected asset links."
+                onPress={saveLinkingModal}
+              />
+            </View>
+            <AppText style={[typography.meta, styles.modalSubtitle]}>{linkedBucketName ?? 'Choose holdings for this option.'}</AppText>
+            <ScrollView style={styles.holdingPickerList}>
               {data.holdings.map((holding) => {
                 const value = holdingValue(holding, todayISO());
-                const selected = linkingBucketId !== null && (links[linkingBucketId] ?? []).includes(holding.id);
+                const selected = linkingBucketId !== null && draftBucketLinks.includes(holding.id);
                 return (
                   <Pressable
                     key={holding.id}
@@ -279,16 +312,15 @@ export default function EfAllocationFormScreen() {
                     accessibilityState={{ checked: selected }}
                     onPress={() => {
                       if (linkingBucketId === null) return;
-                      const current = links[linkingBucketId] ?? [];
                       const next = selected
-                        ? current.filter((id) => id !== holding.id)
-                        : current.length < 10 ? [...current, holding.id] : current;
-                      if (!selected && current.length >= 10) {
+                        ? draftBucketLinks.filter((id) => id !== holding.id)
+                        : draftBucketLinks.length < 10 ? [...draftBucketLinks, holding.id] : draftBucketLinks;
+                      if (!selected && draftBucketLinks.length >= 10) {
                         setFormError('Link up to 10 investments per option.');
                         return;
                       }
                       setFormError(undefined);
-                      setLinksForBucket(linkingBucketId, next);
+                      setDraftBucketLinks(next);
                     }}
                     style={[styles.holdingPickerRow, { borderBottomColor: colors.border }]}>
                     <View style={styles.holdingPickerText}>
@@ -299,9 +331,8 @@ export default function EfAllocationFormScreen() {
                   </Pressable>
                 );
               })}
-            </View>
+            </ScrollView>
             {formError ? <FormErrorBanner message={formError} /> : null}
-            <Button label="Done linking investments" icon="check" variant="primary" onPress={() => setLinkingBucketId(null)} />
           </Card>
         </View>
       </Modal>
@@ -320,6 +351,9 @@ const styles = StyleSheet.create({
   totals: { minHeight: 40, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.45)' },
   modalCard: { maxHeight: '90%', gap: 12 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  modalTitle: { flex: 1, textAlign: 'center' },
+  modalSubtitle: { textAlign: 'center' },
   holdingPickerList: { maxHeight: 360 },
   holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },

@@ -2,11 +2,11 @@ import { emptyAppData } from '../actions';
 import { deletePolicy } from '../policyActions';
 import { availableBalance, monthPositionAt } from '../cashFlow';
 import { budgetMonthView } from '../budget';
-import { pendingActionLabel, pendingItems } from '../pending';
+import { pendingActionLabel, pendingItems, pendingItemsWithMaturities, pendingNotActionLabel } from '../pending';
 import { clearDue, undoClearDue } from '../dues';
 import { validateIntegrity } from '../links';
 import { monthSummary } from '../transactions';
-import type { AppData, OneTimeLiability, PlanHolding, Policy, RecurringLiability } from '../types';
+import type { AppData, ManualHolding, OneTimeLiability, PlanHolding, Policy, RecurringLiability } from '../types';
 import { budgetPlanFromLines, monthBudgetFromLines } from '../../testFixtures/budget';
 
 const base = () => emptyAppData('2026-01-01');
@@ -26,6 +26,19 @@ const plan = (changes: Partial<PlanHolding> = {}): PlanHolding => ({
   opening: 0,
   actualValue: null,
   actualValueDate: null,
+  logs: [],
+  ...changes,
+});
+
+const manual = (changes: Partial<ManualHolding> = {}): ManualHolding => ({
+  id: 'fixed-deposit',
+  kind: 'manual',
+  name: 'Fixed deposit',
+  type: 'Fixed deposit',
+  invested: 1_000,
+  value: 1_250,
+  valueAsOf: '2026-01-01',
+  maturityDate: '2026-02-15',
   logs: [],
   ...changes,
 });
@@ -82,6 +95,61 @@ describe('pending item projection', () => {
     expect(pendingItems(data, '2026-02', '2026-02-01')).toEqual([]);
   });
 
+  it('projects one maturity due for one-time and recurring assets and suppresses recorded payouts', () => {
+    const fixedDeposit = manual();
+    const recurringDeposit = plan({
+      id: 'recurring-deposit',
+      name: 'Recurring deposit',
+      type: 'Recurring deposit',
+      maturityDate: '2026-02-20',
+      valuationMethod: 'accrual',
+      actualValue: 2_400,
+      actualValueDate: '2026-02-01',
+      compounding: 'simple',
+    });
+    const alreadyPaid = manual({
+      id: 'paid-deposit',
+      name: 'Paid deposit',
+      logs: [{
+        id: 'maturity-payout',
+        date: '2026-02-20',
+        amount: 1_500,
+        note: '',
+        kind: 'Withdrawal',
+      }],
+    });
+    const data = { ...base(), holdings: [fixedDeposit, recurringDeposit, alreadyPaid] };
+    const maturityItems = pendingItemsWithMaturities(data, '2026-02', '2026-02-28')
+      .filter((item) => item.source.kind === 'maturity');
+
+    expect(maturityItems.map(({ title, category, amount, dueDate, source }) => ({
+      title,
+      category,
+      amount,
+      dueDate,
+      source,
+    }))).toEqual([
+      {
+        title: 'Fixed deposit maturity',
+        category: 'Withdrawal',
+        amount: 1_250,
+        dueDate: '2026-02-15',
+        source: { kind: 'maturity', parentId: 'fixed-deposit', slotId: 'maturity:fixed-deposit' },
+      },
+      {
+        title: 'Recurring deposit maturity',
+        category: 'Withdrawal',
+        amount: 2_400,
+        dueDate: '2026-02-20',
+        source: { kind: 'maturity', parentId: 'recurring-deposit', slotId: 'maturity:recurring-deposit' },
+      },
+    ]);
+    expect(pendingItemsWithMaturities(data, '2026-02', '2026-02-28')
+      .filter((item) => item.source.kind === 'maturity')).toEqual(maturityItems);
+    expect(pendingItemsWithMaturities(data, '2026-03', '2026-02-28')
+      .filter((item) => item.source.kind === 'maturity')).toEqual([]);
+  });
+
   it('creates recurring budget dues only in due months and clamps the due day', () => {
     const data = {
       ...base(),
@@ -104,7 +172,7 @@ describe('pending item projection', () => {
         title: 'Quarterly bill',
         amount: 1_200,
         dueDate: '2026-04-30',
-        source: { kind: 'budget', category: 'Quarterly bill', type: 'expense', month: '2026-04' },
+        source: { kind: 'budget', itemId: 'fixture-item-1', category: 'Quarterly bill', type: 'expense', month: '2026-04' },
       }),
     ]));
     expect(pendingItems(data, '2026-05', '2026-03-15'))
@@ -155,6 +223,58 @@ describe('pending item projection', () => {
     ]));
   });
 
+  it('shows undated one-time income as planned only in its first due month', () => {
+    const data = {
+      ...base(),
+      budgetPlan: budgetPlanFromLines([], {
+        incomes: [
+          {
+            id: 'undated-once',
+            name: 'Undated one-time income',
+            category: 'Freelance' as const,
+            amount: 750,
+            frequency: 'once' as const,
+            firstDueMonth: '2026-03',
+          },
+          {
+            id: 'undated-monthly',
+            name: 'Undated monthly income',
+            category: 'Rental income' as const,
+            amount: 400,
+          },
+          {
+            id: 'undated-quarterly',
+            name: 'Undated quarterly income',
+            category: 'Interest' as const,
+            amount: 300,
+            frequency: 'quarterly' as const,
+            firstDueMonth: '2026-03',
+          },
+        ],
+        repeatMonthly: true,
+        repeatFrom: '2026-02',
+      }),
+    };
+
+    const marchIncome = pendingItems(data, '2026-03', '2026-02-01')
+      .filter((item) => item.source.kind === 'income');
+    expect(marchIncome).toEqual([
+      expect.objectContaining({
+        id: 'income:2026-03:undated-once',
+        kind: 'due',
+        title: 'Undated one-time income',
+        category: 'Undated one-time income',
+        amount: 750,
+        status: 'planned',
+        source: { kind: 'income', incomeId: 'undated-once' },
+        actionable: true,
+      }),
+    ]);
+    expect(marchIncome[0]).not.toHaveProperty('dueDate');
+    expect(pendingItems(data, '2026-04', '2026-02-01')
+      .some((item) => item.source.kind === 'income')).toBe(false);
+  });
+
   it('creates clamped income dues, allocates recorded earnings across same-category items, and supports future months', () => {
     const data = {
       ...base(),
@@ -178,7 +298,7 @@ describe('pending item projection', () => {
     const future = pendingItems(data, '2026-02', '2026-01-20');
     expect(future.filter((item) => item.source.kind === 'income')).toEqual([
       expect.objectContaining({
-        title: 'Bonus', category: 'Salary', amount: 500,
+        title: 'Bonus', category: 'Bonus', amount: 500,
         dueDate: '2026-02-15', status: 'upcoming',
       }),
       expect.objectContaining({
@@ -193,19 +313,22 @@ describe('pending item projection', () => {
     expect(pendingItems(data, '2026-02', '2026-02-05')
       .filter((item) => item.source.kind === 'income')
       .map((item) => [item.title, item.amount]))
-      .toEqual([['Bonus', 300]]);
+      .toEqual([['Bonus', 500]]);
     data.transactions.push({
-      id: 'remaining-income', type: 'income', amount: 300, category: 'Salary',
+      id: 'remaining-income', type: 'income', amount: 500, category: 'Bonus',
       note: '', date: '2026-02-04',
     });
     expect(pendingItems(data, '2026-02', '2026-02-05')
       .some((item) => item.source.kind === 'income')).toBe(false);
   });
 
-  it('uses Paid wording for expense/investment rows and Received for income rows', () => {
-    expect(pendingActionLabel('expense')).toBe('Marked as paid');
-    expect(pendingActionLabel('invest')).toBe('Marked as paid');
+  it('uses type-specific action wording for pending transaction rows', () => {
+    expect(pendingActionLabel('expense')).toBe('Paid');
+    expect(pendingActionLabel('invest')).toBe('Invested');
     expect(pendingActionLabel('income')).toBe('Received');
+    expect(pendingNotActionLabel('expense')).toBe('Not paid');
+    expect(pendingNotActionLabel('invest')).toBe('Not invested');
+    expect(pendingNotActionLabel('income')).toBe('Not received');
   });
 
   it('places unpaid schedule slots into past, current, and future months with FIFO actions', () => {
@@ -439,6 +562,7 @@ describe('pending item projection', () => {
           category: 'Other investments',
           source: {
             kind: 'budget',
+            itemId: snapshotItem.id,
             category: 'Other investments',
             type: 'invest',
             month: '2026-02',
@@ -488,6 +612,7 @@ describe('pending item projection', () => {
         dueDate: '2026-04-10',
         source: {
           kind: 'budget',
+          itemId: 'savings-item',
           category: 'Emergency savings',
           type: 'invest',
           month: '2026-04',
@@ -610,6 +735,128 @@ describe('pending item projection', () => {
     expect(() => pendingItems(base(), '2026-13', '2026-02-15')).toThrow('Invalid month key');
     expect(pendingItems({ ...base(), liabilities: [oneTime({ dueDate: null })] }, '2026-02', '2026-02-15'))
       .toEqual([]);
+  });
+
+  it('includes yearly December income with a custom Income category and optional day when due', () => {
+    const decPlan: AppData = {
+      ...emptyAppData('2026-12-01'),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [{
+          id: 'yearly-bonus',
+          name: 'Annual Bonus',
+          category: 'Year-End Bonus',
+          amount: 25_000,
+          frequency: 'yearly',
+          firstDueMonth: '2026-12',
+        }],
+      })],
+    };
+    const decDues = pendingItems(decPlan, '2026-12', '2026-12-01');
+    expect(decDues).toEqual([
+      expect.objectContaining({
+        id: 'income:2026-12:yearly-bonus',
+        kind: 'due',
+        title: 'Annual Bonus',
+        category: 'Annual Bonus',
+        amount: 25_000,
+        status: 'planned',
+        actionable: true,
+      }),
+    ]);
+    expect(pendingItems(decPlan, '2027-01', '2026-12-01')).toEqual([]);
+  });
+
+  it('does not satisfy Anand Returns pending due when unrelated Other/Others income is recorded (even with legacy category)', () => {
+    const data: AppData = {
+      ...base(),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [
+          { id: 'inc-anand', name: 'Anand Returns', category: 'Other', amount: 10_000, day: 15, frequency: 'monthly' },
+        ],
+      })],
+      transactions: [
+        { id: 'tx-other', type: 'income', amount: 5_000, category: 'Other', note: 'Misc', date: '2026-12-05' },
+        { id: 'tx-others', type: 'income', amount: 2_500, category: 'Others', note: 'Other', date: '2026-12-06' },
+      ],
+    };
+    const dues = pendingItems(data, '2026-12', '2026-12-10').filter((item) => item.source.kind === 'income');
+    expect(dues).toEqual([
+      expect.objectContaining({
+        title: 'Anand Returns',
+        category: 'Anand Returns',
+        amount: 10_000,
+      }),
+    ]);
+    data.transactions.push({
+      id: 'tx-anand', type: 'income', amount: 10_000, category: 'Anand Returns', note: '', date: '2026-12-10',
+    });
+    expect(pendingItems(data, '2026-12', '2026-12-10').some((item) => item.source.kind === 'income')).toBe(false);
+  });
+
+  it('isolates budget-income receipts by incomeId across reordered and repeated same-category items', () => {
+    const incomes = [
+      { id: 'inc-wifi', name: 'Wifi Reimbursement', category: 'Reimbursement', amount: 3_000, day: 15, frequency: 'monthly' as const },
+      { id: 'inc-health', name: 'Health Reimbursement', category: 'Reimbursement', amount: 2_000, day: 5, frequency: 'monthly' as const },
+      { id: 'inc-exam', name: 'Exam Reimbursement', category: 'Reimbursement', amount: 1_000, day: 10, frequency: 'monthly' as const },
+    ];
+    const data: AppData = {
+      ...emptyAppData('2026-12-12'),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], { incomes })],
+      transactions: [
+        {
+          id: 'tx-wifi-1',
+          type: 'income',
+          amount: 2_000,
+          category: 'Reimbursement',
+          note: 'Wifi Reimbursement',
+          date: '2026-12-10',
+          source: { kind: 'budget-income', parentId: 'inc-wifi', entryId: 'income:2026-12:inc-wifi' },
+        },
+        {
+          id: 'tx-wifi-2',
+          type: 'income',
+          amount: 3_000,
+          category: 'Reimbursement',
+          note: 'Wifi Reimbursement',
+          date: '2026-12-12',
+          source: { kind: 'budget-income', parentId: 'inc-wifi', entryId: 'income:2026-12:inc-wifi' },
+        },
+      ],
+    };
+
+    const dues = pendingItems(data, '2026-12', '2026-12-12');
+    expect(dues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-wifi')).toBeUndefined();
+    expect(dues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-health')?.amount).toBe(2_000);
+    expect(dues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-exam')?.amount).toBe(1_000);
+  });
+
+  it('isolates budget-item payments by itemId when another item shares the same category', () => {
+    const budget = monthBudgetFromLines('2026-12', [
+      { category: 'Reimbursement', planned: 2_000, dueDay: 5 },
+      { category: 'Reimbursement', planned: 3_000, dueDay: 15 },
+    ], { incomes: [] });
+    const [firstItem, secondItem] = budget.items;
+    if (!firstItem || !secondItem) throw new Error('Expected two budget items.');
+
+    const data: AppData = {
+      ...emptyAppData('2026-12-12'),
+      monthBudgets: [budget],
+      transactions: [{
+        id: 'tx-second-item',
+        type: 'expense',
+        amount: 3_000,
+        category: 'Reimbursement',
+        note: '',
+        date: '2026-12-12',
+        source: { kind: 'budget-item', parentId: secondItem.id, entryId: `budget:2026-12:${secondItem.id}:2026-12-15` },
+      }],
+    };
+
+    const dues = pendingItems(data, '2026-12', '2026-12-12');
+    expect(dues.find((row) => row.source.kind === 'budget' && row.source.itemId === secondItem.id)).toBeUndefined();
+    expect(dues.find((row) => row.source.kind === 'budget' && row.source.itemId === firstItem.id)).toMatchObject({
+      amount: 2_000,
+    });
   });
 
 });

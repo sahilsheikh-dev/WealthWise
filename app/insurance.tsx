@@ -51,13 +51,13 @@ export default function InsuranceScreen() {
     setPolicyPayment({ policy, dueAmount: nextDue.amount, dueDate: nextDue.dueDate });
   };
 
-  const savePolicyPayment = (actualAmount: number) => {
+  const savePolicyPayment = (actualAmount: number, paymentDate?: string) => {
     if (!policyPayment) return;
-    const entryId = actions.clearDue(
-      { kind: 'policy', id: policyPayment.policy.id },
-      policySchedule(policyPayment.policy, today).rows.find((row) => row.status !== 'paid')?.id,
-      actualAmount,
-    );
+    const policyRowId = policySchedule(policyPayment.policy, today).rows.find((row) => row.status !== 'paid')?.id;
+    const target = { kind: 'policy' as const, id: policyPayment.policy.id };
+    const entryId = paymentDate !== undefined
+      ? actions.clearDue(target, policyRowId, actualAmount, undefined, paymentDate)
+      : actions.clearDue(target, policyRowId, actualAmount);
     const state = useAppStore.getState();
     if (!entryId || state.lastError) {
       Alert.alert('Unable to mark premium paid', state.lastError ?? 'The payment could not be recorded.');
@@ -82,6 +82,8 @@ export default function InsuranceScreen() {
         title={policyPayment?.policy.name ?? ''}
         dueAmount={policyPayment?.dueAmount ?? 0}
         dueDate={policyPayment?.dueDate}
+        defaultDate={today}
+        mode="save"
         onPaid={savePolicyPayment}
         onNotPaid={() => setPolicyPayment(null)}
       />
@@ -192,18 +194,18 @@ function frequencyLabel(policy: Policy): string {
 
 const styles = StyleSheet.create({
   detailRow: {
-    minHeight: 34,
+    minHeight: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingVertical: 6,
+    paddingVertical: 2,
   },
   detailValue: { flex: 1, textAlign: 'right' },
   detailRowStacked: { flexDirection: 'column', alignItems: 'stretch', gap: 2 },
   detailValueStacked: { textAlign: 'left' },
-  policyCard: { gap: 4 },
-  policyHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
+  policyCard: { gap: 2 },
+  policyHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
   policyTitle: { flex: 1, minWidth: 0 },
   policyActions: {
     gap: 8,

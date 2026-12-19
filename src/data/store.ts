@@ -9,6 +9,11 @@ import { LOCK_SETTINGS_KEY } from '../lib/securitySettings';
 import { createAppStore } from './createAppStore';
 import { createMetaStore } from './metaStore';
 import { stateStorage } from './stateStorage';
+import {
+  isSQLiteFallbackActive,
+  SQLITE_FALLBACK_WARNING,
+  subscribeSQLiteFallback,
+} from './sqliteFallback';
 import { reminderScheduler } from '../lib/reminderRuntime';
 
 const asyncStorage: StateStorage = {
@@ -22,9 +27,21 @@ export const metaStore = createMetaStore(asyncStorage);
 export const useAppStore = createAppStore(stateStorage, {
   newId: () => Crypto.randomUUID(),
   today: todayISO,
+  now: () => Date.now(),
   reload: () => DevSettings.reload(),
   isDev: __DEV__,
   removeLockSettings: () => SecureStore.deleteItemAsync(LOCK_SETTINGS_KEY),
-  clearUiMeta: metaStore.clearMeta,
+  clearUiMeta: async () => {
+    await metaStore.clearMeta();
+  },
   cancelReminders: () => reminderScheduler.cancel(),
 });
+
+function syncSQLiteFallbackWarning(): void {
+  if (isSQLiteFallbackActive()) {
+    useAppStore.getState().actions.reportStorageWarning(SQLITE_FALLBACK_WARNING);
+  }
+}
+
+syncSQLiteFallbackWarning();
+subscribeSQLiteFallback(syncSQLiteFallbackWarning);

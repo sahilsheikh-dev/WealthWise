@@ -85,19 +85,21 @@ export function FormShell({
         ) : null}
         {children}
       </ScrollView>
-      <View
-        testID="form-shell-footer"
-        style={[
-          styles.footer,
-          screenMode ? styles.screenFooter : null,
-          {
-            backgroundColor: footerBackground ?? colors.surface,
-            borderTopColor: colors.border,
-            paddingBottom: footerBottomPadding,
-          },
-        ]}>
-        {footer}
-      </View>
+      {footer !== null ? (
+        <View
+          testID="form-shell-footer"
+          style={[
+            styles.footer,
+            screenMode ? styles.screenFooter : null,
+            {
+              backgroundColor: footerBackground ?? colors.surface,
+              borderTopColor: colors.border,
+              paddingBottom: footerBottomPadding,
+            },
+          ]}>
+          {footer}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -107,11 +109,11 @@ function ActionButton({ action }: { action: FormShellAction }) {
   const variant = action.destructive ? 'destructive' : action.variant ?? 'default';
   const backgroundColor = action.filled
     ? variant === 'destructive' ? colors.errDim
-      : variant === 'primary' ? colors.primary
+      : variant === 'primary' ? colors.primaryDim
         : colors.surface2
     : 'transparent';
   const color = variant === 'destructive' ? colors.err
-    : variant === 'primary' ? colors.surface
+    : variant === 'primary' ? colors.primary
       : colors.text2;
   return (
     <Pressable

@@ -6,8 +6,8 @@ const publishedDirectory = join(root, 'docs', 'releases', 'published');
 const releasesBaseUrl = 'https://github.com/sahilsheikh-dev/WealthWise/releases';
 const repositoryBaseUrl = 'https://github.com/sahilsheikh-dev/WealthWise';
 
-function readLatestVersion(contents: string): string {
-  const versionMatch = contents.match(/^Latest version: (v\d+\.\d+\.\d+)$/m);
+function readDownloadVersion(contents: string): string {
+  const versionMatch = contents.match(/^(?:Latest version|Version): (v\d+\.\d+\.\d+)$/m);
   if (!versionMatch?.[1]) throw new Error('Download block has no semantic version.');
   return versionMatch[1];
 }
@@ -17,13 +17,18 @@ function readPublishedVersions(releaseHistory: string): string[] {
     .map((match) => match[1] ?? '');
 }
 
+function readLatestPublishedVersion(releaseHistory: string): string {
+  const latestVersion = readPublishedVersions(releaseHistory)[0];
+  if (!latestVersion) throw new Error('Release history has no published version.');
+  return latestVersion;
+}
+
 function readDownloadBlock(contents: string, filePath: string): string {
   const lines = contents.split(/\r?\n/);
   const start = lines.indexOf('## Download');
   if (start < 0) throw new Error(`Missing Download block in ${filePath}.`);
-  const end = lines.indexOf('', start + 1);
-  if (end < 0) throw new Error(`Unterminated Download block in ${filePath}.`);
-  return lines.slice(start, end).join('\n');
+  const end = lines.findIndex((line, index) => index > start && /^#{1,6} /.test(line));
+  return lines.slice(start, end < 0 ? lines.length : end).join('\n').trimEnd();
 }
 
 function readScreenshotRowCounts(table: string): number[] {
@@ -38,25 +43,62 @@ function readScreenshotCategories(table: string): string[] {
 }
 
 describe('published release download documentation', () => {
+  it('keeps the latest published release aligned across release documentation', () => {
+    const latestVersion = 'v1.5.0';
+    const latestReleaseDate = '2026-12-05';
+    const readmePath = join(root, 'README.md');
+    const readme = readFileSync(readmePath, 'utf8');
+    const readmeBlock = readDownloadBlock(readme, readmePath);
+    const releasePath = join(publishedDirectory, `${latestVersion}.md`);
+    const release = readFileSync(releasePath, 'utf8');
+    const historyPath = join(root, 'docs', 'releases', 'release-history.md');
+    const history = readFileSync(historyPath, 'utf8');
+    const overview = readFileSync(join(root, 'docs', 'releases', 'README.md'), 'utf8');
+    const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+
+    expect(readDownloadVersion(readmeBlock)).toBe(latestVersion);
+    expect(readDownloadBlock(release, releasePath)).toBe(readmeBlock);
+    expect(readPublishedVersions(history)[0]).toBe(latestVersion);
+    expect(history).not.toContain(
+      '| v1.5.0 | [Release note](./published/v1.5.0.md) | [12 supplied screenshots](./screenshots/v1.5.0/) | Approved candidate; publication and APK pending |',
+    );
+    expect(overview).toContain(`Latest published version: ${latestVersion}`);
+    expect(overview).toContain(`Release date: ${latestReleaseDate}`);
+    expect(changelog).toContain(`## [${latestVersion.slice(1)}] - ${latestReleaseDate}`);
+    expect(readme).toContain(`### What's new in ${latestVersion}`);
+    expect(readme).toContain(`docs/releases/screenshots/${latestVersion}/`);
+  });
+
   it('keeps README and the latest published Download blocks identical', () => {
     const readmePath = join(root, 'README.md');
     const readme = readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath);
-    const version = readLatestVersion(readme);
+    const version = readDownloadVersion(readme);
+    const historyPath = join(root, 'docs', 'releases', 'release-history.md');
+    const history = readFileSync(historyPath, 'utf8');
+    const latestPublishedVersion = readLatestPublishedVersion(history);
 
     const publishedPath = join(publishedDirectory, `${version}.md`);
     const published = readDownloadBlock(readFileSync(publishedPath, 'utf8'), publishedPath);
-    expect(readme).toContain(
-      `${releasesBaseUrl}/latest/download/WealthWise-android-latest-${version}.apk`,
-    );
     expect(published).toBe(readme);
+    if (/^Latest version:/m.test(readme)) {
+      expect(version).toBe(latestPublishedVersion);
+      expect(readme).toContain(
+        `${releasesBaseUrl}/latest/download/WealthWise-android-latest-${version}.apk`,
+      );
+    } else {
+      expect(version).not.toBe(latestPublishedVersion);
+      expect(readme).toContain(`Android APK: Not available until ${version} is published.`);
+      expect(readme.toLowerCase()).not.toContain('latest');
+      expect(readme).not.toContain('/latest/');
+      expect(history).toContain(`| ${version} |`);
+    }
   });
 
   it('uses each older release versioned asset link, never the latest route', () => {
-    const readmePath = join(root, 'README.md');
-    const readme = readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath);
-    const latestVersion = readLatestVersion(readme);
     const releaseHistoryPath = join(root, 'docs', 'releases', 'release-history.md');
-    const publishedVersions = readPublishedVersions(readFileSync(releaseHistoryPath, 'utf8'));
+    const releaseHistory = readFileSync(releaseHistoryPath, 'utf8');
+    const latestVersion = readLatestPublishedVersion(releaseHistory);
+    const publishedVersions = readPublishedVersions(releaseHistory);
 
     for (const version of publishedVersions.filter((entry) => entry !== latestVersion)) {
       const filePath = join(publishedDirectory, `${version}.md`);
@@ -71,11 +113,10 @@ describe('published release download documentation', () => {
 
   it('uses latest wording only for the latest published release', () => {
     const readmePath = join(root, 'README.md');
-    const latestVersion = readLatestVersion(
-      readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath),
-    );
     const releaseHistoryPath = join(root, 'docs', 'releases', 'release-history.md');
-    const publishedVersions = readPublishedVersions(readFileSync(releaseHistoryPath, 'utf8'));
+    const releaseHistory = readFileSync(releaseHistoryPath, 'utf8');
+    const latestVersion = readLatestPublishedVersion(releaseHistory);
+    const publishedVersions = readPublishedVersions(releaseHistory);
 
     for (const version of publishedVersions) {
       const filePath = join(publishedDirectory, `${version}.md`);
@@ -87,15 +128,14 @@ describe('published release download documentation', () => {
         expect(release).not.toMatch(/latest/i);
       }
     }
+    const readme = readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath);
+    expect(readDownloadVersion(readme)).toBe(latestVersion);
   });
 
   it('uses each release asset filename in release history', () => {
-    const readmePath = join(root, 'README.md');
-    const readme = readDownloadBlock(readFileSync(readmePath, 'utf8'), readmePath);
-    const latestVersion = readLatestVersion(readme);
-
     const releaseHistoryPath = join(root, 'docs', 'releases', 'release-history.md');
     const releaseHistory = readFileSync(releaseHistoryPath, 'utf8');
+    const latestVersion = readLatestPublishedVersion(releaseHistory);
     const publishedVersions = readPublishedVersions(releaseHistory);
 
     for (const version of publishedVersions) {
@@ -132,6 +172,21 @@ describe('published release download documentation', () => {
         date: '2026-11-11',
         previous: 'v1.1.1',
       },
+      'v1.3.0': {
+        type: 'Minor',
+        date: '2026-11-22',
+        previous: 'v1.2.0',
+      },
+      'v1.4.0': {
+        type: 'Minor',
+        date: '2026-11-25',
+        previous: 'v1.3.0',
+      },
+      'v1.5.0': {
+        type: 'Minor',
+        date: '2026-12-05',
+        previous: 'v1.4.0',
+      },
     } as const;
 
     for (const [version, metadata] of Object.entries(releases)) {
@@ -165,6 +220,8 @@ describe('published release download documentation', () => {
 
     expect(template).toContain('**Release type:** [Initial / major / minor / patch]');
     expect(template).toContain('**Previous version:** [version or Initial release]');
+    expect(template).toContain('Latest version: vX.Y.Z');
+    expect(template).toContain('iOS: Distribution is not offered.');
   });
 
   it('does not publish commit identifiers or APK digests in the README or release notes', () => {
@@ -189,6 +246,9 @@ describe('published release download documentation', () => {
       join(publishedDirectory, 'v1.1.0.md'),
       join(publishedDirectory, 'v1.1.1.md'),
       join(publishedDirectory, 'v1.2.0.md'),
+      join(publishedDirectory, 'v1.3.0.md'),
+      join(publishedDirectory, 'v1.4.0.md'),
+      join(publishedDirectory, 'v1.5.0.md'),
       join(root, 'docs', 'releases', 'TEMPLATE.md'),
     ];
 
@@ -211,7 +271,7 @@ describe('published release download documentation', () => {
     const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8').replace(/\s+/g, ' ');
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
     const readmePath = join(root, 'README.md');
-    const readmeVersion = readLatestVersion(readDownloadBlock(readme, readmePath));
+    const readmeVersion = readDownloadVersion(readDownloadBlock(readme, readmePath));
     const readmeScreenshotTables = [...readme.matchAll(/<table>([\s\S]*?)<\/table>/g)];
     const screenshotSets = {
       'v1.0.0': [
@@ -231,12 +291,27 @@ describe('published release download documentation', () => {
         'transactions', 'backup-and-restore', 'reminders', 'security', 'profile', 'theme',
         'about',
       ],
+      'v1.3.0': [
+        'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
+        'transactions',
+      ],
+      'v1.4.0': [
+        'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
+        'transactions', 'backup-and-restore', 'reminders', 'security', 'profile', 'theme',
+      ],
+      'v1.5.0': [
+        'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
+        'transactions', 'backup-and-restore', 'reminders', 'security', 'theme',
+      ],
     } as const;
     const markdownByVersion = {
       'v1.0.0': 'docs/releases/published/v1.0.0.md',
       'v1.1.0': 'docs/releases/published/v1.1.0.md',
       'v1.1.1': 'docs/releases/published/v1.1.1.md',
       'v1.2.0': 'docs/releases/published/v1.2.0.md',
+      'v1.3.0': 'docs/releases/published/v1.3.0.md',
+      'v1.4.0': 'docs/releases/published/v1.4.0.md',
+      'v1.5.0': 'docs/releases/published/v1.5.0.md',
     } as const;
 
     expect(template).toContain('## Screenshots');
@@ -270,6 +345,12 @@ describe('published release download documentation', () => {
     expect(releaseOverview).toContain('Do not wait for the owner to build');
     expect(releaseOverview).toContain('do not ask the owner/developer to provide an APK');
     expect(releaseOverview).toContain('latest **published** release');
+    expect(releaseConfig).toContain('verify on both `main` and `develop`');
+    expect(releaseConfig).toContain('docs-only PR to `main`');
+    expect(releaseConfig).toContain('never retarget the published tag');
+    expect(releaseConfig).toContain('Keep issue and PR work at exact `Planned`');
+    expect(releasePrompt).toContain('On both `main` and `develop`');
+    expect(releasePrompt).toContain('docs-only PR to `main`');
     expect(releaseConfig).toContain('Include every supplied screenshot');
     expect(buildConfig).toContain('builds the Android APK from the release branch');
     expect(buildConfig).toContain('eas build --platform android --profile android-apk');
@@ -349,6 +430,10 @@ describe('published release download documentation', () => {
       join(publishedDirectory, `${readmeVersion}.md`),
       'utf8',
     );
+    const releaseDownloadBlock = readDownloadBlock(
+      releaseNote,
+      join(publishedDirectory, `${readmeVersion}.md`),
+    );
     for (const heading of [
       '## Download',
       `## What's new in ${readmeVersion}`,
@@ -364,9 +449,13 @@ describe('published release download documentation', () => {
     ]) {
       expect(releaseNote).toContain(heading);
     }
-    expect(releaseNote).toContain(
-      `releases/latest/download/WealthWise-android-latest-${readmeVersion}.apk`,
-    );
+    if (/^Latest version:/m.test(releaseNote)) {
+      expect(releaseNote).toContain(
+        `releases/latest/download/WealthWise-android-latest-${readmeVersion}.apk`,
+      );
+    } else {
+      expect(releaseDownloadBlock).toContain(`Android APK: Not available until ${readmeVersion} is published.`);
+    }
     expect(releaseNote).not.toContain('Not available. The owner will upload the APK');
     expect(releaseNote).not.toContain('**Status:**');
   });
@@ -382,15 +471,25 @@ describe('published release download documentation', () => {
       readFileSync(join(root, 'package-lock.json'), 'utf8'),
     );
     const releaseNote = readFileSync(
-      join(root, 'docs', 'releases', 'published', 'v1.2.0.md'),
+      join(root, 'docs', 'releases', 'published', 'v1.5.0.md'),
       'utf8',
     );
     const releaseVersion = releaseNote.match(/^# WealthWise v(\d+\.\d+\.\d+)$/m)?.[1];
 
-    expect(releaseVersion).toBe('1.2.0');
+    expect(releaseVersion).toBe('1.5.0');
     expect(appConfig.expo.version).toBe(releaseVersion);
     expect(packageManifest.version).toBe(releaseVersion);
     expect(lockfile.version).toBe(releaseVersion);
     expect(lockfile.packages[''].version).toBe(releaseVersion);
+  });
+
+  it('documents that v1.0.0 and v1.1.0 APKs are preview builds rather than production builds', () => {
+    const v100 = readFileSync(join(publishedDirectory, 'v1.0.0.md'), 'utf8');
+    const v110 = readFileSync(join(publishedDirectory, 'v1.1.0.md'), 'utf8');
+    const releaseHistory = readFileSync(join(root, 'docs', 'releases', 'release-history.md'), 'utf8');
+
+    expect(v100).toContain('preview build APK');
+    expect(v110).toContain('preview build APK');
+    expect(releaseHistory).toContain('preview build APK');
   });
 });

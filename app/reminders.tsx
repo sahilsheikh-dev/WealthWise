@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { AppHeader } from '../src/components/AppHeader';
-import { Dropdown, type DropdownOption } from '../src/components/Dropdown';
+import { TimeField } from '../src/components/TimeField';
+import { SkeletonCard, SkeletonGroup } from '../src/components/Skeleton';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
 import { useSecuritySettings } from '../src/components/SecurityProvider';
@@ -21,15 +22,6 @@ import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
-
-const timeOptions: readonly DropdownOption[] = Array.from({ length: 48 }, (_, index) => {
-  const hour = Math.floor(index / 2);
-  const minute = index % 2 === 0 ? '00' : '30';
-  const period = hour < 12 ? 'AM' : 'PM';
-  const displayHour = hour % 12 || 12;
-  const value = `${String(hour).padStart(2, '0')}:${minute}`;
-  return { value, title: `${displayHour}:${minute} ${period}` };
-});
 
 function permissionLabel(permission: ReminderPermissionState | null): string {
   if (permission === 'granted') return 'Notifications are allowed on this device.';
@@ -178,16 +170,31 @@ export default function RemindersScreen() {
           open the app to refresh them after a long gap.
         </AppText>
       </Card>
-      {!preferences ? (
-        <View style={styles.loading}>
-          <ActivityIndicator color={colors.primary} />
-          <AppText style={[typography.meta, { color: colors.text3 }]}>Loading reminder settings…</AppText>
+      {!preferences && !message ? (
+        <SkeletonCard
+          testID="reminders-loading-skeleton"
+          label="Loading reminder settings"
+          lines={3}
+        />
+      ) : !preferences ? (
+        <View testID="reminders-load-error">
+          <Card>
+            <AppText style={[typography.name, { color: colors.err }]}>
+              Could not load reminder settings
+            </AppText>
+            <AppText style={[typography.meta, { color: colors.text2, marginTop: 4 }]}>
+              {message}
+            </AppText>
+          </Card>
         </View>
       ) : (
         <>
           <SectionTitle>Permission</SectionTitle>
           <Card>
             <AppText style={[typography.meta, { color: colors.text2 }]}>{permissionLabel(permission)}</AppText>
+            <AppText style={[typography.meta, { color: colors.text3, marginTop: 6 }]}>
+              Payment reminders use your device’s notification permission (requested on Android 13+; enabled unless turned off in system settings on Android 12 or earlier). This is separate from Transaction detection’s Notification Access.
+            </AppText>
             {permission === 'blocked' ? (
               <Button
                 label="Open system settings"
@@ -210,10 +217,9 @@ export default function RemindersScreen() {
             <AppText style={[typography.meta, { color: colors.text3, marginBottom: 10 }]}>
               Permission is requested only when you turn reminders on.
             </AppText>
-            <Dropdown
+            <TimeField
               label="Reminder time"
               value={preferences.localTime}
-              options={timeOptions}
               onChange={(localTime) => void save({ ...preferences, localTime })}
               accessibilityLabel="Choose reminder time"
             />
@@ -278,11 +284,14 @@ export default function RemindersScreen() {
       )}
       {busy ? (
         <View style={styles.loading}>
-          <ActivityIndicator color={colors.primary} />
-          <AppText style={[typography.meta, { color: colors.text3 }]}>Updating reminder settings…</AppText>
+          <SkeletonGroup
+            testID="reminders-busy-skeleton"
+            label="Updating reminder settings"
+            message="Updating reminder settings…"
+          />
         </View>
       ) : null}
-      {message ? (
+      {message && preferences ? (
         <AppText accessibilityRole="alert" style={[typography.meta, styles.message, { color: colors.err }]}>
           {message}
         </AppText>

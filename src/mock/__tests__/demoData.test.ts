@@ -20,6 +20,7 @@ import { policySchedule } from '../../domain/policySchedule';
 import { holdingValue } from '../../domain/portfolio';
 import { homeSummary, netWorth } from '../../domain/summary';
 import { monthSummary } from '../../domain/transactions';
+import { buildMonthlyHeatmap, heatmapMonthBounds } from '../../domain/heatmap';
 import { appDataSchema, INVESTMENT_FORM_CATEGORIES, TRANSACTION_CATEGORIES } from '../../domain/schemas';
 import { storageLevel, utf8ByteLength } from '../../lib/storageGuard';
 import { buildDemoData } from '../demoData';
@@ -118,6 +119,8 @@ describe('six-month demo data', () => {
       expect.objectContaining({ id: 'demo-income-salary', amount: 80_000, day: 1 }),
       expect.objectContaining({ id: 'demo-income-freelance', amount: 20_000, day: 15 }),
     ]));
+    expect(data.monthBudgets?.find((budget) => budget.month === customMonth)?.incomes)
+      .toContainEqual(expect.objectContaining({ id: 'demo-income-freelance', category: 'Consulting' }));
     expect(data.budgetPlan?.incomes.reduce((sum, item) => sum + item.amount, 0)).toBe(100_000);
     for (const month of months) {
       const rows = data.transactions.filter((transaction) => monthKey(transaction.date) === month);
@@ -500,5 +503,20 @@ describe('six-month demo data', () => {
   it('rejects invalid dates rather than reading the clock implicitly', () => {
     expect(() => buildDemoData('not-a-date')).toThrow('Invalid ISO date');
     expect(addMonths('2026-07-25', 1)).toBe('2026-08-25');
+  });
+
+  it('produces deterministic multi-month spending, income, and investment heatmaps (P44-D DEC-DEMO)', () => {
+    const secondBuild = buildDemoData(today);
+    const bounds = heatmapMonthBounds(data.transactions, today);
+    expect(bounds.earliestMonth).toBe('2026-05');
+    expect(bounds.latestMonth).toBe('2026-10');
+
+    for (const metric of ['all', 'income', 'invest', 'expense'] as const) {
+      const firstMap = buildMonthlyHeatmap(data.transactions, { month: bounds.latestMonth, metric });
+      const secondMap = buildMonthlyHeatmap(secondBuild.transactions, { month: bounds.latestMonth, metric });
+      expect(firstMap.monthTotal).toBeGreaterThan(0);
+      expect(firstMap.activeDays).toBeGreaterThan(0);
+      expect(firstMap).toEqual(secondMap);
+    }
   });
 });

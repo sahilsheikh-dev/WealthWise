@@ -5,6 +5,10 @@ import type { AppData, HoldingType, InvestmentEntry, Transaction } from './types
 
 export type TransactionSource = NonNullable<Transaction['source']>;
 
+export function isEntityLedgerSource(source: TransactionSource): boolean {
+  return source.kind !== 'budget-income' && source.kind !== 'budget-item';
+}
+
 export class LinkedTransactionError extends Error {
   constructor(message = 'This transaction is linked to a holding, liability, or policy entry and must be changed there.') {
     super(message);
@@ -123,7 +127,7 @@ export function validateIntegrity(data: AppData): IntegrityIssue[] {
   const linked = new Map<string, Transaction[]>();
   for (const [index, transaction] of data.transactions.entries()) {
     const source = transaction.source;
-    if (!source) continue;
+    if (!source || !isEntityLedgerSource(source)) continue;
     const rows = linked.get(source.entryId) ?? [];
     rows.push(transaction);
     linked.set(source.entryId, rows);

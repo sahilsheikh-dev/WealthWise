@@ -22,6 +22,8 @@ import { confirmAsync } from '../src/lib/confirm';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
+import { closeRouteSafely } from '../src/lib/routeParams';
+
 const optionalAmountSchema = z.string().transform((value) => {
   const trimmed = value.trim();
   return trimmed === '' ? undefined : Number(trimmed);
@@ -114,7 +116,7 @@ export default function PolicyFormScreen() {
 
   if (editing && !policy) {
     return (
-      <FormScreen title="Policy" onClose={() => router.back()} isDirty={false} footer={null}>
+      <FormScreen title="Policy" onClose={() => closeRouteSafely('/insurance')} isDirty={false} footer={null}>
         <EmptyState title="Policy not found" />
       </FormScreen>
     );
@@ -164,7 +166,12 @@ export default function PolicyFormScreen() {
       onClose={() => router.back()}
       isDirty={isDirty}
       headerAction={policy ? { label: 'Delete policy', onPress: () => { void remove(); } } : undefined}
-      footer={
+      saveAction={!editing ? {
+        label: 'Save policy',
+        disabled: isSubmitting || (submitCount > 0 && errorCount > 0),
+        onPress: () => { void save(); },
+      } : undefined}
+      footer={editing ? (
         <View style={styles.footer}>
           {submitCount > 0 && errorCount > 0 ? (
             <AppText style={[typography.meta, { color: colors.err }]}>
@@ -179,7 +186,7 @@ export default function PolicyFormScreen() {
             onPress={() => { void save(); }}
           />
         </View>
-      }>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       <FormSection title="Policy">
         <Controller

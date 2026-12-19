@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
@@ -5,14 +6,22 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppHeader } from '../src/components/AppHeader';
+import { GoogleSheetsCard } from '../src/components/GoogleSheetsCard';
+import { SkeletonGroup } from '../src/components/Skeleton';
 import { AppText, Button, Card, Screen, SectionTitle } from '../src/components/ui';
 import { SwitchRow } from '../src/components/form/SwitchRow';
-import { createMetaStore, type BackupMeta } from '../src/data/metaStore';
+import {
+  DEFAULT_GOOGLE_SHEETS_META,
+  createMetaStore,
+  type BackupMeta,
+  type PersistedGoogleSheetsMeta,
+} from '../src/data/metaStore';
 import { useAppStore } from '../src/data/store';
 import { BackupExportError, backupFileName, createBackup, encryptedBackupFileName, parseBackup, type ParseBackupResult } from '../src/domain/backup';
+import { IMPORT_UNDO_WINDOW_MS, isImportUndoActive } from '../src/domain/importUndo';
 import {
   DEFAULT_SCRYPT_PARAMS,
   InvalidEnvelope,
@@ -47,7 +56,21 @@ export default function BackupScreen() {
   const data = useAppStore((state) => state.data);
   const replaceAllData = useAppStore((state) => state.actions.replaceAllData);
   const undoImport = useAppStore((state) => state.actions.undoImport);
+  const expireUndoImport = useAppStore((state) => state.actions.expireUndoImport);
   const undoSnapshot = useAppStore((state) => state.undoImport);
+  useEffect(() => {
+    if (!undoSnapshot) return;
+    const now = Date.now();
+    if (!isImportUndoActive(undoSnapshot.restoredAt, now)) {
+      void expireUndoImport();
+      return;
+    }
+    const timeout = setTimeout(
+      () => void expireUndoImport(),
+      undoSnapshot.restoredAt + IMPORT_UNDO_WINDOW_MS - now,
+    );
+    return () => clearTimeout(timeout);
+  }, [expireUndoImport, undoSnapshot]);
   const [meta, setMeta] = useState<BackupMeta>({});
   const [preview, setPreview] = useState<Extract<ParseBackupResult, { ok: true }> | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -55,7 +78,9 @@ export default function BackupScreen() {
   const [busy, setBusy] = useState(false);
   const [busyMessage, setBusyMessage] = useState('Working…');
   const [encryptExport, setEncryptExport] = useState(true);
-  const [showPassphrases, setShowPassphrases] = useState(false);
+  const [showExportPassphrase, setShowExportPassphrase] = useState(false);
+  const [showConfirmPassphrase, setShowConfirmPassphrase] = useState(false);
+  const [showImportPassphrase, setShowImportPassphrase] = useState(false);
   const [encryptedImportText, setEncryptedImportText] = useState<string | null>(null);
   const { control, setValue } = useForm<BackupPassphraseFields>({
     defaultValues: { exportPassphrase: '', confirmPassphrase: '', importPassphrase: '' },
@@ -170,7 +195,7 @@ export default function BackupScreen() {
         setIssues(parsed.issues ?? []);
         return;
       }
-      setPreview(parsed);
+      await confirmAndImportBackup(parsed);
     } catch {
       setMessage('The selected file could not be read.');
     } finally {
@@ -194,9 +219,9 @@ export default function BackupScreen() {
         setIssues(parsed.issues ?? []);
         return;
       }
-      setPreview(parsed);
       setEncryptedImportText(null);
       setValue('importPassphrase', '');
+      await confirmAndImportBackup(parsed);
     } catch (error) {
       setMessage(backupCryptoErrorMessage(error) ?? 'The encrypted backup could not be opened.');
       setValue('importPassphrase', '');
@@ -205,23 +230,34 @@ export default function BackupScreen() {
     }
   };
 
+  const confirmAndImportBackup = async (
+    parsed: Extract<ParseBackupResult, { ok: true }>,
+    options?: { keepPreviewOnCancel?: boolean },
+  ): Promise<boolean> => {
+    const confirmed = await confirmAsync({
+      title: 'Restore backup?',
+      message: 'Restoring this backup will replace ALL data currently on this phone.',
+      confirmLabel: 'Restore backup',
+      destructive: true,
+    });
+    if (!confirmed) {
+      setPreview(options?.keepPreviewOnCancel === false ? null : parsed);
+      return false;
+    }
+    const result = await replaceAllData(parsed.data);
+    if (!result.ok) {
+      setMessage(result.message);
+      return false;
+    }
+    setMessage('Your data was imported. You can undo this import below.');
+    setPreview(null);
+    return true;
+  };
+
   const replaceImport = async () => {
     if (!preview || !begin('Importing backup…')) return;
     try {
-      const confirmed = await confirmAsync({
-        title: 'Replace all data?',
-        message: 'This will replace ALL data currently on this phone.',
-        confirmLabel: 'Replace my data',
-        destructive: true,
-      });
-      if (!confirmed) return;
-      const result = await replaceAllData(preview.data);
-      if (!result.ok) {
-        setMessage(result.message);
-        return;
-      }
-      setMessage('Your data was imported. You can undo this import below.');
-      setPreview(null);
+      await confirmAndImportBackup(preview);
     } catch {
       setMessage('The data could not be imported. Nothing was replaced.');
     } finally {
@@ -251,7 +287,31 @@ export default function BackupScreen() {
   return (
     <Screen>
       <AppHeader title="Backup and restore" showBack />
-      <SectionTitle>Export</SectionTitle>
+      <SectionTitle>Google Sheets integration</SectionTitle>
+      <GoogleSheetsCard
+        data={data}
+        sheetsMeta={meta.googleSheets ?? DEFAULT_GOOGLE_SHEETS_META}
+        busy={busy}
+        onUpdateSheetsMeta={async (googleSheets: PersistedGoogleSheetsMeta) => {
+          const updated = await metaStore.updateMeta({ googleSheets });
+          setMeta(updated);
+        }}
+        onImportPreview={async (sheetsPreview) => {
+          setEncryptedImportText(null);
+          setMessage(null);
+          setIssues([]);
+          if (!begin('Importing backup…')) return false;
+          try {
+            return await confirmAndImportBackup(sheetsPreview, { keepPreviewOnCancel: false });
+          } catch {
+            setMessage('The data could not be imported. Nothing was replaced.');
+            return false;
+          } finally {
+            finish();
+          }
+        }}
+      />
+      <SectionTitle>Export backup</SectionTitle>
       <Card>
         <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
           Encrypted backups protect the exported file only. Data stored on this phone remains unencrypted;
@@ -267,7 +327,8 @@ export default function BackupScreen() {
             if (!enabled) {
               setValue('exportPassphrase', '');
               setValue('confirmPassphrase', '');
-              setShowPassphrases(false);
+              setShowExportPassphrase(false);
+              setShowConfirmPassphrase(false);
             }
           }}
         />
@@ -278,16 +339,16 @@ export default function BackupScreen() {
               label="Passphrase"
               name="exportPassphrase"
               accessibilityHint="Use at least 10 characters. Unicode is normalized; no other character rules apply."
-              visible={showPassphrases}
-              onToggleVisible={() => setShowPassphrases((visible) => !visible)}
+              visible={showExportPassphrase}
+              onToggleVisible={() => setShowExportPassphrase((visible) => !visible)}
             />
             <PassphraseField
               control={control}
               label="Confirm passphrase"
               name="confirmPassphrase"
               accessibilityHint="Re-enter the same passphrase to confirm it."
-              visible={showPassphrases}
-              onToggleVisible={() => setShowPassphrases((visible) => !visible)}
+              visible={showConfirmPassphrase}
+              onToggleVisible={() => setShowConfirmPassphrase((visible) => !visible)}
             />
             <AppText style={[typography.meta, { color: colors.text3 }]}>
               At least 10 characters after Unicode normalization. No other character rules.
@@ -306,26 +367,33 @@ export default function BackupScreen() {
           Approximate data size: {storageSummary(utf8ByteLength(JSON.stringify(data)))}
         </AppText>
         {busy ? (
-          <View accessibilityLiveRegion="polite" style={styles.busy}>
-            <ActivityIndicator color={colors.primary} />
-            <AppText style={[typography.meta, { color: colors.text2 }]}>{busyMessage}</AppText>
-          </View>
+          <SkeletonGroup testID="backup-busy-skeleton" label={busyMessage} message={busyMessage} />
         ) : null}
-        <Button
-          label={encryptExport ? 'Export encrypted backup' : 'Export plain backup'}
-          icon="download"
-          variant="primary"
-          disabled={busy}
-          onPress={handleExportPress}
-        />
+        <View testID="backup-export-button" style={styles.actionButton}>
+          <Button
+            label={encryptExport ? 'Export encrypted backup' : 'Export plain backup'}
+            icon="download"
+            variant="primary"
+            disabled={busy}
+            onPress={handleExportPress}
+          />
+        </View>
       </Card>
 
-      <SectionTitle>Import</SectionTitle>
+      <SectionTitle>Restore backup</SectionTitle>
       <Card>
         <AppText style={[typography.meta, { color: colors.text3, lineHeight: 19 }]}>
           Picked files use a temporary cache copy for reading, then it is removed. Encrypted backups are decrypted only in memory.
         </AppText>
-        <Button label="Import from file" icon="upload" disabled={busy} onPress={importFromFile} />
+        <View testID="backup-import-button" style={styles.actionButton}>
+          <Button
+            label="Restore backup"
+            icon="upload"
+            accessibilityHint="Choose a WealthWise backup file to validate and restore."
+            disabled={busy}
+            onPress={importFromFile}
+          />
+        </View>
         {encryptedImportText ? (
           <View style={styles.passphraseFields}>
             <AppText style={[typography.meta, { color: colors.text2, lineHeight: 19 }]}>
@@ -336,8 +404,8 @@ export default function BackupScreen() {
               label="Backup passphrase"
               name="importPassphrase"
               accessibilityHint="If authentication fails, the passphrase may be wrong or the file may be damaged."
-              visible={showPassphrases}
-              onToggleVisible={() => setShowPassphrases((visible) => !visible)}
+              visible={showImportPassphrase}
+              onToggleVisible={() => setShowImportPassphrase((visible) => !visible)}
             />
             <Button
               label="Unlock backup"
@@ -409,9 +477,7 @@ function PassphraseField({
           accessibilityLabel={visible ? 'Hide passphrase' : 'Show passphrase'}
           onPress={onToggleVisible}
           style={styles.visibilityButton}>
-          <AppText weight="semibold" style={{ color: colors.primary }}>
-            {visible ? 'Hide' : 'Show'}
-          </AppText>
+          <Feather name={visible ? 'eye-off' : 'eye'} size={18} color={colors.primary} />
         </Pressable>
       </View>
     </View>
@@ -446,12 +512,20 @@ function ImportPreview({
       <AppText weight="semibold" style={{ color: colors.err, marginTop: 8 }}>
         This will replace ALL data currently on this phone
       </AppText>
-      <Button label="Replace my data" icon="upload" variant="danger-text" disabled={busy} onPress={onReplace} />
+      <Button
+        label="Restore backup"
+        icon="upload"
+        variant="danger-text"
+        accessibilityHint="Replace local data with this validated backup."
+        disabled={busy}
+        onPress={onReplace}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  actionButton: { marginTop: 12 },
   preview: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 12, gap: 8, marginTop: 12 },
   passphraseFields: { gap: 10 },
   passphraseField: { gap: 6 },

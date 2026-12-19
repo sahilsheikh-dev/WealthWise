@@ -1,12 +1,13 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { isImportUndoActive } from '../domain/importUndo';
 
 import {
   addTransaction, completeOnboarding, deleteTransaction, emptyAppData, updateSettings, updateTransaction,
 } from '../domain/actions';
 import {
   addPlan, deletePlan, updatePlan, stopPlan, resumePlan,
-  type AddPlanInput, type PlanPatch,
+  type AddPlanInput, type PlanPatch, type PlanUpdateScope,
 } from '../domain/planActions';
 import {
   addInvestmentEntry, deleteInvestmentEntry, updateInvestmentEntry,
@@ -82,6 +83,7 @@ import {
   setBudgetPlan,
   setBudgetRepeat,
 } from '../domain/budget';
+import { reconcileBudgetItemTransactions } from '../domain/budgetCategories';
 import { resolveEfAllocation, type EfAllocation } from '../domain/efAllocation';
 import {
   addLiabilityWithHistory,
@@ -100,7 +102,7 @@ import {
 } from '../domain/dues';
 import { appDataSchema, SCHEMA_VERSION } from '../domain/schemas';
 import { buildDemoData } from '../mock/demoData';
-import { createStressData, type StressYears } from '../domain/stressData';
+import type { StressYears } from '../domain/stressData';
 import type {
   AppData, BudgetIncomeItem, BudgetItem, BudgetPlan, BudgetSection, GoalLink, Holding, ISODate, LiabilityPayment, MonthBudget, PolicyPayment, Settings, Transaction,
 } from '../domain/types';
@@ -131,15 +133,15 @@ export type AppActions = {
   linkExistingTransaction: (transactionId: string, instrumentId: string, note?: string) => void;
   createMissingTransactions: () => void;
   addPlan: (input: AddPlanInput) => void;
-  updatePlan: (id: string, patch: PlanPatch) => void;
+  updatePlan: (id: string, patch: PlanPatch, scope?: PlanUpdateScope) => void;
   stopPlan: (id: string, stopDate: ISODate) => void;
   resumePlan: (id: string) => void;
   deletePlan: (id: string, options: { linkedTransactions: 'delete' | 'keep' }) => void;
   addInvestmentEntry: (holdingId: string, input: InvestmentEntryInput) => void;
   updateInvestmentEntry: (holdingId: string, entryId: string, patch: InvestmentEntryPatch) => void;
   deleteInvestmentEntry: (holdingId: string, entryId: string) => void;
-  clearDue: (target: ClearDueTarget, rowId?: string, actualAmount?: number, note?: string) => string | undefined;
-  clearDuesThrough: (target: DueTarget, dueDate: ISODate, actualAmount?: number) => string[] | undefined;
+  clearDue: (target: ClearDueTarget, rowId?: string, actualAmount?: number, note?: string, date?: ISODate) => string | undefined;
+  clearDuesThrough: (target: DueTarget, dueDate: ISODate, actualAmount?: number, date?: ISODate) => string[] | undefined;
   clearPastDues: (target: DueTarget, options: {
     mode: 'settle' | 'record';
     balance?: number;
@@ -201,13 +203,16 @@ export type AppActions = {
   setEfBucketLinks: (bucketId: string, holdingIds: string[]) => void;
   saveEfPlan: (plan: EfPlanDraft) => void;
   updateSettings: (patch: Partial<Settings>) => void;
-  completeOnboarding: (profile: { name: string; monthlySalary: number | null }) => void;
+  completeOnboarding: (profile: { name: string; monthlySalary?: number | null }) => void;
   dismissStorageError: () => void;
+  reportStorageWarning: (message: string) => void;
+  dismissStorageWarning: () => void;
   resolveRecovery: (action: 'start-fresh') => void;
   retryHydration: () => void;
   getCorruptBackup: () => Promise<string | null>;
   replaceAllData: (data: AppData) => Promise<{ ok: true } | { ok: false; message: string }>;
   undoImport: () => Promise<{ ok: true } | { ok: false; message: string }>;
+  expireUndoImport: () => Promise<void>;
   eraseAllData: () => Promise<{ ok: true } | { ok: false; message: string }>;
 };
 
@@ -226,8 +231,9 @@ export type AppStoreState = {
   status: 'loading' | 'ready' | 'recovery';
   recoveryReason: 'corrupt' | 'newer-version' | 'read-error' | null;
   storageError: string | null;
+  storageWarning: string | null;
   lastError: string | null;
-  undoImport: { savedAt: ISODate } | null;
+  undoImport: { savedAt: ISODate; restoredAt: number } | null;
   actions: AppActions;
   devActions?: DevActions;
 };
@@ -250,16 +256,19 @@ export function createAppStore(
   let useStore: UseBoundStore<StoreApi<AppStoreState>> | undefined;
   let corruptionReason: 'corrupt' | 'newer-version' | 'read-error' | null = null;
   let suppressNextWrite = false;
+  const setTransientState = (patch: Partial<AppStoreState>) => {
+    suppressNextWrite = true;
+    try {
+      useStore?.setState(patch);
+    } finally {
+      suppressNextWrite = false;
+    }
+  };
   const safeStorage = createSafeStorage(
     storage,
     {
       onWriteError: (message) => {
-        suppressNextWrite = true;
-        try {
-          useStore?.setState({ storageError: message });
-        } finally {
-          suppressNextWrite = false;
-        }
+        setTransientState({ storageError: message });
       },
       onCorrupt: ({ reason }) => {
         corruptionReason = reason === 'newer-version' ? 'newer-version' : 'corrupt';
@@ -323,8 +332,9 @@ export function createAppStore(
           return { ok: false as const, message: 'Data can only be replaced after the app has loaded.' };
         }
         const today = deps.today();
+        const restoredAt = deps.now?.() ?? Date.now();
         try {
-          await storage.setItem(PREIMPORT_KEY, JSON.stringify({ savedAt: today, data: get().data }));
+          await storage.setItem(PREIMPORT_KEY, JSON.stringify({ savedAt: today, restoredAt, data: get().data }));
         } catch {
           return { ok: false as const, message: 'Your current data could not be saved for undo. Nothing was replaced.' };
         }
@@ -335,7 +345,8 @@ export function createAppStore(
             ...importedData,
             goals: ensureEfGoal(importedData.goals, { expenseBaseline, asOf: today }),
           };
-        set({ data, undoImport: { savedAt: today }, lastError: null });
+        const reconciled = reconcileBudgetItemTransactions(data);
+        set({ data: reconciled, undoImport: { savedAt: today, restoredAt }, lastError: null });
         return { ok: true as const };
       };
       const actions: AppActions = {
@@ -384,8 +395,8 @@ export function createAppStore(
         addPlan(input) {
           applyDataAction((data) => addPlan(data, input, deps.newId));
         },
-        updatePlan(id, patch) {
-          applyDataAction((data) => updatePlan(data, id, patch));
+        updatePlan(id, patch, scope) {
+          applyDataAction((data) => updatePlan(data, id, patch, scope));
         },
         stopPlan(id, stopDate) {
           applyDataActionWithUndo((data) => stopPlan(data, id, stopDate, deps.today()), 'Recurring plan stopped.');
@@ -414,11 +425,11 @@ export function createAppStore(
             'Investment entry deleted.',
           );
         },
-        clearDue(target, rowId, actualAmount, note) {
+        clearDue(target, rowId, actualAmount, note, date) {
           let entryId: string | undefined;
           applyDataAction((data) => {
             const result = clearDue(data, target, {
-              date: deps.today(),
+              date: date ?? deps.today(),
               newId: deps.newId,
               ...(rowId ? { rowId } : {}),
               ...(actualAmount !== undefined ? { actualAmount } : {}),
@@ -429,11 +440,11 @@ export function createAppStore(
           });
           return entryId;
         },
-        clearDuesThrough(target, dueDate, actualAmount) {
+        clearDuesThrough(target, dueDate, actualAmount, date) {
           let entryIds: string[] | undefined;
           applyDataAction((data) => {
             const result = clearDuesThrough(data, target, dueDate, {
-              date: deps.today(),
+              date: date ?? deps.today(),
               newId: deps.newId,
               ...(actualAmount !== undefined ? { actualAmount } : {}),
             });
@@ -541,7 +552,7 @@ export function createAppStore(
         },
         setEmergencyFundTarget(target) {
           applyDataActionWithUndo((data) => updateEmergencyFundTarget(data, target, {
-            expenseBaseline: emergencyFundBaseline(data.transactions, data.settings.monthlySalary, deps.today()).amount,
+            expenseBaseline: emergencyFundBaseline(data.transactions, deps.today()).amount,
           }), 'Emergency fund target updated');
         },
         setGoalLinks(goalId, links) {
@@ -659,18 +670,18 @@ export function createAppStore(
           applyDataActionWithUndo((data) => saveEfPlan(data, plan, deps.newId, {
             expenseBaseline: emergencyFundBaseline(
               data.transactions,
-              data.settings.monthlySalary,
               deps.today(),
             ).amount,
           }), 'Emergency fund updated');
         },
         dismissStorageError() {
-          suppressNextWrite = true;
-          try {
-            set({ storageError: null });
-          } finally {
-            suppressNextWrite = false;
-          }
+          setTransientState({ storageError: null });
+        },
+        reportStorageWarning(message) {
+          setTransientState({ storageWarning: message });
+        },
+        dismissStorageWarning() {
+          setTransientState({ storageWarning: null });
         },
         resolveRecovery(action) {
           if (action !== 'start-fresh') return;
@@ -738,6 +749,14 @@ export function createAppStore(
           if (typeof snapshot !== 'object' || snapshot === null || !('data' in snapshot)) {
             return { ok: false, message: 'The saved undo copy is invalid.' };
           }
+          const snapshotRestoredAt = 'restoredAt' in snapshot ? snapshot.restoredAt : undefined;
+          if (typeof snapshotRestoredAt === 'number') {
+            if (!isImportUndoActive(snapshotRestoredAt, deps.now?.() ?? Date.now())) {
+              await Promise.resolve(storage.removeItem(PREIMPORT_KEY)).catch(() => undefined);
+              set({ undoImport: null });
+              return { ok: false, message: 'The saved import is no longer available to undo.' };
+            }
+          }
           const validated = validateImportData(snapshot.data);
           if (!validated.ok) return { ok: false, message: 'The saved undo copy is invalid and cannot be restored.' };
           set({ data: validated.data, undoImport: null, lastError: null });
@@ -747,6 +766,17 @@ export function createAppStore(
             return { ok: false, message: 'The previous data was restored, but the undo copy could not be removed.' };
           }
           return { ok: true };
+        },
+        async expireUndoImport() {
+          const undo = get().undoImport;
+          if (undo && !isImportUndoActive(undo.restoredAt, deps.now?.() ?? Date.now())) {
+            set({ undoImport: null });
+            try {
+              await storage.removeItem(PREIMPORT_KEY);
+            } catch {
+              // The restored data remains unchanged; a later hydration will retry expiry.
+            }
+          }
         },
         async eraseAllData() {
           try {
@@ -774,6 +804,7 @@ export function createAppStore(
             await storage.removeItem(`${PERSIST_NAME}.premigration.v20`);
             await storage.removeItem(`${PERSIST_NAME}.premigration.v21`);
             await storage.removeItem(`${PERSIST_NAME}.premigration.v22`);
+            await storage.removeItem(`${PERSIST_NAME}.premigration.v23`);
             await storage.removeItem(`${PERSIST_NAME}.prerepair-efallocation`);
             await storage.removeItem(PREIMPORT_KEY);
             await storage.removeItem(`${PERSIST_NAME}.corrupt.latest`);
@@ -801,6 +832,7 @@ export function createAppStore(
         status: 'loading',
         recoveryReason: null,
         storageError: null,
+        storageWarning: null,
         lastError: null,
         undoImport: null,
         actions,
@@ -810,37 +842,42 @@ export function createAppStore(
               return actions.replaceAllData(buildDemoData(deps.today()));
             },
             async loadStressData(years, dense = false) {
-              const startedAt = deps.now?.() ?? Date.now();
-              const data = createStressData({
-                today: deps.today(),
-                years,
-                seed: 0x29_51_0,
-                newId: deps.newId,
-                dense,
-              });
-              const validated = appDataSchema.safeParse(data);
-              if (!validated.success) {
-                const issue = validated.error.issues[0];
-                return {
-                  ok: false,
-                  message: issue ? `Stress fixture validation failed at ${issue.path.join('.')}: ${issue.message}` : 'Stress fixture validation failed.',
-                };
+              if (__DEV__) {
+                const startedAt = deps.now?.() ?? Date.now();
+                // eslint-disable-next-line @typescript-eslint/no-require-imports
+                const stressModule = require('../domain/stressData') as typeof import('../domain/stressData');
+                const data = stressModule.createStressData({
+                  today: deps.today(),
+                  years,
+                  seed: 0x29_51_0,
+                  newId: deps.newId,
+                  dense,
+                });
+                const validated = appDataSchema.safeParse(data);
+                if (!validated.success) {
+                  const issue = validated.error.issues[0];
+                  return {
+                    ok: false,
+                    message: issue ? `Stress fixture validation failed at ${issue.path.join('.')}: ${issue.message}` : 'Stress fixture validation failed.',
+                  };
+                }
+                const integrityIssues = validateIntegrity(validated.data);
+                if (integrityIssues.length > 0) {
+                  const issue = integrityIssues[0];
+                  return {
+                    ok: false,
+                    message: issue
+                      ? `Stress fixture integrity failed at ${issue.path.join('.')}: ${issue.message}`
+                      : 'Stress fixture integrity failed.',
+                  };
+                }
+                const result = await replaceDataWithUndo(validated.data);
+                if (!result.ok) return result;
+                const persistWrite = latestPersistWrite;
+                await persistWrite;
+                return { ok: true, loadMs: (deps.now?.() ?? Date.now()) - startedAt };
               }
-              const integrityIssues = validateIntegrity(validated.data);
-              if (integrityIssues.length > 0) {
-                const issue = integrityIssues[0];
-                return {
-                  ok: false,
-                  message: issue
-                    ? `Stress fixture integrity failed at ${issue.path.join('.')}: ${issue.message}`
-                    : 'Stress fixture integrity failed.',
-                };
-              }
-              const result = await replaceDataWithUndo(validated.data);
-              if (!result.ok) return result;
-              const persistWrite = latestPersistWrite;
-              await persistWrite;
-              return { ok: true, loadMs: (deps.now?.() ?? Date.now()) - startedAt };
+              return { ok: false, message: 'Stress fixtures are only available in development.' };
             },
             async simulateCorruption() {
               await storage.setItem('wealthwise.app.v1', '{not json');
@@ -901,16 +938,25 @@ export function createAppStore(
         }
         const today = deps.today();
         data = ensureCurrentMonthBudget(data, today, deps.newId);
-        let undoImport: { savedAt: ISODate } | null = null;
+        data = reconcileBudgetItemTransactions(data);
+        let undoImport: { savedAt: ISODate; restoredAt: number } | null = null;
         try {
           const rawSnapshot = await storage.getItem(PREIMPORT_KEY);
           if (rawSnapshot !== null) {
             const snapshot: unknown = JSON.parse(rawSnapshot);
             if (
               typeof snapshot === 'object' && snapshot !== null && 'savedAt' in snapshot &&
-              typeof snapshot.savedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(snapshot.savedAt)
+              typeof snapshot.savedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(snapshot.savedAt) &&
+              'restoredAt' in snapshot && typeof snapshot.restoredAt === 'number'
             ) {
-              undoImport = { savedAt: snapshot.savedAt };
+              const now = deps.now?.() ?? Date.now();
+              if (isImportUndoActive(snapshot.restoredAt, now)) {
+                undoImport = { savedAt: snapshot.savedAt, restoredAt: snapshot.restoredAt };
+              } else {
+                await storage.removeItem(PREIMPORT_KEY);
+              }
+            } else {
+              await storage.removeItem(PREIMPORT_KEY);
             }
           }
         } catch {

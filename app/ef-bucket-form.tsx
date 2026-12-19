@@ -20,6 +20,8 @@ import { confirmAsync } from '../src/lib/confirm';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
+import { closeRouteSafely } from '../src/lib/routeParams';
+
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 type EfBucketFormInput = {
@@ -145,9 +147,21 @@ export default function EfBucketFormScreen() {
     if (!useAppStore.getState().lastError) router.back();
   };
 
+  const closeAddForm = async () => {
+    if (isDirty) {
+      const discard = await confirmAsync({
+        title: 'Discard changes?',
+        message: 'Your unsaved changes will be lost.',
+        confirmLabel: 'Discard',
+      });
+      if (!discard) return;
+    }
+    router.back();
+  };
+
   if (editing && !bucket) {
     return (
-      <FormScreen title="Allocation item" onClose={() => router.back()} footer={null}>
+      <FormScreen title="Allocation item" onClose={() => closeRouteSafely('/emergency-fund')} footer={null}>
         <EmptyState title="Allocation item not found" />
       </FormScreen>
     );
@@ -158,8 +172,16 @@ export default function EfBucketFormScreen() {
       title="Allocation item"
       onClose={() => router.back()}
       isDirty={isDirty}
+      leftAction={!editing ? {
+        icon: 'x',
+        label: 'Close',
+        hint: 'Close form. Unsaved changes will require confirmation.',
+        onPress: () => { void closeAddForm(); },
+        filled: true,
+      } : undefined}
       headerAction={editing ? { label: 'Remove allocation item', onPress: () => { void remove(); } } : undefined}
-      footer={(
+      saveAction={!editing ? { label: 'Save allocation item', disabled: isSubmitting, onPress: submit } : undefined}
+      footer={editing ? (
         <Button
           label="Save"
           icon="save"
@@ -167,7 +189,7 @@ export default function EfBucketFormScreen() {
           disabled={isSubmitting}
           onPress={submit}
         />
-      )}>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       {isFixed ? (
         <ReadOnlyRow label="Title" value={bucketLabel} />

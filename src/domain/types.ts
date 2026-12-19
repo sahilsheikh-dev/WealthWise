@@ -26,7 +26,9 @@ export type Transaction = {
     | { kind: 'liability-payment'; parentId: string; entryId: string }
     | { kind: 'liability-closure-charge'; parentId: string; entryId: string }
     | { kind: 'policy-payment'; parentId: string; entryId: string }
-    | { kind: 'liability-origin'; parentId: string; entryId: string };
+    | { kind: 'liability-origin'; parentId: string; entryId: string }
+    | { kind: 'budget-income'; parentId: string; entryId: string }
+    | { kind: 'budget-item'; parentId: string; entryId: string };
 };
 
 export type GoalLink = {
@@ -104,6 +106,7 @@ type HoldingValuation = {
   maturityDate?: ISODate;
   latestPrice?: number;
   priceAsOf?: ISODate;
+  unitCount?: number;
 };
 
 export type ManualHolding = {
@@ -167,6 +170,7 @@ export type RecurringLiability = LiabilityBase & {
   kind: 'recurring';
   tenureMonths: number;
   emi: number;
+  emiStartDate?: ISODate;
   settlement: LiabilitySettlement | null;
   closure?: LiabilityClosure;
 };
@@ -229,11 +233,12 @@ export type BudgetLine = {
 export type BudgetIncomeItem = {
   id: string;
   name: string;
-  category: EarnedIncomeCategory;
+  category: string;
   amount: number;
   day?: number;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
 };
 
 export type BudgetOtherIncomeItem = {
@@ -256,7 +261,12 @@ export type BudgetSection = {
   system?: 'income' | 'debt' | 'insurance';
 };
 
-export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once';
+export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
+
+export type BudgetRecurrenceInterval = {
+  unit: 'days' | 'weeks' | 'months' | 'years';
+  count: number;
+};
 
 export type BudgetItem = {
   id: string;
@@ -267,6 +277,9 @@ export type BudgetItem = {
   dueDay?: number;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
+  carryForward?: boolean;
+  snapshotPlanned?: number;
   holdingId?: string;
 };
 

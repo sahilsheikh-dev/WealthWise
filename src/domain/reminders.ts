@@ -48,7 +48,7 @@ function searchHorizon(data: AppData, today: ISODate): string {
   }
   for (const liability of data.liabilities) {
     if (liability.kind === 'recurring') {
-      extendTo(addMonths(liability.startDate, liability.tenureMonths));
+      extendTo(addMonths(liability.emiStartDate ?? liability.startDate, liability.tenureMonths));
     } else if (liability.dueDate) {
       extendTo(liability.dueDate);
     }

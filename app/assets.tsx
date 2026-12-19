@@ -25,7 +25,6 @@ import { buildInstrumentCardModel } from '../src/domain/instrumentCard';
 import {
   buildPortfolioRows,
   filterRows,
-  monthlyCommitment,
   portfolioTotals,
 } from '../src/domain/portfolio';
 import { financialTypeLabel } from '../src/domain/typeLabels';
@@ -34,7 +33,7 @@ import { HOLDING_TYPES } from '../src/domain/types';
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync } from '../src/lib/confirm';
-import { DEFAULT_SORTS, SORT_OPTIONS } from '../src/lib/sorting';
+import { SORT_OPTIONS } from '../src/lib/sorting';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -80,7 +79,7 @@ export default function AssetsScreen() {
       status,
     };
   }), [data, asOf]);
-  const totals = portfolioTotals(rows);
+  const totals = portfolioTotals(rows, asOf);
   const customTypeNames = [...new Set(data.holdings
     .filter((holding) => holding.type === 'Custom')
     .map((holding) => financialTypeLabel(holding.type, holding.customTypeName)))];
@@ -98,10 +97,6 @@ export default function AssetsScreen() {
     ? sipSorting.sort(searchedRows)
     : assetSorting.sort(searchedRows);
   const activeSorting = filter === 'Recurring' ? sipSorting : assetSorting;
-  const activeSortDefault = filter === 'Recurring' ? DEFAULT_SORTS.sips : DEFAULT_SORTS.assets;
-  const filterActive = filter !== 'All'
-    || activeSorting.spec.key !== activeSortDefault.key
-    || activeSorting.spec.dir !== activeSortDefault.dir;
   const cardModels = useMemo(
     () => new Map(rows.map((row) => [row.id, buildInstrumentCardModel(row, {
       asOf,
@@ -109,7 +104,7 @@ export default function AssetsScreen() {
     })])),
     [asOf, rows, totals.value],
   );
-  const gainTone = totals.gain >= 0 ? colors.ok : colors.err;
+  const totalXirr = totals.xirr === null ? 'Unavailable' : `${(totals.xirr * 100).toFixed(1)}%`;
 
   return (
     <Screen bottomPadding={120}>
@@ -123,7 +118,6 @@ export default function AssetsScreen() {
             label: 'Filter',
             onPress: () => setFilterPanelOpen((open) => !open),
             expanded: filterPanelOpen,
-            showIndicator: filterActive,
           },
           { icon: 'plus', label: 'New investment', onPress: () => router.push('/investment-form' as Href) },
         ]}
@@ -158,31 +152,24 @@ export default function AssetsScreen() {
         onClear={() => setQuery('')}
       />
       <Card>
-        <AppText style={[typography.label, { color: colors.text3 }]}>Total value</AppText>
+        <AppText style={[typography.label, { color: colors.text3 }]}>Total Overall</AppText>
         <AmountText value={totals.value} tier="hero" weight="bold" style={[typography.big, styles.total]} />
-        <AppText
-          style={[typography.meta, { color: gainTone }]}
-          accessibilityLabel={`Gain ${formatAmount(totals.gain, 'exact', 1)}${totals.gainPct === null ? '' : ` (${totals.gainPct.toFixed(1)}% overall)`}`}>
-          {totals.gain > 0 ? '+' : ''}<AmountText value={totals.gain} tier="row" />
-          {totals.gainPct === null ? '' : ` (${totals.gainPct.toFixed(1)}% overall)`}
-        </AppText>
         <StatPillRow>
           <StatPill
-            label="Invested"
+            label="Total Invested"
             value={<AmountText value={totals.invested} tier="tile" />}
-            accessibilityLabel={`Invested, ${formatAmount(totals.invested, 'exact', 1)}`}
+            accessibilityLabel={`Total Invested, ${formatAmount(totals.invested, 'exact', 1)}`}
           />
           <StatPill
-            label="Gain"
+            label="Total XIRR"
+            value={totalXirr}
+            accessibilityLabel={`Total XIRR, ${totals.xirr === null ? 'unavailable' : totalXirr}`}
+          />
+          <StatPill
+            label="Total Gain"
             value={<AmountText value={totals.gain} tier="tile" />}
-            accessibilityLabel={`Gain, ${formatAmount(totals.gain, 'exact', 1)}`}
+            accessibilityLabel={`Total Gain, ${formatAmount(totals.gain, 'exact', 1)}`}
             tone={totals.gain >= 0 ? 'ok' : 'err'}
-          />
-          <StatPill
-            label="Monthly Invt."
-            value={<AmountText value={monthlyCommitment(data.holdings)} tier="tile" />}
-            accessibilityLabel={`Monthly SIP/RD, ${formatAmount(monthlyCommitment(data.holdings), 'exact', 1)}`}
-            tone="primary"
           />
         </StatPillRow>
       </Card>
@@ -196,8 +183,6 @@ export default function AssetsScreen() {
             <InstrumentCard
               key={row.id}
               model={model}
-              goalCount={data.goals.filter((goal) =>
-                goal.links.some((link) => link.instrumentId === row.id)).length}
               dueTarget={row.kind === 'plan' ? { kind: 'plan', id: row.id } : undefined}
               onAction={(action) => {
                 if (action === 'deposit') {
@@ -218,7 +203,6 @@ export default function AssetsScreen() {
                       title: 'Resume investment?',
                       message: 'This restores the plan schedule from the next due after today.',
                       choices: [
-                        { id: 'cancel', label: 'Cancel' },
                         { id: 'resume', label: 'Resume' },
                       ],
                     }).then((choice) => {
