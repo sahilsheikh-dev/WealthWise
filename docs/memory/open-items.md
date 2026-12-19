@@ -2,6 +2,21 @@
 
 # Open items
 
+## O188 Android Quick-add notification silent channel & non-repeating shade check (Not run)
+
+- `O188`: In Settings (`app/settings.tsx`), toggle `Quick-add notification` on, navigate across tabs/settings, and background/foreground the app on Android; verify `Quick capture` is posted once on the low-importance `quick-capture` channel without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R2` `#1172`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O187 Android Home section sorting, Goal Progress parity & inline Net Worth check (Not run)
+
+- `O187`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` appears beside the hero amount with the amount first and `Net Worth` after it, `Goal Progress` rows match the revised Goals presentation, and the filter/sort icons beside `Upcoming and due` and `Goal Progress` open sort options whose selections persist across navigation and app restarts (`P18-R15` `#1169`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O186 Android Goals row presentation check (Not run)
+
+- `O186`: In Goals (`app/(tabs)/goals.tsx`), verify goal rows omit projected completion date, asset-tracking count, `also counted in other goals` messages, and the separate `Target` line, and show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility (`P18-R14` `#1166`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O185 Android Liabilities header, cards & Liability Payments menu check (Not run)
 
 - `O185`: In Liabilities (`app/liabilities.tsx`), verify the header shows the outstanding amount without `Total outstanding` and the debt-free date after `/` in normal text color, each row shows title + balance on line 1 and interest p.a. + next due + right-aligned monthly EMI on line 2 (without `Entries` button), and tapping a row opens Liability Payments (`app/liability-payments.tsx`); on Liability Payments, verify moved details (`Start date`, `Total months`, `Months left`, `Payoff date`), chronological entries, and context-appropriate actions in the top-right three-dot menu (`P29-W-R4` `#1163`).
