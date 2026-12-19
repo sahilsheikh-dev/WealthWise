@@ -2,6 +2,11 @@
 
 # Open items
 
+## O185 Android Liabilities header, cards & Liability Payments menu check (Not run)
+
+- `O185`: In Liabilities (`app/liabilities.tsx`), verify the header shows the outstanding amount without `Total outstanding` and the debt-free date after `/` in normal text color, each row shows title + balance on line 1 and interest p.a. + next due + right-aligned monthly EMI on line 2 (without `Entries` button), and tapping a row opens Liability Payments (`app/liability-payments.tsx`); on Liability Payments, verify moved details (`Start date`, `Total months`, `Months left`, `Payoff date`), chronological entries, and context-appropriate actions in the top-right three-dot menu (`P29-W-R4` `#1163`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O184 Android Assets cards & Investment Entries menu check (Not run)
 
 - `O184`: In Assets (`app/assets.tsx`), verify asset rows omit progress bars, `Entries`, `Stop investment`, backdated-valuation messages, and plan contribution/tracking/last-deposit copy, show consistent type-aware summaries (`<type>, invested ₹...`, `+₹... (+Y% Absolute return / XIRR)` or unavailable return, and `Maturity date: <date>`), and tapping an asset row opens Investment Entries (`app/investment-entries.tsx`); on Investment Entries, verify actions live in the top-right three-dot menu (only valid actions for that asset type) and entries display chronologically (`P29-O1-R4` `#1160`).
