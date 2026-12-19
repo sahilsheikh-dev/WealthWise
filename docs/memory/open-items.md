@@ -2,6 +2,11 @@
 
 # Open items
 
+## O179 Android blank-as-zero numeric inputs check (Not run)
+
+- `O179`: On Budget item (`app/budget-item-form.tsx`), Goal (`app/goal-form.tsx` saved), Holding valuation (`app/holding-valuation-form.tsx`), Recurring SIP (`app/investment-form.tsx` return rate), and manual Holding (`app/investment-form.tsx` value) forms, clear/leave blank numeric fields where `0` is valid and save; verify blank saves as `0` (or invested value for manual holding) and explicit `0` remains valid while strictly positive/required fields still reject blank (`P18-R13` `#1143`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O178 Android Goals and EF asset-linking insurance exclusion check (Not run)
 
 - `O178`: With insurance policies and holdings present, open Goals (`app/goal-form.tsx`) → `Link an asset` and Emergency Fund (`app/ef-allocation-form.tsx`) → `Link assets`; verify insurance policies/payments do not appear in either selector while eligible holdings remain linkable and existing links/insurance records remain intact (`P20-T-R10` `#1142`).

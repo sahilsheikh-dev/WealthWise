@@ -11,6 +11,7 @@ import {
   makeGoalFormSchema,
   makeEmergencyFundTargetFormSchema,
   makeHoldingFormSchema,
+  makeHoldingValuationFormSchema,
   makeLiabilityFormSchema,
   makeLiabilityPaymentFormSchema,
   makeLiabilityClosureFormSchema,
@@ -1183,9 +1184,9 @@ describe('makeTransactionFormSchema', () => {
       expect(holdingSchema.safeParse({
         name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'unitsPrice', latestPrice: '100', unitCount: '10000000001',
       }).success).toBe(false);
-      expect(holdingSchema.safeParse({
+      expect(holdingSchema.parse({
         name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'manual', invested: '1000',
-      }).success).toBe(false);
+      })).toMatchObject({ invested: 1000, value: 1000 });
 
       // Plan form schema with dynamic valuation fields
       const planSchema = makePlanFormSchema('2026-11-23', { otherNames: [], earliestLogDate: null });
@@ -1250,7 +1251,81 @@ describe('makeTransactionFormSchema', () => {
       expect(editSchema.safeParse({ amount: '1', day, scope: 'month' }).success).toBe(false);
     }
     expect(editSchema.safeParse({ amount: '-1', day: '', scope: 'month' }).success).toBe(false);
-    expect(editSchema.safeParse({ amount: '', day: '', scope: 'month' }).success).toBe(false);
+    expect(editSchema.parse({ amount: '', day: '', scope: 'month' })).toEqual({
+      amount: 0, day: undefined, scope: 'month',
+    });
+    expect(editSchema.parse({ amount: '0', day: '', scope: 'month' })).toEqual({
+      amount: 0, day: undefined, scope: 'month',
+    });
+  });
+
+  it('allows blank submission defaulting to 0 on numeric fields where zero is valid (P18-R13)', () => {
+    const planSchema = makePlanFormSchema('2026-10-10', { otherNames: [], earliestLogDate: null });
+    expect(planSchema.parse({
+      name: 'Zero rate SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: '1000',
+      ratePct: '',
+      stepUpPct: '',
+      tenureYears: '5',
+      startDate: '2026-10-10',
+      trackFrom: '2026-10-10',
+      opening: '',
+      actualValue: '',
+      actualValueDate: '',
+    })).toMatchObject({ ratePct: 0, stepUpPct: 0, opening: 0, actualValue: 0 });
+    expect(planSchema.safeParse({
+      name: 'Bad rate SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: '1000',
+      ratePct: '30.01',
+      stepUpPct: '',
+      tenureYears: '5',
+      startDate: '2026-10-10',
+      trackFrom: '2026-10-10',
+      opening: '',
+      actualValue: '',
+      actualValueDate: '',
+    }).success).toBe(false);
+
+    const valuationSchema = makeHoldingValuationFormSchema('2026-10-10');
+    expect(valuationSchema.parse({ value: '', date: '2026-10-10' })).toEqual({ value: 0, date: '2026-10-10' });
+    expect(valuationSchema.parse({ value: '0', date: '2026-10-10' })).toEqual({ value: 0, date: '2026-10-10' });
+    expect(valuationSchema.safeParse({ value: '-1', date: '2026-10-10' }).success).toBe(false);
+
+    const goalSchema = makeGoalFormSchema('2026-10-10', { otherNames: [], locked: false });
+    expect(goalSchema.parse({
+      name: 'Emergency buffer',
+      target: '10000',
+      saved: '',
+      links: [],
+      year: '2028',
+    })).toMatchObject({ saved: 0 });
+    expect(goalSchema.parse({
+      name: 'Emergency buffer',
+      target: '10000',
+      saved: '0',
+      links: [],
+      year: '2028',
+    })).toMatchObject({ saved: 0 });
+
+    const holdingSchema = makeHoldingFormSchema({ otherNames: [] });
+    expect(holdingSchema.parse({
+      name: 'Zero cash reserve',
+      type: 'Cash',
+      invested: '',
+      value: '',
+      valuationMethod: 'manual',
+    })).toMatchObject({ invested: 0, value: 0 });
+    expect(holdingSchema.parse({
+      name: 'Partial cash reserve',
+      type: 'Cash',
+      invested: '500',
+      value: '',
+      valuationMethod: 'manual',
+    })).toMatchObject({ invested: 500, value: 500 });
   });
 
   it('enforces note length and the category list for the chosen type', () => {

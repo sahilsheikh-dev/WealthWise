@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P18-R13 (`#1143`) / CR-270 — Allow blank -> `0` on numeric inputs where zero is valid (Done — 2026-12-19):**
+  Audited numeric inputs in `src/domain/schemas.ts` and `app/*-form.tsx`: allowed blank defaulting to `0` in `makeBudgetItemEditSchema.amount`, `budgetItemFormSchema.value` (`app/budget-item-form.tsx`), `makePlanFormSchema.ratePct`, `makeHoldingValuationFormSchema.value`, `makeGoalFormSchema.saved`, and `makeHoldingFormSchema.value` (manual); excluded strictly-positive (`> 0`), `tenureYears`/`tenureMonths`, `latestPrice`, and domain-required `ratePct` (accrual/recurring loan solver). Added tests in `schemas.test.ts` and `budgetFormRoundtrip.test.tsx`, and added `O179` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P20-T-R10 (`#1142`) / CR-269 — Exclude insurance from Goals and EF asset-linking selectors (Done — 2026-12-19):**
   Updated `linkableInstruments` (`src/domain/goalLinks.ts`) so Goals (`app/goal-form.tsx`) and EF (`app/ef-allocation-form.tsx`) show only eligible holdings and exclude insurance policies/payments while preserving existing links and `policies`. Updated `goalLinks.test.ts`, `EfAllocationForm.test.tsx`, `RouteRenderSmoke.test.tsx`, and added `O178` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P35-D (`#1121`) / CR-262 — User-initiated UPI/card payment confirmation sharing (Done in `develop` — 2026-12-19):**
