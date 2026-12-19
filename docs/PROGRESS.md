@@ -97,7 +97,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress ██████████ 97% (309/320)
+Overall progress ██████████ 97% (310/321)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -124,7 +124,7 @@ P23         ██████████ 100% (5/5)
 P24         ██████████ 100% (2/2)
 P25         ██████████ 100% (8/8)
 P26         ██████████ 100% (2/2)
-P29         ██████████ 100% (55/55)
+P29         ██████████ 100% (56/56)
 P30         ██████████ 100% (3/3)
 P31         ██████████ 100% (4/4)
 P33         ░░░░░░░░░░ 0% (0/3)
@@ -382,7 +382,8 @@ P45         ██████████ 100% (5/5)
 | P29-W | — | Done; Revised by P29-W-R1, P29-W-R2 and P29-W-R3 | Report-only inventory committed first; recurring-liability foreclosure now records an optional closure state, linked payment and separate excess charge, suppresses later dues, supports note-only edits and one-step Undo. Schema v20 is additive; native-device checks remain open. | 2026-11-05 |
 | P29-W-R1 | — | Done | Recurring liability Entries show completed/pending EMI counts and collapsed Paid EMIs, with route coverage proving pending rows stop at the final EMI date at font scales 1.0, 1.3 and 2.0. No schema change. | 2026-11-08 |
 | P29-W-R2 | — | Done | Completed and pending EMI counts use adjacent two-column summary cells. Pending EMI rows and other dated payments are chronologically ordered; the collapsed Paid EMIs group remains unchanged. Route regressions pass at font scales 1.0, 1.3 and 2.0; schema unchanged. | 2026-11-08 |
-| P29-W-R3 | P29-W | Done | Separate recurring Liability loan-taking and EMI start dates with legacy fallback and backup compatibility. PR #691 merged to P29; promotion PR #697 merged to `develop` at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. Owner-reported O113 Pass (2026-12-03). Placement: rule 2; searched dashboard/register/history/roadmap/memory and Liability code; related P29-W/R1/R2; reason revise EMI behavior. | 2026-12-03 |
+| P29-W-R3 | P29-W | Done; Revised by P29-W-R4 | Separate recurring Liability loan-taking and EMI start dates with legacy fallback and backup compatibility. PR #691 merged to P29; promotion PR #697 merged to `develop` at `f2754bde7ad55212ec93dcba0e8568a92df85814`; Gates 1–4 and GitGuardian passed. Owner-reported O113 Pass (2026-12-03). Placement: rule 2; searched dashboard/register/history/roadmap/memory and Liability code; related P29-W/R1/R2; reason revise EMI behavior. | 2026-12-03 |
+| P29-W-R4 | P29-W-R3 | Done | Redesign Liabilities header and row cards (`app/liabilities.tsx`) and move Liability Payments actions & summary details to the entries screen (`app/liability-payments.tsx`) under `CR-276` (`#1163`): show header outstanding amount without `Total outstanding` and debt-free date after `/` in normal text color; show title + balance on row line 1 and rate p.a. + next due + right-aligned monthly EMI on line 2; remove `Entries` button and open `/liability-payments` on card tap; move `Start date`, `Total months`, `Months left`, `Payoff date` to Summary card; move context-appropriate actions (`Pay EMI`, `Foreclosure`, `Add payment`, `Edit`/`Edit closure note`, `Delete`) to top-right three-dot menu; order entries chronologically. Replaced superseded assertions in `RouteRenderSmoke.test.tsx`; added `O185` (`Not run`). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `liabilities.tsx`, `liability-payments.tsx`, and tests; related `P29-W`, `P29-W-R3`, `#1163`; reason: sequential revision of completed P29-W Liabilities UI. Dependencies: P29-W-R3. | 2026-12-19 |
 | P29-X | — | Done | Recurring investment stop/resume implementation preserves entries, valuation, returns and links, suppresses schedule rows after the inclusive stop date and restores future dues on resume. Schema v21 is additive with identity-preserving migration and archive support through `.premigration.v20`. Focused and full gates pass. | 2026-11-05 |
 | P29-Y | — | Done | Repaired the red Gate 1 memory expectations and matched the real suite/test counts without weakening assertions; all six ordered gates pass. The source-of-truth run evidence is recorded in the latest verification section. | 2026-11-05 |
 | P29-Z | — | Done | Documentation and ledger consistency restored from source: Foreclosure label, Home-only AppHeader menu, schema v21 migration chain, archive range through `.premigration.v20`, real Gate 1 counts and owner holding/liability UI history. No behavior, schema or UI source change. | 2026-11-05 |
@@ -1241,6 +1242,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P23-C-R1 | P23 | P23-C | complete | 2026-12-19 | Reduce vertical spacing between Insurance Cover policy card details (`CR-273`, `#1154`). | Done; `app/insurance.tsx`, `RouteRenderSmoke.test.tsx`, `O182` (`Not run`), ledger/memory updated. | `task/P23-C-R1-insurance-card-spacing`; `#1154`. | Old: `P23` `4/4`, `Overall` `306/317`. New: `P23` `5/5`, `Overall` `307/318`, `O182` (`Not run`). Placement: rule 2; searched ledger/memory/`insurance.tsx`/`RouteRenderSmoke.test.tsx`; related `P23-C`, `#1154`. | current request |
 | P21-G | P21 | — | complete | 2026-12-19 | Redesign Emergency Fund header/allocation rows and streamline edit form (`CR-274`, `#1157`). | Done; `app/emergency-fund.tsx`, `app/ef-allocation-form.tsx`, `EfAllocationForm.test.tsx`, `EmergencyGoalScreens.test.tsx`, `RouteRenderSmoke.test.tsx` (replaced `Current value`, `Target`, `Total:`/`Remaining:`, `3 months of cover`, and sticky-header assertions), `O183` (`Not run`), ledger/memory updated. | `task/P21-G-ef-layout-and-edit-form`; `#1157`. | Old: `P21` `8/8`, `Overall` `307/318`. New: `P21` `9/9`, `Overall` `308/319`, `O183` (`Not run`). Placement: rule 4; searched ledger/memory/`emergency-fund.tsx`/`ef-allocation-form.tsx`/tests; related `P21-C`, `P21-F`, `#1157`. | current request |
 | P29-O1-R4 | P29 | P29-O1-R3 | complete | 2026-12-19 | Streamline Assets cards and move Investment Entries actions to menu (`CR-275`, `#1160`). | Done; `instrumentCard.ts`, `InstrumentCard.tsx`, `assets.tsx`, `investment-entries.tsx`, `instrumentCard.test.ts`, `RouteRenderSmoke.test.tsx` (replaced `headerAction: 'edit'`, `Entries`/`Stop`/`Record maturity payout`, `progressPct`, backdated/gain-string assertions), `O184` (`Not run`), ledger/memory updated. | `task/P29-O1-R4-assets-and-entries-redesign`; `#1160`. | Old: `P29` `54/54`, `Overall` `308/319`. New: `P29` `55/55`, `Overall` `309/320`, `O184` (`Not run`). Placement: rule 2; searched ledger/memory/`instrumentCard.ts`/`InstrumentCard.tsx`/`assets.tsx`/`investment-entries.tsx`/tests; related `P29-O1`, `P29-U`, `#1160`. | current request |
+| P29-W-R4 | P29 | P29-W-R3 | complete | 2026-12-19 | Redesign Liabilities cards and move Liability Payments actions to menu (`CR-276`, `#1163`). | Done; `liabilities.tsx`, `liability-payments.tsx`, `RouteRenderSmoke.test.tsx` (replaced `Edit Tap liability`/`Edit Tap recurring liability` card-tap, `Entries`, `Fine art debt` type-line, and descending-timeline `right.localeCompare(left)` assertions), `O185` (`Not run`), ledger/memory updated. | `task/P29-W-R4-liabilities-and-entries-redesign`; `#1163`. | Old: `P29` `55/55`, `Overall` `309/320`. New: `P29` `56/56`, `Overall` `310/321`, `O185` (`Not run`). Placement: rule 2; searched ledger/memory/`liabilities.tsx`/`liability-payments.tsx`/tests; related `P29-W`, `P29-W-R3`, `#1163`. | current request |
 
 ## 7. Change-request register
 
@@ -1368,6 +1370,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-273 | Reduce vertical spacing between Insurance Cover policy card details (`P23-C-R1`, `#1154`). | Done; `app/insurance.tsx`, `RouteRenderSmoke.test.tsx`, `O182` (`Not run`). | `#1154`; `phase/23-insurance`. | Rule 2; searched ledger/`insurance.tsx`/`RouteRenderSmoke.test.tsx`; related `P23-C`. | 2026-12-19 |
 | CR-274 | Redesign Emergency Fund header/allocation rows and streamline edit form (`P21-G`, `#1157`). | Done; `app/emergency-fund.tsx`, `app/ef-allocation-form.tsx`, tests, `O183` (`Not run`). | `#1157`; `phase/21-emergency-fund`. | Rule 4; searched ledger/`emergency-fund.tsx`/`ef-allocation-form.tsx`; related `P21-C`, `P21-F`. | 2026-12-19 |
 | CR-275 | Streamline Assets cards and move Investment Entries actions to menu (`P29-O1-R4`, `#1160`). | Done; `instrumentCard.ts`, `InstrumentCard.tsx`, `assets.tsx`, `investment-entries.tsx`, tests, `O184` (`Not run`). | `#1160`; `phase/29-income-recurrence`. | Rule 2; searched ledger/`instrumentCard.ts`/`InstrumentCard.tsx`/`assets.tsx`/`investment-entries.tsx`; related `P29-O1`, `P29-U`. | 2026-12-19 |
+| CR-276 | Redesign Liabilities cards and move Liability Payments actions to menu (`P29-W-R4`, `#1163`). | Done; `liabilities.tsx`, `liability-payments.tsx`, tests, `O185` (`Not run`). | `#1163`; `phase/29-income-recurrence`. | Rule 2; searched ledger/`liabilities.tsx`/`liability-payments.tsx`; related `P29-W`, `P29-W-R3`. | 2026-12-19 |
 
 ## 8. Known issues and risks
 
@@ -2380,7 +2383,7 @@ from `documentation` `4886fee`; #856 -> docs `f1f5966`; #857 -> develop
 | P26 | `phase/26-accessibility-and-performance` | `phase-26-complete` | `643ef5bbb5b8481332d1416754d71b0647431f2f` | 2 |
 | P27 | Empty (reserved); `cleanup` (historical branch name: `phase/27-cleanup`) | `phase-27-complete` | `a2fa24f930da15c49f779577eb749b33f11a7059` | 0 |
 | P28 | Empty (reserved); `qa-and-release` (historical branch name: `phase/28-qa-and-release`) | `phase-28-complete` | `421e53f974b72f6869a725d39fd1a8dfd95baa99` | 0 |
-| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 55 |
+| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 56 |
 | P30 | `phase/30-release-2-stabilization` | `phase-30-complete` | `a258579c4b580d6f3a157b8d13de53334aa8d34d` | 3 |
 | P32 | Empty (reserved) | — | — | 0 |
 | P34 | `phase/34-quick-capture` | — | — | 3 |
