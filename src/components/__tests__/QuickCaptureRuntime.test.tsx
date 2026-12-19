@@ -5,6 +5,7 @@ import { AppState, Linking } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 import { metaStore } from '../../data/store';
+import { syncQuickCaptureNotification } from '../../lib/quickCaptureRuntime';
 import { QuickCaptureRuntime } from '../QuickCaptureRuntime';
 
 jest.mock('expo-router', () => ({
@@ -121,6 +122,47 @@ describe('QuickCaptureRuntime (P34-B)', () => {
       pathname: '/transaction-form',
       params: { type: 'expense' },
     });
+
+    addUrlSpy.mockRestore();
+    initialUrlSpy.mockRestore();
+  });
+
+  it('syncs quick-capture notification only when notificationActionEnabled changes across meta updates', async () => {
+    let metaListener: ((meta: Record<string, unknown>) => void) | undefined;
+    (metaStore.subscribe as jest.Mock).mockImplementation((cb) => {
+      metaListener = cb;
+      return () => undefined;
+    });
+    (metaStore.getMeta as jest.Mock).mockResolvedValueOnce({
+      quickCapture: { notificationActionEnabled: true, shakeToAddEnabled: false },
+    });
+    const addUrlSpy = jest.spyOn(Linking, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+    const initialUrlSpy = jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
+
+    await act(async () => {
+      TestRenderer.create(<QuickCaptureRuntime />);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(syncQuickCaptureNotification).toHaveBeenCalledTimes(1);
+    expect(syncQuickCaptureNotification).toHaveBeenCalledWith(true);
+
+    act(() => {
+      metaListener?.({
+        quickCapture: { notificationActionEnabled: true, shakeToAddEnabled: false },
+        sortPreferences: { homeDue: { key: 'date', dir: 'asc' } },
+      });
+    });
+    expect(syncQuickCaptureNotification).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      metaListener?.({
+        quickCapture: { notificationActionEnabled: false, shakeToAddEnabled: false },
+      });
+    });
+    expect(syncQuickCaptureNotification).toHaveBeenCalledTimes(2);
+    expect(syncQuickCaptureNotification).toHaveBeenLastCalledWith(false);
 
     addUrlSpy.mockRestore();
     initialUrlSpy.mockRestore();

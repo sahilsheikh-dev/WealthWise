@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P34-B-R1 (`#1148`) / CR-271 — Settings quick-add/shake helper text & persistent notification popup fix (Done — 2026-12-19):**
+  Removed helper text beneath `Quick-add notification` and `Shake to add transaction` in `app/settings.tsx`; moved `syncQuickCaptureNotification` (`src/lib/quickCaptureRuntime.ts`) to a dedicated low-importance Android channel (`quick-capture`) that skips re-posting when already presented in the shade; and guarded `QuickCaptureRuntime` (`src/components/QuickCaptureRuntime.tsx`) so `syncQuickCaptureNotification` only runs when `notificationActionEnabled` changes (leaving unrelated reminder/transaction notifications intact). Updated `SettingsScreen.test.tsx`, `quickCaptureRuntime.test.ts`, and `QuickCaptureRuntime.test.tsx`; added `O180` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R13 (`#1143`) / CR-270 — Allow blank -> `0` on numeric inputs where zero is valid (Done — 2026-12-19):**
   Audited numeric inputs in `src/domain/schemas.ts` and `app/*-form.tsx`: allowed blank defaulting to `0` in `makeBudgetItemEditSchema.amount`, `budgetItemFormSchema.value` (`app/budget-item-form.tsx`), `makePlanFormSchema.ratePct`, `makeHoldingValuationFormSchema.value`, `makeGoalFormSchema.saved`, and `makeHoldingFormSchema.value` (manual); excluded strictly-positive (`> 0`), `tenureYears`/`tenureMonths`, `latestPrice`, and domain-required `ratePct` (accrual/recurring loan solver). Added tests in `schemas.test.ts` and `budgetFormRoundtrip.test.tsx`, and added `O179` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P20-T-R10 (`#1142`) / CR-269 — Exclude insurance from Goals and EF asset-linking selectors (Done — 2026-12-19):**
