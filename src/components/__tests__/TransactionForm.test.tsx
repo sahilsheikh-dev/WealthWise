@@ -13,7 +13,7 @@ import { budgetPlanFromLines, monthBudgetFromLines } from '../../testFixtures/bu
 
 const mockData = { ...mockAppData, transactions: [] as Transaction[] };
 const mockState = { data: mockData, lastError: null as string | null };
-let mockParams: { id?: string; type?: string; category?: string; amount?: string; date?: string } = {};
+let mockParams: { id?: string; type?: string; category?: string; amount?: string; date?: string; note?: string } = {};
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 let instrumentIdSequence = 0;
@@ -855,6 +855,51 @@ describe('transaction add form', () => {
       expect(mockDeleteTransaction).toHaveBeenCalledWith('tx-budget-income-1');
     } finally {
       mockData.transactions = previousTransactions;
+      mockParams = {};
+      if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('prefills shared payment details without auto-saving until the user confirms', async () => {
+    mockParams = {
+      type: 'expense',
+      amount: '450.5',
+      date: '2026-12-19',
+      note: 'Swiggy',
+      category: 'Food',
+    };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      await act(async () => {
+        renderer = TestRenderer.create(<TransactionFormScreen />);
+      });
+      if (!renderer) throw new Error('Transaction form renderer was not created.');
+
+      expect(mockAddTransaction).not.toHaveBeenCalled();
+
+      const amount = renderer.root.findAll((node) => String(node.type) === 'moneyfield')[0];
+      const note = renderer.root.findAll((node) => String(node.type) === 'textfield')[0];
+      expect(amount?.props.value).toBe('450.5');
+      expect(note?.props.value).toBe('Swiggy');
+
+      await act(async () => {
+        note?.props.onChangeText('Swiggy Dinner');
+      });
+
+      const formScreen = renderer.root.findAll((node) => node.props.saveAction !== undefined)[0];
+      await act(async () => {
+        formScreen?.props.saveAction.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(mockAddTransaction).toHaveBeenCalledWith(expect.objectContaining({
+        type: 'expense',
+        amount: 450.5,
+        date: '2026-12-19',
+        note: 'Swiggy Dinner',
+        category: 'Food',
+      }));
+    } finally {
       mockParams = {};
       if (renderer) act(() => renderer?.unmount());
     }
