@@ -2,6 +2,11 @@
 
 # Open items
 
+## O191 Android Emergency Fund header target, currency compact amounts & allocation label check (Not run)
+
+- `O191`: In Emergency fund (`app/emergency-fund.tsx`), verify the header keeps the current amount large and highlighted and shows `/ target amount` in smaller, regular, unhighlighted text, and allocation rows show currency-prefixed compact notation (e.g. `₹30.00 K/₹1.00 L`); in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify the redundant `Allocation percent` label is removed while title, stability info, full-height `%` input, pencil/link controls, and allocation math remain intact (`P21-G-R1` `#1181`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O190 Android Liabilities Details title, summary & header sorting check (Not run)
 
 - `O190`: In Liabilities (`app/liabilities.tsx`), verify tapping a liability row opens `Liability details` (`app/liability-payments.tsx`) with generic navigation-bar title `Liability details`, Sort icon left of the three-dot menu, liability title first in the summary card with remaining details in two columns, chronological records, and context-appropriate menu actions preserved (`P29-W-R5` `#1178`).

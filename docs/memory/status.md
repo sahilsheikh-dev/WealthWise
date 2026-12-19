@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P21-G-R1 (`#1181`) / CR-282 — Emergency Fund header target, currency compact amounts & allocation edit label (Done — 2026-12-19):**
+  Updated `app/emergency-fund.tsx` to keep the header current amount large and highlighted while rendering `/ target amount` in smaller regular unhighlighted text (`typography.amount`, `colors.text3`, `tier="tile"`), and to format allocation row amounts with currency symbols and compact notation (`<AmountText tier="tile" />`); updated `app/ef-allocation-form.tsx` to remove the redundant `Allocation percent` `FieldTitle` while preserving allocation title, access/stability info, compact `%` input, pencil/link controls, and allocation math. Updated `EmergencyGoalScreens.test.tsx`, `EfAllocationForm.test.tsx`, and added `O191` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-W-R5 (`#1178`) / CR-281 — Liabilities Details title, summary & header sorting (Done — 2026-12-19):**
   Renamed user-facing `Entries` terminology to `Details` in `app/liabilities.tsx` and `app/liability-payments.tsx`, set generic `Liability details` navigation-bar title (without liability name), placed liability title first in the summary card with remaining details in two columns, and moved sorting to the top navigation bar left of the three-dot menu via `SortSheetModal` while preserving list-row layout, chronological records, and context-appropriate menu actions. Updated `RouteRenderSmoke.test.tsx` and added `O190` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-O1-R5 (`#1175`) / CR-280 — Assets rows & Asset details refinements (Done — 2026-12-19):**
