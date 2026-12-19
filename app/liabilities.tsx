@@ -236,8 +236,8 @@ function RecurringCard({ liability, asOf, extra }: { liability: RecurringLiabili
     <Pressable
       testID={`liability-card-${liability.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`Open ${liability.name} entries`}
-      accessibilityHint="Opens entries for this liability"
+      accessibilityLabel={`Open ${liability.name} details`}
+      accessibilityHint="Opens details for this liability"
       onPress={() => router.push({ pathname: '/liability-payments', params: { id: liability.id } })}
       style={[styles.liabilityCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View testID={`liability-card-content-${liability.id}`}>
@@ -321,8 +321,8 @@ function OneTimeCard({ liability, asOf }: { liability: OneTimeLiability; asOf: s
     <Pressable
       testID={`liability-card-${liability.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`Open ${liability.name} entries`}
-      accessibilityHint="Opens entries for this liability"
+      accessibilityLabel={`Open ${liability.name} details`}
+      accessibilityHint="Opens details for this liability"
       onPress={() => router.push({ pathname: '/liability-payments', params: { id: liability.id } })}
       style={[styles.liabilityCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View testID={`liability-card-content-${liability.id}`}>
