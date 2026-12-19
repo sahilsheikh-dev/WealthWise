@@ -2,6 +2,11 @@
 
 # Open items
 
+## O181 Android Spending Heat Map Income & Day detail check (Not run)
+
+- `O181`: On Spending Heat Map (`app/spending-heatmap.tsx`), select `Income` and verify the `Exclude non-earned inflows` toggle is removed and all income transactions are included; select a date and verify selected-date details render without the `Day detail` heading while other heat-map behavior remains unchanged (`P44-C-R3` `#1151`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O180 Android Settings quick-add/shake helper text & persistent notification check (Not run)
 
 - `O180`: In Settings (`app/settings.tsx`), verify `Quick-add notification` and `Shake to add transaction` toggles no longer show helper text beneath them; enable `Quick-add notification` and verify it stays silently in the Android notification shade without repeated heads-up popups on app activity or unrelated Settings/sort changes, while unrelated reminder and transaction notifications remain intact (`P34-B-R1` `#1148`).

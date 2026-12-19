@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P44-C-R3 (`#1151`) / CR-272 — Spending Heat Map Income toggle & Day detail heading removal (Done — 2026-12-19):**
+  Removed the `Exclude non-earned inflows` toggle for `Income` (including all income) and removed the `Day detail` section heading from selected-date details in `app/spending-heatmap.tsx` while leaving other heat-map behavior unchanged. Updated `SpendingHeatmapScreen.test.tsx` and added `O181` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P34-B-R1 (`#1148`) / CR-271 — Settings quick-add/shake helper text & persistent notification popup fix (Done — 2026-12-19):**
   Removed helper text beneath `Quick-add notification` and `Shake to add transaction` in `app/settings.tsx`; moved `syncQuickCaptureNotification` (`src/lib/quickCaptureRuntime.ts`) to a dedicated low-importance Android channel (`quick-capture`) that skips re-posting when already presented in the shade; and guarded `QuickCaptureRuntime` (`src/components/QuickCaptureRuntime.tsx`) so `syncQuickCaptureNotification` only runs when `notificationActionEnabled` changes (leaving unrelated reminder/transaction notifications intact). Updated `SettingsScreen.test.tsx`, `quickCaptureRuntime.test.ts`, and `QuickCaptureRuntime.test.tsx`; added `O180` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R13 (`#1143`) / CR-270 — Allow blank -> `0` on numeric inputs where zero is valid (Done — 2026-12-19):**
