@@ -3888,8 +3888,8 @@ describe('route render smoke audit', () => {
       const liabilityCard = liabilities.root.findByProps({ testID: 'liability-card-tap-liability' });
       const liabilityContent = liabilityCard.findByProps({ testID: 'liability-card-content-tap-liability' });
       expect(liabilityCard.props.accessibilityRole).toBe('button');
-      expect(liabilityCard.props.accessibilityLabel).toBe('Open Tap liability entries');
-      expect(liabilityCard.props.accessibilityHint).toBe('Opens entries for this liability');
+      expect(liabilityCard.props.accessibilityLabel).toBe('Open Tap liability details');
+      expect(liabilityCard.props.accessibilityHint).toBe('Opens details for this liability');
       expect(liabilityCard.findAllByType(IconButton)).toHaveLength(0);
       const liabilityNodes = liabilityContent.findAll(() => true);
       const progressIndex = liabilityNodes.findIndex((node) => node.type === 'progress');
@@ -3950,7 +3950,7 @@ describe('route render smoke audit', () => {
         pathname: '/liability-payments',
         params: { id: 'tap-recurring-liability' },
       });
-      expect(recurringCard.props.accessibilityLabel).toBe('Open Tap recurring liability entries');
+      expect(recurringCard.props.accessibilityLabel).toBe('Open Tap recurring liability details');
       act(() => recurringCard.props.onPress());
       expect(router.push).toHaveBeenLastCalledWith({
         pathname: '/liability-payments',
@@ -7074,6 +7074,62 @@ describe('route render smoke audit', () => {
     } finally {
       act(() => {
         assetsRenderer?.unmount();
+        detailsRenderer?.unmount();
+      });
+      routeParams.mockReturnValue({});
+      Object.assign(routeData, previousData);
+    }
+  });
+
+  it('renders Liability details with generic title, header Sort icon, and title-first summary (P29-W-R5)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const routeParams = (jest.requireMock('expo-router') as {
+      useLocalSearchParams: jest.Mock;
+    }).useLocalSearchParams;
+    const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+      AppHeader: React.ComponentType<Record<string, unknown>>;
+    };
+    const today = todayISO();
+    let listRenderer: TestRenderer.ReactTestRenderer | undefined;
+    let detailsRenderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        ...emptyAppData(today),
+        liabilities: [
+          {
+            id: 'p29w-r5-liab',
+            kind: 'one-time',
+            name: 'Car Loan',
+            type: 'Vehicle loan',
+            principal: 100000,
+            ratePct: 9,
+            startDate: '2026-01-01',
+            dueDate: '2027-01-01',
+            payments: [
+              { id: 'p-1', date: '2026-02-01', amount: 10000, kind: 'Payment', note: '' },
+              { id: 'p-2', date: '2026-03-01', amount: 25000, kind: 'Payment', note: '' },
+            ],
+          },
+        ],
+      });
+      listRenderer = renderScreen(React.createElement(LiabilitiesScreen));
+      const card = listRenderer.root.findByProps({ testID: 'liability-card-p29w-r5-liab' });
+      expect(card.props.accessibilityLabel).toBe('Open Car Loan details');
+
+      routeParams.mockReturnValue({ id: 'p29w-r5-liab' });
+      detailsRenderer = renderScreen(React.createElement(LiabilityPaymentsScreen));
+      const header = detailsRenderer.root.findByType(MockAppHeader);
+      expect(header.props.title).toBe('Liability details');
+      const rightActions = Array.isArray(header.props.rightActions)
+        ? (header.props.rightActions as { label: string }[]).map((item) => item.label)
+        : [];
+      expect(rightActions).toContain('Sort');
+      const detailTexts = detailsRenderer.root.findAllByType('text').map((node) => node.children.join(''));
+      expect(detailTexts).toContain('Car Loan');
+    } finally {
+      act(() => {
+        listRenderer?.unmount();
         detailsRenderer?.unmount();
       });
       routeParams.mockReturnValue({});

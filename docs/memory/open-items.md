@@ -2,6 +2,11 @@
 
 # Open items
 
+## O190 Android Liabilities Details title, summary & header sorting check (Not run)
+
+- `O190`: In Liabilities (`app/liabilities.tsx`), verify tapping a liability row opens `Liability details` (`app/liability-payments.tsx`) with generic navigation-bar title `Liability details`, Sort icon left of the three-dot menu, liability title first in the summary card with remaining details in two columns, chronological records, and context-appropriate menu actions preserved (`P29-W-R5` `#1178`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O189 Android Assets streamlined rows & Asset details screen check (Not run)
 
 - `O189`: In Assets (`app/assets.tsx`), verify asset rows show only title + current/estimated amount on line 1 and category + gain amount/percentage below (no action buttons or extra list details); tap an asset row to open `Asset details` (`app/investment-entries.tsx`) and verify the generic `Asset details` header title, Sort icon left of the three-dot menu, title-first two-column summary, and Pending/Paid records without `Opening` or expand/collapse toggles (`P29-O1-R5` `#1175`).
