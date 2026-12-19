@@ -2,6 +2,11 @@
 
 # Open items
 
+## O189 Android Assets streamlined rows & Asset details screen check (Not run)
+
+- `O189`: In Assets (`app/assets.tsx`), verify asset rows show only title + current/estimated amount on line 1 and category + gain amount/percentage below (no action buttons or extra list details); tap an asset row to open `Asset details` (`app/investment-entries.tsx`) and verify the generic `Asset details` header title, Sort icon left of the three-dot menu, title-first two-column summary, and Pending/Paid records without `Opening` or expand/collapse toggles (`P29-O1-R5` `#1175`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O188 Android Quick-add notification silent channel & non-repeating shade check (Not run)
 
 - `O188`: In Settings (`app/settings.tsx`), toggle `Quick-add notification` on, navigate across tabs/settings, and background/foreground the app on Android; verify `Quick capture` is posted once on the low-importance `quick-capture` channel without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R2` `#1172`).
