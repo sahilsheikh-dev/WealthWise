@@ -410,6 +410,61 @@ describe('emergency-fund allocation form', () => {
     expect(errors.length).toBeGreaterThan(0);
   });
 
+  it('excludes insurance policies from the EF asset-linking modal while keeping eligible holdings', async () => {
+    mockState.data = {
+      ...mockAppData,
+      efAllocation: { ...SUGGESTED_EF_ALLOCATION, cash: 50, bank: 50 },
+      efCustomBuckets: [],
+      efBucketLinks: {},
+      policies: [
+        {
+          id: 'policy-life-1',
+          name: 'Endowment Policy',
+          insurer: 'LIC',
+          kind: 'life-savings',
+          premium: 12_000,
+          frequency: 'yearly',
+          startDate: '2026-01-01',
+          status: 'active',
+          premiumYears: 15,
+          trackFrom: '2026-01-01',
+          currentValue: 50_000,
+          valueAsOf: '2026-10-11',
+          sumAssured: 500_000,
+          payments: [{ id: 'pp-1', date: '2026-01-01', amount: 12_000, note: 'Annual premium' }],
+        },
+        {
+          id: 'policy-ulip-1',
+          name: 'ULIP Shield',
+          insurer: 'HDFC Life',
+          kind: 'ulip',
+          premium: 5_000,
+          frequency: 'monthly',
+          startDate: '2026-01-01',
+          status: 'active',
+          premiumYears: 10,
+          trackFrom: '2026-01-01',
+          currentValue: 30_000,
+          valueAsOf: '2026-10-11',
+          sumAssured: 200_000,
+          payments: [],
+        },
+      ],
+    };
+
+    const efRenderer = renderForm();
+    const linkCashButton = efRenderer.root.findByProps({ label: 'Link assets: Cash' });
+    await act(async () => {
+      linkCashButton.props.onPress();
+    });
+    const efModalText = efRenderer.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
+    expect(efModalText).not.toContain('Endowment Policy');
+    expect(efModalText).not.toContain('ULIP Shield');
+    for (const holding of mockAppData.holdings) {
+      expect(efModalText).toContain(holding.name);
+    }
+  });
+
 });
 
 describe('emergency-fund allocation item form', () => {
