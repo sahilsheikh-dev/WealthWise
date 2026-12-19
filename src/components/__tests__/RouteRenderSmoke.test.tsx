@@ -3768,7 +3768,7 @@ describe('route render smoke audit', () => {
           expect(siblingIds?.at(-1)).toBe('goal-progress-row');
         }
         const visibleText = screen.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
-        expect(visibleText).toContain('Projected');
+        expect(visibleText).not.toContain('Projected');
         expect(visibleText).not.toMatch(/\b(?:Behind|On track|Ahead)\b|Not reachable with current contributions/);
       }
     } finally {
@@ -3874,20 +3874,13 @@ describe('route render smoke audit', () => {
       assets = renderScreen(React.createElement(AssetsScreen));
       const assetCard = assets.root.findByProps({ testID: 'asset-card-manual-Tap cash' });
       expect(assetCard.props.accessibilityRole).toBe('button');
-      expect(assetCard.props.accessibilityLabel).toBe('Edit Tap cash');
-      expect(assetCard.props.accessibilityHint).toBe('Opens this asset for editing');
+      expect(assetCard.props.accessibilityLabel).toBe('Open Tap cash details');
+      expect(assetCard.props.accessibilityHint).toBe('Opens details for this asset');
       expect(assetCard.findAllByType(IconButton)).toHaveLength(0);
       act(() => assetCard.props.onPress());
-      expect(router.push).toHaveBeenLastCalledWith('/investment-form?id=tap-cash');
+      expect(router.push).toHaveBeenLastCalledWith('/investment-entries?id=tap-cash');
 
-      router.push.mockClear();
-      const deposit = assetCard.findByProps({ accessibilityLabel: 'Deposit' });
-      const stopPropagation = jest.fn();
-      router.push.mockClear();
-      act(() => deposit.props.onPress({ stopPropagation }));
-      expect(stopPropagation).toHaveBeenCalledTimes(1);
-      expect(router.push).toHaveBeenLastCalledWith('/investment-entry-form?holdingId=tap-cash&kind=Deposit');
-      expect(router.push).not.toHaveBeenCalledWith('/investment-form?id=tap-cash');
+      expect(assetCard.findAllByProps({ accessibilityLabel: 'Deposit' })).toHaveLength(0);
       act(() => assets?.unmount());
       assets = undefined;
 
@@ -3895,8 +3888,8 @@ describe('route render smoke audit', () => {
       const liabilityCard = liabilities.root.findByProps({ testID: 'liability-card-tap-liability' });
       const liabilityContent = liabilityCard.findByProps({ testID: 'liability-card-content-tap-liability' });
       expect(liabilityCard.props.accessibilityRole).toBe('button');
-      expect(liabilityCard.props.accessibilityLabel).toBe('Edit Tap liability');
-      expect(liabilityCard.props.accessibilityHint).toBe('Opens this liability for editing');
+      expect(liabilityCard.props.accessibilityLabel).toBe('Open Tap liability details');
+      expect(liabilityCard.props.accessibilityHint).toBe('Opens details for this liability');
       expect(liabilityCard.findAllByType(IconButton)).toHaveLength(0);
       const liabilityNodes = liabilityContent.findAll(() => true);
       const progressIndex = liabilityNodes.findIndex((node) => node.type === 'progress');
@@ -3915,9 +3908,10 @@ describe('route render smoke audit', () => {
       )).toEqual(['view']);
       expect(oneTimeActionContainer.findAll((node) => node.type === 'text')).toHaveLength(0);
       expect(oneTimeActionContainer.findAllByProps({ label: 'Pay EMI' })).toHaveLength(1);
+      expect(oneTimeActionContainer.findAllByProps({ label: 'Entries' })).toHaveLength(0);
       act(() => liabilityCard.props.onPress());
       expect(router.push).toHaveBeenLastCalledWith({
-        pathname: '/liability-form',
+        pathname: '/liability-payments',
         params: { id: 'tap-liability' },
       });
       const recurringCard = liabilities.root.findByProps({ testID: 'liability-card-tap-recurring-liability' });
@@ -3953,13 +3947,13 @@ describe('route render smoke audit', () => {
       expect(clearDueStopPropagation).toHaveBeenCalledTimes(1);
       expect(dataActions.clearDue).toHaveBeenCalledWith({ kind: 'liability', id: 'tap-recurring-liability' });
       expect(router.push).not.toHaveBeenCalledWith({
-        pathname: '/liability-form',
+        pathname: '/liability-payments',
         params: { id: 'tap-recurring-liability' },
       });
-      expect(recurringCard.props.accessibilityLabel).toBe('Edit Tap recurring liability');
+      expect(recurringCard.props.accessibilityLabel).toBe('Open Tap recurring liability details');
       act(() => recurringCard.props.onPress());
       expect(router.push).toHaveBeenLastCalledWith({
-        pathname: '/liability-form',
+        pathname: '/liability-payments',
         params: { id: 'tap-recurring-liability' },
       });
     } finally {
@@ -4617,7 +4611,7 @@ describe('route render smoke audit', () => {
       expect(renderer.root.findAll((node) =>
         typeof node.props.accessibilityLabel === 'string'
         && node.props.accessibilityLabel.startsWith('Sort:'),
-      )).toHaveLength(name === 'Liability payments' ? 0 : 1);
+      )).toHaveLength(name === 'Liability payments' || name === 'Investment entries' ? 0 : 1);
     }
     act(() => renderer.unmount());
     routeParams.mockReturnValue({});
@@ -5040,30 +5034,25 @@ describe('route render smoke audit', () => {
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
       expect(fixedCard.findByProps({
-        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
+        accessibilityLabel: `-${formatAmount(100, 'exact', 1)} (-8.3% Absolute return)`,
       })).toBeDefined();
-      const gainLine = fixedCard.findByProps({
-        accessibilityLabel: `Loss ${formatAmount(100, 'exact', 1)}, Absolute return -8.3%`,
-      });
-      const maturityLine = fixedCard.findAllByType('text')
-        .find((node) => node.children.join('').startsWith('Maturity date: '));
-      expect(maturityLine).toBeDefined();
-      expect(maturityLine?.props.style).toEqual(gainLine.props.style);
+      expect(fixedCard.findAllByType('text')
+        .some((node) => node.children.join('').startsWith('Maturity date: '))).toBe(false);
       expect(fixedCard.findAllByType('text')
         .some((node) => node.children.join('').includes('Goals:'))).toBe(false);
       expect(fixedCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
-      expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
-      expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(1);
+      expect(fixedCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(0);
+      expect(fixedCard.findAllByProps({ label: 'Entries' })).toHaveLength(0);
       expect(fixedCard.findAllByType('text')
         .some((node) => node.children.join('').includes(
           'Entries dated before the last valuation are assumed included in it.',
-        ))).toBe(true);
+        ))).toBe(false);
       expect(fixedCard.findAllByType('text')
-        .some((node) => node.children.join('').includes('Entries from earlier are kept.'))).toBe(true);
+        .some((node) => node.children.join('').includes('Entries from earlier are kept.'))).toBe(false);
 
       for (const [testID, expectedLabel] of [
-        ['asset-card-manual-Cash reserve', 'Invested'],
-        ['asset-card-manual-Bank reserve', 'Invested'],
+        ['asset-card-manual-Cash reserve', 'Cash'],
+        ['asset-card-manual-Bank reserve', 'Savings account'],
       ]) {
         const card = renderer.root.findByProps({ testID });
         const content = card.findAllByType('text').map((node) => node.children.join('')).join(' ');
@@ -5076,15 +5065,19 @@ describe('route render smoke audit', () => {
 
       const cashCard = renderer.root.findByProps({ testID: 'asset-card-manual-Cash reserve' });
       expect(cashCard.findByProps({ accessibilityLabel: 'Cash' })).toBeDefined();
-      expect(cashCard.findByProps({
-        accessibilityLabel: `Invested ${formatAmount(600, 'exact', 1)}`,
-      })).toBeDefined();
 
       act(() => renderer?.unmount());
       renderer = undefined;
       routeParams.mockReturnValue({ id: 'return-fd' });
       renderer = renderScreen(React.createElement(InvestmentEntriesScreen));
-      expect(renderer.root.findByProps({ accessibilityLabel: 'Record maturity payout' })).toBeDefined();
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
+      const returnFdHeader = renderer.root.findByType(MockAppHeader);
+      expect((returnFdHeader.props.menu as { label: string }[]).map((item) => item.label))
+        .toContain('Withdraw');
+      expect((returnFdHeader.props.menu as { label: string }[]).map((item) => item.label))
+        .not.toContain('Deposit');
       expect(renderer.root.findAllByProps({ accessibilityLabel: 'Add investment entry' })).toHaveLength(0);
       expect(renderer.root.findAllByType('text')
         .some((node) => node.children.join('').includes('Schedule summary'))).toBe(false);
@@ -5187,16 +5180,14 @@ describe('route render smoke audit', () => {
       const pendingInvestmentMonths = renderer.root.findByProps({
         testID: 'pending-investment-months-cell',
       });
-      expect(completedInvestmentMonths.props.style[1]).toEqual(
-        expect.objectContaining({ flex: 1, minWidth: 0 }),
+      expect(completedInvestmentMonths.props.style).toEqual(
+        expect.objectContaining({ width: '48%' }),
       );
-      expect(pendingInvestmentMonths.props.style[1]).toEqual(
-        expect.objectContaining({ flex: 1, minWidth: 0 }),
+      expect(pendingInvestmentMonths.props.style).toEqual(
+        expect.objectContaining({ width: '48%' }),
       );
       expect(investmentText).toContain('Completed months');
       expect(investmentText).toContain('Pending months');
-      expect(investmentText).not.toContain('Paid investment 1');
-      expect(investmentText).not.toContain('Paid investment 2');
       expect(investmentText).not.toContain(formatDate(`${shiftMonth(lastPlanMonth, 1)}-01`));
       let investmentList = renderer.root.find((node) => String(node.type) === 'flatlist');
       const investmentRows = investmentList.props.data as {
@@ -5226,20 +5217,10 @@ describe('route render smoke audit', () => {
       expect(pendingInvestmentView.root.findAllByType('text')
         .map((node) => node.children.join(' ')).join(' ')).toContain('Pending investment');
       act(() => pendingInvestmentView.unmount());
-      const paidInvestmentHeader = investmentRows.find((row) => row.rowKind === 'paid-investments-header');
-      if (!paidInvestmentHeader) throw new Error('Paid investments section is missing.');
-      const paidInvestmentToggle = renderScreen(investmentList.props.renderItem({
-        item: paidInvestmentHeader,
-        index: investmentRows.indexOf(paidInvestmentHeader),
-      }));
-      expect(paidInvestmentToggle.root.findByProps({ testID: 'paid-investments-toggle' })
-        .props.accessibilityState).toEqual({ expanded: false });
-      act(() => paidInvestmentToggle.root.findByProps({ testID: 'paid-investments-toggle' }).props.onPress());
-      investmentList = renderer.root.find((node) => String(node.type) === 'flatlist');
+      expect(investmentRows.some((row) => row.rowKind === 'paid-investments-header')).toBe(false);
       expect(investmentList.props.data).toEqual(expect.arrayContaining([
         expect.objectContaining({ note: 'Paid investment 1' }),
       ]));
-      act(() => paidInvestmentToggle.unmount());
 
       act(() => renderer?.unmount());
       renderer = undefined;
@@ -5279,7 +5260,7 @@ describe('route render smoke audit', () => {
           ? [row.dueDate]
           : row.date ? [row.date] : [],
       );
-      expect(liabilityTimeline).toEqual([...liabilityTimeline].sort((left, right) => right.localeCompare(left)));
+      expect(liabilityTimeline).toEqual([...liabilityTimeline].sort((left, right) => left.localeCompare(right)));
       const pendingEmiRows = liabilityRows.filter((row) => row.rowKind === 'pending-emi');
       expect(pendingEmiRows).toHaveLength(1);
       const lastEmiDate = `${shiftMonth(liabilityStartMonth, liability.tenureMonths)}-01`;
@@ -5389,7 +5370,7 @@ describe('route render smoke audit', () => {
       expect(liabilityCards()).toEqual(['liability-card-search-custom']);
       expect(screen.root.findByProps({ testID: 'liability-card-search-custom' })
         .findAllByType('text').map((node) => node.children.join('')).join(' '))
-        .toContain('Fine art debt');
+        .toContain('Artwork debt');
       act(() => screen.root.findByProps({ accessibilityLabel: 'Search liabilities' }).props.onChangeText('nothing'));
       expect(screen.root.findAllByProps({ testID: 'liability-no-matches' })).not.toHaveLength(0);
       act(() => screen.unmount());
@@ -5855,21 +5836,26 @@ describe('route render smoke audit', () => {
       renderer = renderScreen(React.createElement(AssetsScreen));
       for (const name of ['Manual gold', 'Recurring RD']) {
         const card = renderer.root.findByProps({ testID: `asset-card-${name === 'Manual gold' ? 'manual' : 'plan'}-${name}` });
-        expect(card.findAllByProps({ label: 'Deposit' })).toHaveLength(1);
-        expect(card.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
-        expect(card.findAllByProps({ label: 'Entries' })).toHaveLength(1);
+        expect(card.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
+        expect(card.findAllByProps({ label: 'Withdraw' })).toHaveLength(0);
+        expect(card.findAllByProps({ label: 'Entries' })).toHaveLength(0);
         expect(card.findAllByProps({ label: 'Schedule' })).toHaveLength(0);
         expect(card.findAllByType('text').map((node) => node.children.join('')).join(' '))
-          .toContain(formatAmount(13_000, 'exact', 1));
+          .toContain(formatAmount(13_000, 'tile', 1));
       }
 
       act(() => renderer?.unmount());
       renderer = undefined;
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
       for (const holding of holdings) {
         routeParams.mockReturnValue({ id: holding.id });
         renderer = renderScreen(React.createElement(InvestmentEntriesScreen));
-        expect(renderer.root.findAllByProps({ label: 'Deposit' })).toHaveLength(1);
-        expect(renderer.root.findAllByProps({ label: 'Withdraw' })).toHaveLength(1);
+        const header = renderer.root.findByType(MockAppHeader);
+        const menuLabels = (header.props.menu as { label: string }[]).map((item) => item.label);
+        expect(menuLabels).toContain('Deposit');
+        expect(menuLabels).toContain('Withdraw');
         expect(renderer.root.findAllByProps({ label: 'Entries' })).toHaveLength(0);
         const list = renderer.root.find((node) => String(node.type) === 'flatlist');
         if (holding.kind === 'plan') {
@@ -5877,18 +5863,11 @@ describe('route render smoke audit', () => {
             .toHaveLength(planSchedule(holding, today).rows.filter((row) => row.status !== 'paid').length);
           expect(list.props.data.some((row: { rowKind?: string }) =>
             row.rowKind === 'paid-investments-header',
-          )).toBe(true);
+          )).toBe(false);
         } else {
-          expect(list.props.data).toHaveLength(7);
+          expect(list.props.data).toHaveLength(6);
         }
-        const openingRow = list.props.data[0];
-        expect(openingRow).toMatchObject({ rowKind: 'opening' });
-        const openingRenderer = renderScreen(list.props.renderItem({ item: openingRow, index: 0 }));
-        const openingAmount = formatAmount(holding.kind === 'plan' ? holding.opening : holding.invested, 'exact', 1);
-        expect(openingRenderer.root.findByProps({
-          accessibilityLabel: `Opening ${openingAmount}`,
-        })).toBeDefined();
-        act(() => openingRenderer.unmount());
+        expect(list.props.data.some((row: { rowKind?: string }) => row.rowKind === 'opening')).toBe(false);
         expect(renderer.root.findByProps({
           accessibilityLabel: `Invested ${formatAmount(13_000, 'exact', 1)}`,
         })).toBeDefined();
@@ -6091,7 +6070,12 @@ describe('route render smoke audit', () => {
       routeParams.mockReturnValue({ id: fixed.id });
       const entriesRenderer = renderScreen(React.createElement(InvestmentEntriesScreen));
       renderer = entriesRenderer;
-      expect(entriesRenderer.root.findByProps({ accessibilityLabel: 'Record maturity payout' })).toBeDefined();
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
+      const fixedHeader = entriesRenderer.root.findByType(MockAppHeader);
+      expect((fixedHeader.props.menu as { label: string }[]).map((item) => item.label))
+        .toContain('Withdraw');
 
       act(() => entriesRenderer.unmount());
       renderer = undefined;
@@ -6731,9 +6715,15 @@ describe('route render smoke audit', () => {
       plan.stopDate = '2026-10-01';
       mockChoiceAsync.mockClear();
       entriesRenderer = renderScreen(React.createElement(InvestmentEntriesScreen));
-      const resumeEntriesButton = entriesRenderer.root.findByProps({ label: 'Resume investment' });
+      const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+        AppHeader: React.ComponentType<Record<string, unknown>>;
+      };
+      const entriesHeader = entriesRenderer.root.findByType(MockAppHeader);
+      const resumeEntriesItem = (entriesHeader.props.menu as { label: string; onPress: () => void }[])
+        .find((item) => item.label === 'Resume investment');
+      if (!resumeEntriesItem) throw new Error('Resume investment menu item missing');
       await act(async () => {
-        resumeEntriesButton.props.onPress();
+        resumeEntriesItem.onPress();
       });
       expect(mockChoiceAsync).toHaveBeenCalledWith(expect.objectContaining({
         title: 'Resume investment?',
@@ -6743,14 +6733,7 @@ describe('route render smoke audit', () => {
       mockChoiceAsync.mockClear();
       routeParams.mockReturnValue({});
       assetsRenderer = renderScreen(React.createElement(AssetsScreen));
-      const resumeAssetsButton = assetsRenderer.root.findByProps({ label: 'Resume investment' });
-      await act(async () => {
-        resumeAssetsButton.props.onPress();
-      });
-      expect(mockChoiceAsync).toHaveBeenCalledWith(expect.objectContaining({
-        title: 'Resume investment?',
-        choices: [{ id: 'resume', label: 'Resume' }],
-      }));
+      expect(assetsRenderer.root.findAllByProps({ label: 'Resume investment' })).toHaveLength(0);
     } finally {
       if (stopRenderer) act(() => stopRenderer?.unmount());
       if (entriesRenderer) act(() => entriesRenderer?.unmount());
@@ -6783,6 +6766,374 @@ describe('route render smoke audit', () => {
       );
     } finally {
       if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('renders Liabilities header without Total outstanding and LiabilityPaymentsScreen with menu actions and chronological entries (P29-W-R4)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const routeParams = (jest.requireMock('expo-router') as {
+      useLocalSearchParams: jest.Mock;
+    }).useLocalSearchParams;
+    const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+      AppHeader: React.ComponentType<Record<string, unknown>>;
+    };
+    let liabilitiesRenderer: TestRenderer.ReactTestRenderer | undefined;
+    let entriesRenderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        liabilities: [
+          {
+            id: 'p29w-r4-rec',
+            kind: 'recurring',
+            name: 'Home Loan',
+            type: 'Home',
+            principal: 500000,
+            ratePct: 8.5,
+            tenureMonths: 60,
+            startDate: '2026-01-01',
+            emi: 10258,
+            settlement: null,
+            payments: [
+              { id: 'pay-2', date: '2025-12-18', amount: 5000, note: '' },
+              { id: 'pay-1', date: '2025-11-12', amount: 5000, note: '' },
+            ],
+          },
+        ],
+      });
+      liabilitiesRenderer = renderScreen(React.createElement(LiabilitiesScreen));
+      const listTexts = liabilitiesRenderer.root
+        .findAll((node) => node.type === 'text')
+        .map((node) => node.children.join(''));
+      expect(listTexts).not.toContain('Total outstanding');
+      expect(listTexts).toContain(' / ');
+      expect(listTexts.some((text) => text.startsWith('Debt-free'))).toBe(true);
+      expect(listTexts.some((text) => text.includes('8.5% p.a.'))).toBe(true);
+      expect(listTexts.some((text) => text.includes('/mo'))).toBe(true);
+
+      routeParams.mockReturnValue({ id: 'p29w-r4-rec' });
+      entriesRenderer = renderScreen(React.createElement(LiabilityPaymentsScreen));
+      const header = entriesRenderer.root.findByType(MockAppHeader);
+      const menuLabels = Array.isArray(header.props.menu)
+        ? (header.props.menu as { label: string }[]).map((item) => item.label)
+        : [];
+      expect(menuLabels).toEqual(['Pay EMI', 'Foreclosure', 'Add payment', 'Edit', 'Delete']);
+      const entryTexts = entriesRenderer.root
+        .findAll((node) => node.type === 'text')
+        .map((node) => node.children.join(''));
+      expect(entryTexts).toContain('Start date');
+      expect(entryTexts).toContain('Total months');
+      expect(entryTexts).toContain('Months left');
+      expect(entryTexts).toContain('Payoff date');
+      const flatList = entriesRenderer.root.findAll((node) => Array.isArray(node.props?.data))[0];
+      const rowDates = (flatList?.props.data as { date?: string; dueDate?: string; rowKind?: string }[])
+        .filter((row) => row.rowKind !== 'paid-emis-header')
+        .map((row) => row.date ?? row.dueDate);
+      expect(rowDates.slice(0, 2)).toEqual(['2025-11-12', '2025-12-18']);
+    } finally {
+      act(() => {
+        liabilitiesRenderer?.unmount();
+        entriesRenderer?.unmount();
+      });
+      routeParams.mockReturnValue({});
+      Object.assign(routeData, previousData);
+    }
+  });
+
+  it('renders Goals rows with saved/target · year and amount left without projected completion or tracking messages (P18-R14)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        instruments: [
+          {
+            id: 'inst-shared',
+            name: 'Shared Fund',
+            kind: 'holding',
+            type: 'Mutual funds',
+            currency: 'INR',
+            investedAmount: 500000,
+            currentValue: 515052,
+            startDate: '2025-01-01',
+            logs: [],
+          },
+        ],
+        goals: [
+          {
+            id: 'goal-1',
+            name: 'House Downpayment',
+            targetAmount: 1000000,
+            savedAmount: 515052,
+            year: 2028,
+            links: [{ instrumentId: 'inst-shared', allocationPct: 50 }],
+          },
+          {
+            id: 'goal-2',
+            name: 'Car Fund',
+            targetAmount: 500000,
+            savedAmount: 100000,
+            year: 2027,
+            links: [{ instrumentId: 'inst-shared', allocationPct: 50 }],
+          },
+        ],
+      });
+      renderer = renderScreen(React.createElement(GoalsScreen));
+      const allTexts = renderer.root
+        .findAll((node) => node.type === 'text')
+        .map((node) => node.children.join(''));
+      expect(allTexts.some((text) => text.includes('Projected completion'))).toBe(false);
+      expect(allTexts.some((text) => text.includes('Tracking 1 asset'))).toBe(false);
+      expect(allTexts.some((text) => text.includes('Also counted in'))).toBe(false);
+      expect(allTexts.some((text) => text.startsWith('Target '))).toBe(false);
+      expect(allTexts.some((text) => text.includes('· 2028'))).toBe(true);
+      expect(allTexts.some((text) => text.endsWith('left'))).toBe(true);
+    } finally {
+      act(() => renderer?.unmount());
+      Object.assign(routeData, previousData);
+    }
+  });
+
+  it('renders Home Net Worth inline after amount, Goal Progress matching Goals, and persisted section sorts (P18-R15)', async () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const today = todayISO();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        ...emptyAppData(today),
+        instruments: [
+          {
+            id: 'inst-home-1',
+            name: 'Home Fund',
+            kind: 'holding',
+            type: 'Mutual funds',
+            currency: 'INR',
+            investedAmount: 200000,
+            currentValue: 250000,
+            startDate: '2025-01-01',
+            logs: [],
+          },
+        ],
+        goals: [
+          {
+            id: 'g-later',
+            name: 'Zebra Goal',
+            target: 500000,
+            saved: 100000,
+            year: 2030,
+            links: [{ instrumentId: 'inst-home-1', allocationPct: 50 }],
+          },
+          {
+            id: 'g-earlier',
+            name: 'Alpha Goal',
+            target: 200000,
+            saved: 150000,
+            year: 2027,
+            links: [],
+          },
+        ],
+        liabilities: [
+          {
+            id: 'liab-due-1',
+            kind: 'one-time',
+            name: 'Small Due',
+            type: 'Other',
+            principal: 1500,
+            ratePct: 0,
+            startDate: today,
+            dueDate: addDays(today, 2),
+            payments: [],
+          },
+          {
+            id: 'liab-due-2',
+            kind: 'one-time',
+            name: 'Large Due',
+            type: 'Other',
+            principal: 9500,
+            ratePct: 0,
+            startDate: today,
+            dueDate: addDays(today, 1),
+            payments: [],
+          },
+        ],
+      });
+      renderer = renderScreen(React.createElement(HomeScreen));
+      await act(async () => {});
+
+      const netWorthRow = renderer.root.findByProps({ testID: 'home-net-worth-row' });
+      const netWorthTexts = netWorthRow.findAllByType('text').map((node) => node.children.join(''));
+      expect(netWorthTexts.at(-1)).toBe('Net Worth');
+      expect(netWorthTexts.length).toBeGreaterThan(1);
+
+      const goalsSection = renderer.root.findByProps({ testID: 'home-goals-section' });
+      const goalTexts = goalsSection.findAllByType('text').map((node) => node.children.join(''));
+      expect(goalTexts.some((text) => text.includes('Projected'))).toBe(false);
+      expect(goalTexts.some((text) => text.includes('Tracking 1 asset'))).toBe(false);
+      expect(goalTexts.some((text) => text.startsWith('Target '))).toBe(false);
+      expect(goalTexts.some((text) => text.includes('· 2030'))).toBe(true);
+      expect(goalTexts.some((text) => text.endsWith('left'))).toBe(true);
+
+      const sortDueBtn = renderer.root.findByProps({ accessibilityLabel: 'Sort upcoming and due' });
+      act(() => sortDueBtn.props.onPress());
+      const duePanel = renderer.root.findByProps({ testID: 'home-due-sort-panel' });
+      const dueSortChip = duePanel.findAll((node) => String(node.type) === 'chip')[0];
+      if (!dueSortChip) throw new Error('Due sort chip did not render.');
+      act(() => dueSortChip.props.onPress());
+      const amountOption = renderer.root.findAll((node) =>
+        String(node.type) === 'pressable'
+        && node.findAll((child) => child.type === 'text' && child.children.includes('Amount')).length > 0,
+      )[0];
+      if (!amountOption) throw new Error('Due Amount sort option did not render.');
+      await act(async () => amountOption.props.onPress());
+
+      const sortGoalsBtn = renderer.root.findByProps({ accessibilityLabel: 'Sort goal progress' });
+      act(() => sortGoalsBtn.props.onPress());
+      const goalsPanel = renderer.root.findByProps({ testID: 'home-goals-sort-panel' });
+      const goalsSortChip = goalsPanel.findAll((node) => String(node.type) === 'chip')[0];
+      if (!goalsSortChip) throw new Error('Goals sort chip did not render.');
+      act(() => goalsSortChip.props.onPress());
+      const nameOption = renderer.root.findAll((node) =>
+        String(node.type) === 'pressable'
+        && node.findAll((child) => child.type === 'text' && child.children.includes('Name')).length > 0,
+      )[0];
+      if (!nameOption) throw new Error('Goal Name sort option did not render.');
+      await act(async () => nameOption.props.onPress());
+
+      act(() => renderer?.unmount());
+      renderer = renderScreen(React.createElement(HomeScreen));
+      await act(async () => {});
+      const remountedGoalTexts = renderer.root
+        .findByProps({ testID: 'home-goals-section' })
+        .findAllByType('text')
+        .map((node) => node.children.join(''));
+      const alphaIdx = remountedGoalTexts.indexOf('Alpha Goal');
+      const zebraIdx = remountedGoalTexts.indexOf('Zebra Goal');
+      expect(alphaIdx).toBeGreaterThan(-1);
+      expect(zebraIdx).toBeGreaterThan(alphaIdx);
+    } finally {
+      act(() => renderer?.unmount());
+      Object.assign(routeData, previousData);
+    }
+  });
+
+  it('renders streamlined Assets rows without action buttons and Asset details screen with header sort, title-first summary, and no Opening/collapse (P29-O1-R5)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const routeParams = (jest.requireMock('expo-router') as {
+      useLocalSearchParams: jest.Mock;
+    }).useLocalSearchParams;
+    const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+      AppHeader: React.ComponentType<Record<string, unknown>>;
+    };
+    const today = todayISO();
+    let assetsRenderer: TestRenderer.ReactTestRenderer | undefined;
+    let detailsRenderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        ...emptyAppData(today),
+        holdings: [
+          {
+            ...makeInvestmentTestPlan(),
+            id: 'p29o1r5-plan',
+            name: 'Nifty 50 SIP',
+            logs: [
+              { id: 'log-1', date: '2026-01-01', amount: 5000, kind: 'Deposit', note: 'Jan SIP' },
+            ],
+          },
+        ],
+      });
+      assetsRenderer = renderScreen(React.createElement(AssetsScreen));
+      const assetCard = assetsRenderer.root.findByProps({ testID: 'asset-card-plan-Nifty 50 SIP' });
+      expect(assetCard.props.accessibilityLabel).toBe('Open Nifty 50 SIP details');
+      expect(assetCard.findAllByProps({ label: 'Deposit' })).toHaveLength(0);
+      expect(assetCard.findAllByProps({ label: 'Withdraw' })).toHaveLength(0);
+      expect(assetCard.findAllByProps({ label: 'Update value' })).toHaveLength(0);
+      const cardTexts = assetCard.findAllByType('text').map((node) => node.children.join(''));
+      expect(cardTexts.some((text) => text.includes('Stale value'))).toBe(false);
+      expect(cardTexts.some((text) => text.includes('Updated'))).toBe(false);
+      expect(cardTexts.some((text) => text.includes('Next:'))).toBe(false);
+
+      routeParams.mockReturnValue({ id: 'p29o1r5-plan' });
+      detailsRenderer = renderScreen(React.createElement(InvestmentEntriesScreen));
+      const header = detailsRenderer.root.findByType(MockAppHeader);
+      expect(header.props.title).toBe('Asset details');
+      const rightActions = Array.isArray(header.props.rightActions)
+        ? (header.props.rightActions as { label: string }[]).map((item) => item.label)
+        : [];
+      expect(rightActions).toContain('Sort');
+      const detailTexts = detailsRenderer.root.findAllByType('text').map((node) => node.children.join(''));
+      expect(detailTexts).toContain('Nifty 50 SIP');
+      expect(detailTexts).not.toContain('Opening');
+      expect(detailsRenderer.root.findAllByProps({ testID: 'paid-investments-toggle' })).toHaveLength(0);
+      const flatList = detailsRenderer.root.findAll((node) => Array.isArray(node.props?.data))[0];
+      const listData = (flatList?.props.data ?? []) as { id?: string; rowKind?: string }[];
+      expect(listData.some((row) => row.rowKind === 'opening')).toBe(false);
+      expect(listData.some((row) => row.rowKind === 'paid-investments-header')).toBe(false);
+      expect(listData.some((row) => row.id === 'log-1')).toBe(true);
+    } finally {
+      act(() => {
+        assetsRenderer?.unmount();
+        detailsRenderer?.unmount();
+      });
+      routeParams.mockReturnValue({});
+      Object.assign(routeData, previousData);
+    }
+  });
+
+  it('renders Liability details with generic title, header Sort icon, and title-first summary (P29-W-R5)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const routeParams = (jest.requireMock('expo-router') as {
+      useLocalSearchParams: jest.Mock;
+    }).useLocalSearchParams;
+    const { AppHeader: MockAppHeader } = jest.requireMock('../../components/AppHeader') as {
+      AppHeader: React.ComponentType<Record<string, unknown>>;
+    };
+    const today = todayISO();
+    let listRenderer: TestRenderer.ReactTestRenderer | undefined;
+    let detailsRenderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      Object.assign(routeData, {
+        ...emptyAppData(today),
+        liabilities: [
+          {
+            id: 'p29w-r5-liab',
+            kind: 'one-time',
+            name: 'Car Loan',
+            type: 'Vehicle loan',
+            principal: 100000,
+            ratePct: 9,
+            startDate: '2026-01-01',
+            dueDate: '2027-01-01',
+            payments: [
+              { id: 'p-1', date: '2026-02-01', amount: 10000, kind: 'Payment', note: '' },
+              { id: 'p-2', date: '2026-03-01', amount: 25000, kind: 'Payment', note: '' },
+            ],
+          },
+        ],
+      });
+      listRenderer = renderScreen(React.createElement(LiabilitiesScreen));
+      const card = listRenderer.root.findByProps({ testID: 'liability-card-p29w-r5-liab' });
+      expect(card.props.accessibilityLabel).toBe('Open Car Loan details');
+
+      routeParams.mockReturnValue({ id: 'p29w-r5-liab' });
+      detailsRenderer = renderScreen(React.createElement(LiabilityPaymentsScreen));
+      const header = detailsRenderer.root.findByType(MockAppHeader);
+      expect(header.props.title).toBe('Liability details');
+      const rightActions = Array.isArray(header.props.rightActions)
+        ? (header.props.rightActions as { label: string }[]).map((item) => item.label)
+        : [];
+      expect(rightActions).toContain('Sort');
+      const detailTexts = detailsRenderer.root.findAllByType('text').map((node) => node.children.join(''));
+      expect(detailTexts).toContain('Car Loan');
+    } finally {
+      act(() => {
+        listRenderer?.unmount();
+        detailsRenderer?.unmount();
+      });
+      routeParams.mockReturnValue({});
+      Object.assign(routeData, previousData);
     }
   });
 
