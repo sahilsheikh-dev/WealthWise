@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import * as QuickActions from 'expo-quick-actions';
 import { Platform } from 'react-native';
 
@@ -9,7 +10,6 @@ import {
   QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
   QUICK_CAPTURE_NOTIFICATION_ID,
 } from '../domain/quickCapture';
-import { ensureRemindersChannel } from './reminderNotifications';
 
 /**
  * Registers the default home-screen quick-capture app shortcuts when supported on the device.
@@ -51,17 +51,46 @@ export async function ensureQuickCaptureNotificationCategory(): Promise<void> {
   }
 }
 
+export const QUICK_CAPTURE_CHANNEL_ID = 'quick-capture';
+
+/**
+ * Registers a low-importance Android notification channel for the persistent quick-add shortcut
+ * so it stays in the notification shade without intrusive heads-up popups.
+ */
+export async function ensureQuickCaptureChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  try {
+    await Notifications.setNotificationChannelAsync(QUICK_CAPTURE_CHANNEL_ID, {
+      name: 'Quick capture',
+      importance: AndroidImportance.LOW,
+      enableVibrate: false,
+      showBadge: false,
+    });
+  } catch {
+    // Channel registration is unavailable on unsupported platforms/runtimes.
+  }
+}
+
 /**
  * Posts or cancels the opt-in quick-capture notification according to user preference.
  */
 export async function syncQuickCaptureNotification(enabled: boolean): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
+    if (!enabled) {
+      await Notifications.dismissNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
+      await Notifications.cancelScheduledNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
+      return;
+    }
+
+    const presented = await Notifications.getPresentedNotificationsAsync().catch(() => []);
+    if (presented.some((item) => item.request?.identifier === QUICK_CAPTURE_NOTIFICATION_ID)) {
+      return;
+    }
+
     await Notifications.dismissNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
     await Notifications.cancelScheduledNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
-    if (!enabled) return;
-
-    await ensureRemindersChannel();
+    await ensureQuickCaptureChannel();
     await ensureQuickCaptureNotificationCategory();
     await Notifications.scheduleNotificationAsync({
       identifier: QUICK_CAPTURE_NOTIFICATION_ID,
@@ -74,7 +103,7 @@ export async function syncQuickCaptureNotification(enabled: boolean): Promise<vo
           type: QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
           transactionType: 'expense',
         },
-        ...(Platform.OS === 'android' ? { channelId: 'reminders' } : {}),
+        ...(Platform.OS === 'android' ? { channelId: QUICK_CAPTURE_CHANNEL_ID } : {}),
       },
       trigger: null,
     });

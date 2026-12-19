@@ -59,8 +59,9 @@ describe('buildInstrumentCardModel', () => {
     const model = buildInstrumentCardModel(rowFor(data, 'holding-fd'), context);
     expect(model.valueCaption).toBe('Updated 282 days ago');
     expect(model.statuses).toContainEqual({ label: 'Stale value', tone: 'neutral' });
-    expect(model.headerAction.id).toBe('edit');
-    expect(model.actions.map(({ id }) => id)).toEqual(['withdraw', 'entries', 'update']);
+    expect(model.progressPct).toBeUndefined();
+    expect(model.headerAction.id).toBe('entries');
+    expect(model.actions.map(({ id }) => id)).toEqual(['withdraw', 'update']);
   });
 
   it('shows days since a fresh manual value and keeps the update action', () => {
@@ -73,7 +74,7 @@ describe('buildInstrumentCardModel', () => {
     const model = buildInstrumentCardModel(rowFor(data, 'holding-fd'), context);
     expect(model.valueCaption).toBe('Updated 9 days ago');
     expect(model.statuses).toEqual([]);
-    expect(model.actions.map(({ id }) => id)).toEqual(['withdraw', 'entries', 'update']);
+    expect(model.actions.map(({ id }) => id)).toEqual(['withdraw', 'update']);
   });
 
   it('uses configured accrual labels and suggested hand-priced methods on cards', () => {
@@ -120,7 +121,7 @@ describe('buildInstrumentCardModel', () => {
     const dated = buildInstrumentCardModel(rowFor(datedData, 'holding-sip'), context);
     expect(dated.valueCaption).toBe('Estimated');
     expect(dated.completionLine).toBe(
-      `Maturity date: ${formatDate('2030-01-01')} · Last SIP: ${formatDate('2026-09-20')}`,
+      `Maturity date: ${formatDate('2030-01-01')}`,
     );
 
     const undatedData = {
@@ -158,7 +159,7 @@ describe('buildInstrumentCardModel', () => {
     };
     const model = buildInstrumentCardModel(rowFor(data, 'holding-fd'), context);
 
-    expect(model.actions.map(({ id }) => id)).toEqual(['withdraw', 'entries', 'update']);
+    expect(model.actions.map(({ id }) => id)).toEqual(['withdraw', 'update']);
     expect(model.helperLine).toContain('Entries from earlier are kept.');
   });
 
@@ -188,9 +189,11 @@ describe('buildInstrumentCardModel', () => {
     expect(overdue.nextLine?.some((segment) => 'amount' in segment)).toBe(true);
     expect(overdue.behindLine).toMatch(/\d+ behind/);
     expect(overdue.statuses.some(({ label }) => label.includes('overdue'))).toBe(true);
-    expect(overdue.headerAction.id).toBe('edit');
-    expect(overdue.actions.map(({ id }) => id)).toEqual(['deposit', 'withdraw', 'entries', 'stop', 'update']);
-    expect(overdue.actions.find(({ id }) => id === 'stop')?.label).toBe('Stop investment');
+    expect(overdue.headerAction.id).toBe('entries');
+    expect(overdue.actions.map(({ id }) => id)).toEqual(['deposit', 'withdraw', 'update']);
+    expect(overdue.progressPct).toBeUndefined();
+    expect(textContent(overdue.description)).not.toContain('contributions');
+    expect(textContent(overdue.description)).not.toContain('logged since tracking began');
 
     const stoppedData = {
       ...mockAppData,
@@ -199,7 +202,7 @@ describe('buildInstrumentCardModel', () => {
         : holding),
     };
     const stopped = buildInstrumentCardModel(rowFor(stoppedData, 'holding-sip'), { ...context, asOf: '2026-06-15' });
-    expect(stopped.actions.find(({ id }) => id === 'stop')?.label).toBe('Resume investment');
+    expect(stopped.actions.find(({ id }) => id === 'stop')).toBeUndefined();
 
     const completedData = {
       ...mockAppData,
@@ -262,37 +265,38 @@ describe('buildInstrumentCardModel', () => {
       rowFor(lossData, 'holding-cash'),
       { ...context, totalAssets: 0 },
     );
-    expect(loss.progressPct).toBe(0);
-    expect(loss.description[0]).toEqual({ text: 'Loss ' });
+    expect(loss.progressPct).toBeUndefined();
+    expect(loss.description[0]).toEqual({ text: '-' });
   });
 
   it('separates signed absolute gain amounts and percentages and hides null percentages', () => {
     const row = rowFor(mockAppData, 'holding-fd');
     const positive = buildInstrumentCardModel({ ...row, gain: 250, gainPct: 12.5 }, context);
     expect(positive.description).toEqual([
-      { text: 'Gain ' },
+      { text: '+' },
       { amount: 250 },
-      { text: ', Absolute return +12.5%' },
+      { text: ' (+12.5% Absolute return)' },
     ]);
 
     const negative = buildInstrumentCardModel({ ...row, gain: -75, gainPct: -7.5 }, context);
     expect(negative.description).toEqual([
-      { text: 'Loss ' },
+      { text: '-' },
       { amount: 75 },
-      { text: ', Absolute return -7.5%' },
+      { text: ' (-7.5% Absolute return)' },
     ]);
 
     const zero = buildInstrumentCardModel({ ...row, gain: 0, gainPct: 0 }, context);
     expect(zero.description).toEqual([
-      { text: 'Gain ' },
+      { text: '+' },
       { amount: 0 },
-      { text: ', Absolute return 0.0%' },
+      { text: ' (0.0% Absolute return)' },
     ]);
 
     const unsupported = buildInstrumentCardModel({ ...row, gain: 20, gainPct: null }, context);
     expect(unsupported.description).toEqual([
-      { text: 'Gain ' },
+      { text: '+' },
       { amount: 20 },
+      { text: ' (Absolute return unavailable)' },
     ]);
   });
 

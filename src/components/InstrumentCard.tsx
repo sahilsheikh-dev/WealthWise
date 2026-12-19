@@ -8,7 +8,7 @@ import { formatAmount } from '../lib/amountDisplay';
 import { CardHeaderRow } from './CardHeaderRow';
 import { AmountText } from './AmountText';
 import { DueActions } from './DueActions';
-import { AppText, Button, Card, ProgressBar, StatusBadge } from './ui';
+import { AppText, Button, Card, StatusBadge } from './ui';
 
 export function InstrumentCard({
   model,
@@ -31,8 +31,8 @@ export function InstrumentCard({
     <Pressable
       testID={`asset-card-${model.kind}-${model.name}`}
       accessibilityRole="button"
-      accessibilityLabel={`Edit ${model.name}`}
-      accessibilityHint="Opens this asset for editing"
+      accessibilityLabel={`Open ${model.name} entries`}
+      accessibilityHint="Opens entries for this asset"
       onPress={() => onAction(model.headerAction.id)}>
     <Card style={styles.card}>
       <CardHeaderRow
@@ -47,12 +47,6 @@ export function InstrumentCard({
         value={<AmountText value={model.value} tier="tile" weight="bold" style={typography.amount} />}
         valueCaption={<AppText style={[typography.meta, { color: colors.text3 }]}>{model.valueCaption}</AppText>}
       />
-      {model.progressPct !== undefined ? (
-        <ProgressBar percent={model.progressPct} tone={model.statuses.some((status) => status.tone === 'err') ? 'err' : 'primary'} />
-      ) : null}
-      {model.progressCaption ? (
-        <AppText style={[typography.meta, styles.progressCaption, { color: colors.text3 }]}>{model.progressCaption}</AppText>
-      ) : null}
       {model.nextLine ? (
         <AppText
           accessibilityLabel={describeAmountSegments(model.nextLine)}
@@ -130,11 +124,10 @@ function renderAmountSegments(segments: InstrumentCardTextSegment[]) {
 
 const styles = StyleSheet.create({
   card: { marginHorizontal: 0, marginTop: 0, marginBottom: 10 },
-  progressCaption: { marginTop: 5 },
   nextLine: { marginTop: 5 },
   description: { marginTop: 7, lineHeight: 18 },
   helperLine: { marginTop: 5 },
   statuses: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
   actions: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  action: { flexGrow: 1 },
+  action: { flex: 1, minWidth: 0 },
 });
