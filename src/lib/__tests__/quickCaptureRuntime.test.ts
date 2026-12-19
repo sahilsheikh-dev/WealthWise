@@ -83,14 +83,14 @@ describe('quickCaptureRuntime (P34-B)', () => {
         content: expect.objectContaining({
           title: 'Quick capture',
           categoryIdentifier: QUICK_CAPTURE_NOTIFICATION_CATEGORY,
-          channelId: 'quick-capture',
           sticky: true,
+          sound: false,
           data: {
             type: QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
             transactionType: 'expense',
           },
         }),
-        trigger: null,
+        trigger: { channelId: 'quick-capture' },
       }),
     );
 
@@ -101,6 +101,18 @@ describe('quickCaptureRuntime (P34-B)', () => {
     await syncQuickCaptureNotification(true);
     expect(Notifications.dismissNotificationAsync).not.toHaveBeenCalled();
     expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+
+    jest.clearAllMocks();
+    let presentedAfterFirstPost: { request: { identifier: string } }[] = [];
+    (Notifications.getPresentedNotificationsAsync as jest.Mock).mockImplementation(
+      async () => presentedAfterFirstPost,
+    );
+    (Notifications.scheduleNotificationAsync as jest.Mock).mockImplementationOnce(async () => {
+      presentedAfterFirstPost = [{ request: { identifier: QUICK_CAPTURE_NOTIFICATION_ID } }];
+      return QUICK_CAPTURE_NOTIFICATION_ID;
+    });
+    await Promise.all([syncQuickCaptureNotification(true), syncQuickCaptureNotification(true)]);
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
 
     jest.clearAllMocks();
     await syncQuickCaptureNotification(false);

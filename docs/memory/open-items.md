@@ -2,6 +2,11 @@
 
 # Open items
 
+## O188 Android Quick-add notification silent channel & non-repeating shade check (Not run)
+
+- `O188`: In Settings (`app/settings.tsx`), toggle `Quick-add notification` on, navigate across tabs/settings, and background/foreground the app on Android; verify `Quick capture` is posted once on the low-importance `quick-capture` channel without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R2` `#1172`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O187 Android Home section sorting, Goal Progress parity & inline Net Worth check (Not run)
 
 - `O187`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` appears beside the hero amount with the amount first and `Net Worth` after it, `Goal Progress` rows match the revised Goals presentation, and the filter/sort icons beside `Upcoming and due` and `Goal Progress` open sort options whose selections persist across navigation and app restarts (`P18-R15` `#1169`).

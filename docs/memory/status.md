@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P34-B-R2 (`#1172`) / CR-279 — Quick-add notification Android `trigger.channelId` & sync serialization (Done — 2026-12-19):**
+  Fixed the unresolved repeated heads-up notification regression in `src/lib/quickCaptureRuntime.ts`: moved `channelId: QUICK_CAPTURE_CHANNEL_ID` from `content` to `trigger` (`{ channelId: QUICK_CAPTURE_CHANNEL_ID }` on Android) so `AndroidImportance.LOW` is honored instead of falling back to the default heads-up channel, set `sound: false` on content and `sound: null` on the channel, and serialized `syncQuickCaptureNotification` via a module-level queue so concurrent calls from `app/settings.tsx` and `QuickCaptureRuntime.tsx` cannot race past `getPresentedNotificationsAsync` and double-post. Added regression test in `src/lib/__tests__/quickCaptureRuntime.test.ts` and `O188` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R15 (`#1169`) / CR-278 — Home section sorting, Goal Progress parity & inline Net Worth (Done — 2026-12-19):**
   Updated `app/(tabs)/index.tsx` (authorized edit) to add filter/sort icons beside `Upcoming and due` and `Goal Progress` with persisted section sorts via `metaStore` (`homeDue`, `homeGoals`), match `Goal Progress` row presentation to `app/(tabs)/goals.tsx` (`saved/target · year` left, `amount left` right, no projected/tracking/separate target lines), and place `Net Worth` beside the amount with the amount first and `Net Worth` after it. Updated `RouteRenderSmoke.test.tsx` and added `O187` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R14 (`#1166`) / CR-277 — Goals row presentation (Done — 2026-12-19):**
