@@ -2,6 +2,11 @@
 
 # Open items
 
+## O194 Android Quick-add silent channel & session deduplication check (Not run)
+
+- `O194`: In Settings (`app/settings.tsx`), enable `Quick-add notification`, navigate across tabs, lock/unlock, and background/foreground on Android; verify `Quick capture` is posted once silently on `quick-capture-silent` (legacy `quick-capture` deleted) without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R3` `#1190`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
 ## O193 Android Home compact sorting icons & SortSheetModal check (Not run)
 
 - `O193`: On Home (`app/(tabs)/index.tsx`), verify `Upcoming and due` and `Goal Progress` use compact sorting icons (not filter icons) consistent with the section-title scale, and tapping each opens the sort options modal directly without rendering a second row of sort chips below the section while persisting the selected sort (`P18-R16` `#1187`).
