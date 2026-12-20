@@ -1115,4 +1115,33 @@ describe('bulk due handling', () => {
       date: '2026-01-01', newId: () => 'overpayment', actualAmount: 101,
     })).toThrow('Paid amount exceeds the outstanding liability balance.');
   });
+
+  it('clears and undoes recurring SIP completion maturity with linked transaction', () => {
+    const sip = plan({
+      id: 'sip-1yr',
+      name: '1Y SIP',
+      startDate: '2025-02-01',
+      trackFrom: '2025-02-01',
+      tenureYears: 1,
+      opening: 12_000,
+    });
+    const data = { ...base(), holdings: [sip] };
+
+    const cleared = clearDue(data, { kind: 'maturity', id: 'sip-1yr' }, {
+      date: '2026-02-01',
+      newId: () => 'sip-payout-1',
+    });
+    expect(cleared.data.transactions).toHaveLength(1);
+    expect(cleared.data.transactions[0]).toMatchObject({
+      type: 'income',
+      category: 'Withdrawal',
+      amount: 12_000,
+      date: '2026-02-01',
+      source: { kind: 'holding-entry', parentId: 'sip-1yr', entryId: 'sip-payout-1' },
+    });
+
+    const undone = undoClearDue(cleared.data, { kind: 'maturity', id: 'sip-1yr' }, cleared.entryId);
+    expect(undone.transactions).toHaveLength(0);
+    expect(undone.holdings[0]?.logs).toHaveLength(0);
+  });
 });

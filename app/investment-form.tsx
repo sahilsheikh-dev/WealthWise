@@ -637,6 +637,7 @@ function PlanFields({
                       setValue('unitCount', String(Math.round((numOpening / numPrice) * 1000000) / 1000000), { shouldDirty: true });
                     }
                     setValue('actualValue', val, { shouldDirty: true });
+                    if (val.trim()) onActualValueEntered();
                   }}
                   onBlur={field.onBlur}
                   error={errors.opening?.message}
@@ -659,6 +660,7 @@ function PlanFields({
                         const total = String(Math.round(numUnits * numPrice * 100) / 100);
                         setValue('opening', total, { shouldDirty: true });
                         setValue('actualValue', total, { shouldDirty: true });
+                        onActualValueEntered();
                       } else if (Number.isFinite(numOpening) && numOpening > 0) {
                         setValue('unitCount', String(Math.round((numOpening / numPrice) * 1000000) / 1000000), { shouldDirty: true });
                       }
@@ -683,6 +685,7 @@ function PlanFields({
                       const total = String(Math.round(numUnits * numPrice * 100) / 100);
                       setValue('opening', total, { shouldDirty: true });
                       setValue('actualValue', total, { shouldDirty: true });
+                      onActualValueEntered();
                     }
                   }}
                   onBlur={field.onBlur}

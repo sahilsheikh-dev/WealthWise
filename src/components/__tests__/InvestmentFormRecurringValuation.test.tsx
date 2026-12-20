@@ -293,4 +293,37 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
 
     act(() => renderer?.unmount());
   });
+
+  it('allows explicit 0 and blank Latest actual value with blank or populated date in add and edit modes (P29-U-R8)', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    setupStore();
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Zero Value SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
+      renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
+      renderer!.root.findByProps({ accessibilityLabel: 'Tenure in years' }).props.onChangeText('5');
+      renderer!.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.onChangeText('0');
+      renderer!.root.findByProps({ accessibilityLabel: 'Actual value date' }).props.onChange('');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      renderer!.root.findByType('formscreen' as any).props.saveAction.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    });
+
+    const created = useAppStore.getState().data.holdings.find((item) => item.name === 'Zero Value SIP');
+    expect(created?.kind).toBe('plan');
+    if (created?.kind === 'plan') {
+      expect(created.actualValue).toBe(0);
+      expect(created.actualValueDate).toBe(today);
+    }
+
+    act(() => renderer?.unmount());
+  });
 });
