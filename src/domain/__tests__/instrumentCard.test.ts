@@ -58,14 +58,17 @@ describe('buildInstrumentCardModel', () => {
     expect(textContent(model.subtitle)).toBe('Fixed deposit');
   });
 
-  it('omits gain description for Cash/Bank holdings and includes gain/return for return-capable holdings', () => {
+  it('shows ₹0.00 (+0.00%) in neutral tone for Cash/Bank holdings and uniform gain/return for return-capable holdings', () => {
     const cashModel = buildInstrumentCardModel(rowFor(mockAppData, 'holding-cash'), context);
     expect(textContent(cashModel.subtitle)).toBe('Cash');
-    expect(cashModel.description).toEqual([]);
+    expect(cashModel.description).toEqual([{ text: '₹0.00 (+0.00%)' }]);
+    expect(cashModel.gainTone).toBe('neutral');
 
     const sipModel = buildInstrumentCardModel(rowFor(mockAppData, 'holding-sip'), context);
     expect(textContent(sipModel.subtitle)).toBe('Mutual fund / SIP');
     expect(textContent(sipModel.description)).toMatch(/[+-]amount:\d+/);
+    expect(textContent(sipModel.description)).not.toContain('Absolute return');
+    expect(textContent(sipModel.description)).not.toContain('XIRR');
   });
 
   it('rejects rows missing their holding', () => {
@@ -73,21 +76,53 @@ describe('buildInstrumentCardModel', () => {
     expect(() => buildInstrumentCardModel({ ...row, holding: undefined }, context)).toThrow('missing its holding');
   });
 
-  it('separates signed absolute gain amounts and percentages and hides null percentages', () => {
+  it('computes net-invested gain/percentage with green/red/neutral tones, withdrawals, and ₹0.00 (+0.00%) fallback', () => {
     const manualGain: ManualHolding = {
       id: 'manual-gain',
       kind: 'manual',
       name: 'Direct equity',
       type: 'Stocks / ETF',
-      invested: 10_000,
-      value: 12_500,
+      invested: 12_000,
+      value: 15_000,
       valueAsOf: context.asOf,
       logs: [],
+    };
+    const manualLoss: ManualHolding = {
+      id: 'manual-loss',
+      kind: 'manual',
+      name: 'Loss holding',
+      type: 'Stocks / ETF',
+      invested: 15_000,
+      value: 12_000,
+      valueAsOf: context.asOf,
+      logs: [],
+    };
+    const manualWithdrawn: ManualHolding = {
+      id: 'manual-withdrawn',
+      kind: 'manual',
+      name: 'Withdrawn holding',
+      type: 'Mutual fund / SIP',
+      invested: 10_000,
+      value: 7_500,
+      valueAsOf: context.asOf,
+      logs: [
+        { id: 'w1', date: '2026-09-01', kind: 'Withdrawal', amount: 4_000, note: 'Partial withdrawal' },
+      ],
     };
     const manualZero: ManualHolding = {
       id: 'manual-zero',
       kind: 'manual',
       name: 'Zero basis',
+      type: 'Gold',
+      invested: 0,
+      value: 0,
+      valueAsOf: context.asOf,
+      logs: [],
+    };
+    const manualZeroInvestedWithValue: ManualHolding = {
+      id: 'manual-zero-invested',
+      kind: 'manual',
+      name: 'Zero invested',
       type: 'Gold',
       invested: 0,
       value: 500,
@@ -96,21 +131,47 @@ describe('buildInstrumentCardModel', () => {
     };
     const data: AppData = {
       ...mockAppData,
-      holdings: [...mockAppData.holdings, manualGain, manualZero],
+      holdings: [
+        ...mockAppData.holdings,
+        manualGain,
+        manualLoss,
+        manualWithdrawn,
+        manualZero,
+        manualZeroInvestedWithValue,
+      ],
     };
 
     const gainModel = buildInstrumentCardModel(rowFor(data, manualGain.id), context);
     expect(gainModel.description).toEqual([
       { text: '+' },
-      { amount: 2_500 },
-      { text: ' (+25.0% Absolute return)' },
+      { amount: 3_000 },
+      { text: ' (+25.00%)' },
     ]);
+    expect(gainModel.gainTone).toBe('ok');
+
+    const lossModel = buildInstrumentCardModel(rowFor(data, manualLoss.id), context);
+    expect(lossModel.description).toEqual([
+      { text: '-' },
+      { amount: 3_000 },
+      { text: ' (-20.00%)' },
+    ]);
+    expect(lossModel.gainTone).toBe('err');
+
+    // Net invested = 10,000 - 4,000 = 6,000; current value = 7,500 => +1,500 (+25.00%)
+    const withdrawnModel = buildInstrumentCardModel(rowFor(data, manualWithdrawn.id), context);
+    expect(withdrawnModel.description).toEqual([
+      { text: '+' },
+      { amount: 1_500 },
+      { text: ' (+25.00%)' },
+    ]);
+    expect(withdrawnModel.gainTone).toBe('ok');
 
     const zeroModel = buildInstrumentCardModel(rowFor(data, manualZero.id), context);
-    expect(zeroModel.description).toEqual([
-      { text: '+' },
-      { amount: 500 },
-      { text: ' (Absolute return unavailable)' },
-    ]);
+    expect(zeroModel.description).toEqual([{ text: '₹0.00 (+0.00%)' }]);
+    expect(zeroModel.gainTone).toBe('neutral');
+
+    const zeroInvestedModel = buildInstrumentCardModel(rowFor(data, manualZeroInvestedWithValue.id), context);
+    expect(zeroInvestedModel.description).toEqual([{ text: '₹0.00 (+0.00%)' }]);
+    expect(zeroInvestedModel.gainTone).toBe('neutral');
   });
 });

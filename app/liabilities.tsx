@@ -6,7 +6,6 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AmountText } from '../src/components/AmountText';
 import { AppHeader } from '../src/components/AppHeader';
 import { CardHeaderRow } from '../src/components/CardHeaderRow';
-import { DueActions } from '../src/components/DueActions';
 import { SortChip } from '../src/components/SortChip';
 import {
   AppText,
@@ -132,9 +131,8 @@ export default function LiabilitiesScreen() {
           onClear={() => setQuery('')}
         />
         <Card>
-          <View style={styles.heroAmountRow}>
+          <View testID="liabilities-hero-block" style={styles.heroAmountBlock}>
             <AmountText value={overview.totalOutstanding} tier="hero" weight="bold" style={typography.big} />
-            <AppText weight="bold" style={[typography.big, { color: colors.text3 }]}> / </AppText>
             <AppText style={[typography.meta, { color: colors.text1 }]}>
               {overview.debtFreeBy === null
                 ? 'No active recurring liabilities'
@@ -271,42 +269,6 @@ function RecurringCard({ liability, asOf, extra }: { liability: RecurringLiabili
         </AppText>
       ) : null}
       <ProgressBar percent={summary.principalPaidPct} tone="ok" />
-      <View testID={`liability-card-actions-${liability.id}`}>
-        {!isLiabilityClosed(liability) && schedule.summary.overdue + schedule.summary.ongoing > 0 ? (
-          <DueActions
-            target={{ kind: 'liability', id: liability.id }}
-            pendingCount={schedule.summary.overdue + schedule.summary.ongoing}
-            nextAmount={schedule.rows.find((row) => row.status === 'overdue' || row.status === 'ongoing')?.amount ?? 0}
-            stopParentPress
-          />
-        ) : null}
-        <View style={[styles.liabilityActions, { borderTopColor: colors.border }]}>
-          {!summary.cleared && !isLiabilityClosed(liability) ? (
-            <>
-              <Button
-                label="Pay EMI"
-                icon="credit-card"
-                variant="primary"
-                style={styles.liabilityAction}
-                onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id, mode: 'emi' } }); }}
-              />
-              <Button
-                label="Foreclosure"
-                icon="check-circle"
-                style={styles.liabilityAction}
-                onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-closure-form', params: { liabilityId: liability.id } }); }}
-              />
-            </>
-          ) : isLiabilityClosed(liability) ? (
-            <Button
-              label="Edit closure note"
-              icon="edit-2"
-              style={styles.liabilityAction}
-              onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-closure-note-form', params: { liabilityId: liability.id } }); }}
-            />
-          ) : null}
-        </View>
-      </View>
       </View>
     </Pressable>
   );
@@ -340,26 +302,13 @@ function OneTimeCard({ liability, asOf }: { liability: OneTimeLiability; asOf: s
         : null}
       {overdue ? <AppText style={[typography.meta, { color: colors.err }]}>This liability is overdue.</AppText> : null}
       <ProgressBar percent={summary.principalPaidPct} tone="ok" />
-      <View testID={`liability-card-actions-${liability.id}`}>
-        <View style={[styles.liabilityActions, { borderTopColor: colors.border }]}>
-          {!summary.cleared ? (
-            <Button
-              label="Pay EMI"
-              icon="credit-card"
-              variant="primary"
-              style={styles.liabilityAction}
-              onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id } }); }}
-            />
-          ) : null}
-        </View>
-      </View>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  heroAmountRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
+  heroAmountBlock: { gap: 4 },
   whatIfLabel: { marginTop: 16 },
   inputWrap: { minHeight: 48, marginTop: 7, paddingHorizontal: 12, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   inputAmount: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -383,6 +332,4 @@ const styles = StyleSheet.create({
   scenario: { marginTop: 7 },
   emptyAction: { marginHorizontal: 20, marginTop: 10 },
   sortRow: { marginHorizontal: 20, marginTop: 8 },
-  liabilityActions: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'nowrap', gap: 6 },
-  liabilityAction: { flex: 1, minWidth: 0 },
 });

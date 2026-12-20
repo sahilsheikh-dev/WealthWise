@@ -3891,24 +3891,10 @@ describe('route render smoke audit', () => {
       expect(liabilityCard.props.accessibilityLabel).toBe('Open Tap liability details');
       expect(liabilityCard.props.accessibilityHint).toBe('Opens details for this liability');
       expect(liabilityCard.findAllByType(IconButton)).toHaveLength(0);
-      const liabilityNodes = liabilityContent.findAll(() => true);
-      const progressIndex = liabilityNodes.findIndex((node) => node.type === 'progress');
-      const actionsIndex = liabilityNodes.findIndex((node) =>
-        node.props.testID === 'liability-card-actions-tap-liability',
-      );
-      expect(progressIndex).toBeGreaterThan(0);
-      expect(actionsIndex).toBeGreaterThan(progressIndex);
-      expect(liabilityNodes.slice(progressIndex + 1, actionsIndex)
-        .every((node) => node.type !== 'text')).toBe(true);
-      const oneTimeActionContainer = liabilityContent.findByProps({
-        testID: 'liability-card-actions-tap-liability',
-      });
-      expect(oneTimeActionContainer.children.map((child) =>
-        typeof child === 'string' ? child : String(child.type),
-      )).toEqual(['view']);
-      expect(oneTimeActionContainer.findAll((node) => node.type === 'text')).toHaveLength(0);
-      expect(oneTimeActionContainer.findAllByProps({ label: 'Pay EMI' })).toHaveLength(1);
-      expect(oneTimeActionContainer.findAllByProps({ label: 'Entries' })).toHaveLength(0);
+      expect(liabilityContent.findAllByProps({ testID: 'liability-card-actions-tap-liability' })).toHaveLength(0);
+      expect(liabilityContent.findAllByProps({ label: 'Pay EMI' })).toHaveLength(0);
+      expect(liabilityContent.findAllByProps({ label: 'Foreclosure' })).toHaveLength(0);
+      expect(liabilityContent.findAllByProps({ label: 'Entries' })).toHaveLength(0);
       act(() => liabilityCard.props.onPress());
       expect(router.push).toHaveBeenLastCalledWith({
         pathname: '/liability-payments',
@@ -3917,39 +3903,15 @@ describe('route render smoke audit', () => {
       const recurringCard = liabilities.root.findByProps({ testID: 'liability-card-tap-recurring-liability' });
       const recurringContent = recurringCard.findByProps({ testID: 'liability-card-content-tap-recurring-liability' });
       expect(recurringCard.findAllByType(IconButton)).toHaveLength(0);
-      const recurringNodes = recurringContent.findAll(() => true);
-      const recurringProgressIndex = recurringNodes.findIndex((node) => node.type === 'progress');
-      const recurringActionsIndex = recurringNodes.findIndex((node) =>
-        node.props.testID === 'liability-card-actions-tap-recurring-liability',
-      );
-      expect(recurringProgressIndex).toBeGreaterThan(0);
-      expect(recurringActionsIndex).toBeGreaterThan(recurringProgressIndex);
-      expect(recurringNodes.slice(recurringProgressIndex + 1, recurringActionsIndex)
-        .every((node) => node.type !== 'text')).toBe(true);
-      const recurringActionContainer = recurringContent.findByProps({
-        testID: 'liability-card-actions-tap-recurring-liability',
-      });
-      expect(recurringActionContainer.children.map((child) =>
-        typeof child === 'string' ? child : String(child.type),
-      )).toEqual(['view']);
-      expect(recurringActionContainer.findAll((node) => node.type === 'text')).toHaveLength(0);
-      expect(recurringActionContainer.findAllByProps({ label: 'Pay EMI' })).toHaveLength(1);
-      expect(recurringActionContainer.findAllByProps({ label: 'Foreclosure' })).toHaveLength(1);
-      const dueActions = recurringContent.findByType(DueActions);
-      expect(dueActions.props.stopParentPress).toBe(true);
-      const clearDue = recurringCard.findByProps({ accessibilityLabel: 'Clear due' });
-      const clearDueStopPropagation = jest.fn();
-      const dataActions = (jest.requireMock('../../data/useAppData') as {
-        useAppActions: () => { clearDue: jest.Mock };
-      }).useAppActions();
-      router.push.mockClear();
-      act(() => clearDue.props.onPress({ stopPropagation: clearDueStopPropagation }));
-      expect(clearDueStopPropagation).toHaveBeenCalledTimes(1);
-      expect(dataActions.clearDue).toHaveBeenCalledWith({ kind: 'liability', id: 'tap-recurring-liability' });
-      expect(router.push).not.toHaveBeenCalledWith({
-        pathname: '/liability-payments',
-        params: { id: 'tap-recurring-liability' },
-      });
+      expect(recurringContent.findAllByProps({ testID: 'liability-card-actions-tap-recurring-liability' })).toHaveLength(0);
+      expect(recurringContent.findAllByProps({ label: 'Pay EMI' })).toHaveLength(0);
+      expect(recurringContent.findAllByProps({ label: 'Foreclosure' })).toHaveLength(0);
+      expect(recurringContent.findAllByProps({ label: 'Edit closure note' })).toHaveLength(0);
+      expect(recurringContent.findAllByType(DueActions)).toHaveLength(0);
+      const heroBlock = liabilities.root.findByProps({ testID: 'liabilities-hero-block' });
+      const heroTexts = heroBlock.findAllByType('text').map((node) => node.children.join(''));
+      expect(heroTexts.some((text) => text.includes('/'))).toBe(false);
+      expect(heroTexts.some((text) => text.startsWith('Debt-free by '))).toBe(true);
       expect(recurringCard.props.accessibilityLabel).toBe('Open Tap recurring liability details');
       act(() => recurringCard.props.onPress());
       expect(router.push).toHaveBeenLastCalledWith({
@@ -4242,7 +4204,7 @@ describe('route render smoke audit', () => {
       ]));
       expect(labelsFor(React.createElement(EmergencyFundScreen))).toEqual(expect.arrayContaining([
         exactA,
-        expect.stringContaining(`Based on ${exactB} average monthly expenses`),
+        expect.stringContaining(`your average monthly expense is ${exactB}.`),
       ]));
       expect(labelsFor(React.createElement(GoalsScreen)).some((label) =>
         label.includes(`target ${exactA}`) && label.includes(`saved ${exactB}`),
@@ -4692,10 +4654,10 @@ describe('route render smoke audit', () => {
       expect(completedToggle.props.accessibilityLabel).toBe('Completed (1)');
       act(() => completedToggle.props.onPress());
       expect(cardIds()).toEqual(['liability-card-filter-liability-closed']);
-      const closedActionContainer = renderer.root.findByProps({
+      expect(renderer.root.findAllByProps({
         testID: 'liability-card-actions-filter-liability-closed',
-      });
-      expect(closedActionContainer.findAllByProps({ label: 'Edit closure note' })).toHaveLength(1);
+      })).toHaveLength(0);
+      expect(renderer.root.findAllByProps({ label: 'Edit closure note' })).toHaveLength(0);
       expect(renderer.root.findAll((node) =>
         typeof node.props.accessibilityLabel === 'string'
         && node.props.accessibilityLabel.startsWith('Sort:'),
@@ -5034,7 +4996,7 @@ describe('route render smoke audit', () => {
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
       expect(fixedCard.findByProps({
-        accessibilityLabel: `-${formatAmount(100, 'exact', 1)} (-8.3% Absolute return)`,
+        accessibilityLabel: `-${formatAmount(100, 'exact', 1)} (-8.33%)`,
       })).toBeDefined();
       expect(fixedCard.findAllByType('text')
         .some((node) => node.children.join('').startsWith('Maturity date: '))).toBe(false);
@@ -6806,7 +6768,7 @@ describe('route render smoke audit', () => {
         .findAll((node) => node.type === 'text')
         .map((node) => node.children.join(''));
       expect(listTexts).not.toContain('Total outstanding');
-      expect(listTexts).toContain(' / ');
+      expect(listTexts).not.toContain(' / ');
       expect(listTexts.some((text) => text.startsWith('Debt-free'))).toBe(true);
       expect(listTexts.some((text) => text.includes('8.5% p.a.'))).toBe(true);
       expect(listTexts.some((text) => text.includes('/mo'))).toBe(true);

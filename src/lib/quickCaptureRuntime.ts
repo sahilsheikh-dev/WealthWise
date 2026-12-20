@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationPriority } from 'expo-notifications';
 import * as QuickActions from 'expo-quick-actions';
 import { Platform } from 'react-native';
 
@@ -51,7 +51,8 @@ export async function ensureQuickCaptureNotificationCategory(): Promise<void> {
   }
 }
 
-export const QUICK_CAPTURE_CHANNEL_ID = 'quick-capture';
+const LEGACY_QUICK_CAPTURE_CHANNEL_ID = 'quick-capture';
+export const QUICK_CAPTURE_CHANNEL_ID = 'quick-capture-silent';
 
 /**
  * Registers a low-importance Android notification channel for the persistent quick-add shortcut
@@ -60,6 +61,7 @@ export const QUICK_CAPTURE_CHANNEL_ID = 'quick-capture';
 export async function ensureQuickCaptureChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   try {
+    await Notifications.deleteNotificationChannelAsync?.(LEGACY_QUICK_CAPTURE_CHANNEL_ID).catch(() => undefined);
     await Notifications.setNotificationChannelAsync(QUICK_CAPTURE_CHANNEL_ID, {
       name: 'Quick capture',
       importance: AndroidImportance.LOW,
@@ -73,18 +75,25 @@ export async function ensureQuickCaptureChannel(): Promise<void> {
 }
 
 let quickCaptureSyncQueue: Promise<void> = Promise.resolve();
+let quickCaptureSyncedInSession = false;
 
 async function runSyncQuickCaptureNotification(enabled: boolean): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
     if (!enabled) {
+      quickCaptureSyncedInSession = false;
       await Notifications.dismissNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
       await Notifications.cancelScheduledNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
       return;
     }
 
+    if (quickCaptureSyncedInSession) {
+      return;
+    }
+
     const presented = await Notifications.getPresentedNotificationsAsync().catch(() => []);
     if (presented.some((item) => item.request?.identifier === QUICK_CAPTURE_NOTIFICATION_ID)) {
+      quickCaptureSyncedInSession = true;
       return;
     }
 
@@ -100,6 +109,7 @@ async function runSyncQuickCaptureNotification(enabled: boolean): Promise<void> 
         categoryIdentifier: QUICK_CAPTURE_NOTIFICATION_CATEGORY,
         sticky: Platform.OS === 'android',
         sound: false,
+        priority: AndroidNotificationPriority.LOW,
         data: {
           type: QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
           transactionType: 'expense',
@@ -107,6 +117,7 @@ async function runSyncQuickCaptureNotification(enabled: boolean): Promise<void> 
       },
       trigger: Platform.OS === 'android' ? { channelId: QUICK_CAPTURE_CHANNEL_ID } : null,
     });
+    quickCaptureSyncedInSession = true;
   } catch {
     // Best-effort local notification; never block app runtime.
   }

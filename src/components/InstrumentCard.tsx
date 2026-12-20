@@ -16,6 +16,11 @@ export function InstrumentCard({
   onAction: (action: InstrumentCardAction['id']) => void;
 }) {
   const { colors } = useTheme();
+  const gainColor = model.gainTone === 'ok'
+    ? colors.ok
+    : model.gainTone === 'err'
+      ? colors.err
+      : colors.text2;
   return (
     <Pressable
       testID={`asset-card-${model.kind}-${model.name}`}
@@ -37,7 +42,7 @@ export function InstrumentCard({
           {model.description.length > 0 ? (
             <AppText
               accessibilityLabel={describeAmountSegments(model.description)}
-              style={[typography.meta, styles.gain, { color: colors.text2 }]}>
+              style={[typography.meta, styles.gain, { color: gainColor }]}>
               {renderAmountSegments(model.description)}
             </AppText>
           ) : null}
@@ -51,7 +56,7 @@ function renderAmountSegments(segments: InstrumentCardTextSegment[]) {
   return segments.map((segment, index) =>
     'text' in segment
       ? segment.text
-      : <AmountText key={`${index}-${segment.amount}`} value={segment.amount} tier="row" />,
+      : <AmountText key={`${index}-${segment.amount}`} value={segment.amount} tier="tile" />,
   );
 }
 
