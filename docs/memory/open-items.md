@@ -2,6 +2,11 @@
 
 # Open items
 
+## O195 Android Assets full-width cards & uniform gain/return formatting check (Not run)
+
+- `O195`: In Assets (`app/assets.tsx`), verify each asset card matches the full width of the `Total Overall` card above it, shows title + amount on line 1 and category + gain/percentage below without `Absolute return`/`XIRR` labels, colors positive gains green, negative gains red, and zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in normal text color (`P29-O1-R6` `#1193`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
 ## O194 Android Quick-add silent channel & session deduplication check (Not run)
 
 - `O194`: In Settings (`app/settings.tsx`), enable `Quick-add notification`, navigate across tabs, lock/unlock, and background/foreground on Android; verify `Quick capture` is posted once silently on `quick-capture-silent` (legacy `quick-capture` deleted) without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R3` `#1190`).
