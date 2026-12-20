@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P18-R16 (`#1187`) / CR-284 — Home compact sorting icons & SortSheetModal (Done — 2026-12-20):**
+  Updated `app/(tabs)/index.tsx` (authorized edit) to replace the `filter` `IconButton` and inline `SortChip` panels (`home-due-sort-panel`, `home-goals-sort-panel`) beside `Upcoming and due` and `Goal Progress` with compact section-title-scale `MaterialCommunityIcons` `sort` buttons that open `SortSheetModal` directly while keeping `metaStore` (`homeDue`, `homeGoals`) sort persistence intact. Updated `RouteRenderSmoke.test.tsx`, `HomeThemeSmoke.test.tsx`, and added `O193` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P20-T-R11 (`#1184`) / CR-283 — Goal form Target amount helper removal (Done — 2026-12-20):**
   Removed the calculated `= ₹...` decimal/currency helper line below the `Target amount` input in `app/goal-form.tsx` by using an inline grouped rupee `TextInput` (`cleanGoalMoney`, `groupGoalMoney`, `FieldError`) without modifying frozen `src/components/form/MoneyField.tsx`, preserving input formatting and validation. Updated `RouteRenderSmoke.test.tsx` and added `O192` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P21-G-R1 (`#1181`) / CR-282 — Emergency Fund header target, currency compact amounts & allocation edit label (Done — 2026-12-19):**
