@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P20-T-R11 (`#1184`) / CR-283 — Goal form Target amount helper removal (Done — 2026-12-20):**
+  Removed the calculated `= ₹...` decimal/currency helper line below the `Target amount` input in `app/goal-form.tsx` by using an inline grouped rupee `TextInput` (`cleanGoalMoney`, `groupGoalMoney`, `FieldError`) without modifying frozen `src/components/form/MoneyField.tsx`, preserving input formatting and validation. Updated `RouteRenderSmoke.test.tsx` and added `O192` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P21-G-R1 (`#1181`) / CR-282 — Emergency Fund header target, currency compact amounts & allocation edit label (Done — 2026-12-19):**
   Updated `app/emergency-fund.tsx` to keep the header current amount large and highlighted while rendering `/ target amount` in smaller regular unhighlighted text (`typography.amount`, `colors.text3`, `tier="tile"`), and to format allocation row amounts with currency symbols and compact notation (`<AmountText tier="tile" />`); updated `app/ef-allocation-form.tsx` to remove the redundant `Allocation percent` `FieldTitle` while preserving allocation title, access/stability info, compact `%` input, pencil/link controls, and allocation math. Updated `EmergencyGoalScreens.test.tsx`, `EfAllocationForm.test.tsx`, and added `O191` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-W-R5 (`#1178`) / CR-281 — Liabilities Details title, summary & header sorting (Done — 2026-12-19):**
