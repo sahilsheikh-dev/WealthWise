@@ -2,6 +2,11 @@
 
 # Open items
 
+## O196 Android EF Target helper removal & truthful expense-cover period check (Not run)
+
+- `O196`: In Edit Emergency Fund (`app/ef-allocation-form.tsx`), enter a `Target amount` (e.g. `1000000`) and verify the input formats with commas and validates without any `= ₹10.00L` helper line below it; in Emergency Fund (`app/emergency-fund.tsx`), verify the cover explanation states the actual history period (e.g. `Based on your last 3 months of expenses, your average monthly expense is ₹...`, or 1/2 months / current month / no expenses when fewer exist) (`P21-G-R2` `#1196`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
 ## O195 Android Assets full-width cards & uniform gain/return formatting check (Not run)
 
 - `O195`: In Assets (`app/assets.tsx`), verify each asset card matches the full width of the `Total Overall` card above it, shows title + amount on line 1 and category + gain/percentage below without `Absolute return`/`XIRR` labels, colors positive gains green, negative gains red, and zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in normal text color (`P29-O1-R6` `#1193`).

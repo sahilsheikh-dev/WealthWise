@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P21-G-R2 (`#1196`) / CR-287 — EF Target helper removal & truthful expense-cover period copy (Done — 2026-12-20):**
+  Removed the calculated `= ₹...` helper line below Target amount in `app/ef-allocation-form.tsx` via an inline grouped rupee `TextInput` without modifying frozen `MoneyField.tsx`; added `monthlyBaselineDetails` (`monthCount`, `isCurrentMonthOnly`) in `src/domain/ef.ts` so `app/emergency-fund.tsx` states the actual expense-history period (1/2/3 completed months or current month) rather than claiming 3 months when fewer exist. Updated `EfAllocationForm.test.tsx`, `EmergencyGoalScreens.test.tsx`, and added `O196` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-O1-R6 (`#1193`) / CR-286 — Full-width Assets cards & uniform return display (Done — 2026-12-20):**
   Removed duplicate `marginHorizontal: 20` on `holdingList` in `app/assets.tsx` so every asset card matches the full `Total Overall` card width; updated `src/domain/instrumentCard.ts` and `src/components/InstrumentCard.tsx` to compute `gain = value - netInvested` and percentage over `netInvested`, drop `Absolute return`/`XIRR` labels, color positive green (`colors.ok`) and negative red (`colors.err`), and render zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in neutral `colors.text2`. Updated `instrumentCard.test.ts` and added `O195` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P34-B-R3 (`#1190`) / CR-285 — Quick-add silent channel migration & session trigger deduplication (Done — 2026-12-20):**

@@ -261,7 +261,7 @@ describe('three-month emergency target screens', () => {
       if (expenses > 0) {
       expect(homeText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(goalsText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
-      expect(emergencyText).toMatch(/Months covered · Based on ₹.+ average monthly expenses/);
+      expect(emergencyText).toMatch(/Months covered · Based on (?:your last \d+ months? of expenses, your average monthly expense is|this month's expenses, your monthly expense is) ₹.+?\./);
       } else {
       expect(homeText).toContain('Add your monthly income to see cover');
       expect(goalsText).toContain('Add your monthly income to see cover');
