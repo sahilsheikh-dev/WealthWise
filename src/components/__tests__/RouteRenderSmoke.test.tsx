@@ -5034,7 +5034,7 @@ describe('route render smoke audit', () => {
 
       const fixedCard = renderer.root.findByProps({ testID: 'asset-card-manual-Fixed deposit' });
       expect(fixedCard.findByProps({
-        accessibilityLabel: `-${formatAmount(100, 'exact', 1)} (-8.3% Absolute return)`,
+        accessibilityLabel: `-${formatAmount(100, 'exact', 1)} (-8.33%)`,
       })).toBeDefined();
       expect(fixedCard.findAllByType('text')
         .some((node) => node.children.join('').startsWith('Maturity date: '))).toBe(false);
