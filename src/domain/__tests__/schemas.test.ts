@@ -800,6 +800,10 @@ describe('makeTransactionFormSchema', () => {
         actualValue: 0,
         actualValueDate: '2026-10-10',
       });
+      expect(schema.parse({ ...planValues, actualValue: '0', actualValueDate: '' })).toMatchObject({
+        actualValue: 0,
+        actualValueDate: '2026-10-10',
+      });
       expect(schema.safeParse({ ...planValues, actualValue: '0', actualValueDate: '2026-10-10' }).success).toBe(true);
       expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({

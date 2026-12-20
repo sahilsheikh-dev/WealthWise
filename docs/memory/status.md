@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-U-R8 (`#1208`) / CR-291 — Investment form blank/0 Latest actual value & auto-fill date sync (Done — 2026-12-20):**
+  Updated `makePlanFormSchema` (`src/domain/schemas.ts`) to default `actualValueDate` when `actualValue` is `0` or blank with a blank date (while preserving nonzero value-without-date validation), and updated `app/investment-form.tsx` to invoke `onActualValueEntered()` when `Opening balance`, `Unit price`, or `Units purchased` auto-fill `actualValue`. Updated `schemas.test.ts`, `InvestmentFormRecurringValuation.test.tsx`, and added `O200` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R18 (`#1205`) / CR-290 — Sort icon consistency across Home, Asset details, and Liability details (Done — 2026-12-20):**
   Added `iconFamily: 'material-community'` support to `AppHeaderAction` (`src/components/AppHeader.tsx`) and updated Asset details (`app/investment-entries.tsx`) and Liability details (`app/liability-payments.tsx`) header Sort actions to use `MaterialCommunityIcons` `sort` (`size=18`, `label: 'Sort'`), matching Home (`app/(tabs)/index.tsx`) while preserving sort options, `metaStore` persistence, `Filter` panels, and frozen `SortChip.tsx`/`sorting.ts`. Updated `RouteRenderSmoke.test.tsx` and added `O199` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R17 (`#1202`) / CR-289 — Home hide achieved goals & Net Worth label above amount (Done — 2026-12-20):**
