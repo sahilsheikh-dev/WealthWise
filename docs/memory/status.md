@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P34-B-R3 (`#1190`) / CR-285 — Quick-add silent channel migration & session trigger deduplication (Done — 2026-12-20):**
+  Migrated `src/lib/quickCaptureRuntime.ts` to a fresh silent Android channel `quick-capture-silent` (`AndroidImportance.LOW`, `sound: null`, `enableVibrate: false`, `showBadge: false`), deleted the legacy `quick-capture` channel, set `AndroidNotificationPriority.LOW`, and added `quickCaptureSyncedInSession` deduplication so back-to-back calls from `app/settings.tsx`, `QuickCaptureRuntime.tsx`, or LockGate remounts do not re-post. Updated `quickCaptureRuntime.test.ts` and added `O194` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R16 (`#1187`) / CR-284 — Home compact sorting icons & SortSheetModal (Done — 2026-12-20):**
   Updated `app/(tabs)/index.tsx` (authorized edit) to replace the `filter` `IconButton` and inline `SortChip` panels (`home-due-sort-panel`, `home-goals-sort-panel`) beside `Upcoming and due` and `Goal Progress` with compact section-title-scale `MaterialCommunityIcons` `sort` buttons that open `SortSheetModal` directly while keeping `metaStore` (`homeDue`, `homeGoals`) sort persistence intact. Updated `RouteRenderSmoke.test.tsx`, `HomeThemeSmoke.test.tsx`, and added `O193` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P20-T-R11 (`#1184`) / CR-283 — Goal form Target amount helper removal (Done — 2026-12-20):**
