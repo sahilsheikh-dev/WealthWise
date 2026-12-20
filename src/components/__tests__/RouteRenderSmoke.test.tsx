@@ -7028,9 +7028,13 @@ describe('route render smoke audit', () => {
       const header = detailsRenderer.root.findByType(MockAppHeader);
       expect(header.props.title).toBe('Asset details');
       const rightActions = Array.isArray(header.props.rightActions)
-        ? (header.props.rightActions as { label: string }[]).map((item) => item.label)
+        ? (header.props.rightActions as { icon: string; iconFamily?: string; label: string }[])
         : [];
-      expect(rightActions).toContain('Sort');
+      expect(rightActions).toContainEqual(expect.objectContaining({
+        icon: 'sort',
+        iconFamily: 'material-community',
+        label: 'Sort',
+      }));
       const detailTexts = detailsRenderer.root.findAllByType('text').map((node) => node.children.join(''));
       expect(detailTexts).toContain('Nifty 50 SIP');
       expect(detailTexts).not.toContain('Opening');
@@ -7091,9 +7095,13 @@ describe('route render smoke audit', () => {
       const header = detailsRenderer.root.findByType(MockAppHeader);
       expect(header.props.title).toBe('Liability details');
       const rightActions = Array.isArray(header.props.rightActions)
-        ? (header.props.rightActions as { label: string }[]).map((item) => item.label)
+        ? (header.props.rightActions as { icon: string; iconFamily?: string; label: string }[])
         : [];
-      expect(rightActions).toContain('Sort');
+      expect(rightActions).toContainEqual(expect.objectContaining({
+        icon: 'sort',
+        iconFamily: 'material-community',
+        label: 'Sort',
+      }));
       const detailTexts = detailsRenderer.root.findAllByType('text').map((node) => node.children.join(''));
       expect(detailTexts).toContain('Car Loan');
     } finally {
