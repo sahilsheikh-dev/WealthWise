@@ -6894,6 +6894,14 @@ describe('route render smoke audit', () => {
             year: 2027,
             links: [],
           },
+          {
+            id: 'g-achieved',
+            name: 'Achieved Goal',
+            target: 100000,
+            saved: 100000,
+            year: 2026,
+            links: [],
+          },
         ],
         liabilities: [
           {
@@ -6925,11 +6933,12 @@ describe('route render smoke audit', () => {
 
       const netWorthRow = renderer.root.findByProps({ testID: 'home-net-worth-row' });
       const netWorthTexts = netWorthRow.findAllByType('text').map((node) => node.children.join(''));
-      expect(netWorthTexts.at(-1)).toBe('Net Worth');
+      expect(netWorthTexts[0]).toBe('Net Worth');
       expect(netWorthTexts.length).toBeGreaterThan(1);
 
       const goalsSection = renderer.root.findByProps({ testID: 'home-goals-section' });
       const goalTexts = goalsSection.findAllByType('text').map((node) => node.children.join(''));
+      expect(goalTexts).not.toContain('Achieved Goal');
       expect(goalTexts.some((text) => text.includes('Projected'))).toBe(false);
       expect(goalTexts.some((text) => text.includes('Tracking 1 asset'))).toBe(false);
       expect(goalTexts.some((text) => text.startsWith('Target '))).toBe(false);
@@ -7019,9 +7028,13 @@ describe('route render smoke audit', () => {
       const header = detailsRenderer.root.findByType(MockAppHeader);
       expect(header.props.title).toBe('Asset details');
       const rightActions = Array.isArray(header.props.rightActions)
-        ? (header.props.rightActions as { label: string }[]).map((item) => item.label)
+        ? (header.props.rightActions as { icon: string; iconFamily?: string; label: string }[])
         : [];
-      expect(rightActions).toContain('Sort');
+      expect(rightActions).toContainEqual(expect.objectContaining({
+        icon: 'sort',
+        iconFamily: 'material-community',
+        label: 'Sort',
+      }));
       const detailTexts = detailsRenderer.root.findAllByType('text').map((node) => node.children.join(''));
       expect(detailTexts).toContain('Nifty 50 SIP');
       expect(detailTexts).not.toContain('Opening');
@@ -7082,9 +7095,13 @@ describe('route render smoke audit', () => {
       const header = detailsRenderer.root.findByType(MockAppHeader);
       expect(header.props.title).toBe('Liability details');
       const rightActions = Array.isArray(header.props.rightActions)
-        ? (header.props.rightActions as { label: string }[]).map((item) => item.label)
+        ? (header.props.rightActions as { icon: string; iconFamily?: string; label: string }[])
         : [];
-      expect(rightActions).toContain('Sort');
+      expect(rightActions).toContainEqual(expect.objectContaining({
+        icon: 'sort',
+        iconFamily: 'material-community',
+        label: 'Sort',
+      }));
       const detailTexts = detailsRenderer.root.findAllByType('text').map((node) => node.children.join(''));
       expect(detailTexts).toContain('Car Loan');
     } finally {

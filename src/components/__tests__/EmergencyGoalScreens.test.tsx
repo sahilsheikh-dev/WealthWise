@@ -248,7 +248,11 @@ describe('three-month emergency target screens', () => {
       const goalsText = renderedText(goalsRenderer.root);
       const emergencyText = renderedText(emergencyRenderer.root);
       expect(goalsRenderer.root.findByProps({ accessibilityLabel: 'Track emergency fund' })).toBeDefined();
-      expect(homeText).toContain(rowTarget);
+      if (linkedValue < stored || expenses * 3 > linkedValue) {
+        expect(homeText).toContain(rowTarget);
+      } else {
+        expect(homeText).not.toContain(rowTarget);
+      }
       expect(goalsText).toContain(rowTarget);
       expect(emergencyText).toContain(heroTarget);
       if (raised) {
@@ -263,7 +267,9 @@ describe('three-month emergency target screens', () => {
       expect(goalsText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(emergencyText).toMatch(/Months covered · Based on (?:your last \d+ months? of expenses, your average monthly expense is|this month's expenses, your monthly expense is) ₹.+?\./);
       } else {
-      expect(homeText).toContain('Add your monthly income to see cover');
+      if (linkedValue < stored || expenses * 3 > linkedValue) {
+        expect(homeText).toContain('Add your monthly income to see cover');
+      }
       expect(goalsText).toContain('Add your monthly income to see cover');
       expect(emergencyText).toContain('Add expenses to see cover');
       }
