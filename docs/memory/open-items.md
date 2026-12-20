@@ -2,6 +2,31 @@
 
 # Open items
 
+## O192 Android Goal form Target amount helper removal check (Not run)
+
+- `O192`: In Goal add/edit (`app/goal-form.tsx`), enter a `Target amount` (e.g. `1000000`) and verify the input formats with commas (`10,00,000`) and validates normally without any calculated `= ₹10.00L` helper line below the input (`P20-T-R11` `#1184`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O191 Android Emergency Fund header target, currency compact amounts & allocation label check (Not run)
+
+- `O191`: In Emergency fund (`app/emergency-fund.tsx`), verify the header keeps the current amount large and highlighted and shows `/ target amount` in smaller, regular, unhighlighted text, and allocation rows show currency-prefixed compact notation (e.g. `₹30.00 K/₹1.00 L`); in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify the redundant `Allocation percent` label is removed while title, stability info, full-height `%` input, pencil/link controls, and allocation math remain intact (`P21-G-R1` `#1181`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O190 Android Liabilities Details title, summary & header sorting check (Not run)
+
+- `O190`: In Liabilities (`app/liabilities.tsx`), verify tapping a liability row opens `Liability details` (`app/liability-payments.tsx`) with generic navigation-bar title `Liability details`, Sort icon left of the three-dot menu, liability title first in the summary card with remaining details in two columns, chronological records, and context-appropriate menu actions preserved (`P29-W-R5` `#1178`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O189 Android Assets streamlined rows & Asset details screen check (Not run)
+
+- `O189`: In Assets (`app/assets.tsx`), verify asset rows show only title + current/estimated amount on line 1 and category + gain amount/percentage below (no action buttons or extra list details); tap an asset row to open `Asset details` (`app/investment-entries.tsx`) and verify the generic `Asset details` header title, Sort icon left of the three-dot menu, title-first two-column summary, and Pending/Paid records without `Opening` or expand/collapse toggles (`P29-O1-R5` `#1175`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O188 Android Quick-add notification silent channel & non-repeating shade check (Not run)
+
+- `O188`: In Settings (`app/settings.tsx`), toggle `Quick-add notification` on, navigate across tabs/settings, and background/foreground the app on Android; verify `Quick capture` is posted once on the low-importance `quick-capture` channel without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R2` `#1172`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O187 Android Home section sorting, Goal Progress parity & inline Net Worth check (Not run)
 
 - `O187`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` appears beside the hero amount with the amount first and `Net Worth` after it, `Goal Progress` rows match the revised Goals presentation, and the filter/sort icons beside `Upcoming and due` and `Goal Progress` open sort options whose selections persist across navigation and app restarts (`P18-R15` `#1169`).

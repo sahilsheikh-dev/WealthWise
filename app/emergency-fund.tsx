@@ -88,10 +88,10 @@ export default function EmergencyFundScreen() {
         }]}
       />
       <Card>
-        <View style={styles.heroAmountRow}>
+        <View testID="emergency-fund-hero-row" style={styles.heroAmountRow}>
           <AmountText value={balance} tier="hero" tone="primary" weight="bold" style={typography.big} />
-          <AppText weight="bold" style={[typography.big, { color: colors.text3 }]}> / </AppText>
-          <AmountText value={target.target} tier="hero" weight="bold" style={typography.big} />
+          <AppText style={[typography.amount, { color: colors.text3 }]}> / </AppText>
+          <AmountText value={target.target} tier="tile" style={[typography.amount, { color: colors.text3 }]} />
         </View>
         <View style={styles.progressRow}>
           <View style={styles.progressTrack}>
@@ -139,7 +139,7 @@ export default function EmergencyFundScreen() {
               <AppText
                 style={[typography.meta, { color: colors.text2 }]}
                 accessibilityLabel={`${formatAmount(actual, 'exact', 1)} of ${formatAmount(planned, 'exact', 1)}`}>
-                {formatShortCompact(actual)}/{formatShortCompact(planned)}
+                <AmountText value={actual} tier="tile" />/<AmountText value={planned} tier="tile" />
               </AppText>
             </View>
             <View testID={`emergency-fund-progress-${bucket.id}`} style={styles.progressRow}>
