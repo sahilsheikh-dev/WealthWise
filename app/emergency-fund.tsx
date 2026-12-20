@@ -74,6 +74,14 @@ export default function EmergencyFundScreen() {
     : `${Number.isInteger(coveredValue) ? coveredValue.toFixed(0) : coveredValue.toFixed(1)} Months covered`;
   const openGoalEditor = () => router.push({ pathname: '/goal-form', params: { id: emergencyGoal.id } });
 
+  const coverPeriodPrefix = baseline.source !== 'expenses'
+    ? ''
+    : baseline.isCurrentMonthOnly
+      ? "Based on this month's expenses, your monthly expense is "
+      : baseline.monthCount === 1
+        ? 'Based on your last 1 month of expenses, your average monthly expense is '
+        : `Based on your last ${baseline.monthCount} months of expenses, your average monthly expense is `;
+
   return (
     <Screen>
       <AppHeader
@@ -104,12 +112,12 @@ export default function EmergencyFundScreen() {
         <AppText
           style={[typography.meta, styles.coverMessage, { color: colors.text3 }]}
           accessibilityLabel={baseline.source === 'expenses'
-            ? `${coveredLabel} · Based on ${formatAmount(base, 'exact', 1)} average monthly expenses`
+            ? `${coveredLabel} · ${coverPeriodPrefix}${formatAmount(base, 'exact', 1)}.`
             : baseline.source === 'salary'
               ? `${coveredLabel} · Based on your monthly income`
               : 'Add expenses to see cover'}>
           {baseline.source === 'expenses'
-            ? `${coveredLabel} · Based on ₹${formatShortCompact(base)} average monthly expenses`
+            ? `${coveredLabel} · ${coverPeriodPrefix}₹${formatShortCompact(base)}.`
             : baseline.source === 'salary'
               ? `${coveredLabel} · Based on your monthly income`
               : 'Add expenses to see cover'}
