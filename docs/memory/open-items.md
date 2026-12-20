@@ -2,6 +2,26 @@
 
 # Open items
 
+## O195 Android Assets full-width cards & uniform gain/return formatting check (Not run)
+
+- `O195`: In Assets (`app/assets.tsx`), verify each asset card matches the full width of the `Total Overall` card above it, shows title + amount on line 1 and category + gain/percentage below without `Absolute return`/`XIRR` labels, colors positive gains green, negative gains red, and zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in normal text color (`P29-O1-R6` `#1193`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O194 Android Quick-add silent channel & session deduplication check (Not run)
+
+- `O194`: In Settings (`app/settings.tsx`), enable `Quick-add notification`, navigate across tabs, lock/unlock, and background/foreground on Android; verify `Quick capture` is posted once silently on `quick-capture-silent` (legacy `quick-capture` deleted) without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R3` `#1190`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O193 Android Home compact sorting icons & SortSheetModal check (Not run)
+
+- `O193`: On Home (`app/(tabs)/index.tsx`), verify `Upcoming and due` and `Goal Progress` use compact sorting icons (not filter icons) consistent with the section-title scale, and tapping each opens the sort options modal directly without rendering a second row of sort chips below the section while persisting the selected sort (`P18-R16` `#1187`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O192 Android Goal form Target amount helper removal check (Not run)
+
+- `O192`: In Goal add/edit (`app/goal-form.tsx`), enter a `Target amount` (e.g. `1000000`) and verify the input formats with commas (`10,00,000`) and validates normally without any calculated `= ₹10.00L` helper line below the input (`P20-T-R11` `#1184`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O191 Android Emergency Fund header target, currency compact amounts & allocation label check (Not run)
 
 - `O191`: In Emergency fund (`app/emergency-fund.tsx`), verify the header keeps the current amount large and highlighted and shows `/ target amount` in smaller, regular, unhighlighted text, and allocation rows show currency-prefixed compact notation (e.g. `₹30.00 K/₹1.00 L`); in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify the redundant `Allocation percent` label is removed while title, stability info, full-height `%` input, pencil/link controls, and allocation math remain intact (`P21-G-R1` `#1181`).

@@ -198,10 +198,12 @@ export default function AssetsScreen() {
           );
         })}
         {visibleRows.length === 0 ? (
-          <EmptyState
-            title={normalizedQuery ? 'No matches' : data.holdings.length ? 'Nothing in this category yet' : 'No investments yet'}
-            subtitle={normalizedQuery ? undefined : 'Your holdings will appear here.'}
-          />
+          <View style={styles.emptyWrap}>
+            <EmptyState
+              title={normalizedQuery ? 'No matches' : data.holdings.length ? 'Nothing in this category yet' : 'No investments yet'}
+              subtitle={normalizedQuery ? undefined : 'Your holdings will appear here.'}
+            />
+          </View>
         ) : null}
       </View>
       {data.holdings.length === 0 ? (
@@ -218,7 +220,8 @@ export default function AssetsScreen() {
 
 const styles = StyleSheet.create({
   total: { marginTop: 5 },
-  holdingList: { marginHorizontal: 20, marginTop: 12 },
+  holdingList: { marginTop: 12 },
+  emptyWrap: { marginHorizontal: 20 },
   note: { marginHorizontal: 20, marginTop: 2, marginBottom: 16 },
   emptyAction: { marginHorizontal: 20, marginTop: 10 },
 });
