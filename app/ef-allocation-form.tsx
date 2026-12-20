@@ -2,13 +2,13 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { AmountText } from '../src/components/AmountText';
+import { FieldError } from '../src/components/form/FieldError';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
-import { MoneyField } from '../src/components/form/MoneyField';
 import { PercentField } from '../src/components/form/PercentField';
 import { IconButton } from '../src/components/IconButton';
 import { AppText, Card } from '../src/components/ui';
@@ -32,6 +32,23 @@ import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
+
+function cleanEfMoney(value: string): string {
+  const cleaned = value.replace(/[^\d.]/g, '');
+  const [integer = '', ...fractionParts] = cleaned.split('.');
+  const fraction = fractionParts.join('').slice(0, 2);
+  return fractionParts.length > 0 ? `${integer}.${fraction}` : integer;
+}
+
+function groupEfMoney(value: string): string {
+  const numeric = Number(value);
+  if (!value || !Number.isFinite(numeric)) return value;
+  const [integer = '', fraction] = value.split('.');
+  const lastThree = integer.slice(-3);
+  const rest = integer.slice(0, -3);
+  const grouped = rest ? `${rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${lastThree}` : lastThree;
+  return fraction !== undefined ? `${grouped}.${fraction}` : grouped;
+}
 
 type AllocationFormValues = {
   target: string;
@@ -68,6 +85,7 @@ export default function EfAllocationFormScreen() {
   const lastError = useAppStore((state) => state.lastError);
   const actions = useAppActions();
   const [formError, setFormError] = useState<string | undefined>();
+  const [targetFocused, setTargetFocused] = useState(false);
   const [linkingBucketId, setLinkingBucketId] = useState<string | null>(null);
   const [draftBucketLinks, setDraftBucketLinks] = useState<string[]>([]);
   const today = useMemo(() => todayISO(), []);
@@ -175,21 +193,39 @@ export default function EfAllocationFormScreen() {
         }}
         footer={null}
       >
-        <Controller control={control} name="target" render={({ field }) => (
-          <FieldTitle title="Target amount">
-            <MoneyField
-              label="Emergency Fund target"
-              accessibilityLabel="Emergency fund target"
-              value={field.value}
-              onChangeText={(value) => {
-                field.onChange(value);
-                setFormError(undefined);
-              }}
-              onBlur={field.onBlur}
-              error={targetError}
-            />
-          </FieldTitle>
-        )} />
+        <Controller control={control} name="target" render={({ field }) => {
+          const displayedTarget = targetFocused ? field.value : groupEfMoney(field.value);
+          return (
+            <FieldTitle title="Target amount">
+              <View style={styles.targetFieldGroup}>
+                <View style={[
+                  styles.targetBox,
+                  { backgroundColor: colors.surface2, borderColor: targetError ? colors.err : colors.border },
+                ]}>
+                  <AppText weight="semibold" style={[styles.rupeePrefix, { color: colors.text2 }]}>₹</AppText>
+                  <TextInput
+                    keyboardType="decimal-pad"
+                    accessibilityLabel="Emergency fund target"
+                    value={displayedTarget}
+                    onFocus={() => setTargetFocused(true)}
+                    onBlur={() => {
+                      setTargetFocused(false);
+                      field.onBlur();
+                    }}
+                    onChangeText={(value) => {
+                      field.onChange(cleanEfMoney(value));
+                      setFormError(undefined);
+                    }}
+                    placeholder="0"
+                    placeholderTextColor={colors.text3}
+                    style={[styles.targetInput, typography.name, { color: colors.text1 }]}
+                  />
+                </View>
+                <FieldError message={targetError} />
+              </View>
+            </FieldTitle>
+          );
+        }} />
         <FormErrorBanner message={lastError} />
         <Controller
           control={control}
@@ -309,6 +345,10 @@ export default function EfAllocationFormScreen() {
 }
 
 const styles = StyleSheet.create({
+  targetFieldGroup: { gap: 4 },
+  targetBox: { minHeight: 50, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rupeePrefix: { fontSize: 16 },
+  targetInput: { flex: 1, minHeight: 46, paddingVertical: 8 },
   bucketList: { gap: 2 },
   bucketRow: { minHeight: 62, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth },
   bucketLabel: { flex: 1, minWidth: 100, gap: 2 },

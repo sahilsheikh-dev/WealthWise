@@ -1,12 +1,12 @@
 import { monthKey } from './dates';
 import type { ISODate, Transaction } from './types';
 
-export function monthlyBaseline(
+export function monthlyBaselineDetails(
   transactions: Transaction[],
   kind: 'expense' | 'income',
   asOf: ISODate,
   options: { excludeCategories?: readonly string[] } = {},
-): number {
+): { amount: number; monthCount: number; isCurrentMonthOnly: boolean } {
   const currentMonth = monthKey(asOf);
   const monthlyTotals = new Map<string, number>();
   const excluded = new Set(options.excludeCategories ?? []);
@@ -18,22 +18,38 @@ export function monthlyBaseline(
   }
   const allMonths = [...monthlyTotals.keys()].sort((a, b) => b.localeCompare(a));
   const historicalMonths = allMonths.filter((key) => key < currentMonth);
+  const isCurrentMonthOnly = historicalMonths.length === 0;
   const includedMonths = historicalMonths.length > 0
     ? historicalMonths.slice(0, 3)
     : allMonths.filter((key) => key === currentMonth).slice(0, 1);
-  if (includedMonths.length === 0) return 0;
-  return includedMonths.reduce((sum, month) => sum + monthlyTotals.get(month)!, 0) / includedMonths.length;
+  if (includedMonths.length === 0) return { amount: 0, monthCount: 0, isCurrentMonthOnly: false };
+  const amount = includedMonths.reduce((sum, month) => sum + monthlyTotals.get(month)!, 0) / includedMonths.length;
+  return { amount, monthCount: includedMonths.length, isCurrentMonthOnly };
 }
 
-export type EmergencyFundBaseline = { amount: number; source: 'expenses' | 'salary' | null };
+export function monthlyBaseline(
+  transactions: Transaction[],
+  kind: 'expense' | 'income',
+  asOf: ISODate,
+  options: { excludeCategories?: readonly string[] } = {},
+): number {
+  return monthlyBaselineDetails(transactions, kind, asOf, options).amount;
+}
+
+export type EmergencyFundBaseline = {
+  amount: number;
+  source: 'expenses' | 'salary' | null;
+  monthCount: number;
+  isCurrentMonthOnly: boolean;
+};
 
 export function emergencyFundBaseline(
   transactions: Transaction[],
   asOf: ISODate,
 ): EmergencyFundBaseline {
-  const expenses = monthlyBaseline(transactions, 'expense', asOf);
-  if (expenses > 0) return { amount: expenses, source: 'expenses' };
-  return { amount: 0, source: null };
+  const { amount, monthCount, isCurrentMonthOnly } = monthlyBaselineDetails(transactions, 'expense', asOf);
+  if (amount > 0) return { amount, source: 'expenses', monthCount, isCurrentMonthOnly };
+  return { amount: 0, source: null, monthCount: 0, isCurrentMonthOnly: false };
 }
 
 export function monthsCovered(balance: number, baseline: number): number | null {
