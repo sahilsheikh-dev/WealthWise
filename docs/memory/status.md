@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-W-R6 (`#1199`) / CR-288 — Liabilities stacked debt-free date & action-free list rows (Done — 2026-12-20):**
+  Updated `app/liabilities.tsx` to place the debt-free month/year directly below the remaining total outstanding debt amount (without `/`) and removed `Pay EMI`, `Foreclosure`, `Edit closure note`, and `DueActions` buttons from liability list rows while keeping all context-appropriate actions in the Liability details (`app/liability-payments.tsx`) three-dot menu. Updated `RouteRenderSmoke.test.tsx` and added `O197` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P21-G-R2 (`#1196`) / CR-287 — EF Target helper removal & truthful expense-cover period copy (Done — 2026-12-20):**
   Removed the calculated `= ₹...` helper line below Target amount in `app/ef-allocation-form.tsx` via an inline grouped rupee `TextInput` without modifying frozen `MoneyField.tsx`; added `monthlyBaselineDetails` (`monthCount`, `isCurrentMonthOnly`) in `src/domain/ef.ts` so `app/emergency-fund.tsx` states the actual expense-history period (1/2/3 completed months or current month) rather than claiming 3 months when fewer exist. Updated `EfAllocationForm.test.tsx`, `EmergencyGoalScreens.test.tsx`, and added `O196` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-O1-R6 (`#1193`) / CR-286 — Full-width Assets cards & uniform return display (Done — 2026-12-20):**
