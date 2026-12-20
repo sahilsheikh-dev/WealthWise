@@ -2,6 +2,11 @@
 
 # Open items
 
+## O198 Android Home hide achieved goals & Net Worth label above amount check (Not run)
+
+- `O198`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` label appears above its hero amount, and achieved/completed goals (`100%` funded) are hidden from Home's `Goal Progress` section while active goals and sorting remain intact (`P18-R17` `#1202`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
 ## O197 Android Liabilities stacked debt-free date & action-free list rows check (Not run)
 
 - `O197`: In Liabilities (`app/liabilities.tsx`), verify the header shows the debt-free month/year immediately below the total outstanding debt amount (without `/`), and liability list rows omit `Pay EMI`, `Foreclosure`, `Edit closure note`, and due-action buttons while keeping those actions in the Liability details three-dot menu (`P29-W-R6` `#1199`).
