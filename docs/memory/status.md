@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P18-R18 (`#1205`) / CR-290 — Sort icon consistency across Home, Asset details, and Liability details (Done — 2026-12-20):**
+  Added `iconFamily: 'material-community'` support to `AppHeaderAction` (`src/components/AppHeader.tsx`) and updated Asset details (`app/investment-entries.tsx`) and Liability details (`app/liability-payments.tsx`) header Sort actions to use `MaterialCommunityIcons` `sort` (`size=18`, `label: 'Sort'`), matching Home (`app/(tabs)/index.tsx`) while preserving sort options, `metaStore` persistence, `Filter` panels, and frozen `SortChip.tsx`/`sorting.ts`. Updated `RouteRenderSmoke.test.tsx` and added `O199` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R17 (`#1202`) / CR-289 — Home hide achieved goals & Net Worth label above amount (Done — 2026-12-20):**
   Updated `app/(tabs)/index.tsx` (authorized edit) to filter out achieved/completed goals (`pct >= 100`) from Home's `Goal Progress` section and place the `Net Worth` label above its hero amount. Updated `RouteRenderSmoke.test.tsx`, `EmergencyGoalScreens.test.tsx`, and added `O198` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P29-W-R6 (`#1199`) / CR-288 — Liabilities stacked debt-free date & action-free list rows (Done — 2026-12-20):**

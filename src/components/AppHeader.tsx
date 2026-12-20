@@ -1,4 +1,4 @@
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
@@ -10,15 +10,27 @@ import { HeaderMenu, type HeaderMenuItem } from './HeaderMenu';
 import { AppText } from './ui';
 import { useAppMenu } from './useAppMenu';
 
-export type AppHeaderAction = {
-  icon: keyof typeof Feather.glyphMap;
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  destructive?: boolean;
-  expanded?: boolean;
-  showIndicator?: boolean;
-};
+export type AppHeaderAction =
+  | {
+    icon: keyof typeof Feather.glyphMap;
+    iconFamily?: 'feather';
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+    destructive?: boolean;
+    expanded?: boolean;
+    showIndicator?: boolean;
+  }
+  | {
+    icon: keyof typeof MaterialCommunityIcons.glyphMap;
+    iconFamily: 'material-community';
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+    destructive?: boolean;
+    expanded?: boolean;
+    showIndicator?: boolean;
+  };
 
 export type AppHeaderMenuItem = Omit<HeaderMenuItem, 'onPress'> & { onPress: () => void };
 
@@ -137,7 +149,11 @@ export function AppHeader({
               disabled={action.disabled}
               onPress={action.onPress}
               style={[styles.iconButton, { backgroundColor: colors.surface, borderColor: colors.border }, action.disabled && styles.disabled]}>
-              <Feather name={action.icon} size={20} color={action.destructive ? colors.err : colors.primary} />
+              {action.iconFamily === 'material-community' ? (
+                <MaterialCommunityIcons name={action.icon} size={18} color={action.destructive ? colors.err : colors.primary} />
+              ) : (
+                <Feather name={action.icon} size={20} color={action.destructive ? colors.err : colors.primary} />
+              )}
               {action.showIndicator ? <View testID="header-action-indicator" style={[styles.actionIndicator, { backgroundColor: colors.primary }]} /> : null}
             </Pressable>
           ))}

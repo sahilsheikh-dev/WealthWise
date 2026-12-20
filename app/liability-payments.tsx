@@ -115,7 +115,7 @@ export default function LiabilityPaymentsScreen() {
         showBack
         fallbackHref="/liabilities"
         rightActions={[
-          { icon: 'sliders', label: 'Sort', onPress: () => setSortOpen(true) },
+          { icon: 'sort', iconFamily: 'material-community', label: 'Sort', onPress: () => setSortOpen(true) },
         ]}
         menu={[
           ...(!isLiabilityClosed(liability) && !summary.cleared && liability.kind === 'recurring'
