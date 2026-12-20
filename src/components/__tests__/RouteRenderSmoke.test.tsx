@@ -666,7 +666,7 @@ jest.mock('../../theme/useTheme', () => ({
   },
 }));
 
-jest.mock('@expo/vector-icons', () => ({ Feather: () => null, Ionicons: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Feather: () => null, Ionicons: () => null, MaterialCommunityIcons: () => null }));
 
 jest.mock('react-native', () => {
   const ReactModule = jest.requireActual('react') as typeof import('react');
@@ -6975,11 +6975,10 @@ describe('route render smoke audit', () => {
       expect(goalTexts.some((text) => text.endsWith('left'))).toBe(true);
 
       const sortDueBtn = renderer.root.findByProps({ accessibilityLabel: 'Sort upcoming and due' });
+      expect(sortDueBtn.findAllByProps({ name: 'filter' })).toHaveLength(0);
+      expect(sortDueBtn.findAllByProps({ name: 'sort' }).length).toBeGreaterThan(0);
       act(() => sortDueBtn.props.onPress());
-      const duePanel = renderer.root.findByProps({ testID: 'home-due-sort-panel' });
-      const dueSortChip = duePanel.findAll((node) => String(node.type) === 'chip')[0];
-      if (!dueSortChip) throw new Error('Due sort chip did not render.');
-      act(() => dueSortChip.props.onPress());
+      expect(renderer.root.findAllByProps({ testID: 'home-due-sort-panel' })).toHaveLength(0);
       const amountOption = renderer.root.findAll((node) =>
         String(node.type) === 'pressable'
         && node.findAll((child) => child.type === 'text' && child.children.includes('Amount')).length > 0,
@@ -6988,11 +6987,10 @@ describe('route render smoke audit', () => {
       await act(async () => amountOption.props.onPress());
 
       const sortGoalsBtn = renderer.root.findByProps({ accessibilityLabel: 'Sort goal progress' });
+      expect(sortGoalsBtn.findAllByProps({ name: 'filter' })).toHaveLength(0);
+      expect(sortGoalsBtn.findAllByProps({ name: 'sort' }).length).toBeGreaterThan(0);
       act(() => sortGoalsBtn.props.onPress());
-      const goalsPanel = renderer.root.findByProps({ testID: 'home-goals-sort-panel' });
-      const goalsSortChip = goalsPanel.findAll((node) => String(node.type) === 'chip')[0];
-      if (!goalsSortChip) throw new Error('Goals sort chip did not render.');
-      act(() => goalsSortChip.props.onPress());
+      expect(renderer.root.findAllByProps({ testID: 'home-goals-sort-panel' })).toHaveLength(0);
       const nameOption = renderer.root.findAll((node) =>
         String(node.type) === 'pressable'
         && node.findAll((child) => child.type === 'text' && child.children.includes('Name')).length > 0,
