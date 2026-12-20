@@ -3,13 +3,14 @@ import { Alert, Pressable, StyleSheet, View, useWindowDimensions } from 'react-n
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AmountText } from '../../src/components/AmountText';
 import { AppHeader } from '../../src/components/AppHeader';
 import { BudgetSummaryToggle } from '../../src/components/BudgetSummaryToggle';
 import { GoalProgressRow } from '../../src/components/GoalProgressRow';
 import { IconButton } from '../../src/components/IconButton';
 import { PaidAmountDialog } from '../../src/components/PaidAmountDialog';
-import { SortChip } from '../../src/components/SortChip';
+import { SortSheetModal } from '../../src/components/SortSheetModal';
 import {
   AppText,
   Button,
@@ -427,21 +428,15 @@ export default function HomeScreen() {
         <>
           <View style={styles.sectionHeaderRow}>
             <AppText weight="bold" style={[styles.sectionTitle, { color: colors.text3 }]}>Upcoming and due</AppText>
-            <IconButton
-              icon="filter"
-              label="Sort upcoming and due"
-              onPress={() => setDueSortOpen((open) => !open)}
-            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sort upcoming and due"
+              hitSlop={10}
+              onPress={() => setDueSortOpen(true)}
+              style={styles.sectionSortButton}>
+              <MaterialCommunityIcons name="sort" size={18} color={colors.text3} />
+            </Pressable>
           </View>
-          {dueSortOpen ? (
-            <View testID="home-due-sort-panel" style={styles.sectionSortPanel}>
-              <SortChip
-                options={HOME_DUE_SORT_OPTIONS}
-                spec={dueSortSpec}
-                onChange={(next) => updateHomeSort('homeDue', next)}
-              />
-            </View>
-          ) : null}
           <Card style={styles.upcomingCard}>
             {dueItems.map((item) => (
               <View
@@ -475,21 +470,15 @@ export default function HomeScreen() {
 
       <View style={styles.sectionHeaderRow}>
         <AppText weight="bold" style={[styles.sectionTitle, { color: colors.text3 }]}>Goal Progress</AppText>
-        <IconButton
-          icon="filter"
-          label="Sort goal progress"
-          onPress={() => setGoalSortOpen((open) => !open)}
-        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sort goal progress"
+          hitSlop={10}
+          onPress={() => setGoalSortOpen(true)}
+          style={styles.sectionSortButton}>
+          <MaterialCommunityIcons name="sort" size={18} color={colors.text3} />
+        </Pressable>
       </View>
-      {goalSortOpen ? (
-        <View testID="home-goals-sort-panel" style={styles.sectionSortPanel}>
-          <SortChip
-            options={SORT_OPTIONS.goals}
-            spec={goalSortSpec}
-            onChange={(next) => updateHomeSort('homeGoals', next)}
-          />
-        </View>
-      ) : null}
       <View testID="home-goals-section">
         <Card style={styles.goalsCard}>
           {sortedHomeGoals.slice(0, 3).map(({ goal, target, saved, pct, minimum, raised }, index, goals) => {
@@ -589,6 +578,20 @@ export default function HomeScreen() {
         onPaid={saveHomePayment}
         onNotPaid={() => setHomePayment(null)}
       />
+      <SortSheetModal
+        visible={dueSortOpen}
+        onClose={() => setDueSortOpen(false)}
+        options={HOME_DUE_SORT_OPTIONS}
+        spec={dueSortSpec}
+        onChange={(next) => updateHomeSort('homeDue', next)}
+      />
+      <SortSheetModal
+        visible={goalSortOpen}
+        onClose={() => setGoalSortOpen(false)}
+        options={SORT_OPTIONS.goals}
+        spec={goalSortSpec}
+        onChange={(next) => updateHomeSort('homeGoals', next)}
+      />
     </Screen>
   );
 }
@@ -599,7 +602,7 @@ const styles = StyleSheet.create({
   netWorth: { marginTop: 2 },
   sectionHeaderRow: { marginHorizontal: 20, marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   sectionTitle: { flex: 1 },
-  sectionSortPanel: { marginHorizontal: 20, marginTop: 8 },
+  sectionSortButton: { padding: 4, alignItems: 'center', justifyContent: 'center' },
   categoryBreakdown: { gap: 10 },
   insuranceCard: { gap: 10 },
   insuranceRow: { minHeight: 42, justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth },

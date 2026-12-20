@@ -206,14 +206,12 @@ export default function EfAllocationFormScreen() {
                     </AppText>
                   </View>
                   <View style={styles.percentWrap}>
-                    <FieldTitle title="Allocation percent">
-                      <PercentField
-                        size="compact"
-                        accessibilityLabel={`${metadata.label} allocation percentage`}
-                        value={allocationValues[metadata.id] ?? '0'}
-                        onChangeText={(value) => updateAllocation(metadata.id, value)}
-                      />
-                    </FieldTitle>
+                    <PercentField
+                      size="compact"
+                      accessibilityLabel={`${metadata.label} allocation percentage`}
+                      value={allocationValues[metadata.id] ?? '0'}
+                      onChangeText={(value) => updateAllocation(metadata.id, value)}
+                    />
                   </View>
                   <IconButton
                     icon="edit-2"
