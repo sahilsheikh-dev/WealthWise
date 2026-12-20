@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-O1-R6 (`#1193`) / CR-286 — Full-width Assets cards & uniform return display (Done — 2026-12-20):**
+  Removed duplicate `marginHorizontal: 20` on `holdingList` in `app/assets.tsx` so every asset card matches the full `Total Overall` card width; updated `src/domain/instrumentCard.ts` and `src/components/InstrumentCard.tsx` to compute `gain = value - netInvested` and percentage over `netInvested`, drop `Absolute return`/`XIRR` labels, color positive green (`colors.ok`) and negative red (`colors.err`), and render zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in neutral `colors.text2`. Updated `instrumentCard.test.ts` and added `O195` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P34-B-R3 (`#1190`) / CR-285 — Quick-add silent channel migration & session trigger deduplication (Done — 2026-12-20):**
   Migrated `src/lib/quickCaptureRuntime.ts` to a fresh silent Android channel `quick-capture-silent` (`AndroidImportance.LOW`, `sound: null`, `enableVibrate: false`, `showBadge: false`), deleted the legacy `quick-capture` channel, set `AndroidNotificationPriority.LOW`, and added `quickCaptureSyncedInSession` deduplication so back-to-back calls from `app/settings.tsx`, `QuickCaptureRuntime.tsx`, or LockGate remounts do not re-post. Updated `quickCaptureRuntime.test.ts` and added `O194` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P18-R16 (`#1187`) / CR-284 — Home compact sorting icons & SortSheetModal (Done — 2026-12-20):**
