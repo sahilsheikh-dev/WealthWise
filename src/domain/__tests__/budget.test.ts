@@ -2947,5 +2947,76 @@ describe('budget plans and monthly views', () => {
       expect(dues[0]?.source).toEqual(expect.objectContaining({ kind: 'budget', itemId: 'item-1' }));
       expect(dues[0]?.amount).toBe(500);
     });
+
+    it('includes one-time FD maturity and recurring SIP completion once in Budget Income without double counting', () => {
+      const month = '2026-02';
+      const fd = {
+        id: 'fd-1',
+        kind: 'manual' as const,
+        name: 'Tax Saver FD',
+        type: 'Fixed deposit' as const,
+        invested: 10_000,
+        value: 12_500,
+        valueAsOf: '2026-02-01',
+        maturityDate: '2026-02-15',
+        logs: [],
+      };
+      const sip = {
+        id: 'sip-1',
+        kind: 'plan' as const,
+        name: 'Goal SIP',
+        type: 'Mutual fund / SIP' as const,
+        frequency: 'monthly' as const,
+        amount: 2_000,
+        ratePct: 0,
+        stepUpPct: 0,
+        tenureYears: 1,
+        startDate: '2025-02-10',
+        trackFrom: '2025-02-10',
+        opening: 24_000,
+        actualValue: null,
+        actualValueDate: null,
+        logs: [],
+      };
+      const data: AppData = {
+        ...emptyAppData('2026-02-20'),
+        holdings: [fd, sip],
+        monthBudgets: [{
+          month,
+          source: 'custom' as const,
+          sections: [
+            { id: 'income', name: 'Income', type: 'spend' as const, system: 'income' as const },
+            { id: 'needs', name: 'Needs', type: 'spend' as const },
+          ],
+          incomes: incomes(50_000),
+          otherIncomes: [],
+          items: [{ id: 'rent', sectionId: 'needs', name: 'Rent', mode: 'amount' as const, value: 15_000 }],
+          linkedIncluded: false,
+        }],
+      };
+
+      const before = budgetOverview(data, month, '2026-02-20');
+      const incomeItemsBefore = before.sections.find((s) => s.id === 'income')?.items ?? [];
+      expect(incomeItemsBefore).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: 'maturity:fd-1', title: 'Tax Saver FD maturity', planned: 12_500, actual: 0 }),
+        expect.objectContaining({ id: 'maturity:sip-1', title: 'Goal SIP maturity', planned: 24_000, actual: 0 }),
+      ]));
+      expect(before.stacked.income.planned).toBe(50_000 + 12_500 + 24_000);
+      expect(before.stacked.income.actual).toBe(0);
+
+      const clearedFd = clearDue(data, { kind: 'maturity', id: 'fd-1' }, {
+        date: '2026-02-15',
+        newId: () => 'fd-payout-1',
+      });
+      const after = budgetOverview(clearedFd.data, month, '2026-02-20');
+      const incomeItemsAfter = after.sections.find((s) => s.id === 'income')?.items ?? [];
+      expect(incomeItemsAfter.filter((item) => item.id === 'maturity:fd-1')).toHaveLength(1);
+      expect(incomeItemsAfter.find((item) => item.id === 'maturity:fd-1')).toMatchObject({
+        planned: 12_500,
+        actual: 12_500,
+      });
+      expect(incomeItemsAfter.find((item) => item.id === 'other-income:actual:Withdrawal')).toBeUndefined();
+      expect(after.stacked.income.actual).toBe(12_500);
+    });
   });
 });

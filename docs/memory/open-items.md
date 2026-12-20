@@ -2,6 +2,11 @@
 
 # Open items
 
+## O201 Android FD maturity & SIP completion in Budget and Transactions check (Not run)
+
+- `O201`: Create a Fixed Deposit with a maturity date in the current month and a recurring SIP/RD completing in the current month (without an explicit `maturityDate`); verify both appear in Transactions (`Pending` dues) and Budget (`Income` section), clearing/recording the payout creates a single linked Withdrawal transaction with working Undo and no double counting in Budget, and payment confirmation opens cleanly (`P29-O1-R7` `#1211`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
 ## O200 Android Investment form blank/0 Latest actual value & auto-fill date check (Not run)
 
 - `O200`: In Recurring Investment add/edit (`app/investment-form.tsx`), leave `Latest actual value` blank or enter `0` with either a blank or populated `Actual value date`, and enter `Opening balance` / `Unit price` / `Units purchased`; verify saving succeeds without mandatory `Latest actual value` or missing-date errors while nonzero `Latest actual value` still requires a date (`P29-U-R8` `#1208`).
