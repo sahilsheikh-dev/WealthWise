@@ -7137,4 +7137,44 @@ describe('route render smoke audit', () => {
     }
   });
 
+  it('omits the compact = ₹ helper line below GoalForm Target amount while preserving formatting (P20-T-R11)', () => {
+    const routeData = jest.requireMock('../../data/useAppData').useAppData() as AppData;
+    const previousData = { ...routeData };
+    const store = useAppStore((state) => state);
+    const previousStoreData = store.data;
+    const routeParams = (jest.requireMock('expo-router') as {
+      useLocalSearchParams: jest.Mock;
+    }).useLocalSearchParams;
+    const today = todayISO();
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      const nextData: AppData = {
+        ...emptyAppData(today),
+        goals: [
+          {
+            id: 'p20t-r11-goal',
+            name: 'Big Goal',
+            target: 1_000_000,
+            saved: 0,
+            year: 2028,
+            links: [],
+          },
+        ],
+      };
+      Object.assign(routeData, nextData);
+      store.data = nextData;
+      routeParams.mockReturnValue({ id: 'p20t-r11-goal' });
+      renderer = renderScreen(React.createElement(GoalFormScreen));
+      const targetInput = renderer.root.findByProps({ accessibilityLabel: 'Goal target' });
+      expect(targetInput.props.value).toBe('10,00,000');
+      const allTexts = renderer.root.findAllByType('text').map((node) => node.children.join(''));
+      expect(allTexts.some((text) => text.startsWith('= '))).toBe(false);
+    } finally {
+      act(() => renderer?.unmount());
+      routeParams.mockReturnValue({});
+      Object.assign(routeData, previousData);
+      store.data = previousStoreData;
+    }
+  });
+
 });
