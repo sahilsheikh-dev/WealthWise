@@ -97,7 +97,7 @@ parts count in the numerator and denominator. P1–P14 count as one part
 each.
 
 ```text
-Overall progress ██████████ 97% (324/335)
+Overall progress ██████████ 97% (325/336)
 P1          ██████████ 100% (1/1)
 P2          ██████████ 100% (1/1)
 P3          ██████████ 100% (1/1)
@@ -124,7 +124,7 @@ P23         ██████████ 100% (5/5)
 P24         ██████████ 100% (2/2)
 P25         ██████████ 100% (8/8)
 P26         ██████████ 100% (2/2)
-P29         ██████████ 100% (60/60)
+P29         ██████████ 100% (61/61)
 P30         ██████████ 100% (3/3)
 P31         ██████████ 100% (4/4)
 P33         ░░░░░░░░░░ 0% (0/3)
@@ -410,7 +410,8 @@ P45         ██████████ 100% (5/5)
 | P29-U-R4 | #926 | Done; Revised by P29-U-R5 | Omit Goals/undated dates; align dates with Gain/Return; totals Total Invested/Total XIRR/Total Gain/Total Overall. PR #936/#937 merged to develop; #926 closed; O133 Not run. Placement: rule 2; searched dashboard/register/history/roadmap/memory/code; related P29-U/R1–R3; reason: revise asset totals. | 2026-12-11 |
 | P29-U-R5 | #958 | Done; Revised by P29-U-R6 | Exclude undated holdings without dated inflows from `portfolioTotals` cashFlows, require >= 365-day span for aggregate XIRR, and ensure `Total XIRR` displays `Unavailable` visibly and accessibly when unavailable (`#958`); O141 Not run. Placement: rule 2; searched dashboard/register/history/memory/portfolio/assets; related P29-U-R4/#926. | 2026-12-11 |
 | P29-U-R6 | #1130 | Done; Revised by P29-U-R7 | Omit `Latest actual value` -> `0` when date set (`null`/`null` if both blank), no error (`schemas.ts`, `CR-266`, `#1130`); `O175` `Not run`. Placement: rule 2; searched ledger/memory/`investment-form.tsx`/`schemas.ts`/tests; related P29-U, P29-U-R1–R5, #1130; reason: fix blank value validation. | 2026-12-19 |
-| P29-U-R7 | #1135 | Done | Default blank `Latest actual value` to `0` even when date is blank (`schemas.ts`, `CR-268`, `#1135`), setting `actualValueDate` to `today >= startDate ? today : startDate` while keeping value-without-date validation; `O175` `Not run`. Placement: rule 2; searched ledger/memory/`schemas.ts`/tests; related P29-U, P29-U-R6, #1135; reason: blank value always defaults to 0. | 2026-12-19 |
+| P29-U-R7 | #1135 | Done; Revised by P29-U-R8 | Default blank `Latest actual value` to `0` even when date is blank (`schemas.ts`, `CR-268`, `#1135`), setting `actualValueDate` to `today >= startDate ? today : startDate` while keeping value-without-date validation; `O175` `Not run`. Placement: rule 2; searched ledger/memory/`schemas.ts`/tests; related P29-U, P29-U-R6, #1135; reason: blank value always defaults to 0. | 2026-12-19 |
+| P29-U-R8 | #1208 | Done | Allow explicit `0` and blank `Latest actual value` with blank or populated `Actual value date` in `makePlanFormSchema` (`src/domain/schemas.ts`) and trigger `onActualValueEntered()` when `Opening balance` / `Unit price` / `Units purchased` auto-fill `actualValue` in `app/investment-form.tsx` under `CR-291` (`#1208`), preserving nonzero value-without-date validation; updated `schemas.test.ts`, `InvestmentFormRecurringValuation.test.tsx`, and added `O200` (`Not run`). Placement: rule 2; searched dashboard, register, phase history, roadmap, memory, `schemas.ts`, `investment-form.tsx`, and tests; related `P29-U-R7`, `#1208`; reason: sequential revision of completed `P29-U-R7`. | 2026-12-20 |
 | P29-AC | #1132 | Done | `All investments` vs `Future investments only` scope on recurring plan edits (`CR-267`, `#1132`): `updatePlan` (`planActions.ts`), `createAppStore.ts`, `ApplyScopeDialog.tsx`, `investment-form.tsx`; `O176` `Not run`. Placement: rule 4; searched ledger/memory/`planActions.ts`/`schedule.ts`/`ApplyScopeDialog.tsx`/`investment-form.tsx`/tests; related P29-O1, P29-X, #1132; reason: scoped mid-plan updates. | 2026-12-19 |
 | P30-A | — | Done | Real-store action persistence/hydration and eight screen refresh checks pass; three SQLite fallback/restart tests reproduce stale-value restoration. Source scan finds no module-level Map caches; the prior-state mutation harness passes. | 2026-11-08 |
 | P30-B | — | Done | Durable legacy authority markers win over stale SQLite after failed writes, read-back mismatch and fallback; deletion tombstones prevent removed values returning. Restart regressions now pass, and a mounted banner test verifies persistence failures are visible. | 2026-11-08 |
@@ -1271,6 +1272,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | P29-W-R6 | P29 | P29-W-R5 | complete | 2026-12-20 | Place debt-free date below outstanding and remove Pay EMI/Foreclosure buttons from Liabilities rows (`CR-288`, `#1199`). | Done; `app/liabilities.tsx`, `RouteRenderSmoke.test.tsx` (replaced card action-button, `DueActions`, and `' / '` assertions), `EditActionOwnership.test.tsx` (removed `app/liabilities.tsx` `icon="edit-2"` expectation after moving `Edit closure note` off list rows), `O197` (`Not run`), ledger/memory updated. | `task/P29-W-R6-liabilities-cards-and-debt-free`; `#1199`. | Old: `P29` `59/59`, `Overall` `321/332`; inline `' / '` debt-free and card `Pay EMI`/`Foreclosure`/`DueActions`/`Edit closure note`. New: `P29` `60/60`, `Overall` `322/333`, `O197` (`Not run`); stacked debt-free date and action-free list rows. Placement: rule 2; searched ledger/memory/`liabilities.tsx`/`liability-payments.tsx`/tests; related `P29-W-R5`, `#1199`. | current request |
 | P18-R17 | P18 | P18-R16 | complete | 2026-12-20 | Hide achieved goals from Home Goal Progress and restore Net Worth label above amount (`CR-289`, `#1202`). | Done; `app/(tabs)/index.tsx`, `RouteRenderSmoke.test.tsx` (`netWorthTexts[0]`), `EmergencyGoalScreens.test.tsx` (achieved EF goal hidden on Home), `O198` (`Not run`), ledger/memory updated. | `task/P18-R17-home-hide-achieved-goals-and-net-worth`; `#1202`. | Old: `P18` `18/18`, `Overall` `322/333`; inline `Net Worth` after amount and achieved goals shown on Home. New: `P18` `19/19`, `Overall` `323/334`, `O198` (`Not run`); `Net Worth` above amount and achieved goals hidden on Home. Placement: rule 2; searched ledger/memory/`app/(tabs)/index.tsx`/tests; related `P18-R15`, `P18-R16`, `#1202`. | current request |
 | P18-R18 | P18 | P18-R16 | complete | 2026-12-20 | Standardize sort icon family, size, and naming across Home, Asset details, and Liability details (`CR-290`, `#1205`). | Done; `src/components/AppHeader.tsx`, `app/investment-entries.tsx`, `app/liability-payments.tsx`, `RouteRenderSmoke.test.tsx`, `O199` (`Not run`), ledger/memory updated. | `task/P18-R18-sort-icon-consistency`; `#1205`. | Old: `P18` `19/19`, `Overall` `323/334`; Asset/Liability details used `Feather` `sliders` while Home used `MaterialCommunityIcons` `sort`. New: `P18` `20/20`, `Overall` `324/335`, `O199` (`Not run`); uniform `MaterialCommunityIcons` `sort` (`size=18`). Placement: rule 2; searched ledger/memory/`AppHeader.tsx`/`investment-entries.tsx`/`liability-payments.tsx`/tests; related `P18-R16`, `#1205`. | current request |
+| P29-U-R8 | P29 | P29-U-R7 | complete | 2026-12-20 | Allow blank and explicit 0 Latest actual value with blank/populated dates (`CR-291`, `#1208`). | Done; `src/domain/schemas.ts`, `app/investment-form.tsx`, `schemas.test.ts`, `InvestmentFormRecurringValuation.test.tsx`, `O200` (`Not run`), ledger/memory updated. | `task/P29-U-R8-investment-form-blank-actual-value`; `#1208`. | Old: `P29` `60/60`, `Overall` `324/335`; explicit `0` with blank date failed and auto-filled `actualValue` skipped `onActualValueEntered`. New: `P29` `61/61`, `Overall` `325/336`, `O200` (`Not run`). Placement: rule 2; searched ledger/memory/`schemas.ts`/`investment-form.tsx`/tests; related `P29-U-R7`, `#1208`. | current request |
 
 ## 7. Change-request register
 
@@ -1413,6 +1415,7 @@ P20-AA-R1 assertion update: retain the completed base row as `Done; Revised by P
 | CR-288 | Place debt-free date below outstanding and remove Pay EMI/Foreclosure buttons from Liabilities rows (`P29-W-R6`, `#1199`). | Done; `app/liabilities.tsx`, `RouteRenderSmoke.test.tsx`, `O197` (`Not run`). | `#1199`; `phase/29-income-recurrence`. | Rule 2; searched ledger/`liabilities.tsx`/`liability-payments.tsx`; related `P29-W-R5`. | 2026-12-20 |
 | CR-289 | Hide achieved goals from Home Goal Progress and restore Net Worth label above amount (`P18-R17`, `#1202`). | Done; `app/(tabs)/index.tsx`, tests, `O198` (`Not run`). | `#1202`; `phase/18-ui-fix-rounds`. | Rule 2; searched ledger/`app/(tabs)/index.tsx`; related `P18-R15`, `P18-R16`. | 2026-12-20 |
 | CR-290 | Standardize sort icon family, size, and naming across Home, Asset details, and Liability details (`P18-R18`, `#1205`). | Done; `AppHeader.tsx`, `investment-entries.tsx`, `liability-payments.tsx`, `RouteRenderSmoke.test.tsx`, `O199` (`Not run`). | `#1205`; `phase/18-ui-fix-rounds`. | Rule 2; searched ledger/`AppHeader.tsx`/`investment-entries.tsx`/`liability-payments.tsx`; related `P18-R16`. | 2026-12-20 |
+| CR-291 | Allow blank and explicit 0 Latest actual value with blank/populated dates (`P29-U-R8`, `#1208`). | Done; `schemas.ts`, `investment-form.tsx`, `schemas.test.ts`, `InvestmentFormRecurringValuation.test.tsx`, `O200` (`Not run`). | `#1208`; `phase/29-income-recurrence`. | Rule 2; searched ledger/`schemas.ts`/`investment-form.tsx`; related `P29-U-R7`. | 2026-12-20 |
 
 ## 8. Known issues and risks
 
@@ -2397,7 +2400,7 @@ from `documentation` `4886fee`; #856 -> docs `f1f5966`; #857 -> develop
 | P26 | `phase/26-accessibility-and-performance` | `phase-26-complete` | `643ef5bbb5b8481332d1416754d71b0647431f2f` | 2 |
 | P27 | Empty (reserved); `cleanup` (historical branch name: `phase/27-cleanup`) | `phase-27-complete` | `a2fa24f930da15c49f779577eb749b33f11a7059` | 0 |
 | P28 | Empty (reserved); `qa-and-release` (historical branch name: `phase/28-qa-and-release`) | `phase-28-complete` | `421e53f974b72f6869a725d39fd1a8dfd95baa99` | 0 |
-| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 60 |
+| P29 | `phase/29-income-recurrence` | `phase-29-complete` | `9637d222c4feb4a001384a4d9094e472eff23728` | 61 |
 | P30 | `phase/30-release-2-stabilization` | `phase-30-complete` | `a258579c4b580d6f3a157b8d13de53334aa8d34d` | 3 |
 | P32 | Empty (reserved) | — | — | 0 |
 | P34 | `phase/34-quick-capture` | — | — | 6 |

@@ -2,6 +2,11 @@
 
 # Open items
 
+## O200 Android Investment form blank/0 Latest actual value & auto-fill date check (Not run)
+
+- `O200`: In Recurring Investment add/edit (`app/investment-form.tsx`), leave `Latest actual value` blank or enter `0` with either a blank or populated `Actual value date`, and enter `Opening balance` / `Unit price` / `Units purchased`; verify saving succeeds without mandatory `Latest actual value` or missing-date errors while nonzero `Latest actual value` still requires a date (`P29-U-R8` `#1208`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
 ## O199 Android consistent sort icon family, size & naming check (Not run)
 
 - `O199`: Verify the `MaterialCommunityIcons` `sort` icon (`size=18`) appears consistently with `Sort...` accessible naming across Home (`Upcoming and due`, `Goal Progress`), Asset details (`app/investment-entries.tsx`), and Liability details (`app/liability-payments.tsx`), while preserving sort options, persistence, and `Filter` panels (`P18-R18` `#1205`).
