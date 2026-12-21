@@ -114,7 +114,7 @@ export default function InvestmentEntriesScreen() {
         showBack
         fallbackHref="/assets"
         rightActions={[
-          { icon: 'sliders', label: 'Sort', onPress: () => setSortOpen(true) },
+          { icon: 'sort', iconFamily: 'material-community', label: 'Sort', onPress: () => setSortOpen(true) },
         ]}
         menu={[
           ...(capabilities?.entries ? [{

@@ -859,4 +859,34 @@ describe('pending item projection', () => {
     });
   });
 
+  it('projects completion maturity for a recurring SIP without an explicit maturityDate', () => {
+    const sip = plan({
+      id: 'sip-complete',
+      name: 'One year SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: 1_000,
+      tenureYears: 1,
+      startDate: '2025-01-10',
+      trackFrom: '2025-01-10',
+      opening: 12_000,
+      actualValue: null,
+      actualValueDate: null,
+      maturityDate: undefined,
+    });
+    const data = { ...base(), holdings: [sip] };
+
+    const items = pendingItemsWithMaturities(data, '2026-01', '2026-01-15')
+      .filter((item) => item.source.kind === 'maturity');
+    expect(items).toEqual([
+      expect.objectContaining({
+        title: 'One year SIP maturity',
+        category: 'Withdrawal',
+        amount: 12_000,
+        dueDate: '2026-01-10',
+        source: { kind: 'maturity', parentId: 'sip-complete', slotId: 'maturity:sip-complete' },
+      }),
+    ]);
+  });
+
 });
