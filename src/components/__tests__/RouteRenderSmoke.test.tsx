@@ -4204,7 +4204,7 @@ describe('route render smoke audit', () => {
       ]));
       expect(labelsFor(React.createElement(EmergencyFundScreen))).toEqual(expect.arrayContaining([
         exactA,
-        expect.stringContaining(`your average monthly expense is ${exactB}.`),
+        expect.stringContaining(`${exactB}/mo avg over`),
       ]));
       expect(labelsFor(React.createElement(GoalsScreen)).some((label) =>
         label.includes(`target ${exactA}`) && label.includes(`saved ${exactB}`),

@@ -2,6 +2,11 @@
 
 # Open items
 
+## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)
+
+- `O203`: On Emergency fund (`app/emergency-fund.tsx`), verify the cover explanation below the available/target progress bar displays the calculated months covered alongside the actual history window and amount: `<N> month(s) covered (at ₹<amount> spent this month)` when only current-month expenses exist, `<N> month(s) covered (at ₹<amount>/mo avg over 1/2/3 month(s))` when 1–3 completed months of expenses exist, and `Add expenses to see cover` when no expense history exists (`P21-G-R3` `#1217`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-21`).
+
 ## O202 Android blank / zero / null numeric form input behavior check (Not run)
 
 - `O202`: Across Holding (`invested`, `value`, `unitCount`, `ratePct`), Liability (`ratePct: 0` vs blank), Budget item (`amount`), Goal (`saved`), and Profile (`monthlySalary` blank) forms, verify leaving optional/zero-valid numeric inputs blank or entering `0` saves cleanly with expected default/null semantics while strictly-positive fields (`principal`, `target`, `premium`, transaction `amount`) still reject `0` (`P18-R19` `#1214`).
