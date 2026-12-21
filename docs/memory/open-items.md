@@ -2,6 +2,11 @@
 
 # Open items
 
+## O202 Android blank / zero / null numeric form input behavior check (Not run)
+
+- `O202`: Across Holding (`invested`, `value`, `unitCount`, `ratePct`), Liability (`ratePct: 0` vs blank), Budget item (`amount`), Goal (`saved`), and Profile (`monthlySalary` blank) forms, verify leaving optional/zero-valid numeric inputs blank or entering `0` saves cleanly with expected default/null semantics while strictly-positive fields (`principal`, `target`, `premium`, transaction `amount`) still reject `0` (`P18-R19` `#1214`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
 ## O201 Android FD maturity & SIP completion in Budget and Transactions check (Not run)
 
 - `O201`: Create a Fixed Deposit with a maturity date in the current month and a recurring SIP/RD completing in the current month (without an explicit `maturityDate`); verify both appear in Transactions (`Pending` dues) and Budget (`Income` section), clearing/recording the payout creates a single linked Withdrawal transaction with working Undo and no double counting in Budget, and payment confirmation opens cleanly (`P29-O1-R7` `#1211`).
