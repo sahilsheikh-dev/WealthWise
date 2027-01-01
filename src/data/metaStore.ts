@@ -55,6 +55,7 @@ const googleSheetsMetaSchema = z.strictObject({
 const quickCapturePreferencesSchema = z.strictObject({
   notificationActionEnabled: z.boolean(),
   shakeToAddEnabled: z.boolean().optional(),
+  defaultTransactionType: z.enum(['expense', 'income', 'invest']).optional(),
 });
 const metaSchema = z.strictObject({
   lastExportAt: z.string().datetime().optional(),
@@ -77,6 +78,7 @@ export type PersistedQuickCapture = z.infer<typeof quickCapturePreferencesSchema
 export const DEFAULT_QUICK_CAPTURE_PREFERENCES: PersistedQuickCapture = {
   notificationActionEnabled: false,
   shakeToAddEnabled: false,
+  defaultTransactionType: 'expense',
 };
 
 export const DEFAULT_GOOGLE_SHEETS_META: PersistedGoogleSheetsMeta = {
