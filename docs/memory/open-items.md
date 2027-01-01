@@ -2,6 +2,11 @@
 
 # Open items
 
+## O213 Android unified recurring investment Start date check (Not run)
+
+- `O213`: In Recurring Investment create/edit (`app/investment-form.tsx`), verify `Dates` shows a single `Start date` field (no separate `First scheduled contribution` or `Count scheduled deposits from` fields); create a new SIP/RD and verify both first scheduled contribution and scheduled-deposit counting use that date, while editing an unrelated field on an existing plan with distinct stored `startDate`/`trackFrom` preserves both dates and history (`P29-U-R10` `#1251`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`).
+
 ## O212 Android External & lock-screen shortcuts popup check (Not run)
 
 - `O212`: In Settings (`app/settings.tsx`), open `External & lock-screen shortcuts` and verify the `Hardware Buttons` explanatory section is removed while concise guidance for `Android Quick Settings & Lock Screen`, `iOS Action Button, Back Tap & Lock Screen`, and `Copy shortcut URL` (`wealthwise://quick-capture?type=expense`) remains intact (`P34-D-R2` `#1245`).

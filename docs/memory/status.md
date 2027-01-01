@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-U-R10 (`#1251`) — Combine recurring investment dates into one `Start date` field (Done — 2027-01-02):**
+  Replaced `First scheduled contribution` (`startDate`) and `Count scheduled deposits from` (`trackFrom`) in `app/investment-form.tsx` with a single `Start date` field (`Schedule and tracking start date`) so new plans save both concepts from one date and editing the date updates both, while editing unrelated fields on legacy plans with `startDate !== trackFrom` preserves both stored dates, logs, and totals. Updated `InvestmentFormRecurringValuation.test.tsx`, `RouteRenderSmoke.test.tsx`, and added `O213` (`Not run`).
 - **P34-D-R2 (`#1245`) — Remove `Hardware Buttons` from shortcut popup & document hardware-key limits (Done — 2027-01-01):**
   Removed the `Hardware Buttons` explanatory section from the `External & lock-screen shortcuts` modal in `app/settings.tsx`, keeping only concise guidance for `Quick Settings tile, Action Button, Back Tap & URL`. Official Android (`KEYCODE_POWER` framework block & Google Play AccessibilityService restriction), Apple (App Store Guideline 2.5.9 & no public background API), and Expo SDK 58 / React Native 0.88 docs confirm no distribution-acceptable public API exists for global volume/power button shortcuts. Updated `SettingsScreen.test.tsx` and added `O212` (`Not run`).
 - **P34-D-R1 (`#1244`) — Simplify Shake to add transaction setting (Done — 2027-01-01):**

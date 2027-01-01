@@ -264,15 +264,18 @@ function PlanEditor({
   );
   const save = async (values: PlanFormOutput) => {
     if (submitting.current) return;
-    if (plan && shouldPromptScope(plan, values)) {
-      setPendingValues(values);
+    const nextValues: PlanFormOutput = plan && !dirtyFields.startDate
+      ? { ...values, startDate: plan.startDate, trackFrom: plan.trackFrom }
+      : { ...values, trackFrom: values.startDate };
+    if (plan && shouldPromptScope(plan, nextValues)) {
+      setPendingValues(nextValues);
       setScopeDialogOpen(true);
       return;
     }
     submitting.current = true;
     try {
       if (plan) {
-        applyPlanUpdate(values, 'future');
+        applyPlanUpdate(nextValues, 'future');
         return;
       }
       if (previewPastDues?.count && pastDepositsMode !== 'show') {
@@ -283,10 +286,8 @@ function PlanEditor({
           cancelLabel: 'Cancel',
         });
         if (!confirmed) return;
-        actions.addPlanWithHistory({ ...values, trackFrom: startDate }, pastDepositsMode, true);
-      } else if (previewPastDues?.count) {
-        actions.addPlan({ ...values, trackFrom: startDate });
-      } else actions.addPlan(values);
+        actions.addPlanWithHistory(nextValues, pastDepositsMode, true);
+      } else actions.addPlan(nextValues);
       const state = useAppStore.getState();
       if (!state.lastError) {
         if (fromTransaction) {
@@ -766,25 +767,18 @@ function PlanFields({
       </FormSection>
       <FormSection title="Dates">
         <Controller control={control} name="startDate" render={({ field }) => <DateField
-          label="First scheduled contribution"
-          accessibilityLabel="First scheduled contribution date"
-          accessibilityHint="The first date on your recurring investment schedule."
+          label="Start date"
+          accessibilityLabel="Schedule and tracking start date"
+          accessibilityHint="First scheduled contribution date and start date for counting scheduled deposits."
           value={field.value}
-          onChange={field.onChange}
+          onChange={(nextDate) => {
+            field.onChange(nextDate);
+            setValue('trackFrom', nextDate, { shouldDirty: true, shouldValidate: true });
+          }}
           maximumDate={maximumDate}
-          error={errors.startDate?.message}
+          error={errors.startDate?.message ?? errors.trackFrom?.message}
         />} />
-        <HelperText>The plan schedule starts on this date.</HelperText>
-        <Controller control={control} name="trackFrom" render={({ field }) => <DateField
-          label="Count scheduled deposits from"
-          accessibilityLabel="Scheduled deposit tracking start date"
-          accessibilityHint="Only deposits due on or after this date count toward missed contributions."
-          value={field.value || today}
-          onChange={field.onChange}
-          maximumDate={maximumDate}
-          error={errors.trackFrom?.message}
-        />} />
-        <HelperText>For an existing SIP, choose when you want WealthWise to start counting expected deposits.</HelperText>
+        <HelperText>Sets both your first scheduled contribution and when scheduled deposits begin counting.</HelperText>
       </FormSection>
     </>
   );
