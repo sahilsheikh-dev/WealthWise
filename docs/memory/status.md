@@ -1,7 +1,9 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-19 | Updates: owner and AI agents -->
 
 # Status
-- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P29-U-R9 (`#1233`) — Streamline investment valuation methods (Done — 2027-01-01):**
+  Updated one-time and recurring investment forms (`app/investment-form.tsx`, `app/holding-valuation-form.tsx`) to expose only `Manual value`, `Simple Interest-based`, `Compound Interest-based`, and `Unit-based`, removing `Balance-based` and `Balance plus interest` as separate options and migrating legacy `balance`/`balanceInterest` records to `manual` via `SCHEMA_VERSION = 28` (`migrateV27ToV28` in `src/data/migrate.ts`) and Google Sheets import normalization without losing current values or double-counting logs. Updated `valuation.test.ts`, `schemas.test.ts`, `backup.test.ts`, `budgetCarryForward.test.ts`, `migrate.test.ts`, `HoldingValuationDynamic.test.tsx`, `InvestmentFormRecurringValuation.test.tsx`, and added `O208` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P35-C-R18 (`#1232`) — Remove collapsible `Auto-detection options` header from Transaction Detection screen (Done — 2027-01-01):**
   Removed the collapsible `Auto-detection options` header/toggle in `app/transaction-detection.tsx` so the screen starts directly with `Status & opt-in` while preserving all controls and ordering. Updated `TransactionDetectionScreen.test.tsx` and added `O207` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **CR-297 (`#1231`) — Closeout roll-up verification rule & `CR-295` reconciliation (`documentation`, 2027-01-01):**

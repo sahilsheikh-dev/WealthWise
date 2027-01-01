@@ -4,8 +4,8 @@
 
 ## Invariants
 
-- Persisted schema is v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
-  preserve migrations and backup imports from schemas v1–v27.
+- Persisted schema is v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
+  preserve migrations and backup imports from schemas v1–v28.
 
 ## App-size optimization
 

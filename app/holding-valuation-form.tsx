@@ -78,21 +78,15 @@ export default function HoldingValuationFormScreen() {
     ? 'Update unit price'
     : method === 'accrual'
       ? 'Update interest valuation'
-      : method === 'balance'
-        ? 'Reconcile balance'
-        : 'Update value';
+      : 'Update value';
 
   const valueLabel = method === 'unitsPrice'
     ? 'Latest price per unit'
-    : method === 'balance'
-      ? 'Reconciled balance'
-      : 'Confirmed value';
+    : 'Confirmed value';
 
   const dateLabel = method === 'unitsPrice'
     ? 'Price date'
-    : method === 'balance'
-      ? 'Reconciliation date'
-      : 'Value date';
+    : 'Value date';
 
   return (
     <FormScreen title={screenTitle}
@@ -131,8 +125,6 @@ export default function HoldingValuationFormScreen() {
         </>
       ) : method === 'accrual' ? (
         <HelperText>Future values are estimates using {holding.ratePct ?? 0}% p.a., {holding.compounding ?? 'yearly'} compounding, and actual days / 365. A confirmation restarts accrual from this date.</HelperText>
-      ) : method === 'balance' ? (
-        <HelperText>Balance is tracked automatically from deposits and withdrawals. Enter a reconciled amount to adjust the current balance.</HelperText>
       ) : (
         <HelperText>Enter the confirmed value of this asset from your statement.</HelperText>
       )}

@@ -195,7 +195,7 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
       opening: 25000,
       actualValue: null,
       actualValueDate: null,
-      valuationMethod: 'balance',
+      valuationMethod: 'manual',
       logs: [],
     };
     setupStore([plan]);
@@ -211,8 +211,25 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
       .find((s) => s.props.title === 'Valuation');
     expect(valuationSection).toBeDefined();
 
-    // In balance mode, shows Opening balance
+    const valuationDropdown = valuationSection!.findByProps({ accessibilityLabel: 'Valuation method' });
+    expect(valuationDropdown.props.options.map((o: { title: string }) => o.title)).toEqual([
+      'Manual value',
+      'Simple Interest-based',
+      'Compound Interest-based',
+      'Unit-based',
+    ]);
     expect(valuationSection!.findAllByProps({ label: 'Opening balance' }).length).toBeGreaterThan(0);
+
+    act(() => {
+      valuationDropdown.props.onChange('simpleInterest');
+    });
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Annual accrual rate' }).length).toBeGreaterThan(0);
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Compounding' }).length).toBe(0);
+
+    act(() => {
+      valuationDropdown.props.onChange('compoundInterest');
+    });
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Compounding' }).length).toBeGreaterThan(0);
 
     act(() => renderer?.unmount());
   });
