@@ -208,11 +208,12 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
       dayCell.props.onPress();
     });
     const detailText = collectText(renderer.root);
+    expect(detailText).not.toContain('Day detail');
     expect(detailText).toContain(formatFullDate('2026-04-05'));
     expect(detailText).toContain('Market run');
     expect(detailText).toContain('Groceries');
 
-    // Switch to Income and toggle non-earned inflows
+    // Switch to Income — Exclude non-earned inflows toggle is removed and all income is included
     const incomeBtn = renderer.root.findAll((node) =>
       typeof node.type !== 'string'
       && node.props.accessibilityRole === 'tab'
@@ -221,12 +222,9 @@ describe('SpendingHeatmapScreen (P44-C / P44-C-R1)', () => {
     act(() => {
       incomeBtn.props.onPress();
     });
-    const excludeToggle = renderer.root.findByProps({ accessibilityLabel: 'Exclude non-earned inflows' });
     expect(incomeBtn.props.accessibilityState).toEqual({ selected: true });
-    act(() => {
-      excludeToggle.props.onPress();
-    });
-    expect(renderer.root.findByProps({ accessibilityLabel: 'Exclude non-earned inflows' }).props.selected).toBe(true);
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Exclude non-earned inflows' })).toHaveLength(0);
+    expect(collectText(renderer.root)).not.toContain('Exclude non-earned inflows');
 
     // Switch to Expenses
     const expensesBtn = renderer.root.findAll((node) =>

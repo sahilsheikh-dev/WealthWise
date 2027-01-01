@@ -62,6 +62,7 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
     );
     expect(GOOGLE_SHEETS_SCOPES).toEqual([
       'https://www.googleapis.com/auth/drive.file',
+      'https://www.googleapis.com/auth/drive.readonly',
     ]);
   });
 
@@ -268,53 +269,114 @@ describe('googleSheetsClient (direct Google Sheets API & native OAuth)', () => {
     await expect(client.listSpreadsheets()).rejects.toBeInstanceOf(GoogleSheetsOfflineError);
   });
 
-  it('detects .xlsx metadata and converts a copy to native Google Sheet via Drive upload conversion', async () => {
-    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(
-      JSON.stringify({ accessToken: 'access-123', accountEmail: 'user@example.com' }),
-    );
-    const xlsxFetch = jest
-      .fn<Promise<unknown>, [string, RequestInit?]>()
+  it('requests missing drive.file or drive.readonly scope on connect and throws if denied', async () => {
+    (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
+      type: 'success',
+      data: {
+        user: { email: 'user@example.com' },
+        scopes: ['email', 'profile', 'https://www.googleapis.com/auth/drive.file'],
+      },
+    });
+    (GoogleSignin.getTokens as jest.Mock)
+      .mockResolvedValueOnce({ accessToken: 'initial-token' })
+      .mockResolvedValueOnce({ accessToken: 'scoped-token' });
+    (GoogleSignin as unknown as { addScopes?: jest.Mock }).addScopes = jest
+      .fn()
       .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          id: 'xlsx-1',
-          name: 'LegacyBudget.xlsx',
-          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        arrayBuffer: async () => new Uint8Array([80, 75, 3, 4]).buffer,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          id: 'converted-sheet-1',
-          name: 'LegacyBudget (WealthWise)',
-          mimeType: 'application/vnd.google-apps.spreadsheet',
-        }),
+        type: 'success',
+        data: {
+          scopes: [
+            'email',
+            'profile',
+            'https://www.googleapis.com/auth/drive.file',
+            'https://www.googleapis.com/auth/drive.readonly',
+          ],
+        },
       });
 
-    const client = createGoogleSheetsClient(OAUTH_CONFIG, xlsxFetch as unknown as FetchMock);
-    const meta = await client.getSpreadsheetMetadata?.('xlsx-1');
-    expect(meta).toMatchObject({
-      id: 'xlsx-1',
-      name: 'LegacyBudget.xlsx',
-      isExcelWorkbook: true,
+    const client = createGoogleSheetsClient(OAUTH_CONFIG, jest.fn() as unknown as FetchMock);
+    const res = await client.connect();
+    expect(res).toEqual({ accountEmail: 'user@example.com' });
+    expect((GoogleSignin as unknown as { addScopes: jest.Mock }).addScopes).toHaveBeenCalledWith({
+      scopes: [
+        'https://www.googleapis.com/auth/drive.file',
+        'https://www.googleapis.com/auth/drive.readonly',
+      ],
     });
 
-    const converted = await client.convertExcelToGoogleSheet?.('xlsx-1', 'LegacyBudget.xlsx');
-    expect(converted).toMatchObject({
-      id: 'converted-sheet-1',
-      name: 'LegacyBudget (WealthWise)',
-      isExcelWorkbook: false,
+    (GoogleSignin.signIn as jest.Mock).mockResolvedValueOnce({
+      type: 'success',
+      data: { user: { email: 'user@example.com' }, scopes: ['email'] },
     });
-    expect(xlsxFetch).toHaveBeenCalledWith(
-      expect.stringContaining('/upload/drive/v3/files?uploadType=multipart'),
-      expect.objectContaining({ method: 'POST' }),
+    (GoogleSignin.getTokens as jest.Mock).mockResolvedValueOnce({ accessToken: 'initial-token' });
+    (GoogleSignin as unknown as { addScopes: jest.Mock }).addScopes.mockResolvedValueOnce({
+      type: 'cancelled',
+    });
+    await expect(client.connect()).rejects.toBeInstanceOf(GoogleSheetsTokenRevokedError);
+  });
+
+  it('lists only Google Sheets across nested Drive folders and filters out Excel/non-Sheet files', async () => {
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce(
+      JSON.stringify({ accessToken: 'token-123', accountEmail: 'user@example.com' }),
     );
+    const nestedFetch = jest.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        files: [
+          {
+            id: 'nested-sheet-1',
+            name: 'WealthWise 2026',
+            mimeType: 'application/vnd.google-apps.spreadsheet',
+            parents: ['folder-finance-2026'],
+          },
+          {
+            id: 'xlsx-ignored-1',
+            name: 'Budget2026.xlsx',
+            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            parents: ['folder-finance-2026'],
+          },
+          {
+            id: 'csv-ignored-1',
+            name: 'Export.csv',
+            mimeType: 'text/csv',
+          },
+        ],
+      }),
+    });
+
+    const client = createGoogleSheetsClient(OAUTH_CONFIG, nestedFetch as unknown as FetchMock);
+    const listed = await client.listSpreadsheets();
+    expect(listed).toEqual([
+      {
+        id: 'nested-sheet-1',
+        name: 'WealthWise 2026',
+        mimeType: 'application/vnd.google-apps.spreadsheet',
+        parents: ['folder-finance-2026'],
+      },
+    ]);
+    const listUrl = String(nestedFetch.mock.calls[0]?.[0] ?? '');
+    expect(listUrl).toContain('includeItemsFromAllDrives=true&supportsAllDrives=true');
+    expect(listUrl).toContain('application/vnd.google-apps.spreadsheet');
+    expect(listUrl).not.toContain('spreadsheetml');
+  });
+
+  it('throws GoogleSheetsPermanentError without clearing session when writing to a read-only external Sheet (403)', async () => {
+    (SecureStore.getItemAsync as jest.Mock).mockResolvedValue(
+      JSON.stringify({ accessToken: 'token-123', accountEmail: 'user@example.com' }),
+    );
+    (SecureStore.deleteItemAsync as jest.Mock).mockClear();
+    const wb = buildSheetsExportWorkbook(emptyAppData('2026-12-01'), '2026-12-13T06:00:00.000Z');
+    const mockFetch = jest.fn<Promise<unknown>, [string, RequestInit?]>().mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      text: async () => 'The caller does not have permission',
+    });
+
+    const client = createGoogleSheetsClient(OAUTH_CONFIG, mockFetch as unknown as FetchMock);
+    await expect(client.writeSpreadsheet('external-sheet-1', wb)).rejects.toThrow(
+      /read-only under drive\.readonly access/i,
+    );
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
   });
 });

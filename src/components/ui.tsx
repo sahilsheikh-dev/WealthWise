@@ -425,11 +425,11 @@ export function SearchField({
         style={[styles.searchInput, { color: colors.text1 }]}
         returnKeyType="search"
       />
-      {value.length > 0 && onClear ? (
+      {value.length > 0 ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          onPress={onClear}
+          onPress={onClear ?? (() => onChangeText(''))}
           style={styles.searchClear}>
           <Feather name="x" size={16} color={colors.text3} />
         </Pressable>

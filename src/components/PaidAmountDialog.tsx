@@ -73,8 +73,6 @@ export function PaidAmountDialog({
     onPaid(parsed, paymentDate);
   };
 
-  const maxDate = monthEndDate(shiftMonth(monthKey(effectiveDefaultDate), 24));
-
   return (
     <TopAnchoredSheet
       visible={visible}
@@ -115,7 +113,7 @@ export function PaidAmountDialog({
           accessibilityLabel="Payment date"
           value={paymentDate}
           onChange={setPaymentDate}
-          maximumDate={maxDate}
+          maximumDate="2100-12-31"
           error={dateError}
         />
         {mode === 'choice' ? (

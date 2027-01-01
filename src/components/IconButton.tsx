@@ -47,6 +47,7 @@ export function IconButton({
   disabled = false,
   hint,
   labelPosition = 'none',
+  testID,
 }: {
   icon: keyof typeof Feather.glyphMap;
   label?: string;
@@ -55,6 +56,7 @@ export function IconButton({
   disabled?: boolean;
   hint?: string;
   labelPosition?: 'none' | 'below';
+  testID?: string;
 }) {
   const { colors } = useTheme();
   const backgroundColor = variant === 'primary'
@@ -70,6 +72,7 @@ export function IconButton({
   const showLabel = labelPosition === 'below' && Boolean(label);
   const button = (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label ?? icon}
       accessibilityHint={hint}

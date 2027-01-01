@@ -54,6 +54,7 @@ jest.mock('@expo/vector-icons', () => ({
     const ReactModule = jest.requireActual('react') as typeof import('react');
     return ReactModule.createElement('icon', { name });
   },
+  MaterialCommunityIcons: () => null,
 }));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({

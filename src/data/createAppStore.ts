@@ -7,7 +7,7 @@ import {
 } from '../domain/actions';
 import {
   addPlan, deletePlan, updatePlan, stopPlan, resumePlan,
-  type AddPlanInput, type PlanPatch,
+  type AddPlanInput, type PlanPatch, type PlanUpdateScope,
 } from '../domain/planActions';
 import {
   addInvestmentEntry, deleteInvestmentEntry, updateInvestmentEntry,
@@ -133,7 +133,7 @@ export type AppActions = {
   linkExistingTransaction: (transactionId: string, instrumentId: string, note?: string) => void;
   createMissingTransactions: () => void;
   addPlan: (input: AddPlanInput) => void;
-  updatePlan: (id: string, patch: PlanPatch) => void;
+  updatePlan: (id: string, patch: PlanPatch, scope?: PlanUpdateScope) => void;
   stopPlan: (id: string, stopDate: ISODate) => void;
   resumePlan: (id: string) => void;
   deletePlan: (id: string, options: { linkedTransactions: 'delete' | 'keep' }) => void;
@@ -395,8 +395,8 @@ export function createAppStore(
         addPlan(input) {
           applyDataAction((data) => addPlan(data, input, deps.newId));
         },
-        updatePlan(id, patch) {
-          applyDataAction((data) => updatePlan(data, id, patch));
+        updatePlan(id, patch, scope) {
+          applyDataAction((data) => updatePlan(data, id, patch, scope));
         },
         stopPlan(id, stopDate) {
           applyDataActionWithUndo((data) => stopPlan(data, id, stopDate, deps.today()), 'Recurring plan stopped.');

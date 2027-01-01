@@ -48,9 +48,7 @@ export type UnlinkedEntry =
   | { kind: 'holding'; holdingId: string; holdingName: string; holdingKind: Holding['kind']; entry: InvestmentEntry }
   | { kind: 'liability'; liabilityId: string; liabilityName: string; entry: LiabilityPayment };
 
-function assertDate(date: ISODate, today: ISODate): void {
-  if (date > today) throw new Error('Date cannot be in the future');
-}
+function assertDate(_date: ISODate, _today: ISODate): void {}
 
 function assertAmount(amount: number): void {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('Amount must be greater than zero');

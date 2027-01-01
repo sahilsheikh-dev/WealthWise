@@ -368,12 +368,14 @@ describe('googleSheets domain model', () => {
     }
 
     // monthBudgets must use per-month normalized rows instead of a monolithic single cell
-    expect(wb.tabs.Budget.some((r) => r[0] === 'monthBudget')).toBe(true);
-    expect(wb.tabs._DataChunks.length).toBeGreaterThan(2);
+    expect(wb.tabs.Budget.some((r) => r[0] === 'monthBudgetMeta')).toBe(true);
+    // 1,200 SIP logs are stored as individual AssetLogs rows rather than a chunked JSON blob
+    expect(wb.tabs.AssetLogs.length).toBeGreaterThanOrEqual(1201);
 
-    // Out-of-order _DataChunks must still reassemble cleanly
+    // Shuffled AssetLogs and _DataChunks must still reassemble cleanly
     const shuffledTabs = {
       ...wb.tabs,
+      AssetLogs: [wb.tabs.AssetLogs[0], ...wb.tabs.AssetLogs.slice(1).reverse()],
       _DataChunks: [wb.tabs._DataChunks[0], ...wb.tabs._DataChunks.slice(1).reverse()],
     };
     const preview = await parseSheetsImportToBackupPreview(
@@ -540,8 +542,11 @@ describe('googleSheets domain model', () => {
   it('repairs stale efBucketLinks referencing removed holdings during Google Sheets import', async () => {
     const data = buildDemoData('2026-12-01');
     const wb = buildSheetsExportWorkbook(data, '2026-12-12T10:00:00.000Z');
-    // Inject a stale holding ID into efBucketLinks.cash (mirroring removed asset / pre-hydration link)
-    wb.tabs.EmergencyFund.push(['efBucketLink', 'cash', JSON.stringify(['missing-holding-id'])]);
+    // Replace efBucketLinks.cash with a stale holding ID (mirroring removed asset / pre-hydration link)
+    wb.tabs.EmergencyFund = wb.tabs.EmergencyFund.filter(
+      (r) => !(r[0] === 'efBucketLink' && r[1] === 'cash'),
+    );
+    wb.tabs.EmergencyFund.push(['efBucketLink', 'cash', '', '', '', 'missing-holding-id']);
 
     const preview = await parseSheetsImportToBackupPreview(
       wb.tabs,
@@ -639,5 +644,326 @@ describe('googleSheets domain model', () => {
       '2026-12-14T04:05:00.000Z',
     );
     expect(invalidPreview.ok).toBe(false);
+  });
+
+  it('exports zero JSON strings in any spreadsheet cell and round-trips every structured field', async () => {
+    const data = buildDemoData('2026-12-01');
+    data.efBucketLinks.other = [];
+    if (data.budgetPlan) {
+      data.budgetPlan.items.push({
+        id: 'item-custom-interval',
+        sectionId: data.budgetPlan.sections[0]?.id ?? 'sec-1',
+        name: 'Biweekly Buffer',
+        mode: 'amount',
+        value: 2500,
+        dueDay: 15,
+        frequency: 'custom',
+        firstDueMonth: '2026-12',
+        customInterval: { unit: 'weeks', count: 2 },
+        carryForward: true,
+      });
+    }
+
+    const wb = buildSheetsExportWorkbook(data, '2026-12-18T12:00:00.000Z');
+    for (const [tabName, rows] of Object.entries(wb.tabs)) {
+      for (let r = 0; r < rows.length; r += 1) {
+        const row = rows[r];
+        if (!Array.isArray(row)) continue;
+        for (let c = 0; c < row.length; c += 1) {
+          const text = String(row[c] ?? '').trim();
+          if (text.startsWith('{') || text.startsWith('[')) {
+            expect(() => JSON.parse(text)).toThrow();
+            throw new Error(`Unexpected JSON string in ${tabName}[${r}][${c}]: ${text.slice(0, 80)}`);
+          }
+        }
+      }
+    }
+
+    const preview = await parseSheetsImportToBackupPreview(
+      wb.tabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:05:00.000Z',
+    );
+    if (!preview.ok) throw new Error(`Import failed: ${preview.reason} - ${preview.message}`);
+    expect(preview).toMatchObject({ ok: true });
+    if (preview.ok) {
+      expect(preview.data.transactions).toEqual(data.transactions);
+      expect(preview.data.holdings).toEqual(data.holdings);
+      expect(preview.data.liabilities).toEqual(data.liabilities);
+      expect(preview.data.goals).toEqual(data.goals);
+      expect(preview.data.policies).toEqual(data.policies);
+      expect(preview.data.budget).toEqual(data.budget);
+      expect(preview.data.budgetPlan).toEqual(data.budgetPlan);
+      expect(preview.data.monthBudgets).toEqual(data.monthBudgets);
+      expect(preview.data.efAllocation).toEqual(data.efAllocation);
+      expect(preview.data.efCustomBuckets).toEqual(data.efCustomBuckets);
+      expect(preview.data.efBucketLinks).toEqual(data.efBucketLinks);
+    }
+  });
+
+  it('round-trips every optional field across normalized tabs and preserves legacy *Json import compatibility', async () => {
+    const rich = buildDemoData('2026-12-01');
+    rich.holdings.push(
+      {
+        id: 'h-units',
+        kind: 'manual',
+        name: 'Gold ETF',
+        type: 'Custom',
+        customTypeName: 'SGB',
+        invested: 50_000,
+        value: 62_000,
+        valueAsOf: '2026-12-01',
+        valuationMethod: 'unitsPrice',
+        ratePct: 2.5,
+        compounding: 'yearly',
+        maturityDate: '2030-01-01',
+        latestPrice: 6200,
+        priceAsOf: '2026-12-01',
+        unitCount: 10,
+        logs: [
+          {
+            id: 'log-1',
+            date: '2026-01-01',
+            amount: 50_000,
+            note: 'Initial',
+            kind: 'Deposit',
+            snapshotAdjustment: 100,
+            price: 5000,
+          },
+        ],
+      },
+      {
+        id: 'h-plan-stop',
+        kind: 'plan',
+        name: 'Stopped SIP',
+        type: 'Mutual fund / SIP',
+        frequency: 'monthly',
+        amount: 5_000,
+        ratePct: 12,
+        stepUpPct: 10,
+        tenureYears: 5,
+        startDate: '2026-01-01',
+        trackFrom: '2026-01-01',
+        opening: 10_000,
+        actualValue: 35_000,
+        actualValueDate: '2026-11-01',
+        stopDate: '2026-11-15',
+        logs: [],
+      },
+    );
+    rich.liabilities.push(
+      {
+        id: 'l-closed',
+        kind: 'recurring',
+        name: 'Car Loan',
+        type: 'Custom',
+        customTypeName: 'EV Loan',
+        principal: 100_000,
+        ratePct: 8.5,
+        startDate: '2025-01-01',
+        tenureMonths: 12,
+        emi: 8722,
+        emiStartDate: '2025-02-01',
+        settlement: { asOf: '2026-10-15', balance: 0 },
+        closure: {
+          date: '2026-10-15',
+          paymentId: 'lp-1',
+          note: 'Foreclosed',
+        },
+        payments: [{ id: 'lp-1', date: '2026-10-15', amount: 10_000, note: 'Final', kind: 'Prepayment' }],
+      },
+      {
+        id: 'l-one',
+        kind: 'one-time',
+        name: 'Friend',
+        type: 'Borrowed money',
+        principal: 5_000,
+        ratePct: 0,
+        startDate: '2026-05-01',
+        dueDate: null,
+        payments: [],
+      },
+    );
+    rich.goals.push({
+      id: 'g-1',
+      name: 'House',
+      target: 500_000,
+      saved: 31_000,
+      year: 2030,
+      links: [{ instrumentId: 'h-units', share: 0.5 }],
+    });
+    rich.policies.push({
+      id: 'p-1',
+      name: 'Life Cover',
+      insurer: 'LIC',
+      kind: 'life-savings',
+      premium: 12_000,
+      frequency: 'custom',
+      customIntervalMonths: 4,
+      startDate: '2026-01-01',
+      status: 'active',
+      policyNumber: 'POL-123',
+      sumAssured: 1_000_000,
+      endDate: '2040-01-01',
+      nominee: 'Spouse',
+      note: 'Annual bonus',
+      premiumYears: 14,
+      trackFrom: '2026-01-01',
+      currentValue: 25_000,
+      valueAsOf: '2026-12-01',
+      payments: [{ id: 'pp-1', date: '2026-01-01', amount: 12_000, note: 'Paid', dueDate: '2026-01-01' }],
+    });
+    if (rich.monthBudgets?.[0]) {
+      rich.monthBudgets[0].otherIncomes = [{ id: 'oinc-1', name: 'Bonus', category: 'Other', amount: 5_000, day: 20 }];
+      rich.monthBudgets[0].linkedIncluded = true;
+    }
+    if (rich.monthBudgets?.[1]) {
+      rich.monthBudgets[1].linkedIncluded = false;
+    }
+    if (rich.budget) {
+      rich.budget.plannedIncome = null;
+      if (rich.budget.lines[0]) rich.budget.lines[0].dueDay = 5;
+    }
+    rich.efBucketLinks.other = [];
+
+    const wb = buildSheetsExportWorkbook(rich, '2026-12-18T12:00:00.000Z');
+    const roundTrip = await parseSheetsImportToBackupPreview(
+      wb.tabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:05:00.000Z',
+    );
+    if (!roundTrip.ok) throw new Error(roundTrip.message);
+    expect(roundTrip.data.holdings).toEqual(rich.holdings);
+    expect(roundTrip.data.liabilities).toEqual(rich.liabilities);
+    expect(roundTrip.data.goals).toEqual(rich.goals);
+    expect(roundTrip.data.policies).toEqual(rich.policies);
+    expect(roundTrip.data.transactions).toEqual(rich.transactions);
+    expect(roundTrip.data.monthBudgets).toEqual(rich.monthBudgets);
+    expect(roundTrip.data.efAllocation).toEqual(rich.efAllocation);
+
+    // Legacy *Json format import compatibility
+    const demo = buildDemoData('2026-12-01');
+    const demoWb = buildSheetsExportWorkbook(demo, '2026-12-18T12:00:00.000Z');
+    const legacyHolding = demo.holdings.find((h) => h.kind === 'manual')!;
+    const legacyLiability = demo.liabilities.find((l) => l.kind === 'recurring')!;
+    const legacyTabs = {
+      ...demoWb.tabs,
+      Transactions: [
+        ['id', 'date', 'type', 'amount', 'category', 'note', 'sourceJson'],
+        ...demo.transactions.map((t) => [t.id, t.date, t.type, t.amount, t.category, t.note, t.source ? JSON.stringify(t.source) : '']),
+      ],
+      Assets: [
+        ['id', 'kind', 'name', 'type', 'currentValue', 'investedAmount', 'monthlyAmount', 'expectedReturnPct', 'detailsJson'],
+        ...demo.holdings.map((h) => [
+          h.id,
+          h.kind,
+          h.id === legacyHolding.id ? 'Renamed Holding' : h.name,
+          h.type,
+          h.kind === 'manual' ? h.value : 0,
+          h.kind === 'manual' ? h.invested : 0,
+          0,
+          h.ratePct ?? '',
+          JSON.stringify(h),
+        ]),
+      ],
+      Liabilities: [
+        ['id', 'kind', 'name', 'type', 'principal', 'outstanding', 'emi', 'interestRatePct', 'detailsJson'],
+        ...demo.liabilities.map((l) => [
+          l.id,
+          l.kind,
+          l.id === legacyLiability.id ? 'Renamed Liability' : l.name,
+          l.type,
+          l.principal,
+          l.kind === 'recurring' && l.settlement ? l.settlement.balance : l.principal,
+          l.kind === 'recurring' ? l.emi : 0,
+          l.ratePct,
+          JSON.stringify(l),
+        ]),
+      ],
+      Goals: [
+        ['id', 'name', 'target', 'saved', 'year', 'auto', 'linksJson'],
+        ...demo.goals.map((g) => [g.id, g.name, g.target, g.saved, g.year, g.auto ?? '', JSON.stringify(g.links)]),
+      ],
+      Insurance: [
+        ['id', 'name', 'category', 'sumAssured', 'premium', 'frequency', 'nextDueDate', 'detailsJson'],
+        ...demo.policies.map((p) => [p.id, p.name, p.kind, p.sumAssured ?? '', p.premium, p.frequency, p.startDate, JSON.stringify(p)]),
+      ],
+    };
+    const legacyPreview = await parseSheetsImportToBackupPreview(
+      legacyTabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:10:00.000Z',
+    );
+    if (!legacyPreview.ok) throw new Error(legacyPreview.message);
+    expect(legacyPreview.data.holdings.find((h) => h.id === legacyHolding.id)?.name).toBe('Renamed Holding');
+    expect(legacyPreview.data.liabilities.find((l) => l.id === legacyLiability.id)?.name).toBe('Renamed Liability');
+    expect(legacyPreview.data.goals).toEqual(demo.goals);
+    expect(legacyPreview.data.policies).toEqual(demo.policies);
+
+    // String-serialized booleans ('true'/'false') in Budget/EmergencyFund and empty efAllocation
+    const stringBoolTabs = {
+      ...wb.tabs,
+      Budget: wb.tabs.Budget.map((row) => row.map((cell) => (typeof cell === 'boolean' ? String(cell) : cell))),
+      EmergencyFund: [
+        ['recordType', 'key', 'name', 'valueOrAccess', 'marketLinked', 'holdingId'],
+        ['efAllocation', 'cash', '', 100, '', ''],
+        ['efCustomBucket', 'b-str', 'Liquid', 'instant', 'false', ''],
+      ],
+    };
+    const strBoolPreview = await parseSheetsImportToBackupPreview(
+      stringBoolTabs,
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:15:00.000Z',
+    );
+    if (!strBoolPreview.ok) throw new Error(strBoolPreview.message);
+    expect(strBoolPreview.data.efCustomBuckets[0]?.marketLinked).toBe(false);
+
+    // Invalid profile monthly salary and theme are rejected atomically
+    const badSalaryMeta = [
+      ['key', 'value'],
+      ['profileMonthlySalary', '-5'],
+    ];
+    const badSalaryPreview = await parseSheetsImportToBackupPreview(
+      { ...wb.tabs, _SyncMeta: badSalaryMeta },
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:20:00.000Z',
+    );
+    expect(badSalaryPreview).toMatchObject({ ok: false, reason: 'invalid-data' });
+
+    const badThemeMeta = [
+      ['key', 'value'],
+      ['profileTheme', 'unknown-theme'],
+    ];
+    const badThemePreview = await parseSheetsImportToBackupPreview(
+      { ...wb.tabs, _SyncMeta: badThemeMeta },
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:20:00.000Z',
+    );
+    expect(badThemePreview).toMatchObject({ ok: false, reason: 'invalid-data' });
+
+    // Minimal tabs with EF goal, empty salary/theme, and non-array rows
+    const emptyPreview = await parseSheetsImportToBackupPreview(
+      {
+        Goals: [
+          ['id', 'name', 'target', 'saved', 'year', 'auto'],
+          ['ef-goal', 'Emergency fund', 100_000, 0, 2026, 'ef'],
+        ],
+        GoalLinks: [['goalId', 'instrumentId', 'share'], null as unknown as unknown[]],
+        AssetLogs: [['holdingId', 'id', 'date', 'amount', 'note', 'kind', 'snapshotAdjustment', 'price'], null as unknown as unknown[], ['h-1', '']],
+        LiabilityPayments: [['liabilityId', 'id', 'date', 'amount', 'note', 'kind'], null as unknown as unknown[]],
+        PolicyPayments: [['policyId', 'id', 'date', 'amount', 'note', 'dueDate'], null as unknown as unknown[]],
+        Budget: [['recordType', 'scopeKey'], null as unknown as unknown[], ['', '']],
+        EmergencyFund: [
+          ['recordType', 'key', 'name', 'valueOrAccess', 'marketLinked', 'holdingId'],
+          null as unknown as unknown[],
+          ['', '', '', '', '', ''],
+          ['efBucketLink', 'cash', '', '', '', ''],
+        ],
+        _SyncMeta: [['key', 'value'], ['profileMonthlySalary', '']],
+      },
+      emptyAppData('2026-12-01'),
+      '2026-12-18T12:25:00.000Z',
+    );
+    expect(emptyPreview).toMatchObject({ ok: true });
   });
 });

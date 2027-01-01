@@ -3,8 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { FieldError } from '../src/components/form/FieldError';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
@@ -29,10 +30,28 @@ import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
+function cleanGoalMoney(value: string): string {
+  const cleaned = value.replace(/[^\d.]/g, '');
+  const [integer = '', ...fractionParts] = cleaned.split('.');
+  const fraction = fractionParts.join('').slice(0, 2);
+  return fractionParts.length > 0 ? `${integer}.${fraction}` : integer;
+}
+
+function groupGoalMoney(value: string): string {
+  const numeric = Number(value);
+  if (!value || !Number.isFinite(numeric)) return value;
+  const [integer = '', fraction] = value.split('.');
+  const lastThree = integer.slice(-3);
+  const rest = integer.slice(0, -3);
+  const grouped = rest ? `${rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${lastThree}` : lastThree;
+  return fraction !== undefined ? `${grouped}.${fraction}` : grouped;
+}
+
 export default function GoalFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const goalId = singleParam(id);
   const data = useAppStore((state) => state.data);
+  const [targetFocused, setTargetFocused] = useState(false);
   const lastError = useAppStore((state) => state.lastError);
   const actions = useAppActions();
   const today = useMemo(() => todayISO(), []);
@@ -176,7 +195,33 @@ export default function GoalFormScreen() {
       <Controller control={control} name="target" render={({ field }) => (
         <FieldTitle title="Target amount">
           <View style={{ gap: 6 }}>
-            <MoneyField label="Target amount" accessibilityLabel="Goal target" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.target?.message} />
+            <View style={styles.moneyField}>
+              <View style={[
+                styles.moneyWrap,
+                { backgroundColor: colors.surface, borderColor: errors.target?.message ? colors.err : colors.border },
+              ]}>
+                <AppText weight="semibold" style={[styles.moneyCurrency, { color: colors.text3 }]}>₹</AppText>
+                <TextInput
+                  accessibilityLabel="Goal target"
+                  accessibilityHint={errors.target?.message ? `Error: ${errors.target.message}` : undefined}
+                  keyboardType="decimal-pad"
+                  placeholder="Target amount"
+                  placeholderTextColor={colors.text3}
+                  value={targetFocused ? field.value : groupGoalMoney(field.value)}
+                  onFocus={() => {
+                    setTargetFocused(true);
+                    field.onChange(cleanGoalMoney(field.value.replaceAll(',', '')));
+                  }}
+                  onChangeText={(text) => field.onChange(cleanGoalMoney(text))}
+                  onBlur={() => {
+                    setTargetFocused(false);
+                    field.onBlur();
+                  }}
+                  style={[styles.moneyInput, { color: colors.text1 }]}
+                />
+              </View>
+              <FieldError message={errors.target?.message} />
+            </View>
           {locked ? (
             <AppText style={{ color: colors.text3 }}>
               {minimumTarget > 0
@@ -310,4 +355,8 @@ const styles = StyleSheet.create({
   holdingPickerList: { maxHeight: 360 },
   holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  moneyField: { gap: 5 },
+  moneyWrap: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 14 },
+  moneyCurrency: { fontSize: 15, marginRight: 8 },
+  moneyInput: { flex: 1, minHeight: 46, paddingVertical: 8, fontFamily: 'Montserrat_500Medium', fontSize: 14 },
 });

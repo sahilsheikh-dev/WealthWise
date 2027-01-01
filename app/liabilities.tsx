@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -5,7 +6,6 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AmountText } from '../src/components/AmountText';
 import { AppHeader } from '../src/components/AppHeader';
 import { CardHeaderRow } from '../src/components/CardHeaderRow';
-import { DueActions } from '../src/components/DueActions';
 import { SortChip } from '../src/components/SortChip';
 import {
   AppText,
@@ -131,15 +131,16 @@ export default function LiabilitiesScreen() {
           onClear={() => setQuery('')}
         />
         <Card>
-          <AppText style={[typography.label, { color: colors.text3 }]}>Total outstanding</AppText>
-          <AmountText value={overview.totalOutstanding} tier="hero" weight="bold" style={[typography.big, styles.total]} />
-          <AppText style={[typography.meta, { color: colors.err }]}>
-            {overview.debtFreeBy === null
-              ? 'No active recurring liabilities'
-              : overview.debtFreeBy === 'never'
-                ? 'At least one liability needs a higher EMI to clear'
-                : `Debt-free by ${formatMonth(overview.debtFreeBy.slice(0, 7))}`}
-          </AppText>
+          <View testID="liabilities-hero-block" style={styles.heroAmountBlock}>
+            <AmountText value={overview.totalOutstanding} tier="hero" weight="bold" style={typography.big} />
+            <AppText style={[typography.meta, { color: colors.text1 }]}>
+              {overview.debtFreeBy === null
+                ? 'No active recurring liabilities'
+                : overview.debtFreeBy === 'never'
+                  ? 'EMI too low'
+                  : `Debt-free by ${formatMonth(overview.debtFreeBy.slice(0, 7))}`}
+            </AppText>
+          </View>
           <StatPillRow>
             <StatPill
               label="Monthly EMI"
@@ -195,9 +196,11 @@ export default function LiabilitiesScreen() {
               <AppText weight="semibold" style={[typography.label, { color: colors.text1 }]}>
                 Completed ({completedLiabilities.length})
               </AppText>
-              <AppText style={[typography.meta, { color: colors.text3 }]}>
-                {completedExpanded ? 'Hide' : 'Show'}
-              </AppText>
+              <Feather
+                name={completedExpanded ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color={colors.text3}
+              />
             </Pressable>
             {completedExpanded ? completedLiabilities.map((liability) => liability.kind === 'recurring'
               ? <RecurringCard key={liability.id} liability={liability} asOf={asOf} extra={extra} />
@@ -231,18 +234,19 @@ function RecurringCard({ liability, asOf, extra }: { liability: RecurringLiabili
     <Pressable
       testID={`liability-card-${liability.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`${isLiabilityClosed(liability) ? 'View' : 'Edit'} ${liability.name}`}
-      accessibilityHint={isLiabilityClosed(liability) ? 'Opens this closed liability' : 'Opens this liability for editing'}
-      onPress={() => router.push(isLiabilityClosed(liability)
-        ? { pathname: '/liability-closure-note-form', params: { liabilityId: liability.id } }
-        : { pathname: '/liability-form', params: { id: liability.id } })}
+      accessibilityLabel={`Open ${liability.name} details`}
+      accessibilityHint="Opens details for this liability"
+      onPress={() => router.push({ pathname: '/liability-payments', params: { id: liability.id } })}
       style={[styles.liabilityCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View testID={`liability-card-content-${liability.id}`}>
       <CardHeaderRow
         title={<AppText weight="semibold" style={typography.name}>{liability.name}</AppText>}
-        subtitle={<AppText style={[typography.meta, { color: colors.text3 }]}>
-            {liability.ratePct}% p.a. · {liability.tenureMonths} months · Since {formatDate(liability.startDate)}
-        </AppText>}
+        subtitle={(
+          <AppText style={[typography.meta, { color: colors.text3 }]}>
+            {liability.ratePct}% p.a.
+            {!summary.cleared && schedule.summary.nextDue ? ` · Next due ${formatDate(schedule.summary.nextDue.dueDate)}` : ''}
+          </AppText>
+        )}
         value={<AmountText value={summary.balance} tier="tile" weight="bold" style={typography.amount} />}
         valueCaption={(
           <AppText
@@ -252,31 +256,6 @@ function RecurringCard({ liability, asOf, extra }: { liability: RecurringLiabili
           </AppText>
         )}
       />
-      {!summary.cleared && schedule.summary.nextDue ? (
-        <AppText
-          accessibilityLabel={`Next: ${formatDate(schedule.summary.nextDue.dueDate)}, ${formatAmount(schedule.summary.nextDue.amount, 'exact', 1)}`}
-          style={[typography.meta, { color: colors.text2, marginTop: 7 }]}>
-          Next: {formatDate(schedule.summary.nextDue.dueDate)}, <AmountText value={schedule.summary.nextDue.amount} tier="row" />
-        </AppText>
-      ) : null}
-      <AppText
-        accessibilityLabel={`Paid ${formatAmount(summary.paidTotal, 'exact', 1)}. Interest accrued ${formatAmount(summary.interestAccrued, 'exact', 1)}.${
-          summary.cleared
-            ? ' Cleared'
-            : summary.monthsLeft === null
-              ? ' EMI is too low to clear this liability'
-              : ` ${summary.monthsLeft} months left · Payoff ${formatMonth(payoffDate(summary.monthsLeft, asOf).slice(0, 7))}.`
-        }`}
-        style={[typography.meta, styles.liabilityStatus, { color: colors.text2 }]}>
-        Paid <AmountText value={summary.paidTotal} tier="row" />. Interest accrued <AmountText value={summary.interestAccrued} tier="row" />.
-        {'\n'}{isLiabilityClosed(liability)
-          ? `Closed ${formatDate(liability.closure?.date ?? asOf)}`
-          : summary.cleared
-            ? 'Cleared'
-          : summary.monthsLeft === null
-            ? 'EMI is too low to clear this liability'
-            : `${summary.monthsLeft} months left · Payoff ${formatMonth(payoffDate(summary.monthsLeft, asOf).slice(0, 7))}.`}
-      </AppText>
       {!summary.cleared && schedule.summary.overdue > 0
         ? <StatusBadge label={`${schedule.summary.overdue} overdue`} tone="err" />
         : null}
@@ -290,50 +269,6 @@ function RecurringCard({ liability, asOf, extra }: { liability: RecurringLiabili
         </AppText>
       ) : null}
       <ProgressBar percent={summary.principalPaidPct} tone="ok" />
-      <View testID={`liability-card-actions-${liability.id}`}>
-        {!isLiabilityClosed(liability) && schedule.summary.overdue + schedule.summary.ongoing > 0 ? (
-          <DueActions
-            target={{ kind: 'liability', id: liability.id }}
-            pendingCount={schedule.summary.overdue + schedule.summary.ongoing}
-            nextAmount={schedule.rows.find((row) => row.status === 'overdue' || row.status === 'ongoing')?.amount ?? 0}
-            stopParentPress
-          />
-        ) : null}
-        <View style={[styles.liabilityActions, { borderTopColor: colors.border }]}>
-          {!summary.cleared && !isLiabilityClosed(liability) ? (
-            <>
-              <Button
-                label="Pay EMI"
-                icon="credit-card"
-                variant="primary"
-                style={styles.liabilityAction}
-                onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id, mode: 'emi' } }); }}
-              />
-              <Button
-                label="Foreclosure"
-                icon="check-circle"
-                style={styles.liabilityAction}
-                onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-closure-form', params: { liabilityId: liability.id } }); }}
-              />
-            </>
-          ) : isLiabilityClosed(liability) ? (
-            <Button
-              label="Edit closure note"
-              icon="edit-2"
-              style={styles.liabilityAction}
-              onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-closure-note-form', params: { liabilityId: liability.id } }); }}
-            />
-          ) : null}
-          {liability.payments.length > 0 ? (
-            <Button
-              label="Entries"
-              icon="list"
-              style={styles.liabilityAction}
-              onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-payments', params: { id: liability.id } }); }}
-            />
-          ) : null}
-        </View>
-      </View>
       </View>
     </Pressable>
   );
@@ -348,64 +283,32 @@ function OneTimeCard({ liability, asOf }: { liability: OneTimeLiability; asOf: s
     <Pressable
       testID={`liability-card-${liability.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`Edit ${liability.name}`}
-      accessibilityHint="Opens this liability for editing"
-      onPress={() => router.push({ pathname: '/liability-form', params: { id: liability.id } })}
+      accessibilityLabel={`Open ${liability.name} details`}
+      accessibilityHint="Opens details for this liability"
+      onPress={() => router.push({ pathname: '/liability-payments', params: { id: liability.id } })}
       style={[styles.liabilityCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View testID={`liability-card-content-${liability.id}`}>
       <CardHeaderRow
         title={<AppText weight="semibold" style={typography.name}>{liability.name}</AppText>}
-        subtitle={<AppText style={[typography.meta, { color: colors.text3 }]}>
-            {financialTypeLabel(liability.type, liability.customTypeName)} · {liability.ratePct}% p.a. · Since {formatDate(liability.startDate)}
-        </AppText>}
+        subtitle={(
+          <AppText style={[typography.meta, { color: colors.text3 }]}>
+            {liability.ratePct}% p.a. · {liability.dueDate ? `Next due ${formatDate(liability.dueDate)}` : 'No due date'}
+          </AppText>
+        )}
         value={<AmountText value={summary.balance} tier="tile" weight="bold" style={typography.amount} />}
       />
-      {!summary.cleared && schedule.summary.nextDue ? (
-        <AppText
-          accessibilityLabel={`Next: ${liability.dueDate ? formatDate(schedule.summary.nextDue.dueDate) : 'No due date'}, ${formatAmount(schedule.summary.nextDue.amount, 'exact', 1)}`}
-          style={[typography.meta, { color: colors.text2, marginTop: 7 }]}>
-          Next: {liability.dueDate ? formatDate(schedule.summary.nextDue.dueDate) : 'No due date'}, <AmountText value={schedule.summary.nextDue.amount} tier="row" />
-        </AppText>
-      ) : null}
-      <AppText
-        accessibilityLabel={`Due ${liability.dueDate ? formatDate(liability.dueDate) : 'No due date'} · Paid ${formatAmount(summary.paidTotal, 'exact', 1)}${overdue ? ` Overdue by ${summary.overdueDays} days` : ''}`}
-        style={[typography.meta, styles.liabilityStatus, { color: colors.text2 }]}>
-        Due {liability.dueDate ? formatDate(liability.dueDate) : 'No due date'} · Paid <AmountText value={summary.paidTotal} tier="row" />
-        {overdue ? `\nOverdue by ${summary.overdueDays} days` : ''}
-      </AppText>
       {!summary.cleared && schedule.summary.overdue > 0
         ? <StatusBadge label={`${schedule.summary.overdue} overdue`} tone="err" />
         : null}
       {overdue ? <AppText style={[typography.meta, { color: colors.err }]}>This liability is overdue.</AppText> : null}
       <ProgressBar percent={summary.principalPaidPct} tone="ok" />
-      <View testID={`liability-card-actions-${liability.id}`}>
-        <View style={[styles.liabilityActions, { borderTopColor: colors.border }]}>
-          {!summary.cleared ? (
-            <Button
-              label="Pay EMI"
-              icon="credit-card"
-              variant="primary"
-              style={styles.liabilityAction}
-              onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-payment-form', params: { liabilityId: liability.id } }); }}
-            />
-          ) : null}
-          {liability.payments.length > 0 ? (
-            <Button
-              label="Entries"
-              icon="list"
-              style={styles.liabilityAction}
-              onPress={(event) => { event?.stopPropagation(); router.push({ pathname: '/liability-payments', params: { id: liability.id } }); }}
-            />
-          ) : null}
-        </View>
-      </View>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  total: { marginTop: 5 },
+  heroAmountBlock: { gap: 4 },
   whatIfLabel: { marginTop: 16 },
   inputWrap: { minHeight: 48, marginTop: 7, paddingHorizontal: 12, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   inputAmount: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -429,6 +332,4 @@ const styles = StyleSheet.create({
   scenario: { marginTop: 7 },
   emptyAction: { marginHorizontal: 20, marginTop: 10 },
   sortRow: { marginHorizontal: 20, marginTop: 8 },
-  liabilityActions: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'nowrap', gap: 6 },
-  liabilityAction: { flex: 1, minWidth: 0 },
 });

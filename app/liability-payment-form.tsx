@@ -150,7 +150,7 @@ export default function LiabilityPaymentFormScreen() {
       }} />
     </View> : null}>
       <Controller control={control} name="date" render={({ field }) => (
-        <DateField label="Payment date" value={field.value} onChange={(next) => { field.onChange(next); void form.trigger('amount'); }} maximumDate={today} error={errors.date?.message} accessibilityLabel="Payment date" />
+        <DateField label="Payment date" value={field.value} onChange={(next) => { field.onChange(next); void form.trigger('amount'); }} maximumDate="2100-12-31" error={errors.date?.message} accessibilityLabel="Payment date" />
       )} />
       <Controller control={control} name="amount" render={({ field }) => (
         <FieldTitle title="Amount">

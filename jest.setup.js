@@ -39,3 +39,19 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
     SIGN_IN_REQUIRED: 'SIGN_IN_REQUIRED',
   },
 }));
+
+jest.mock('expo-quick-actions', () => ({
+  initial: undefined,
+  maxCount: 4,
+  setItems: jest.fn(async () => undefined),
+  isSupported: jest.fn(async () => true),
+  addListener: jest.fn(() => ({ remove: jest.fn() })),
+}));
+
+jest.mock('expo-sensors', () => ({
+  Accelerometer: {
+    setUpdateInterval: jest.fn(),
+    isAvailableAsync: jest.fn(async () => true),
+    addListener: jest.fn(() => ({ remove: jest.fn() })),
+  },
+}));

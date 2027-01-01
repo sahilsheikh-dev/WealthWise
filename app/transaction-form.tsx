@@ -239,6 +239,8 @@ export default function TransactionFormScreen() {
   const selectedInstrument = instruments.find((item) => item.id === selectedInstrumentId);
   const isWithdrawalForm = selectedType === 'income' && selectedCategory === 'Withdrawal';
   const linkedEditable = linkedInstrument && transaction?.source !== undefined;
+  const isBudgetLinked = transaction?.source?.kind === 'budget-income' || transaction?.source?.kind === 'budget-item';
+  const canEditOrDelete = !transaction?.source || linkedEditable || isBudgetLinked;
   const selectedMonth = isValidISO(selectedDate) ? monthKey(selectedDate) : monthKey(today);
   const dynamicIncomeCategories = useMemo(
     () => incomeCategoriesForTransaction(data, selectedMonth, today),
@@ -287,7 +289,6 @@ export default function TransactionFormScreen() {
       }),
     [data, requestedCategoryParam, selectedMonth, selectedType, today, transaction],
   );
-  const maxTransactionDate = monthEndDate(shiftMonth(monthKey(today), 24));
   const categoryOptions: DropdownOption[] = categorySections.flatMap((section) =>
     section.categories.map((choice) => ({
       value: choice.category,
@@ -354,7 +355,12 @@ export default function TransactionFormScreen() {
     } else if (transactionId && transaction?.type === 'invest' && instrumentId) {
       actions.linkExistingTransaction(transactionId, instrumentId, values.note);
     } else if (transactionId) {
-      actions.updateTransaction(transactionId, input);
+      actions.updateTransaction(transactionId, {
+        ...input,
+        ...(isBudgetLinked && (values.type !== transaction?.type || values.category !== transaction?.category)
+          ? { source: undefined }
+          : {}),
+      });
     } else if (shouldLinkPolicy && suggestedPolicy) {
       actions.addPolicyPayment(suggestedPolicy.id, {
         date: values.date,
@@ -471,7 +477,7 @@ export default function TransactionFormScreen() {
       onClose={() => (draftId ? closeRouteSafely('/(tabs)') : router.back())}
       isDirty={isDirty}
       showDiscardAction={!editing && !draftId}
-      headerAction={transactionId && (!transaction?.source || linkedEditable)
+      headerAction={transactionId && canEditOrDelete
         ? { label: 'Delete transaction', onPress: remove }
         : draftId && !editing
           ? { label: 'Discard draft', onPress: discardDraft }
@@ -509,7 +515,7 @@ export default function TransactionFormScreen() {
             value={`${sourceAppLabel(effectiveSourcePackage)} (${isTrustedSourcePackage(effectiveSourcePackage) ? 'Trusted' : 'Unverified'})`}
           />
         ) : null}
-        {transaction?.source ? (
+        {transaction?.source && isEntityLedgerSource(transaction.source) ? (
           <>
             <ReadOnlyRow
               label="Linked transaction"
@@ -533,7 +539,7 @@ export default function TransactionFormScreen() {
             ) : null}
           </>
         ) : null}
-        {transaction?.source && !linkedEditable ? (
+        {transaction?.source && !linkedEditable && !isBudgetLinked ? (
           <>
             <ReadOnlyRow label="Type" value={transaction.type} />
             <ReadOnlyRow label="Amount" value={formatAmount(transaction.amount, 'exact', 1)} />
@@ -751,7 +757,7 @@ export default function TransactionFormScreen() {
               control={control}
               name="date"
               render={({ field }) => (
-                <DateField label="Date" value={field.value} onChange={field.onChange} maximumDate={maxTransactionDate} error={errors.date?.message} />
+                <DateField label="Date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.date?.message} />
               )}
             />
           </>

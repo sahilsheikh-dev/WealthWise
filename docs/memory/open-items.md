@@ -1,6 +1,226 @@
-<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-12 | Updates: owner and AI agents -->
+<!-- Purpose: Unresolved requirements, owner decisions and device verification. | Last updated: 2026-12-19 | Updates: owner and AI agents -->
 
 # Open items
+
+## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)
+
+- `O203`: On Emergency fund (`app/emergency-fund.tsx`), verify the cover explanation below the available/target progress bar displays the calculated months covered alongside the actual history window and amount: `<N> month(s) covered (at ₹<amount> spent this month)` when only current-month expenses exist, `<N> month(s) covered (at ₹<amount>/mo avg over 1/2/3 month(s))` when 1–3 completed months of expenses exist, and `Add expenses to see cover` when no expense history exists (`P21-G-R3` `#1217`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-21`).
+
+## O202 Android blank / zero / null numeric form input behavior check (Not run)
+
+- `O202`: Across Holding (`invested`, `value`, `unitCount`, `ratePct`), Liability (`ratePct: 0` vs blank), Budget item (`amount`), Goal (`saved`), and Profile (`monthlySalary` blank) forms, verify leaving optional/zero-valid numeric inputs blank or entering `0` saves cleanly with expected default/null semantics while strictly-positive fields (`principal`, `target`, `premium`, transaction `amount`) still reject `0` (`P18-R19` `#1214`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O201 Android FD maturity & SIP completion in Budget and Transactions check (Not run)
+
+- `O201`: Create a Fixed Deposit with a maturity date in the current month and a recurring SIP/RD completing in the current month (without an explicit `maturityDate`); verify both appear in Transactions (`Pending` dues) and Budget (`Income` section), clearing/recording the payout creates a single linked Withdrawal transaction with working Undo and no double counting in Budget, and payment confirmation opens cleanly (`P29-O1-R7` `#1211`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O200 Android Investment form blank/0 Latest actual value & auto-fill date check (Not run)
+
+- `O200`: In Recurring Investment add/edit (`app/investment-form.tsx`), leave `Latest actual value` blank or enter `0` with either a blank or populated `Actual value date`, and enter `Opening balance` / `Unit price` / `Units purchased`; verify saving succeeds without mandatory `Latest actual value` or missing-date errors while nonzero `Latest actual value` still requires a date (`P29-U-R8` `#1208`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O199 Android consistent sort icon family, size & naming check (Not run)
+
+- `O199`: Verify the `MaterialCommunityIcons` `sort` icon (`size=18`) appears consistently with `Sort...` accessible naming across Home (`Upcoming and due`, `Goal Progress`), Asset details (`app/investment-entries.tsx`), and Liability details (`app/liability-payments.tsx`), while preserving sort options, persistence, and `Filter` panels (`P18-R18` `#1205`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O198 Android Home hide achieved goals & Net Worth label above amount check (Not run)
+
+- `O198`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` label appears above its hero amount, and achieved/completed goals (`100%` funded) are hidden from Home's `Goal Progress` section while active goals and sorting remain intact (`P18-R17` `#1202`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O197 Android Liabilities stacked debt-free date & action-free list rows check (Not run)
+
+- `O197`: In Liabilities (`app/liabilities.tsx`), verify the header shows the debt-free month/year immediately below the total outstanding debt amount (without `/`), and liability list rows omit `Pay EMI`, `Foreclosure`, `Edit closure note`, and due-action buttons while keeping those actions in the Liability details three-dot menu (`P29-W-R6` `#1199`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O196 Android EF Target helper removal & truthful expense-cover period check (Not run)
+
+- `O196`: In Edit Emergency Fund (`app/ef-allocation-form.tsx`), enter a `Target amount` (e.g. `1000000`) and verify the input formats with commas and validates without any `= ₹10.00L` helper line below it; in Emergency Fund (`app/emergency-fund.tsx`), verify the cover explanation states the actual history period (e.g. `Based on your last 3 months of expenses, your average monthly expense is ₹...`, or 1/2 months / current month / no expenses when fewer exist) (`P21-G-R2` `#1196`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O195 Android Assets full-width cards & uniform gain/return formatting check (Not run)
+
+- `O195`: In Assets (`app/assets.tsx`), verify each asset card matches the full width of the `Total Overall` card above it, shows title + amount on line 1 and category + gain/percentage below without `Absolute return`/`XIRR` labels, colors positive gains green, negative gains red, and zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in normal text color (`P29-O1-R6` `#1193`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O194 Android Quick-add silent channel & session deduplication check (Not run)
+
+- `O194`: In Settings (`app/settings.tsx`), enable `Quick-add notification`, navigate across tabs, lock/unlock, and background/foreground on Android; verify `Quick capture` is posted once silently on `quick-capture-silent` (legacy `quick-capture` deleted) without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R3` `#1190`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O193 Android Home compact sorting icons & SortSheetModal check (Not run)
+
+- `O193`: On Home (`app/(tabs)/index.tsx`), verify `Upcoming and due` and `Goal Progress` use compact sorting icons (not filter icons) consistent with the section-title scale, and tapping each opens the sort options modal directly without rendering a second row of sort chips below the section while persisting the selected sort (`P18-R16` `#1187`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O192 Android Goal form Target amount helper removal check (Not run)
+
+- `O192`: In Goal add/edit (`app/goal-form.tsx`), enter a `Target amount` (e.g. `1000000`) and verify the input formats with commas (`10,00,000`) and validates normally without any calculated `= ₹10.00L` helper line below the input (`P20-T-R11` `#1184`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O191 Android Emergency Fund header target, currency compact amounts & allocation label check (Not run)
+
+- `O191`: In Emergency fund (`app/emergency-fund.tsx`), verify the header keeps the current amount large and highlighted and shows `/ target amount` in smaller, regular, unhighlighted text, and allocation rows show currency-prefixed compact notation (e.g. `₹30.00 K/₹1.00 L`); in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify the redundant `Allocation percent` label is removed while title, stability info, full-height `%` input, pencil/link controls, and allocation math remain intact (`P21-G-R1` `#1181`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O190 Android Liabilities Details title, summary & header sorting check (Not run)
+
+- `O190`: In Liabilities (`app/liabilities.tsx`), verify tapping a liability row opens `Liability details` (`app/liability-payments.tsx`) with generic navigation-bar title `Liability details`, Sort icon left of the three-dot menu, liability title first in the summary card with remaining details in two columns, chronological records, and context-appropriate menu actions preserved (`P29-W-R5` `#1178`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O189 Android Assets streamlined rows & Asset details screen check (Not run)
+
+- `O189`: In Assets (`app/assets.tsx`), verify asset rows show only title + current/estimated amount on line 1 and category + gain amount/percentage below (no action buttons or extra list details); tap an asset row to open `Asset details` (`app/investment-entries.tsx`) and verify the generic `Asset details` header title, Sort icon left of the three-dot menu, title-first two-column summary, and Pending/Paid records without `Opening` or expand/collapse toggles (`P29-O1-R5` `#1175`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O188 Android Quick-add notification silent channel & non-repeating shade check (Not run)
+
+- `O188`: In Settings (`app/settings.tsx`), toggle `Quick-add notification` on, navigate across tabs/settings, and background/foreground the app on Android; verify `Quick capture` is posted once on the low-importance `quick-capture` channel without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R2` `#1172`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O187 Android Home section sorting, Goal Progress parity & inline Net Worth check (Not run)
+
+- `O187`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` appears beside the hero amount with the amount first and `Net Worth` after it, `Goal Progress` rows match the revised Goals presentation, and the filter/sort icons beside `Upcoming and due` and `Goal Progress` open sort options whose selections persist across navigation and app restarts (`P18-R15` `#1169`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O186 Android Goals row presentation check (Not run)
+
+- `O186`: In Goals (`app/(tabs)/goals.tsx`), verify goal rows omit projected completion date, asset-tracking count, `also counted in other goals` messages, and the separate `Target` line, and show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility (`P18-R14` `#1166`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O185 Android Liabilities header, cards & Liability Payments menu check (Not run)
+
+- `O185`: In Liabilities (`app/liabilities.tsx`), verify the header shows the outstanding amount without `Total outstanding` and the debt-free date after `/` in normal text color, each row shows title + balance on line 1 and interest p.a. + next due + right-aligned monthly EMI on line 2 (without `Entries` button), and tapping a row opens Liability Payments (`app/liability-payments.tsx`); on Liability Payments, verify moved details (`Start date`, `Total months`, `Months left`, `Payoff date`), chronological entries, and context-appropriate actions in the top-right three-dot menu (`P29-W-R4` `#1163`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O184 Android Assets cards & Investment Entries menu check (Not run)
+
+- `O184`: In Assets (`app/assets.tsx`), verify asset rows omit progress bars, `Entries`, `Stop investment`, backdated-valuation messages, and plan contribution/tracking/last-deposit copy, show consistent type-aware summaries (`<type>, invested ₹...`, `+₹... (+Y% Absolute return / XIRR)` or unavailable return, and `Maturity date: <date>`), and tapping an asset row opens Investment Entries (`app/investment-entries.tsx`); on Investment Entries, verify actions live in the top-right three-dot menu (only valid actions for that asset type) and entries display chronologically (`P29-O1-R4` `#1160`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O183 Android Emergency Fund header, allocation rows & edit form check (Not run)
+
+- `O183`: In Emergency fund (`app/emergency-fund.tsx`), verify the header omits `Current value` and shows highlighted current value followed by unhighlighted target, progress bar + percentage, and cover message, and each allocation row shows title left and compact `actual/target` right (e.g., `35.4k/1L`) with a fixed-width progress bar and percentage below; in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify redundant target/total copy is removed, `Add allocation` is a full-width plus-icon control below the list, and `Save changes` is in the top-right header (`P21-G` `#1157`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O182 Android Insurance Cover card detail spacing check (Not run)
+
+- `O182`: In Insurance cover (`app/insurance.tsx`), verify policy cards show tighter vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` while remaining readable and accessible at normal and larger font scales (`P23-C-R1` `#1154`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O181 Android Spending Heat Map Income & Day detail check (Not run)
+
+- `O181`: On Spending Heat Map (`app/spending-heatmap.tsx`), select `Income` and verify the `Exclude non-earned inflows` toggle is removed and all income transactions are included; select a date and verify selected-date details render without the `Day detail` heading while other heat-map behavior remains unchanged (`P44-C-R3` `#1151`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O180 Android Settings quick-add/shake helper text & persistent notification check (Not run)
+
+- `O180`: In Settings (`app/settings.tsx`), verify `Quick-add notification` and `Shake to add transaction` toggles no longer show helper text beneath them; enable `Quick-add notification` and verify it stays silently in the Android notification shade without repeated heads-up popups on app activity or unrelated Settings/sort changes, while unrelated reminder and transaction notifications remain intact (`P34-B-R1` `#1148`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O179 Android blank-as-zero numeric inputs check (Not run)
+
+- `O179`: On Budget item (`app/budget-item-form.tsx`), Goal (`app/goal-form.tsx` saved), Holding valuation (`app/holding-valuation-form.tsx`), Recurring SIP (`app/investment-form.tsx` return rate), and manual Holding (`app/investment-form.tsx` value) forms, clear/leave blank numeric fields where `0` is valid and save; verify blank saves as `0` (or invested value for manual holding) and explicit `0` remains valid while strictly positive/required fields still reject blank (`P18-R13` `#1143`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O178 Android Goals and EF asset-linking insurance exclusion check (Not run)
+
+- `O178`: With insurance policies and holdings present, open Goals (`app/goal-form.tsx`) → `Link an asset` and Emergency Fund (`app/ef-allocation-form.tsx`) → `Link assets`; verify insurance policies/payments do not appear in either selector while eligible holdings remain linkable and existing links/insurance records remain intact (`P20-T-R10` `#1142`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O177 Android user-initiated payment confirmation sharing check (Not run)
+
+- `O177`: Share a UPI or card payment confirmation text (e.g., from Messages, a banking/UPI app, or `wealthwise://share-payment?text=...`) to WealthWise; verify `LockGate` is enforced when locked, `/transaction-form` opens with available fields prefilled (amount, notes, date, and identifiable category), all fields remain editable, nothing is saved automatically until explicit user confirmation, and OTP/CVV/MPIN shares are ignored (`P35-D` `#1121`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O176 Android recurring investment mid-plan change scope check (Not run)
+
+- `O176`: Edit an existing recurring investment plan with past recorded deposits and change contribution amount, annual step-up, and/or annual return; verify the `Apply investment changes` popup offers `All investments` and `Future investments only` (and closing cancels without saving); verify `Future investments only` preserves past invested entries and linked transactions while updating future dues and asset details, and `All investments` updates past invested entries, linked transactions, future dues, and asset details (`P29-AC` `#1132`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O175 Android omitted Latest actual value check (Not run)
+
+- `O175`: When adding or editing a recurring investment asset (`app/investment-form.tsx`), leave `Latest actual value` blank (including when `Actual value date` is also blank, when `Actual value date` is populated, or after clearing an existing value) and save; verify no validation error appears and the omitted value is saved as 0 cleanly (`P29-U-R6` `#1130`, `P29-U-R7` `#1135`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## 2026-12-18 Documentation reconciliation & owner-confirmed device checks (O161–O172 Pass)
+
+- **Device checklist (`O161`–`O172`):** Owner confirmed on 2026-12-18 that all `12` previously `Not run` checks (`O161`–`O172`) passed on physical device. Updated `O161`–`O172` from `Not run` to `Pass` in `docs/releases/device-test-checklist.md` using only the metadata already present on the checklist (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`; agent did not observe the tests; no release version assigned). Historical `## O124`–`## O172` sections below are preserved as historical records.
+- **Active roadmap status:** `P7` (`22/22` active Google Sheets parts `P7-E`–`P7-E-R21` `Done`; `10` `P7-A`–`P7-D` Drive implementation parts removed/superseded under `P7-E` `#953` while `P7-A` research/history remain retained, totaling `32/32` closed dashboard rows), `P35` (`19/19` dashboard parts `Done` plus `P35-C-R16` `#931`; Android notification transaction detection and user-initiated payment confirmation sharing `P35-D` `#1121` implemented, iOS automatic capture unsupported), `P43-E` (GitHub issue inventory & execution planning complete under `CR-150`, distinct from ongoing issue-tracking execution), and `P44` (`6/6` Spending Heat Map parts `Done`; candidate add-ons unapproved/uncommitted) are updated in `develop`. Closed verified-complete issues `#1079`–`#1082` and `#438`–`#439` (`P34-B`/`P34-C`); `10` `status:planned` issues (`#434`–`#436`, `#443`–`#449`) remain open after `P35-D` (`#1121`) implementation. Remaining active open items are `P33`, `P36`, `P37`, and owner-side Google OAuth `drive.readonly` CASA/brand verification for external public release.
+
+## O173–O174 Android Quick Capture shortcuts, Quick Settings tile, notification & shake checks (Not run)
+
+- `O173`: Long-press the WealthWise launcher icon to verify `Add Expense`, `Add Income`, and `Add Investment` open `/transaction-form` with matching preselected type behind `LockGate`; test the `Add Transaction` Android Quick Settings tile; and test `Quick-add notification` in Settings (`P34-B` `#438`).
+- `O174`: In Settings, enable `Shake to add transaction` (off by default), shake in foreground to verify `/transaction-form` opens once, and verify backgrounded/locked/on-form shakes do not trigger (`P34-C` `#439`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## P35-D (`#1121`) — User-initiated UPI/card payment confirmation sharing (Done — 2026-12-19)
+
+- **Implemented (`CR-262`, `#1121` closed `status:done`):** Compatibility research documented in `/tmp/wealthwise/reports/p35-d-payment-sharing-research.md`; pure local parser `src/domain/paymentSharing.ts`, Android `ACTION_SEND` (`text/plain`) config plugin `plugins/withSharePaymentIntent.js` (`app.json`), `src/lib/sharePaymentIntent.ts`, and `src/components/SharePaymentRuntime.tsx` (`app/_layout.tsx` inside `LockGate`) open `/transaction-form` with available fields prefilled without auto-saving. Merged via PR `#1138` (`12725e7e`) → `phase/35-transaction-auto-detect` and PR `#1139` (`d50a7322`) → `develop`; G1–G6 `0,0,0,0,0,0`.
+- **Physical-device verification:** `O177` remains `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O172 Android Google Sheets connection summary format check (Not run)
+
+- `O172`: In Backup and restore (`Google Sheets integration`) when connected to a Google Sheet, verify the connection summary above `Real-time Sheets sync` shows `Connected: <spreadsheet name>.gsheet` and `Account: <email address>` with matching font style, without a separate `Spreadsheet:` line (`P7-E-R21` `#1114`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O171 Android asset deposit, withdrawal, liability & insurance budget routing check (Not run)
+
+- `O171`: Record a deposit into a bank (`Savings account`) or `Cash` holding, a withdrawal from that holding, a one-time liability payment, a loan closure charge, and an insurance premium payment, then open Budget and verify bank/cash deposits appear under **Savings and Investments** (never Income), withdrawals never appear under **Savings and Investments**, liability payments and closure charges appear under **Debt repayments**, and insurance premiums appear under **Insurance** (`P20-V-R8` `#1113`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O170 Android Google Sheets popup title, disconnected UI & card heading check (Not run)
+
+- `O170`: In Backup and restore (`Google Sheets integration`), verify the `Google Sheets integration` heading appears only outside the card (no duplicate heading above `Syncs your financial tabs, …`); when disconnected, verify only `Sign in with Google` is shown without a `Not connected` box; when signed in without a linked sheet, verify the popup title shows `Select sheet`; when a sheet is linked and `Change Sheet` is tapped, verify the popup title shows `Change sheet` (`P7-E-R20` `#1108`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O169 Android income category → item structure & item-level budget matching check (Not run)
+
+- `O169`: In Budget → Add/Edit income (`app/budget-income-form.tsx`), verify there is no Category/subcategory dropdown and create `Anand Returns` (10,000); in Add Transaction → Income (`app/transaction-form.tsx`), verify `Salary` is the one fixed item alongside created items like `Anand Returns` and `Custom`, record an `Others`/`Other` income and verify it stays under its own item without completing, partially satisfying, or creating entries for `Anand Returns`, and record `Anand Returns` (10,000) and verify it updates `Anand Returns` only (`P20-V-R7` `#1107`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O168 Android Google Sheets `Select Sheet`, `Disconnect` button & `Select sheet` popup layout check (Not run)
+
+- `O168`: Verify Google Sheets shows `Select Sheet` + `Disconnect` button when signed in without a linked sheet (and `Change Sheet` + `Disconnect` button when linked), and verify the `Select sheet` popup places the close (`×`) icon on the top-left, centered `Select sheet` title, `+` icon on the top-right, and the search bar aligned with the radio sheet options below (`P7-E-R19` `#1100`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O167 Android Home screen two-line greeting & name check (Not run)
+
+- `O167`: Open Home (`app/(tabs)/index.tsx`) and verify the greeting with comma (e.g. `Good Morning,`) appears on the first line in smaller text and the user name (e.g. `Demo User`) appears on the second line in larger bold text (`P18-R12` `#1099`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O166 Android Budget income form top-right save tick check (Not run)
+
+- `O166`: Open Budget → Add income and Edit income (`app/budget-income-form.tsx`), verify there is no bottom `Save` footer button, and verify the top-right `check` (`Save income`) tick icon saves both new and edited income entries cleanly (`P20-V-R6` `#1098`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O165 Android Google-Sheets-only Choose/Change Sheet popup & Disconnect icon checks (Not run)
+
+- `O165`: Verify Google Sheets shows only `Sign in with Google` when disconnected, `Choose Sheet` + cross (`×`) `Disconnect` icon when signed in without a linked sheet, and `Change Sheet` + cross (`×`) `Disconnect` icon when linked (with no Excel/XLSX, `Enter sheet URL`, standalone `New Sheet`, or main `Cancel` controls); verify `Choose Sheet` / `Change Sheet` opens a popup listing only Google Sheets with a search bar, radio buttons, `Link`/`Cancel` confirmation alert, and a top-right `+` icon button that opens a prepopulated editable sheet-name input (`WealthWise Finance`) to create and link a new Google Sheet (`P7-E-R18` `#1095`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## Google Drive `drive.readonly` scope & CASA verification note (`P7-E-R17` / `#1092`)
+
+- `GOOGLE_SHEETS_SCOPES` now includes `drive.file` and `drive.readonly` per owner approval so **Select existing sheet** and **Enter sheet URL** can access any Google Sheet or `.xlsx` workbook anywhere in Google Drive (and convert `.xlsx` copies into WealthWise-writable Sheets). `drive.readonly` is a restricted Google OAuth scope: it works for configured test users while the OAuth app is in Testing mode, and requires Google OAuth CASA verification before publishing to external public users.
+
+## O164 Android Google Sheets non-JSON cells & nested Drive folder linking checks (Not run)
+
+- `O164` (proposed under `CR-259`, updated under `P7-E-R16` `#1089` / `P7-E-R17` `#1092`): Verify Google Sheets backup/export stores individual cell values without JSON strings across all tabs, imports/restores and syncs all data + Profile cleanly (including legacy-sheet compatibility), and links/converts existing Google Sheets and `.xlsx` files in nested Drive folders as well as Drive root via **Select existing sheet**, **Enter sheet URL**, and **New Sheet** with `drive.file` + `drive.readonly` access without permission errors (`P7-E-R14` `#1081`, `P7-E-R15` `#1082`, `P7-E-R16` `#1089`, `P7-E-R17` `#1092`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O163 Android Stop/resume investment Cancel & option label capitalization checks (Not run)
+
+- `O163` (proposed under `CR-259`): Verify Stop investment and Resume investment confirmation dialogs in Assets and Investment entries show a single Cancel button alongside the action (preserving Back/Cancel behavior), and verify all dropdowns and choice controls display capitalized first-character labels while preserving stored keys (`P18-R10` `#1079`, `P18-R11` `#1080`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+
+## O162 Android search clear, directional expand icons, capitalization, date/time pickers & Budget attribution/income link checks (Not run)
+
+- `O162` (proposed under `CR-257`): Verify right-side `×` clear button on all search fields (`SearchField` and `Dropdown`), directional `chevron-down`/`chevron-up` icons on expandable Liabilities/Goals sections, capitalized frequency/compounding dropdowns, date/time pickers with unrestricted past/future dates, Budget attribution when multiple items share category + subcategory, and editing/deleting Budget-linked income transactions without the `Linked to another entry` dead end (`P18-R8` `#1071`, `P18-R9` `#1072`, `P20-V-R5` `#1073`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
 
 ## O161 Android Change sheet placement & bordered picker buttons check (Not run)
 
@@ -1279,6 +1499,7 @@ checks were performed.
 - Corrected historical CR-113 and CR-110-R1 notes in open-items.md to confirm that P21-F (Emergency Fund target editing) and P43-B (non-release tag cleanup) are Done and released, not planned.
 - Confirmed that physical-device checks O1–O77 are all Pass, and the release gate is unblocked.
 - The 12 active planned roadmap areas on develop are: P7, P31, P33, P34, P35, P36, P37, P38, P39, P40, P43-E, and P44.
+  *(Historical 2026-11-23 CR-142 inventory; as of 2026-12-18, `P7`, `P31`, `P35`, `P38`, `P39`, `P40`, `P43-E`, and `P44` are Done — see Active Planned and Unimplemented Roadmap Items below.)*
 
 ## CR-141 Reconcile documentation to reflect completed v1.3.0 publication (Done)
 
@@ -1433,6 +1654,7 @@ CR-110's original planned-only row is retained and marked **Revised by
 CR-110-R1**. Its original five P43 rows are preserved as evidence; P43-C/D
 were relocated to P21-F/P20-W (both Done), and P43-A and P43-B are
 Done. Only P43-E remains Planned with dependencies and `Evidence: not started`.
+*(Historical 2026-11-22 CR-110-R1 context; P43-E GitHub issue inventory and execution planning was later completed under CR-150 on 2026-11-24, distinct from separate ongoing issue-tracking execution.)*
 The authorized local phase `phase/43-lifecycle-and-transaction-planning` and
 task `task/P43-A-plan-cr110` were created from `develop` for the PR flow.
 Task PR #146 merged into the phase at
@@ -1552,6 +1774,8 @@ the phase branch is retained. Phase PR #147 merged into `develop` at
   Full plan and final evidence: [PROGRESS.md](../PROGRESS.md).
 
 ## CR-111 planned work
+
+*(Historical 2026-11-21 CR-111 context; P20-A-R3 and P44-A–P44-D are now Done in `develop`.)*
 
 CR-111 includes P20-A-R3 implementation/tests (complete locally; PR integration
 blocked on Gate 4 network access), Planned P44-A–P44-D feature work, and active
@@ -2246,15 +2470,11 @@ Not adopted in CR-106:
 The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, and memory are:
 
 1. **P33 (Widgets):** Platform widget research and implementation planning for Android and iOS (P33-A through P33-C).
-2. **P34 (Quick Capture):** Quick-capture platform research, home-screen shortcuts, and gesture features (P34-A through P34-C).
-3. **P35 (Transaction Auto-Detection):** SMS/notification transaction detection permissions/platform research, scope validation, and implementation planning (P35-A through P35-C).
-4. **P36 (Notes):** Notes design and implementation, media, storage, backup compatibility, and demo data (P36-A through P36-D).
-5. **P37 (Tutorials):** Accessible, replayable in-app walkthroughs and feature introductions (P37-A through P37-C).
-6. **P38 (Skeleton Loaders):** Identify real asynchronous loading states, then implement and verify skeleton loaders (P38-A through P38-C).
-7. **P39 (Hardening & Audits):** Project audit covering security, privacy, permissions, recovery, dependencies, test debt, and onboarding, followed by remediation plan (P39-A through P39-H, with P39-C complete).
-8. **P40 (Context Hygiene):** Measure documentation size/read costs, then archive completed-phase narrative from main ledger (P40-A through P40-B).
+2. **P34 (Quick Capture):** Quick-capture platform implementation remaining beyond `P34-A` (P34-B through P34-C).
+3. **P36 (Notes):** Notes design and implementation, media, storage, backup compatibility, and demo data (P36-A through P36-D).
+4. **P37 (Tutorials):** Accessible, replayable in-app walkthroughs and feature introductions (P37-A through P37-C).
 
-*(Note: P7, P21-F, P31, P43-B, P43-E, and P44 are Done; P29-U-R1 is completed under CR-147; device checks O80, O81, and O82 are Pass; no release candidate or release lifecycle work is pending.)*
+*(Note: `P7` [Google Sheets integration; Google Drive Cloud Backup removed under `P7-E` `#953`], `P21-F`, `P31`, `P35` [Android notification transaction detection implemented; iOS unsupported], `P38`, `P39`, `P40`, `P43-B`, `P43-E` [GitHub issue inventory & execution planning complete under `CR-150`, distinct from separate issue-backfill/tracking execution], and `P44` [Spending Heat Map implemented; candidate add-ons unapproved/uncommitted] are Done. Remaining verification/console item: owner-side Google OAuth `drive.readonly` CASA/brand verification for external public release. No release candidate or release lifecycle work is pending.)*
 
 ## Phase P7 Google Drive automated backup (removed under P7-E / #953) & Google Sheets replacement (Done)
 
@@ -2263,7 +2483,7 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
 - **P7-B (Pure Domain Model — `#284`, Done):** Implemented pure domain cloud backup scheduling (`manual`/`daily`/`weekly`/`monthly`), `wifiOnly` and offline gating, deterministic retention pruning, token-revocation state transitions, and zero-knowledge AES-256-GCM encryption/restore wrappers (`src/domain/cloudBackup.ts`, `src/domain/__tests__/cloudBackup.test.ts`).
 - **P7-C (UI & Settings — `#285`, Done; Revised by `P7-C-R1` `#993`, `P7-C-R2` `#1000`, and `P7-C-R3` `#1001`):** Implemented `BackupCloudCard` in `app/backup.tsx`, `src/lib/googleDriveClient.ts`, `metaStore` cloud settings/state, scoped `offlineRuntime.test.ts` allowlist, `BackupCloudCard` scheduled-registration + `SecureStore` passphrase wiring (`P7-C-R1`), `eas.json` EAS environment mappings (`development` -> `development`, `preview` -> `preview`, `testing` -> `preview`, `production` -> `production`, `android-apk` -> `production`) + `docs/releases/build-config.md` guidance (`P7-C-R2`/`P7-C-R3`), and package-based Android OAuth redirect `com.begawo.WealthWise:/oauthredirect` with `android.intentFilters` in `app.json` while preserving `wealthwise://` on iOS (`P7-C-R3`). `EXPO_PUBLIC_GOOGLE_DRIVE_ANDROID_CLIENT_ID` is present in EAS `development`, `preview`, and `production` (currently sharing one value; distinct per-signer SHA-1 Client IDs and Google Cloud Console redirect compatibility remain owner-verified). Live Google Drive sign-in remains unverified.
 - **P7-D (Fixtures, Tests & Device Verification — `#286`, Done; Revised by `P7-D-R1` `#992`, `P7-D-R2` `#997`, and `P7-D-R3` `#1006`):** Added deterministic demo fixtures (`src/mock/cloudBackup.ts`), module-scope `TaskManager.defineTask` (`src/lib/cloudBackupBackgroundTask.ts`), OS-protected `SecureStore` passphrase helper (`src/lib/cloudBackupPassphrase.ts`), scheduled background runtime (`src/lib/cloudBackupRuntime.ts`, `src/lib/cloudBackupSchedule.ts`), `expo-build-properties` `android.extraProguardRules` keeping `RoomDatabase`/WorkManager constructors under Android R8 (`app.json`), unit/store tests, and physical-device checklist rows `O148`–`O149` (`Not run`). Live OAuth sign-in, upload, scheduled execution, restore, and device verification await owner-supplied `EXPO_PUBLIC_GOOGLE_DRIVE_*` client IDs and physical-device testing.
-- **P7-E (Optional Google Sheets Integration — `#953`, Done):** Merged to `develop` via PR #1010 (`8d61dc2a`); removed Google Drive backup/restore and replaced it with optional Google Sheets integration (see section below). Physical-device checks `O150`–`O151` remain `Not run`.
+- **P7-E (Optional Google Sheets Integration — `#953`, Done):** Merged to `develop` via PR #1010 (`8d61dc2a`); removed Google Drive backup/restore and replaced it with optional Google Sheets integration (see section below). *(2026-12-18 update: `O150`–`O160` and `O161`, `O164`, `O165`, `O168`, `O170`, `O172` are owner-reported/owner-confirmed `Pass`.)*
 
 ## P7-E Optional Google Sheets integration (`#953`; Done)
 
@@ -2275,7 +2495,7 @@ The remaining tasks recorded as Planned on `develop` across dashboard, roadmap, 
   4. **Import & recovery:** Full replace with preview confirmation + 24-hour Undo snapshot (matching `P6`).
   5. **Disconnect & deletions:** Leave the Google Sheet untouched on disconnect; propagate local deletions to sheet rows on sync.
   6. **Backup strategy:** Replaces Google Drive backup/restore (`P7-A`–`P7-D` Drive code removed); local persistence and `P6` encrypted/plain file backups remain mandatory.
-- **Pending verification:** Physical-device checks `O150`–`O154` (`Not run`) on a deployed Google Apps Script Web App `/exec` URL (`P7-E-R2` `#1023`, `P7-E-R3` `#1026`; no OAuth Client IDs or EAS env vars required).
+- **Pending verification (historical 2026-12-12 note):** Physical-device checks `O150`–`O154` were `Not run` at initial Apps Script merge and were later superseded by direct Google Sheets API v4 (`P7-E-R11`–`P7-E-R21`); as of 2026-12-18, `O150`–`O160`, `O161`, `O164`, `O165`, `O168`, `O170`, and `O172` are all owner-reported/owner-confirmed `Pass`. Google OAuth `drive.readonly` CASA/brand verification for external public release remains an owner-side console action.
 
 ## P20-Z Dynamic budget category filter (Done; Revised by P20-Z-R1; CR-144)
 

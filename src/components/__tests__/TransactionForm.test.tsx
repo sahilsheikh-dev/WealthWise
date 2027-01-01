@@ -13,7 +13,7 @@ import { budgetPlanFromLines, monthBudgetFromLines } from '../../testFixtures/bu
 
 const mockData = { ...mockAppData, transactions: [] as Transaction[] };
 const mockState = { data: mockData, lastError: null as string | null };
-let mockParams: { id?: string; type?: string; category?: string; amount?: string; date?: string } = {};
+let mockParams: { id?: string; type?: string; category?: string; amount?: string; date?: string; note?: string } = {};
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 let instrumentIdSequence = 0;
@@ -46,12 +46,16 @@ const mockUpdateTransaction = jest.fn((id: string, input: Partial<Transaction>) 
   const transaction = mockData.transactions[index];
   if (index >= 0 && transaction) mockData.transactions[index] = { ...transaction, ...input };
 });
+const mockDeleteTransaction = jest.fn((id: string) => {
+  mockData.transactions = mockData.transactions.filter((transaction) => transaction.id !== id);
+});
 const mockActions = {
   addTransaction: (...args: Parameters<typeof mockAddTransaction>) => mockAddTransaction(...args),
   addInstrumentTransaction: (...args: Parameters<typeof mockAddInstrumentTransaction>) =>
     mockAddInstrumentTransaction(...args),
   addPolicyPayment: (...args: Parameters<typeof mockAddPolicyPayment>) => mockAddPolicyPayment(...args),
   updateTransaction: (...args: Parameters<typeof mockUpdateTransaction>) => mockUpdateTransaction(...args),
+  deleteTransaction: (...args: Parameters<typeof mockDeleteTransaction>) => mockDeleteTransaction(...args),
 };
 const mockUIState = {
   setTxMonth: mockSetTxMonth,
@@ -751,7 +755,7 @@ describe('transaction add form', () => {
     }
   });
 
-  it('validates custom Income categories without showing Choose a category', async () => {
+  it('validates created Budget income items by item name without showing Choose a category', async () => {
     const previousMonthBudgets = mockData.monthBudgets;
     mockData.monthBudgets = [monthBudgetFromLines('2026-12', [], {
       incomes: [{
@@ -773,10 +777,11 @@ describe('transaction add form', () => {
       const dropdown = renderer.root.findAll((node) => String(node.type) === 'dropdown')[0];
       if (!dropdown) throw new Error('Income category dropdown was not rendered.');
       const optionValues = (dropdown.props.options as { value: string }[]).map((opt) => opt.value);
-      expect(optionValues).toContain('Year-End Bonus');
+      expect(optionValues).toContain('Annual Bonus');
+      expect(optionValues).not.toContain('Year-End Bonus');
 
       await act(async () => {
-        dropdown.props.onChange('Year-End Bonus');
+        dropdown.props.onChange('Annual Bonus');
       });
       const amount = renderer.root.findAll((node) => String(node.type) === 'moneyfield')[0];
       if (!amount) throw new Error('Amount input was not rendered.');
@@ -790,11 +795,113 @@ describe('transaction add form', () => {
       expect(JSON.stringify(renderer.toJSON())).not.toContain('Choose a category');
       expect(mockAddTransaction).toHaveBeenCalledWith(expect.objectContaining({
         type: 'income',
-        category: 'Year-End Bonus',
+        category: 'Annual Bonus',
         amount: 25_000,
       }));
     } finally {
       mockData.monthBudgets = previousMonthBudgets;
+    }
+  });
+
+  it('allows editing and deleting budget-income linked transactions without the linked-to-another-entry dead end', async () => {
+    const previousTransactions = mockData.transactions;
+    mockData.transactions = [
+      ...previousTransactions,
+      {
+        id: 'tx-budget-income-1',
+        type: 'income',
+        amount: 5_000,
+        category: 'Salary',
+        note: 'Full salary receipt',
+        date: '2026-11-05',
+        source: { kind: 'budget-income', parentId: 'inc-1', entryId: 'income:2026-11:inc-1' },
+      },
+    ];
+    mockParams = { id: 'tx-budget-income-1' };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      await act(async () => {
+        renderer = TestRenderer.create(<TransactionFormScreen />);
+      });
+      if (!renderer) throw new Error('Transaction form renderer was not created.');
+
+      const renderedJson = JSON.stringify(renderer.toJSON());
+      expect(renderedJson).not.toContain('Linked to another entry');
+      expect(renderedJson).not.toContain('Change it from there');
+
+      const formScreen = renderer.root.findAll((node) => node.props.headerAction !== undefined)[0];
+      expect(formScreen?.props.headerAction).toMatchObject({ label: 'Delete transaction' });
+
+      const amount = renderer.root.findAll((node) => String(node.type) === 'moneyfield')[0];
+      if (!amount) throw new Error('Editable amount input was not rendered for budget-income transaction.');
+      await act(async () => {
+        amount.props.onChangeText('4500');
+      });
+      await act(async () => {
+        renderer?.root.findByProps({ label: 'Save' }).props.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(mockUpdateTransaction).toHaveBeenCalledWith('tx-budget-income-1', expect.objectContaining({
+        amount: 4_500,
+        type: 'income',
+        category: 'Salary',
+      }));
+
+      (jest.requireMock('../../lib/confirm') as { confirmAsync: jest.Mock }).confirmAsync.mockResolvedValueOnce(true);
+      await act(async () => {
+        formScreen?.props.headerAction.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(mockDeleteTransaction).toHaveBeenCalledWith('tx-budget-income-1');
+    } finally {
+      mockData.transactions = previousTransactions;
+      mockParams = {};
+      if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('prefills shared payment details without auto-saving until the user confirms', async () => {
+    mockParams = {
+      type: 'expense',
+      amount: '450.5',
+      date: '2026-12-19',
+      note: 'Swiggy',
+      category: 'Food',
+    };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      await act(async () => {
+        renderer = TestRenderer.create(<TransactionFormScreen />);
+      });
+      if (!renderer) throw new Error('Transaction form renderer was not created.');
+
+      expect(mockAddTransaction).not.toHaveBeenCalled();
+
+      const amount = renderer.root.findAll((node) => String(node.type) === 'moneyfield')[0];
+      const note = renderer.root.findAll((node) => String(node.type) === 'textfield')[0];
+      expect(amount?.props.value).toBe('450.5');
+      expect(note?.props.value).toBe('Swiggy');
+
+      await act(async () => {
+        note?.props.onChangeText('Swiggy Dinner');
+      });
+
+      const formScreen = renderer.root.findAll((node) => node.props.saveAction !== undefined)[0];
+      await act(async () => {
+        formScreen?.props.saveAction.onPress();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(mockAddTransaction).toHaveBeenCalledWith(expect.objectContaining({
+        type: 'expense',
+        amount: 450.5,
+        date: '2026-12-19',
+        note: 'Swiggy Dinner',
+        category: 'Food',
+      }));
+    } finally {
+      mockParams = {};
+      if (renderer) act(() => renderer?.unmount());
     }
   });
 });

@@ -140,7 +140,7 @@ export default function InvestmentEntryFormScreen() {
         )} />
       )}
       {!capabilities?.entries ? <ReadOnlyRow label="Purpose" value="Maturity payout" /> : null}
-      <Controller control={control} name="date" render={({ field }) => <DateField label="Entry date" value={field.value} onChange={field.onChange} maximumDate={today} error={errors.date?.message} accessibilityLabel="Entry date" />} />
+      <Controller control={control} name="date" render={({ field }) => <DateField label="Entry date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.date?.message} accessibilityLabel="Entry date" />} />
       <Controller control={control} name="amount" render={({ field }) => (
         <FieldTitle title="Amount">
           <MoneyField value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.amount?.message} />

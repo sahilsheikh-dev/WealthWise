@@ -52,7 +52,7 @@ function hasLinkableInstrument(data: AppData, instrumentId: string): boolean {
 }
 
 export function linkableInstruments(data: AppData, asOf: ISODate): LinkableInstrument[] {
-  const holdings = data.holdings.map((holding): LinkableInstrument => ({
+  return data.holdings.map((holding): LinkableInstrument => ({
     id: holding.id,
     name: holding.name,
     kind: holding.kind,
@@ -62,14 +62,6 @@ export function linkableInstruments(data: AppData, asOf: ISODate): LinkableInstr
     value: holdingValue(holding, asOf),
     invested: holdingContributions(holding),
   }));
-  const policies = data.policies.filter(isSavingsPolicy).map((policy): LinkableInstrument => ({
-    id: policy.id,
-    name: policy.name,
-    kind: 'policy',
-    value: policyValue(policy),
-    invested: policyInvested(policy),
-  }));
-  return [...holdings, ...policies];
 }
 
 export function goalAssetValueFor(

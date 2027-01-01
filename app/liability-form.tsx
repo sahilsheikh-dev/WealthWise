@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Switch, View } from 'react-native';
 
 import { Dropdown } from '../src/components/Dropdown';
+import { OptionalDateField } from '../src/components/OptionalDateField';
 import { DateField } from '../src/components/form/DateField';
 import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
@@ -319,7 +320,7 @@ export default function LiabilityFormScreen() {
         />
       ) : null}
       <Controller control={control} name="startDate" render={({ field }) => (
-        <DateField label="Loan taken date" value={field.value} onChange={field.onChange} maximumDate={today} error={errors.startDate?.message} accessibilityLabel="Liability loan taken date" />
+        <DateField label="Loan taken date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.startDate?.message} accessibilityLabel="Liability loan taken date" />
       )} />
       {kind === 'recurring' ? (
         <>
@@ -370,16 +371,14 @@ export default function LiabilityFormScreen() {
         </>
       ) : (
         <Controller control={control} name="dueDate" render={({ field }) => (
-          <FieldTitle title="Due date (optional)">
-            <TextField
-              label="Due date (optional, YYYY-MM-DD)"
-              accessibilityLabel="Liability due date"
-              value={field.value ?? ''}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.dueDate?.message}
-            />
-          </FieldTitle>
+          <OptionalDateField
+            label="Due date (optional)"
+            accessibilityLabel="Liability due date"
+            value={field.value ?? ''}
+            fallbackDate={today}
+            onChange={field.onChange}
+            error={errors.dueDate?.message}
+          />
         )} />
       )}
       {!liabilityId && !received && kind === 'recurring' && emiStartDate < today ? (

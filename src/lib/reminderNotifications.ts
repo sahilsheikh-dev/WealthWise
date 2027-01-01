@@ -20,7 +20,7 @@ function dateFromLocalTime(value: string): Date {
   );
 }
 
-async function ensureRemindersChannel(): Promise<void> {
+export async function ensureRemindersChannel(): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('reminders', {
       name: 'Reminders',

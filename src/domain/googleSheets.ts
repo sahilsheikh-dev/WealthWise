@@ -25,9 +25,13 @@ export const GOOGLE_SHEETS_TAB_NAMES = [
   'Dashboard',
   'Transactions',
   'Assets',
+  'AssetLogs',
   'Liabilities',
+  'LiabilityPayments',
   'Goals',
+  'GoalLinks',
   'Insurance',
+  'PolicyPayments',
   'Budget',
   'EmergencyFund',
   '_DataChunks',
@@ -306,7 +310,7 @@ export function buildSheetsExportWorkbook(
   ];
 
   const transactionsTab: (string | number | boolean)[][] = [
-    ['id', 'date', 'type', 'amount', 'category', 'note', 'sourceJson'],
+    ['id', 'date', 'type', 'amount', 'category', 'note', 'sourceKind', 'sourceParentId', 'sourceEntryId'],
     ...data.transactions.map((tx) => [
       tx.id,
       tx.date,
@@ -314,10 +318,13 @@ export function buildSheetsExportWorkbook(
       tx.amount,
       tx.category,
       encodeBoundedCell('Transactions', `${tx.id}:note`, tx.note, chunkRows),
-      tx.source ? encodeBoundedCell('Transactions', `${tx.id}:source`, JSON.stringify(tx.source), chunkRows) : '',
+      tx.source?.kind ?? '',
+      tx.source?.parentId ?? '',
+      tx.source?.entryId ?? '',
     ]),
   ];
 
+  const assetLogRows: (string | number | boolean)[][] = [];
   const assetsTab: (string | number | boolean)[][] = [
     [
       'id',
@@ -328,104 +335,326 @@ export function buildSheetsExportWorkbook(
       'investedAmount',
       'monthlyAmount',
       'expectedReturnPct',
-      'detailsJson',
+      'customTypeName',
+      'valueAsOf',
+      'frequency',
+      'stepUpPct',
+      'tenureYears',
+      'startDate',
+      'trackFrom',
+      'opening',
+      'actualValue',
+      'actualValueDate',
+      'stopDate',
+      'valuationMethod',
+      'compounding',
+      'maturityDate',
+      'latestPrice',
+      'priceAsOf',
+      'unitCount',
     ],
-    ...data.holdings.map((h) => [
-      h.id,
-      h.kind,
-      h.name,
-      h.type,
-      holdingCurrentValue(h),
-      holdingInvestedValue(h),
-      h.kind === 'plan' ? h.amount : 0,
-      h.ratePct ?? '',
-      encodeBoundedCell('Assets', h.id, JSON.stringify(h), chunkRows),
-    ]),
+    ...data.holdings.map((h) => {
+      for (const log of h.logs) {
+        assetLogRows.push([
+          h.id,
+          log.id,
+          log.date,
+          log.amount,
+          encodeBoundedCell('AssetLogs', `${h.id}:${log.id}:note`, log.note, chunkRows),
+          log.kind,
+          log.snapshotAdjustment ?? '',
+          log.price ?? '',
+        ]);
+      }
+      return [
+        h.id,
+        h.kind,
+        h.name,
+        h.type,
+        holdingCurrentValue(h),
+        holdingInvestedValue(h),
+        h.kind === 'plan' ? h.amount : 0,
+        h.ratePct ?? '',
+        h.customTypeName ?? '',
+        h.kind === 'manual' ? (h.valueAsOf ?? '') : '',
+        h.kind === 'plan' ? h.frequency : '',
+        h.kind === 'plan' ? h.stepUpPct : '',
+        h.kind === 'plan' ? h.tenureYears : '',
+        h.kind === 'plan' ? h.startDate : '',
+        h.kind === 'plan' ? h.trackFrom : '',
+        h.kind === 'plan' ? h.opening : '',
+        h.kind === 'plan' ? (h.actualValue ?? '') : '',
+        h.kind === 'plan' ? (h.actualValueDate ?? '') : '',
+        h.kind === 'plan' ? (h.stopDate ?? '') : '',
+        h.valuationMethod ?? '',
+        h.compounding ?? '',
+        h.maturityDate ?? '',
+        h.latestPrice ?? '',
+        h.priceAsOf ?? '',
+        h.unitCount ?? '',
+      ];
+    }),
+  ];
+  const assetLogsTab: (string | number | boolean)[][] = [
+    ['holdingId', 'id', 'date', 'amount', 'note', 'kind', 'snapshotAdjustment', 'price'],
+    ...assetLogRows,
   ];
 
+  const liabilityPaymentRows: (string | number | boolean)[][] = [];
   const liabilitiesTab: (string | number | boolean)[][] = [
-    ['id', 'kind', 'name', 'type', 'principal', 'outstanding', 'emi', 'interestRatePct', 'detailsJson'],
-    ...data.liabilities.map((l) => [
-      l.id,
-      l.kind,
-      l.name,
-      l.type,
-      l.principal,
-      liabilityOutstanding(l),
-      l.kind === 'recurring' ? l.emi : 0,
-      l.ratePct,
-      encodeBoundedCell('Liabilities', l.id, JSON.stringify(l), chunkRows),
-    ]),
+    [
+      'id',
+      'kind',
+      'name',
+      'type',
+      'principal',
+      'outstanding',
+      'emi',
+      'interestRatePct',
+      'customTypeName',
+      'startDate',
+      'tenureMonths',
+      'emiStartDate',
+      'settlementAsOf',
+      'settlementBalance',
+      'closureDate',
+      'closurePaymentId',
+      'closureNote',
+      'closureChargeTransactionId',
+      'dueDate',
+    ],
+    ...data.liabilities.map((l) => {
+      for (const payment of l.payments) {
+        liabilityPaymentRows.push([
+          l.id,
+          payment.id,
+          payment.date,
+          payment.amount,
+          encodeBoundedCell('LiabilityPayments', `${l.id}:${payment.id}:note`, payment.note, chunkRows),
+          payment.kind,
+        ]);
+      }
+      return [
+        l.id,
+        l.kind,
+        l.name,
+        l.type,
+        l.principal,
+        liabilityOutstanding(l),
+        l.kind === 'recurring' ? l.emi : 0,
+        l.ratePct,
+        l.customTypeName ?? '',
+        l.startDate,
+        l.kind === 'recurring' ? l.tenureMonths : '',
+        l.kind === 'recurring' ? (l.emiStartDate ?? '') : '',
+        l.kind === 'recurring' ? (l.settlement?.asOf ?? '') : '',
+        l.kind === 'recurring' ? (l.settlement?.balance ?? '') : '',
+        l.kind === 'recurring' ? (l.closure?.date ?? '') : '',
+        l.kind === 'recurring' ? (l.closure?.paymentId ?? '') : '',
+        l.kind === 'recurring' ? (l.closure?.note ?? '') : '',
+        l.kind === 'recurring' ? (l.closure?.chargeTransactionId ?? '') : '',
+        l.kind === 'one-time' ? (l.dueDate ?? '') : '',
+      ];
+    }),
+  ];
+  const liabilityPaymentsTab: (string | number | boolean)[][] = [
+    ['liabilityId', 'id', 'date', 'amount', 'note', 'kind'],
+    ...liabilityPaymentRows,
   ];
 
+  const goalLinkRows: (string | number | boolean)[][] = [];
   const goalsTab: (string | number | boolean)[][] = [
-    ['id', 'name', 'target', 'saved', 'year', 'auto', 'linksJson'],
-    ...data.goals.map((g) => [
-      g.id,
-      g.name,
-      g.target,
-      g.saved,
-      g.year,
-      g.auto ?? '',
-      encodeBoundedCell('Goals', g.id, JSON.stringify(g.links), chunkRows),
-    ]),
+    ['id', 'name', 'target', 'saved', 'year', 'auto'],
+    ...data.goals.map((g) => {
+      for (const link of g.links) {
+        goalLinkRows.push([g.id, link.instrumentId, link.share ?? '']);
+      }
+      return [
+        g.id,
+        g.name,
+        g.target,
+        g.saved,
+        g.year,
+        g.auto ?? '',
+      ];
+    }),
+  ];
+  const goalLinksTab: (string | number | boolean)[][] = [
+    ['goalId', 'instrumentId', 'share'],
+    ...goalLinkRows,
   ];
 
+  const policyPaymentRows: (string | number | boolean)[][] = [];
   const insuranceTab: (string | number | boolean)[][] = [
-    ['id', 'name', 'category', 'sumAssured', 'premium', 'frequency', 'nextDueDate', 'detailsJson'],
-    ...data.policies.map((p) => [
-      p.id,
-      p.name,
-      p.kind,
-      p.sumAssured ?? '',
-      p.premium,
-      p.frequency,
-      p.startDate,
-      encodeBoundedCell('Insurance', p.id, JSON.stringify(p), chunkRows),
-    ]),
+    [
+      'id',
+      'name',
+      'category',
+      'sumAssured',
+      'premium',
+      'frequency',
+      'nextDueDate',
+      'insurer',
+      'customIntervalMonths',
+      'status',
+      'policyNumber',
+      'endDate',
+      'nominee',
+      'note',
+      'premiumYears',
+      'trackFrom',
+      'currentValue',
+      'valueAsOf',
+    ],
+    ...data.policies.map((p) => {
+      for (const payment of p.payments) {
+        policyPaymentRows.push([
+          p.id,
+          payment.id,
+          payment.date,
+          payment.amount,
+          encodeBoundedCell('PolicyPayments', `${p.id}:${payment.id}:note`, payment.note, chunkRows),
+          payment.dueDate ?? '',
+        ]);
+      }
+      return [
+        p.id,
+        p.name,
+        p.kind,
+        p.sumAssured ?? '',
+        p.premium,
+        p.frequency,
+        p.startDate,
+        p.insurer,
+        p.customIntervalMonths ?? '',
+        p.status,
+        p.policyNumber ?? '',
+        p.endDate ?? '',
+        p.nominee ?? '',
+        p.note ? encodeBoundedCell('Insurance', `${p.id}:note`, p.note, chunkRows) : '',
+        p.premiumYears,
+        p.trackFrom,
+        p.currentValue ?? '',
+        p.valueAsOf ?? '',
+      ];
+    }),
+  ];
+  const policyPaymentsTab: (string | number | boolean)[][] = [
+    ['policyId', 'id', 'date', 'amount', 'note', 'dueDate'],
+    ...policyPaymentRows,
   ];
 
+  const budgetRowsOut: (string | number | boolean)[][] = [];
+  if (data.budget) {
+    budgetRowsOut.push([
+      'budgetMeta', 'current', '', '', '', '', '', '', '',
+      data.budget.plannedIncome ?? '', '', '', '', '', '', '', '', '',
+    ]);
+    for (const line of data.budget.lines) {
+      budgetRowsOut.push([
+        'budgetLine', 'current', '', '', line.category, '', '', '', '',
+        line.planned, line.dueDay ?? '', '', '', '', '', '', '', '',
+      ]);
+    }
+  }
+  const pushPlanEntities = (
+    scopeKey: string,
+    incomes: BudgetPlan['incomes'],
+    sections: BudgetPlan['sections'],
+    items: BudgetPlan['items'],
+  ) => {
+    for (const inc of incomes) {
+      budgetRowsOut.push([
+        'income', scopeKey, inc.id, inc.name, inc.category, '', '', '', '',
+        inc.amount, inc.day ?? '', inc.frequency ?? '', inc.firstDueMonth ?? '',
+        inc.customInterval?.unit ?? '', inc.customInterval?.count ?? '', '', '', '',
+      ]);
+    }
+    for (const sec of sections) {
+      budgetRowsOut.push([
+        'section', scopeKey, sec.id, sec.name, '', '', sec.type, sec.system ?? '',
+        '', '', '', '', '', '', '', '', '', '',
+      ]);
+    }
+    for (const item of items) {
+      budgetRowsOut.push([
+        'item', scopeKey, item.id, item.name, '', item.sectionId, '', '', item.mode,
+        item.value, item.dueDay ?? '', item.frequency ?? '', item.firstDueMonth ?? '',
+        item.customInterval?.unit ?? '', item.customInterval?.count ?? '',
+        item.carryForward ?? '', item.snapshotPlanned ?? '', item.holdingId ?? '',
+      ]);
+    }
+  };
+  if (data.budgetPlan) {
+    budgetRowsOut.push([
+      'budgetPlanMeta', 'plan', '', '', '', '', '', '', '', '', '', '',
+      data.budgetPlan.repeatFrom ?? '', '', '', data.budgetPlan.repeatMonthly, '', '',
+    ]);
+    pushPlanEntities('plan', data.budgetPlan.incomes, data.budgetPlan.sections, data.budgetPlan.items);
+  }
+  for (const mb of data.monthBudgets ?? []) {
+    budgetRowsOut.push([
+      'monthBudgetMeta', mb.month, '', '', '', '', '', '', mb.source,
+      '', '', '', '', '', '', mb.linkedIncluded ?? '', '', '',
+    ]);
+    pushPlanEntities(mb.month, mb.incomes, mb.sections, mb.items);
+    for (const other of mb.otherIncomes ?? []) {
+      budgetRowsOut.push([
+        'otherIncome', mb.month, other.id, other.name, other.category, '', '', '', '',
+        other.amount, other.day ?? '', '', '', '', '', '', '', '',
+      ]);
+    }
+  }
   const budgetTab: (string | number | boolean)[][] = [
-    ['section', 'key', 'valueJson'],
     [
-      'budget',
-      'current',
-      encodeBoundedCell('Budget', 'budget:current', data.budget ? JSON.stringify(data.budget) : 'null', chunkRows),
+      'recordType',
+      'scopeKey',
+      'id',
+      'name',
+      'category',
+      'sectionId',
+      'sectionType',
+      'system',
+      'mode',
+      'value',
+      'dueDay',
+      'frequency',
+      'firstDueMonth',
+      'intervalUnit',
+      'intervalCount',
+      'carryForward',
+      'snapshotPlanned',
+      'holdingId',
     ],
-    [
-      'budgetPlan',
-      'plan',
-      encodeBoundedCell('Budget', 'budgetPlan:plan', data.budgetPlan ? JSON.stringify(data.budgetPlan) : 'null', chunkRows),
-    ],
-    ...(data.monthBudgets ?? []).map((mb) => [
-      'monthBudget',
-      mb.month,
-      encodeBoundedCell('Budget', `monthBudget:${mb.month}`, JSON.stringify(mb), chunkRows),
-    ]),
+    ...budgetRowsOut,
   ];
 
+  const efRowsOut: (string | number | boolean)[][] = [];
+  if (data.efAllocation) {
+    const entries = Object.entries(data.efAllocation);
+    if (entries.length === 0) {
+      efRowsOut.push(['efAllocationEmpty', 'allocation', '', '', '', '']);
+    } else {
+      for (const [bucketKey, amount] of entries) {
+        efRowsOut.push(['efAllocation', bucketKey, '', amount, '', '']);
+      }
+    }
+  }
+  for (const bucket of data.efCustomBuckets) {
+    efRowsOut.push(['efCustomBucket', bucket.id, bucket.name, bucket.access, bucket.marketLinked, '']);
+  }
+  for (const [bucketId, holdingIds] of Object.entries(data.efBucketLinks)) {
+    if (holdingIds.length === 0) {
+      efRowsOut.push(['efBucketLinkEmpty', bucketId, '', '', '', '']);
+    } else {
+      for (const holdingId of holdingIds) {
+        efRowsOut.push(['efBucketLink', bucketId, '', '', '', holdingId]);
+      }
+    }
+  }
   const efTab: (string | number | boolean)[][] = [
-    ['section', 'key', 'valueJson'],
-    [
-      'efAllocation',
-      'allocation',
-      encodeBoundedCell(
-        'EmergencyFund',
-        'efAllocation:allocation',
-        data.efAllocation ? JSON.stringify(data.efAllocation) : 'null',
-        chunkRows,
-      ),
-    ],
-    ...data.efCustomBuckets.map((bucket) => [
-      'efCustomBucket',
-      bucket.id,
-      encodeBoundedCell('EmergencyFund', `efCustomBucket:${bucket.id}`, JSON.stringify(bucket), chunkRows),
-    ]),
-    ...Object.entries(data.efBucketLinks).map(([bucketId, holdingIds]) => [
-      'efBucketLink',
-      bucketId,
-      encodeBoundedCell('EmergencyFund', `efBucketLink:${bucketId}`, JSON.stringify(holdingIds), chunkRows),
-    ]),
+    ['recordType', 'key', 'name', 'valueOrAccess', 'marketLinked', 'holdingId'],
+    ...efRowsOut,
   ];
 
   const dataChunksTab: (string | number | boolean)[][] = [
@@ -436,9 +665,13 @@ export function buildSheetsExportWorkbook(
   const financialTabs = {
     Transactions: transactionsTab,
     Assets: assetsTab,
+    AssetLogs: assetLogsTab,
     Liabilities: liabilitiesTab,
+    LiabilityPayments: liabilityPaymentsTab,
     Goals: goalsTab,
+    GoalLinks: goalLinksTab,
     Insurance: insuranceTab,
+    PolicyPayments: policyPaymentsTab,
     Budget: budgetTab,
     EmergencyFund: efTab,
     _DataChunks: dataChunksTab,
@@ -696,12 +929,46 @@ export async function parseSheetsImportToBackupPreview(
   try {
     const resolveCell = buildChunkResolver(tabs._DataChunks);
 
+    const cellBool = (row: unknown[], index: number): boolean | undefined => {
+      const val = row[index];
+      if (typeof val === 'boolean') return val;
+      const str = cellStr(row, index).trim().toLowerCase();
+      if (str === 'true') return true;
+      if (str === 'false') return false;
+      return undefined;
+    };
+    const optStr = (row: unknown[], index: number): string | undefined => {
+      const val = cellStr(row, index).trim();
+      return val.length > 0 ? val : undefined;
+    };
+    const optNum = (row: unknown[], index: number): number | undefined => {
+      if (cellStr(row, index).trim() === '') return undefined;
+      const num = cellNum(row, index);
+      return Number.isFinite(num) ? num : undefined;
+    };
+
+    const txHeader = (tabs.Transactions ?? [])[0] ?? [];
+    const txLegacy = Array.isArray(txHeader) && cellStr(txHeader, 6).trim() === 'sourceJson';
     const txRows = (tabs.Transactions ?? []).slice(1);
     const transactions: Transaction[] = txRows
       .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
       .map((r) => {
-        const sourceRaw = resolveCell(cellStr(r, 6));
-        const source = sourceRaw ? safeParseJson<Transaction['source']>(sourceRaw, undefined) : undefined;
+        let source: Transaction['source'] | undefined;
+        if (txLegacy) {
+          const sourceRaw = resolveCell(cellStr(r, 6));
+          source = sourceRaw ? safeParseJson<Transaction['source']>(sourceRaw, undefined) : undefined;
+        } else {
+          const sourceKind = optStr(r, 6);
+          const sourceParentId = optStr(r, 7);
+          const sourceEntryId = optStr(r, 8);
+          if (sourceKind && sourceParentId && sourceEntryId) {
+            source = {
+              kind: sourceKind as NonNullable<Transaction['source']>['kind'],
+              parentId: sourceParentId,
+              entryId: sourceEntryId,
+            };
+          }
+        }
         return {
           id: cellStr(r, 0).trim(),
           date: normalizeSheetsDate(cellStr(r, 1)) as Transaction['date'],
@@ -713,43 +980,236 @@ export async function parseSheetsImportToBackupPreview(
         };
       });
 
+    const assetHeader = (tabs.Assets ?? [])[0] ?? [];
+    const assetLegacy = Array.isArray(assetHeader) && cellStr(assetHeader, 8).trim() === 'detailsJson';
     const assetRows = (tabs.Assets ?? []).slice(1);
-    const holdings: Holding[] = assetRows
-      .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
-      .map((r) => {
-        const parsed = JSON.parse(resolveCell(cellStr(r, 8))) as Holding;
-        // Reflect direct edits to name / currentValue / expectedReturnPct in human-readable columns
-        const nameOverride = cellStr(r, 2).trim();
-        if (nameOverride) parsed.name = nameOverride;
-        const valOverride = cellNum(r, 4);
-        if (parsed.kind === 'manual' && Number.isFinite(valOverride)) {
-          parsed.value = valOverride;
-        }
-        return parsed;
-      });
+    let holdings: Holding[];
+    if (assetLegacy) {
+      holdings = assetRows
+        .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
+        .map((r) => {
+          const parsed = JSON.parse(resolveCell(cellStr(r, 8))) as Holding;
+          const nameOverride = cellStr(r, 2).trim();
+          if (nameOverride) parsed.name = nameOverride;
+          const valOverride = cellNum(r, 4);
+          if (parsed.kind === 'manual' && Number.isFinite(valOverride)) {
+            parsed.value = valOverride;
+          }
+          return parsed;
+        });
+    } else {
+      const logsByHolding = new Map<string, Holding['logs']>();
+      for (const r of (tabs.AssetLogs ?? []).slice(1)) {
+        if (!Array.isArray(r)) continue;
+        const holdingId = cellStr(r, 0).trim();
+        const id = cellStr(r, 1).trim();
+        if (!holdingId || !id) continue;
+        const list = logsByHolding.get(holdingId) ?? [];
+        const snapshotAdjustment = optNum(r, 6);
+        const price = optNum(r, 7);
+        list.push({
+          id,
+          date: normalizeSheetsDate(cellStr(r, 2)),
+          amount: cellNum(r, 3),
+          note: resolveCell(cellStr(r, 4)),
+          kind: cellStr(r, 5).trim() as 'Deposit' | 'Withdrawal',
+          ...(snapshotAdjustment !== undefined ? { snapshotAdjustment } : {}),
+          ...(price !== undefined ? { price } : {}),
+        });
+        logsByHolding.set(holdingId, list);
+      }
+      holdings = assetRows
+        .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
+        .map((r) => {
+          const id = cellStr(r, 0).trim();
+          const kind = cellStr(r, 1).trim() as Holding['kind'];
+          const name = cellStr(r, 2);
+          const type = cellStr(r, 3).trim() as Holding['type'];
+          const customTypeName = optStr(r, 8);
+          const ratePct = optNum(r, 7);
+          const valuationMethod = optStr(r, 19) as Holding['valuationMethod'];
+          const compounding = optStr(r, 20) as Holding['compounding'];
+          const maturityDateRaw = optStr(r, 21);
+          const latestPrice = optNum(r, 22);
+          const priceAsOfRaw = optStr(r, 23);
+          const unitCount = optNum(r, 24);
+          const logs = logsByHolding.get(id) ?? [];
+          const sharedValuation = {
+            ...(customTypeName ? { customTypeName } : {}),
+            ...(valuationMethod ? { valuationMethod } : {}),
+            ...(compounding ? { compounding } : {}),
+            ...(maturityDateRaw ? { maturityDate: normalizeSheetsDate(maturityDateRaw) } : {}),
+            ...(latestPrice !== undefined ? { latestPrice } : {}),
+            ...(priceAsOfRaw ? { priceAsOf: normalizeSheetsDate(priceAsOfRaw) } : {}),
+            ...(unitCount !== undefined ? { unitCount } : {}),
+          };
+          if (kind === 'manual') {
+            const valueAsOfRaw = optStr(r, 9);
+            return {
+              id,
+              kind: 'manual',
+              name,
+              type,
+              invested: cellNum(r, 5),
+              value: cellNum(r, 4),
+              ...(valueAsOfRaw ? { valueAsOf: normalizeSheetsDate(valueAsOfRaw) } : {}),
+              ...(ratePct !== undefined ? { ratePct } : {}),
+              ...sharedValuation,
+              logs,
+            };
+          }
+          const actualValue = optNum(r, 16);
+          const actualValueDateRaw = optStr(r, 17);
+          const stopDateRaw = optStr(r, 18);
+          return {
+            id,
+            kind: 'plan',
+            name,
+            type,
+            frequency: cellStr(r, 10).trim() as Extract<Holding, { kind: 'plan' }>['frequency'],
+            amount: cellNum(r, 6),
+            ratePct: ratePct ?? 0,
+            stepUpPct: cellNum(r, 11),
+            tenureYears: cellNum(r, 12),
+            startDate: normalizeSheetsDate(cellStr(r, 13)),
+            trackFrom: normalizeSheetsDate(cellStr(r, 14)),
+            opening: cellNum(r, 15),
+            actualValue: actualValue ?? null,
+            actualValueDate: actualValueDateRaw ? normalizeSheetsDate(actualValueDateRaw) : null,
+            ...(stopDateRaw ? { stopDate: normalizeSheetsDate(stopDateRaw) } : {}),
+            ...sharedValuation,
+            logs,
+          };
+        });
+    }
 
+    const liabilityHeader = (tabs.Liabilities ?? [])[0] ?? [];
+    const liabilityLegacy = Array.isArray(liabilityHeader) && cellStr(liabilityHeader, 8).trim() === 'detailsJson';
     const liabilityRows = (tabs.Liabilities ?? []).slice(1);
-    const liabilities: Liability[] = liabilityRows
-      .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
-      .map((r) => {
-        const parsed = JSON.parse(resolveCell(cellStr(r, 8))) as Liability;
-        const nameOverride = cellStr(r, 2).trim();
-        if (nameOverride) parsed.name = nameOverride;
-        const outstandingOverride = cellNum(r, 5);
-        if (parsed.kind === 'recurring' && parsed.settlement && Number.isFinite(outstandingOverride)) {
-          parsed.settlement = { ...parsed.settlement, balance: outstandingOverride };
-        }
-        return parsed;
-      });
+    let liabilities: Liability[];
+    if (liabilityLegacy) {
+      liabilities = liabilityRows
+        .filter((r) => Array.isArray(r) && cellStr(r, 8).trim().length > 0)
+        .map((r) => {
+          const parsed = JSON.parse(resolveCell(cellStr(r, 8))) as Liability;
+          const nameOverride = cellStr(r, 2).trim();
+          if (nameOverride) parsed.name = nameOverride;
+          const outstandingOverride = cellNum(r, 5);
+          if (parsed.kind === 'recurring' && parsed.settlement && Number.isFinite(outstandingOverride)) {
+            parsed.settlement = { ...parsed.settlement, balance: outstandingOverride };
+          }
+          return parsed;
+        });
+    } else {
+      const paymentsByLiability = new Map<string, Liability['payments']>();
+      for (const r of (tabs.LiabilityPayments ?? []).slice(1)) {
+        if (!Array.isArray(r)) continue;
+        const liabilityId = cellStr(r, 0).trim();
+        const id = cellStr(r, 1).trim();
+        if (!liabilityId || !id) continue;
+        const list = paymentsByLiability.get(liabilityId) ?? [];
+        list.push({
+          id,
+          date: normalizeSheetsDate(cellStr(r, 2)),
+          amount: cellNum(r, 3),
+          note: resolveCell(cellStr(r, 4)),
+          kind: cellStr(r, 5).trim() as Liability['payments'][number]['kind'],
+        });
+        paymentsByLiability.set(liabilityId, list);
+      }
+      liabilities = liabilityRows
+        .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
+        .map((r) => {
+          const id = cellStr(r, 0).trim();
+          const kind = cellStr(r, 1).trim() as Liability['kind'];
+          const name = cellStr(r, 2);
+          const type = cellStr(r, 3).trim() as Liability['type'];
+          const customTypeName = optStr(r, 8);
+          const principal = cellNum(r, 4);
+          const ratePct = cellNum(r, 7);
+          const startDate = normalizeSheetsDate(cellStr(r, 9));
+          const payments = paymentsByLiability.get(id) ?? [];
+          const base = {
+            id,
+            name,
+            type,
+            ...(customTypeName ? { customTypeName } : {}),
+            principal,
+            ratePct,
+            startDate,
+            payments,
+          };
+          if (kind === 'one-time') {
+            const dueDateRaw = optStr(r, 18);
+            return {
+              ...base,
+              kind: 'one-time',
+              dueDate: dueDateRaw ? normalizeSheetsDate(dueDateRaw) : null,
+            };
+          }
+          const emiStartDateRaw = optStr(r, 11);
+          const settlementAsOfRaw = optStr(r, 12);
+          const settlementBalance = optNum(r, 13);
+          const outstandingOverride = optNum(r, 5);
+          const closureDateRaw = optStr(r, 14);
+          const closurePaymentId = optStr(r, 15);
+          const closureNote = optStr(r, 16);
+          const closureChargeTransactionId = optStr(r, 17);
+          return {
+            ...base,
+            kind: 'recurring',
+            tenureMonths: cellNum(r, 10),
+            emi: cellNum(r, 6),
+            ...(emiStartDateRaw ? { emiStartDate: normalizeSheetsDate(emiStartDateRaw) } : {}),
+            settlement: settlementAsOfRaw && settlementBalance !== undefined
+              ? {
+                asOf: normalizeSheetsDate(settlementAsOfRaw),
+                balance: outstandingOverride ?? settlementBalance,
+              }
+              : null,
+            ...(closureDateRaw && closurePaymentId
+              ? {
+                closure: {
+                  date: normalizeSheetsDate(closureDateRaw),
+                  paymentId: closurePaymentId,
+                  ...(closureNote ? { note: closureNote } : {}),
+                  ...(closureChargeTransactionId ? { chargeTransactionId: closureChargeTransactionId } : {}),
+                },
+              }
+              : {}),
+          };
+        });
+    }
 
+    const goalHeader = (tabs.Goals ?? [])[0] ?? [];
+    const goalLegacy = Array.isArray(goalHeader) && cellStr(goalHeader, 6).trim() === 'linksJson';
+    const goalLinksByGoal = new Map<string, Goal['links']>();
+    if (!goalLegacy) {
+      for (const r of (tabs.GoalLinks ?? []).slice(1)) {
+        if (!Array.isArray(r)) continue;
+        const goalId = cellStr(r, 0).trim();
+        const instrumentId = cellStr(r, 1).trim();
+        if (!goalId || !instrumentId) continue;
+        const list = goalLinksByGoal.get(goalId) ?? [];
+        const share = optNum(r, 2);
+        list.push({
+          instrumentId,
+          ...(share !== undefined ? { share } : {}),
+        });
+        goalLinksByGoal.set(goalId, list);
+      }
+    }
     const goalRows = (tabs.Goals ?? []).slice(1);
     const goals: Goal[] = goalRows
       .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
       .map((r) => {
+        const id = cellStr(r, 0).trim();
         const autoRaw = cellStr(r, 5).trim();
-        const links = safeParseJson<Goal['links']>(resolveCell(cellStr(r, 6)), []);
+        const links = goalLegacy
+          ? safeParseJson<Goal['links']>(resolveCell(cellStr(r, 6)), [])
+          : (goalLinksByGoal.get(id) ?? []);
         return {
-          id: cellStr(r, 0).trim(),
+          id,
           name: cellStr(r, 1),
           target: cellNum(r, 2),
           saved: cellNum(r, 3),
@@ -759,53 +1219,266 @@ export async function parseSheetsImportToBackupPreview(
         };
       });
 
+    const policyHeader = (tabs.Insurance ?? [])[0] ?? [];
+    const policyLegacy = Array.isArray(policyHeader) && cellStr(policyHeader, 7).trim() === 'detailsJson';
     const policyRows = (tabs.Insurance ?? []).slice(1);
-    const policies: Policy[] = policyRows
-      .filter((r) => Array.isArray(r) && cellStr(r, 7).trim().length > 0)
-      .map((r) => JSON.parse(resolveCell(cellStr(r, 7))) as Policy);
+    let policies: Policy[];
+    if (policyLegacy) {
+      policies = policyRows
+        .filter((r) => Array.isArray(r) && cellStr(r, 7).trim().length > 0)
+        .map((r) => JSON.parse(resolveCell(cellStr(r, 7))) as Policy);
+    } else {
+      const paymentsByPolicy = new Map<string, Policy['payments']>();
+      for (const r of (tabs.PolicyPayments ?? []).slice(1)) {
+        if (!Array.isArray(r)) continue;
+        const policyId = cellStr(r, 0).trim();
+        const id = cellStr(r, 1).trim();
+        if (!policyId || !id) continue;
+        const list = paymentsByPolicy.get(policyId) ?? [];
+        const dueDateRaw = optStr(r, 5);
+        list.push({
+          id,
+          date: normalizeSheetsDate(cellStr(r, 2)),
+          amount: cellNum(r, 3),
+          note: resolveCell(cellStr(r, 4)),
+          ...(dueDateRaw ? { dueDate: normalizeSheetsDate(dueDateRaw) } : {}),
+        });
+        paymentsByPolicy.set(policyId, list);
+      }
+      policies = policyRows
+        .filter((r) => Array.isArray(r) && cellStr(r, 0).trim().length > 0)
+        .map((r) => {
+          const id = cellStr(r, 0).trim();
+          const sumAssured = optNum(r, 3);
+          const customIntervalMonths = optNum(r, 8);
+          const policyNumber = optStr(r, 10);
+          const endDateRaw = optStr(r, 11);
+          const nominee = optStr(r, 12);
+          const noteRaw = resolveCell(cellStr(r, 13));
+          const currentValue = optNum(r, 16);
+          const valueAsOfRaw = optStr(r, 17);
+          return {
+            id,
+            name: cellStr(r, 1),
+            kind: cellStr(r, 2).trim() as Policy['kind'],
+            ...(sumAssured !== undefined ? { sumAssured } : {}),
+            premium: cellNum(r, 4),
+            frequency: cellStr(r, 5).trim() as Policy['frequency'],
+            startDate: normalizeSheetsDate(cellStr(r, 6)),
+            insurer: cellStr(r, 7),
+            ...(customIntervalMonths !== undefined ? { customIntervalMonths } : {}),
+            status: cellStr(r, 9).trim() as Policy['status'],
+            ...(policyNumber ? { policyNumber } : {}),
+            ...(endDateRaw ? { endDate: normalizeSheetsDate(endDateRaw) } : {}),
+            ...(nominee ? { nominee } : {}),
+            ...(noteRaw ? { note: noteRaw } : {}),
+            premiumYears: cellNum(r, 14),
+            trackFrom: normalizeSheetsDate(cellStr(r, 15)),
+            currentValue: currentValue ?? null,
+            valueAsOf: valueAsOfRaw ? normalizeSheetsDate(valueAsOfRaw) : null,
+            payments: paymentsByPolicy.get(id) ?? [],
+          };
+        });
+    }
 
+    const budgetHeader = (tabs.Budget ?? [])[0] ?? [];
+    const budgetLegacy = Array.isArray(budgetHeader) && cellStr(budgetHeader, 2).trim() === 'valueJson';
     const budgetRows = (tabs.Budget ?? []).slice(1);
     let budget: Budget | null = null;
     let budgetPlan: BudgetPlan | null = null;
     const monthBudgets: MonthBudget[] = [];
-    for (const r of budgetRows) {
-      if (!Array.isArray(r)) continue;
-      const section = cellStr(r, 0).trim();
-      const raw = resolveCell(cellStr(r, 2));
-      if (section === 'budget') budget = safeParseJson<Budget | null>(raw, null);
-      if (section === 'budgetPlan') budgetPlan = safeParseJson<BudgetPlan | null>(raw, null);
-      if (section === 'monthBudget') {
-        const parsedMonth = safeParseJson<MonthBudget | null>(raw, null);
-        if (parsedMonth) monthBudgets.push(parsedMonth);
+    if (budgetLegacy) {
+      for (const r of budgetRows) {
+        if (!Array.isArray(r)) continue;
+        const section = cellStr(r, 0).trim();
+        const raw = resolveCell(cellStr(r, 2));
+        if (section === 'budget') budget = safeParseJson<Budget | null>(raw, null);
+        if (section === 'budgetPlan') budgetPlan = safeParseJson<BudgetPlan | null>(raw, null);
+        if (section === 'monthBudget') {
+          const parsedMonth = safeParseJson<MonthBudget | null>(raw, null);
+          if (parsedMonth) monthBudgets.push(parsedMonth);
+        }
+        if (section === 'monthBudgets') {
+          const legacyMonths = safeParseJson<MonthBudget[]>(raw, []);
+          monthBudgets.push(...legacyMonths);
+        }
       }
-      if (section === 'monthBudgets') {
-        const legacyMonths = safeParseJson<MonthBudget[]>(raw, []);
-        monthBudgets.push(...legacyMonths);
+    } else {
+      const ensureBudget = (): Budget => {
+        if (!budget) budget = { plannedIncome: null, lines: [] };
+        return budget;
+      };
+      const ensureBudgetPlan = (): BudgetPlan => {
+        if (!budgetPlan) budgetPlan = { incomes: [], sections: [], items: [], repeatMonthly: false, repeatFrom: null };
+        return budgetPlan;
+      };
+      const monthMap = new Map<string, MonthBudget>();
+      const ensureMonth = (month: string): MonthBudget => {
+        const existing = monthMap.get(month);
+        if (existing) return existing;
+        const created: MonthBudget = { month, source: 'plan', incomes: [], sections: [], items: [] };
+        monthMap.set(month, created);
+        monthBudgets.push(created);
+        return created;
+      };
+      for (const r of budgetRows) {
+        if (!Array.isArray(r)) continue;
+        const recordType = cellStr(r, 0).trim();
+        const scopeKey = cellStr(r, 1).trim();
+        if (!recordType) continue;
+        if (recordType === 'budgetMeta') {
+          const existingBudget = ensureBudget();
+          existingBudget.plannedIncome = optNum(r, 9) ?? null;
+        } else if (recordType === 'budgetLine') {
+          const dueDay = optNum(r, 10);
+          ensureBudget().lines.push({
+            category: cellStr(r, 4),
+            planned: cellNum(r, 9),
+            ...(dueDay !== undefined ? { dueDay } : {}),
+          });
+        } else if (recordType === 'budgetPlanMeta') {
+          const existingPlan = ensureBudgetPlan();
+          existingPlan.repeatMonthly = cellBool(r, 15) ?? false;
+          existingPlan.repeatFrom = optStr(r, 12) ?? null;
+        } else if (recordType === 'monthBudgetMeta') {
+          const mb = ensureMonth(scopeKey);
+          mb.source = (optStr(r, 8) as MonthBudget['source']) ?? 'plan';
+          const linkedIncluded = cellBool(r, 15);
+          if (linkedIncluded !== undefined) mb.linkedIncluded = linkedIncluded;
+        } else if (recordType === 'income') {
+          const day = optNum(r, 10);
+          const frequency = optStr(r, 11) as BudgetPlan['incomes'][number]['frequency'];
+          const firstDueMonth = optStr(r, 12);
+          const intervalUnit = optStr(r, 13) as NonNullable<BudgetPlan['incomes'][number]['customInterval']>['unit'] | undefined;
+          const intervalCount = optNum(r, 14);
+          const incomeObj: BudgetPlan['incomes'][number] = {
+            id: cellStr(r, 2).trim(),
+            name: cellStr(r, 3),
+            category: cellStr(r, 4),
+            amount: cellNum(r, 9),
+            ...(day !== undefined ? { day } : {}),
+            ...(frequency ? { frequency } : {}),
+            ...(firstDueMonth ? { firstDueMonth } : {}),
+            ...(intervalUnit && intervalCount !== undefined ? { customInterval: { unit: intervalUnit, count: intervalCount } } : {}),
+          };
+          if (scopeKey === 'plan') {
+            if (!budgetPlan) budgetPlan = { incomes: [], sections: [], items: [], repeatMonthly: false, repeatFrom: null };
+            budgetPlan.incomes.push(incomeObj);
+          } else {
+            ensureMonth(scopeKey).incomes.push(incomeObj);
+          }
+        } else if (recordType === 'otherIncome') {
+          const mb = ensureMonth(scopeKey);
+          if (!mb.otherIncomes) mb.otherIncomes = [];
+          const day = optNum(r, 10);
+          mb.otherIncomes.push({
+            id: cellStr(r, 2).trim(),
+            name: cellStr(r, 3),
+            category: cellStr(r, 4),
+            amount: cellNum(r, 9),
+            ...(day !== undefined ? { day } : {}),
+          });
+        } else if (recordType === 'section') {
+          const system = optStr(r, 7) as BudgetPlan['sections'][number]['system'];
+          const secObj: BudgetPlan['sections'][number] = {
+            id: cellStr(r, 2).trim(),
+            name: cellStr(r, 3),
+            type: cellStr(r, 6).trim() as BudgetPlan['sections'][number]['type'],
+            ...(system ? { system } : {}),
+          };
+          if (scopeKey === 'plan') {
+            if (!budgetPlan) budgetPlan = { incomes: [], sections: [], items: [], repeatMonthly: false, repeatFrom: null };
+            budgetPlan.sections.push(secObj);
+          } else {
+            ensureMonth(scopeKey).sections.push(secObj);
+          }
+        } else if (recordType === 'item') {
+          const dueDay = optNum(r, 10);
+          const frequency = optStr(r, 11) as BudgetPlan['items'][number]['frequency'];
+          const firstDueMonth = optStr(r, 12);
+          const intervalUnit = optStr(r, 13) as NonNullable<BudgetPlan['items'][number]['customInterval']>['unit'] | undefined;
+          const intervalCount = optNum(r, 14);
+          const carryForward = cellBool(r, 15);
+          const snapshotPlanned = optNum(r, 16);
+          const holdingId = optStr(r, 17);
+          const itemObj: BudgetPlan['items'][number] = {
+            id: cellStr(r, 2).trim(),
+            sectionId: cellStr(r, 5).trim(),
+            name: cellStr(r, 3),
+            mode: cellStr(r, 8).trim() as BudgetPlan['items'][number]['mode'],
+            value: cellNum(r, 9),
+            ...(dueDay !== undefined ? { dueDay } : {}),
+            ...(frequency ? { frequency } : {}),
+            ...(firstDueMonth ? { firstDueMonth } : {}),
+            ...(intervalUnit && intervalCount !== undefined ? { customInterval: { unit: intervalUnit, count: intervalCount } } : {}),
+            ...(carryForward !== undefined ? { carryForward } : {}),
+            ...(snapshotPlanned !== undefined ? { snapshotPlanned } : {}),
+            ...(holdingId ? { holdingId } : {}),
+          };
+          if (scopeKey === 'plan') {
+            if (!budgetPlan) budgetPlan = { incomes: [], sections: [], items: [], repeatMonthly: false, repeatFrom: null };
+            budgetPlan.items.push(itemObj);
+          } else {
+            ensureMonth(scopeKey).items.push(itemObj);
+          }
+        }
       }
     }
 
+    const efHeader = (tabs.EmergencyFund ?? [])[0] ?? [];
+    const efLegacy = Array.isArray(efHeader) && cellStr(efHeader, 2).trim() === 'valueJson';
     const efRows = (tabs.EmergencyFund ?? []).slice(1);
     let efAllocation: EfAllocation | null = null;
     const efCustomBuckets: EfCustomBucket[] = [];
     const efBucketLinks: Record<string, string[]> = {};
-    for (const r of efRows) {
-      if (!Array.isArray(r)) continue;
-      const section = cellStr(r, 0).trim();
-      const key = cellStr(r, 1).trim();
-      const raw = resolveCell(cellStr(r, 2));
-      if (section === 'efAllocation') efAllocation = safeParseJson<EfAllocation | null>(raw, null);
-      if (section === 'efCustomBucket') {
-        const parsedBucket = safeParseJson<EfCustomBucket | null>(raw, null);
-        if (parsedBucket) efCustomBuckets.push(parsedBucket);
+    if (efLegacy) {
+      for (const r of efRows) {
+        if (!Array.isArray(r)) continue;
+        const section = cellStr(r, 0).trim();
+        const key = cellStr(r, 1).trim();
+        const raw = resolveCell(cellStr(r, 2));
+        if (section === 'efAllocation') efAllocation = safeParseJson<EfAllocation | null>(raw, null);
+        if (section === 'efCustomBucket') {
+          const parsedBucket = safeParseJson<EfCustomBucket | null>(raw, null);
+          if (parsedBucket) efCustomBuckets.push(parsedBucket);
+        }
+        if (section === 'efCustomBuckets') {
+          efCustomBuckets.push(...safeParseJson<EfCustomBucket[]>(raw, []));
+        }
+        if (section === 'efBucketLink' && key) {
+          efBucketLinks[key] = safeParseJson<string[]>(raw, []);
+        }
+        if (section === 'efBucketLinks') {
+          Object.assign(efBucketLinks, safeParseJson<Record<string, string[]>>(raw, {}));
+        }
       }
-      if (section === 'efCustomBuckets') {
-        efCustomBuckets.push(...safeParseJson<EfCustomBucket[]>(raw, []));
-      }
-      if (section === 'efBucketLink' && key) {
-        efBucketLinks[key] = safeParseJson<string[]>(raw, []);
-      }
-      if (section === 'efBucketLinks') {
-        Object.assign(efBucketLinks, safeParseJson<Record<string, string[]>>(raw, {}));
+    } else {
+      for (const r of efRows) {
+        if (!Array.isArray(r)) continue;
+        const recordType = cellStr(r, 0).trim();
+        const key = cellStr(r, 1).trim();
+        if (!recordType) continue;
+        if (recordType === 'efAllocationEmpty') {
+          if (!efAllocation) efAllocation = {};
+        } else if (recordType === 'efAllocation' && key) {
+          if (!efAllocation) efAllocation = {};
+          efAllocation[key] = cellNum(r, 3);
+        } else if (recordType === 'efCustomBucket' && key) {
+          efCustomBuckets.push({
+            id: key,
+            name: cellStr(r, 2),
+            access: cellStr(r, 3).trim() as EfCustomBucket['access'],
+            marketLinked: cellBool(r, 4) ?? false,
+          });
+        } else if (recordType === 'efBucketLinkEmpty' && key) {
+          if (!efBucketLinks[key]) efBucketLinks[key] = [];
+        } else if (recordType === 'efBucketLink' && key) {
+          const holdingId = cellStr(r, 5).trim();
+          if (holdingId) {
+            if (!efBucketLinks[key]) efBucketLinks[key] = [];
+            efBucketLinks[key].push(holdingId);
+          }
+        }
       }
     }
 

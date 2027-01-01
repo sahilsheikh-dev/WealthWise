@@ -126,7 +126,7 @@ export default function LiabilityClosureFormScreen() {
           setValue('date', next, { shouldDirty: true, shouldValidate: true });
           setValue('amountPaid', String(loanState(liability, next).balance), { shouldDirty: true, shouldValidate: true });
         }}
-        maximumDate={today}
+        maximumDate="2100-12-31"
         error={errors.date?.message}
         accessibilityLabel="Loan closure date"
       />

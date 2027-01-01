@@ -1,7 +1,26 @@
 export type AppMenuItem = {
   label: string;
   description?: string;
-  icon: 'download' | 'lock' | 'user' | 'sliders' | 'link' | 'trash-2' | 'database' | 'alert-triangle' | 'edit-2' | 'calendar' | 'check-circle' | 'info';
+  icon:
+    | 'download'
+    | 'lock'
+    | 'user'
+    | 'sliders'
+    | 'link'
+    | 'trash-2'
+    | 'database'
+    | 'alert-triangle'
+    | 'edit-2'
+    | 'calendar'
+    | 'check-circle'
+    | 'info'
+    | 'plus'
+    | 'arrow-down-left'
+    | 'refresh-cw'
+    | 'pause'
+    | 'play'
+    | 'credit-card'
+    | 'list';
   destructive?: boolean;
   disabled?: boolean;
 };

@@ -1816,13 +1816,14 @@ describe('budget plans and monthly views', () => {
       ], {
         linkedIncluded: true,
         incomes: [
-          { id: 'salary-one', name: 'Primary salary', category: 'Salary' as const, amount: 6_000 },
-          { id: 'salary-two', name: 'Second salary', category: 'Salary' as const, amount: 4_000 },
+          { id: 'salary-one', name: 'Primary salary', category: 'Primary salary', amount: 6_000 },
+          { id: 'salary-two', name: 'Second salary', category: 'Second salary', amount: 4_000 },
           { id: 'freelance', name: 'Freelance', category: 'Freelance' as const, amount: 1_000 },
         ],
       })],
       transactions: [
-        { id: 'salary', type: 'income' as const, amount: 7_000, category: 'Salary', note: '', date: '2026-03-02' },
+        { id: 'salary-primary', type: 'income' as const, amount: 6_000, category: 'Primary salary', note: '', date: '2026-03-02' },
+        { id: 'salary-second', type: 'income' as const, amount: 1_000, category: 'Second salary', note: '', date: '2026-03-02' },
         { id: 'freelance-earned', type: 'income' as const, amount: 400, category: 'Freelance', note: '', date: '2026-03-03' },
         { id: 'food', type: 'expense' as const, amount: 200, category: 'Food', note: '', date: '2026-03-04' },
         { id: 'rent', type: 'expense' as const, amount: 700, category: 'Rent', note: '', date: '2026-03-08' },
@@ -1886,6 +1887,138 @@ describe('budget plans and monthly views', () => {
     });
     expect(overview.pace?.sections.find(({ id }) => id === 'survival')?.actual)
       .toEqual([0, 0, 0, 200, 200, 200, 200, 900, 900, 900, 900, 900, 900, 900, 900]);
+  });
+
+  it('attributes income strictly by selected income item without cross-matching Others/Other to Anand Returns', () => {
+    const data: AppData = {
+      ...emptyAppData('2026-12-01'),
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [
+          { id: 'inc-salary', name: 'Salary', category: 'Salary', amount: 50_000 },
+          { id: 'inc-anand', name: 'Anand Returns', category: 'Other', amount: 10_000 },
+        ],
+      })],
+      transactions: [
+        { id: 'tx-others', type: 'income', amount: 4_000, category: 'Others', note: '', date: '2026-12-05' },
+        { id: 'tx-other', type: 'income', amount: 2_000, category: 'Other', note: '', date: '2026-12-06' },
+      ],
+    };
+
+    const beforeAnand = budgetOverview(data, '2026-12', '2026-12-10')
+      .sections.find(({ id }) => id === 'income')?.items ?? [];
+    expect(beforeAnand.map(({ title, planned, actual }) => [title, planned, actual])).toEqual([
+      ['Salary', 50_000, 0],
+      ['Anand Returns', 10_000, 0],
+      ['Other', 0, 2_000],
+      ['Others', 0, 4_000],
+    ]);
+
+    data.transactions.push({
+      id: 'tx-anand', type: 'income', amount: 10_000, category: 'Anand Returns', note: '', date: '2026-12-10',
+    });
+    const afterAnand = budgetOverview(data, '2026-12', '2026-12-10')
+      .sections.find(({ id }) => id === 'income')?.items ?? [];
+    expect(afterAnand.map(({ title, planned, actual }) => [title, planned, actual])).toEqual([
+      ['Salary', 50_000, 0],
+      ['Anand Returns', 10_000, 10_000],
+      ['Other', 0, 2_000],
+      ['Others', 0, 4_000],
+    ]);
+  });
+
+  it('routes bank/cash deposits to Savings and Investments, excludes withdrawals from invest, and routes liability/closure/policy records to their sections', () => {
+    const data: AppData = {
+      ...emptyAppData('2026-12-01'),
+      holdings: [
+        {
+          id: 'bank-1', kind: 'manual', name: 'HDFC Savings', type: 'Savings account',
+          invested: 10_000, value: 10_000, valueAsOf: '2026-12-01',
+          logs: [
+            { id: 'dep-bank', date: '2026-12-05', amount: 5_000, kind: 'Deposit', note: 'Bank deposit' },
+            { id: 'wd-bank', date: '2026-12-06', amount: 1_500, kind: 'Withdrawal', note: 'ATM withdrawal' },
+          ],
+        },
+        {
+          id: 'cash-1', kind: 'manual', name: 'Wallet Cash', type: 'Cash',
+          invested: 2_000, value: 2_000, valueAsOf: '2026-12-01',
+          logs: [
+            { id: 'dep-cash', date: '2026-12-07', amount: 1_000, kind: 'Deposit', note: 'Cash deposit' },
+          ],
+        },
+      ],
+      liabilities: [
+        {
+          id: 'loan-1', kind: 'one-time', name: 'Friend Loan', type: 'Borrowed money',
+          principal: 3_000, ratePct: 0, startDate: '2026-11-01', dueDate: '2026-12-20',
+          payments: [{ id: 'pay-1', date: '2026-12-08', amount: 800, kind: 'Payment', note: 'Repay' }],
+        },
+        {
+          id: 'loan-2', kind: 'recurring', name: 'Bike Loan', type: 'Car loan',
+          principal: 10_000, ratePct: 10, tenureMonths: 12, startDate: '2026-11-01', emi: 900,
+          payments: [], settlement: null,
+          closure: { date: '2026-12-09', paymentId: 'pay-close', chargeTransactionId: 'tx-closure' },
+        },
+      ],
+      policies: [
+        {
+          id: 'pol-1', name: 'Health Cover', insurer: 'Care', kind: 'health', premium: 1_200,
+          frequency: 'monthly', startDate: '2026-11-01', trackFrom: '2026-11-01',
+          premiumYears: 5, currentValue: null, valueAsOf: null, status: 'active',
+          payments: [{ id: 'pol-pay-1', date: '2026-12-10', amount: 1_200, note: 'Premium' }],
+        },
+      ],
+      monthBudgets: [monthBudgetFromLines('2026-12', [], {
+        incomes: [{ id: 'inc-salary', name: 'Salary', category: 'Salary', amount: 50_000 }],
+      })],
+      transactions: [
+        { id: 'tx-salary', type: 'income', amount: 50_000, category: 'Salary', note: '', date: '2026-12-01' },
+        {
+          id: 'tx-dep-bank', type: 'invest', amount: 5_000, category: 'Other investments', note: 'HDFC Savings deposit', date: '2026-12-05',
+          source: { kind: 'holding-entry', parentId: 'bank-1', entryId: 'dep-bank' },
+        },
+        {
+          id: 'tx-wd-bank', type: 'income', amount: 1_500, category: 'Withdrawal', note: 'HDFC Savings withdrawal', date: '2026-12-06',
+          source: { kind: 'holding-entry', parentId: 'bank-1', entryId: 'wd-bank' },
+        },
+        {
+          id: 'tx-dep-cash', type: 'invest', amount: 1_000, category: 'Other investments', note: 'Wallet Cash deposit', date: '2026-12-07',
+          source: { kind: 'holding-entry', parentId: 'cash-1', entryId: 'dep-cash' },
+        },
+        {
+          id: 'tx-loan-pay', type: 'expense', amount: 800, category: 'Other', note: 'Friend Loan payment', date: '2026-12-08',
+          source: { kind: 'liability-payment', parentId: 'loan-1', entryId: 'pay-1' },
+        },
+        {
+          id: 'tx-closure', type: 'expense', amount: 250, category: 'Other', note: 'Loan closure charges', date: '2026-12-09',
+          source: { kind: 'liability-closure-charge', parentId: 'loan-2', entryId: 'tx-closure' },
+        },
+        {
+          id: 'tx-pol-pay', type: 'expense', amount: 1_200, category: 'Health premium', note: 'Health Cover premium', date: '2026-12-10',
+          source: { kind: 'policy-payment', parentId: 'pol-1', entryId: 'pol-pay-1' },
+        },
+      ],
+    };
+
+    const overview = budgetOverview(data, '2026-12', '2026-12-15');
+    expect(overview.stacked.income.actual).toBe(51_500);
+    expect(overview.stacked.invest.actual).toBe(6_000);
+    expect(overview.stacked.spend.actual).toBe(2_250);
+
+    const investSection = overview.sections.find((s) => s.id === 'savings-investments');
+    expect(investSection?.actual).toBe(6_000);
+    expect(investSection?.items.map((i) => [i.title, i.actual])).toEqual([
+      ['HDFC Savings', 5_000],
+      ['Wallet Cash', 1_000],
+    ]);
+
+    const debtSection = overview.sections.find((s) => s.id === 'debt-repayments');
+    expect(debtSection?.actual).toBe(1_050);
+
+    const wantsSection = overview.sections.find((s) => s.id === 'wants');
+    expect(wantsSection?.actual).toBe(0);
+
+    const insuranceSection = overview.sections.find((s) => s.id === 'insurance');
+    expect(insuranceSection?.actual).toBe(1_200);
   });
 
   it('derives future overviews from plan edits and describes negative left as over budget', () => {
@@ -2768,6 +2901,122 @@ describe('budget plans and monthly views', () => {
       ]));
       const janRows = budgetOverview(data, '2027-01', '2026-12-01').sections.flatMap((s) => s.items);
       expect(janRows.map((row) => row.title)).not.toContain('Gifts');
+    });
+
+    it('attributes budget-item transactions only to the selected item when multiple items share a section and subcategory', () => {
+      const month = '2026-12';
+      const data = {
+        ...emptyAppData('2026-12-10'),
+        monthBudgets: [{
+          month,
+          source: 'custom' as const,
+          sections: [
+            { id: 'income', name: 'Income', type: 'spend' as const, system: 'income' as const },
+            { id: 'needs', name: 'Needs', type: 'spend' as const },
+          ],
+          incomes: incomes(20_000),
+          otherIncomes: [],
+          items: [
+            { id: 'item-1', sectionId: 'needs', name: 'Subscription', mode: 'amount' as const, value: 500 },
+            { id: 'item-2', sectionId: 'needs', name: 'Subscription', mode: 'amount' as const, value: 1_000 },
+          ],
+          linkedIncluded: false,
+        }],
+        transactions: [
+          {
+            id: 'tx-item-2',
+            type: 'expense' as const,
+            amount: 1_000,
+            category: 'Subscription',
+            note: '',
+            date: '2026-12-10',
+            source: { kind: 'budget-item' as const, parentId: 'item-2', entryId: 'budget:2026-12:item-2' },
+          },
+        ],
+      };
+
+      const overview = budgetOverview(data, month, '2026-12-10');
+      const needsRows = overview.sections.find((s) => s.id === 'needs')?.items ?? [];
+      expect(needsRows).toEqual([
+        expect.objectContaining({ id: 'line:2026-12:item-1', title: 'Subscription', planned: 500, actual: 0 }),
+        expect.objectContaining({ id: 'line:2026-12:item-2', title: 'Subscription', planned: 1_000, actual: 1_000 }),
+      ]);
+
+      const dues = pendingItems(data, month, '2026-12-10').filter((d) => d.kind === 'budget');
+      expect(dues).toHaveLength(1);
+      expect(dues[0]?.source).toEqual(expect.objectContaining({ kind: 'budget', itemId: 'item-1' }));
+      expect(dues[0]?.amount).toBe(500);
+    });
+
+    it('includes one-time FD maturity and recurring SIP completion once in Budget Income without double counting', () => {
+      const month = '2026-02';
+      const fd = {
+        id: 'fd-1',
+        kind: 'manual' as const,
+        name: 'Tax Saver FD',
+        type: 'Fixed deposit' as const,
+        invested: 10_000,
+        value: 12_500,
+        valueAsOf: '2026-02-01',
+        maturityDate: '2026-02-15',
+        logs: [],
+      };
+      const sip = {
+        id: 'sip-1',
+        kind: 'plan' as const,
+        name: 'Goal SIP',
+        type: 'Mutual fund / SIP' as const,
+        frequency: 'monthly' as const,
+        amount: 2_000,
+        ratePct: 0,
+        stepUpPct: 0,
+        tenureYears: 1,
+        startDate: '2025-02-10',
+        trackFrom: '2025-02-10',
+        opening: 24_000,
+        actualValue: null,
+        actualValueDate: null,
+        logs: [],
+      };
+      const data: AppData = {
+        ...emptyAppData('2026-02-20'),
+        holdings: [fd, sip],
+        monthBudgets: [{
+          month,
+          source: 'custom' as const,
+          sections: [
+            { id: 'income', name: 'Income', type: 'spend' as const, system: 'income' as const },
+            { id: 'needs', name: 'Needs', type: 'spend' as const },
+          ],
+          incomes: incomes(50_000),
+          otherIncomes: [],
+          items: [{ id: 'rent', sectionId: 'needs', name: 'Rent', mode: 'amount' as const, value: 15_000 }],
+          linkedIncluded: false,
+        }],
+      };
+
+      const before = budgetOverview(data, month, '2026-02-20');
+      const incomeItemsBefore = before.sections.find((s) => s.id === 'income')?.items ?? [];
+      expect(incomeItemsBefore).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: 'maturity:fd-1', title: 'Tax Saver FD maturity', planned: 12_500, actual: 0 }),
+        expect.objectContaining({ id: 'maturity:sip-1', title: 'Goal SIP maturity', planned: 24_000, actual: 0 }),
+      ]));
+      expect(before.stacked.income.planned).toBe(50_000 + 12_500 + 24_000);
+      expect(before.stacked.income.actual).toBe(0);
+
+      const clearedFd = clearDue(data, { kind: 'maturity', id: 'fd-1' }, {
+        date: '2026-02-15',
+        newId: () => 'fd-payout-1',
+      });
+      const after = budgetOverview(clearedFd.data, month, '2026-02-20');
+      const incomeItemsAfter = after.sections.find((s) => s.id === 'income')?.items ?? [];
+      expect(incomeItemsAfter.filter((item) => item.id === 'maturity:fd-1')).toHaveLength(1);
+      expect(incomeItemsAfter.find((item) => item.id === 'maturity:fd-1')).toMatchObject({
+        planned: 12_500,
+        actual: 12_500,
+      });
+      expect(incomeItemsAfter.find((item) => item.id === 'other-income:actual:Withdrawal')).toBeUndefined();
+      expect(after.stacked.income.actual).toBe(12_500);
     });
   });
 });

@@ -1,4 +1,4 @@
-import { formatDate, formatINR, formatINRShort, formatMonth } from '../format';
+import { capitalizeLabel, formatDate, formatINR, formatINRShort, formatMonth } from '../format';
 
 describe('rupee and date formatters', () => {
   it('groups Indian digits using the six documented examples', () => {
@@ -27,5 +27,13 @@ describe('rupee and date formatters', () => {
     expect(formatMonth('2026-10')).toBe('October 2026');
     expect(formatDate('2026')).toBe('undefined Jan 2026');
     expect(formatMonth('2026')).toBe('January 2026');
+  });
+
+  it('capitalizes only the first character of display labels', () => {
+    expect(capitalizeLabel('monthly')).toBe('Monthly');
+    expect(capitalizeLabel('half-yearly')).toBe('Half-yearly');
+    expect(capitalizeLabel('30 seconds')).toBe('30 seconds');
+    expect(capitalizeLabel('Monthly')).toBe('Monthly');
+    expect(capitalizeLabel('')).toBe('');
   });
 });
