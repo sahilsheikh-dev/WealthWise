@@ -183,17 +183,12 @@ describe('TransactionDetectionScreen', () => {
       const settings = renderer.root.findByProps({ testID: 'transaction-detection-settings' });
       expect(settings.props.style).toEqual(expect.objectContaining({ alignSelf: 'stretch' }));
 
-      const toggle = findButtonByLabel(renderer.root, 'Auto-detection options');
-      expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ expanded: true }));
-      await act(async () => {
-        toggle.props.onPress();
-      });
-      expect(JSON.stringify(renderer.toJSON())).not.toContain('Detect payment notifications');
-      expect(JSON.stringify(renderer.toJSON())).not.toContain('Eligible source apps');
-
-      await act(async () => {
-        toggle.props.onPress();
-      });
+      const rendered = JSON.stringify(renderer.toJSON());
+      expect(rendered).not.toContain('Auto-detection options');
+      expect(rendered).toContain('Status & opt-in');
+      expect(rendered).toContain('Detect payment notifications');
+      expect(rendered).toContain('Eligible source apps');
+      expect(renderer.root.findAllByProps({ testID: 'transaction-detection-options-toggle' })).toHaveLength(0);
     } finally {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }

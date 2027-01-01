@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P35-C-R18 (`#1232`) — Remove collapsible `Auto-detection options` header from Transaction Detection screen (Done — 2027-01-01):**
+  Removed the collapsible `Auto-detection options` header/toggle in `app/transaction-detection.tsx` so the screen starts directly with `Status & opt-in` while preserving all controls and ordering. Updated `TransactionDetectionScreen.test.tsx` and added `O207` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **CR-297 (`#1231`) — Closeout roll-up verification rule & `CR-295` reconciliation (`documentation`, 2027-01-01):**
   Added the standing closeout roll-up verification rule to `AGENTS.md` and `docs/memory/rules.md`, reconciled `CR-295` in `docs/PROGRESS.md` to include `P34-D` PR `#1227` merged to `develop` (`8ab795a5`), and added regression coverage in `progressLedger.test.ts`.
 - **P34-D (`#1222`) / CR-295 — External & lock-screen quick transaction shortcuts (Done — 2027-01-01):**
