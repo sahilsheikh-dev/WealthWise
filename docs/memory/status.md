@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-297 (`#1231`) — Closeout roll-up verification rule & `CR-295` reconciliation (`documentation`, 2027-01-01):**
+  Added the standing closeout roll-up verification rule to `AGENTS.md` and `docs/memory/rules.md`, reconciled `CR-295` in `docs/PROGRESS.md` to include `P34-D` PR `#1227` merged to `develop` (`8ab795a5`), and added regression coverage in `progressLedger.test.ts`.
 - **P34-D (`#1222`) / CR-295 — External & lock-screen quick transaction shortcuts (Done — 2027-01-01):**
   Documented Android/iOS/Expo SDK 58 hardware-button and lock-screen constraints (`/tmp/wealthwise/reports/p34-d-external-lockscreen-shortcut-research.md`); updated `plugins/withQuickCaptureTile.js` (`unlockAndRun` when `isLocked` + `SharedPreferences` `default_type` + `WealthWiseQuickCaptureTileModule`), `src/domain/quickCapture.ts`, `src/data/metaStore.ts`, `src/lib/quickCaptureRuntime.ts`, `src/components/QuickCaptureRuntime.tsx`, and `app/settings.tsx` (`Default quick-add type` + `External & lock-screen shortcuts` guide modal with `wealthwise://quick-capture?type=...` copy). Added regression tests in `quickCapture.test.ts`, `quickCaptureRuntime.test.ts`, and `SettingsScreen.test.tsx`, and added `O206` (`Not run`) to `docs/releases/device-test-checklist.md`.
 - **P35-C-R17 (`#1221`) / CR-295 — Automatic-deduction detection parsing, offer filtering & review hydration (Done — 2027-01-01):**

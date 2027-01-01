@@ -159,6 +159,12 @@
   are squash-merged with a Conventional Commit title. Agents do not push unless
   asked, do not commit directly to `main`/`develop` except an authorized
   bootstrap, delete merged task branches, and keep phase branches.
+- **Closeout roll-up verification:** At closeout of any task, CR, or phase,
+  search every reference to the affected task/phase/lifecycle IDs, CR IDs, PRs,
+  issues, and branches across `docs/PROGRESS.md`, `docs/memory/*`,
+  `docs/releases/device-test-checklist.md`, tests, and relevant remote records.
+  Reconcile intermediate and final merge evidence everywhere it applies, and
+  never present an intermediate merge state as final. Use verified evidence only.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
   After all approved changes have reached `develop` and CM-2 synchronization is
   complete, finish with the primary repository workspace on clean, up-to-date
