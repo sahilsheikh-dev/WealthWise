@@ -10,6 +10,9 @@ const MODULE_KT = `package ${PACKAGE_NAME}
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.webkit.MimeTypeMap
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -18,6 +21,8 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.modules.core.DeviceEventManagerModule
+import java.io.File
+import java.io.FileOutputStream
 
 class ${MODULE_CLASS}(
   private val reactContext: ReactApplicationContext,
@@ -27,6 +32,8 @@ class ${MODULE_CLASS}(
     val text: String,
     val subject: String?,
     val imageOnly: Boolean = false,
+    val imageUri: String? = null,
+    val imageError: Boolean = false,
   )
 
   private var pendingPayload: SharedPayload? = null
@@ -74,11 +81,81 @@ class ${MODULE_CLASS}(
   @ReactMethod
   fun removeListeners(count: Int) = Unit
 
+  private fun extractStreamUri(intent: Intent): Uri? {
+    val extraStream = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+    } else {
+      @Suppress("DEPRECATION")
+      intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+    }
+    if (extraStream != null) return extraStream
+
+    val clip = intent.clipData ?: return null
+    for (index in 0 until clip.itemCount) {
+      val itemUri = clip.getItemAt(index).uri
+      if (itemUri != null) return itemUri
+    }
+    return null
+  }
+
+  private fun copySharedImageToCache(uri: Uri, mimeType: String?): String? {
+    val scheme = uri.scheme?.lowercase()
+    if (scheme != "content" && scheme != "file") return null
+
+    val resolvedMime = try {
+      reactContext.contentResolver.getType(uri)
+    } catch (_: SecurityException) {
+      null
+    } ?: mimeType
+    val ext = MimeTypeMap.getSingleton()
+      .getExtensionFromMimeType(resolvedMime?.lowercase())
+      ?.takeIf { it.isNotBlank() && it.all(Char::isLetterOrDigit) }
+      ?: "jpg"
+
+    val cacheRoot = File(reactContext.cacheDir, "shared-receipts").apply { mkdirs() }
+    val cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+    cacheRoot.listFiles()?.forEach { existing ->
+      if (existing.isFile && existing.lastModified() < cutoff) {
+        existing.delete()
+      }
+    }
+
+    val target = File(cacheRoot, "receipt-" + System.currentTimeMillis() + "." + ext)
+    val maxBytes = 20L * 1024L * 1024L
+    return try {
+      reactContext.contentResolver.openInputStream(uri)?.use { input ->
+        FileOutputStream(target).use { output ->
+          val buffer = ByteArray(16 * 1024)
+          var total = 0L
+          while (true) {
+            val read = input.read(buffer)
+            if (read <= 0) break
+            total += read
+            if (total > maxBytes) {
+              target.delete()
+              return null
+            }
+            output.write(buffer, 0, read)
+          }
+          if (total <= 0L) {
+            target.delete()
+            return null
+          }
+        }
+      } ?: return null
+      Uri.fromFile(target).toString()
+    } catch (_: Exception) {
+      target.delete()
+      null
+    }
+  }
+
   private fun extractAndConsumeIntent(intent: Intent): SharedPayload? {
     if (intent.action != Intent.ACTION_SEND) return null
     val mimeType = intent.type?.lowercase() ?: return null
     val isTextShare = mimeType.startsWith("text/") || mimeType == "*/*"
-    val isImageShare = mimeType.startsWith("image/")
+    val streamUri = extractStreamUri(intent)
+    val isImageShare = mimeType.startsWith("image/") || streamUri != null
     if (!isTextShare && !isImageShare) return null
 
     val extraText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
@@ -111,13 +188,22 @@ class ${MODULE_CLASS}(
     val subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
     if (text.isEmpty() && !isImageShare) return null
 
+    val copiedImageUri = if (isImageShare && streamUri != null) copySharedImageToCache(streamUri, mimeType) else null
+    val imageError = isImageShare && copiedImageUri == null
+
     intent.removeExtra(Intent.EXTRA_TEXT)
     intent.removeExtra(Intent.EXTRA_HTML_TEXT)
     intent.removeExtra(Intent.EXTRA_SUBJECT)
     intent.removeExtra(Intent.EXTRA_STREAM)
     intent.clipData = null
     intent.action = null
-    return SharedPayload(text = text, subject = subject, imageOnly = text.isEmpty() && isImageShare)
+    return SharedPayload(
+      text = text,
+      subject = subject,
+      imageOnly = text.isEmpty() && isImageShare,
+      imageUri = copiedImageUri,
+      imageError = imageError,
+    )
   }
 
   private fun toWritableMap(payload: SharedPayload): WritableMap {
@@ -128,6 +214,12 @@ class ${MODULE_CLASS}(
       }
       if (payload.imageOnly) {
         putBoolean("imageOnly", true)
+      }
+      if (payload.imageUri != null) {
+        putString("imageUri", payload.imageUri)
+      }
+      if (payload.imageError) {
+        putBoolean("imageError", true)
       }
     }
   }

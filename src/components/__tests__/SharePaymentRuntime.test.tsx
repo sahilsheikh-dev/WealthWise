@@ -109,10 +109,11 @@ describe('SharePaymentRuntime', () => {
     );
   });
 
-  it('routes image-only UPI receipt shares to /transaction-form with shareImageOnly=1', async () => {
+  it('routes image-only UPI receipt shares with local imageUri or safe fallback error to /transaction-form (P35-D-R2)', async () => {
     mockGetPendingSharedPayment.mockResolvedValueOnce({
       text: '',
       imageOnly: true,
+      imageUri: 'file:///cache/shared-receipts/receipt-1.jpg',
     });
 
     await act(async () => {
@@ -120,6 +121,39 @@ describe('SharePaymentRuntime', () => {
       await Promise.resolve();
     });
 
-    expect(mockPush).toHaveBeenCalledWith('/transaction-form?type=expense&shareImageOnly=1');
+    expect(mockPush).toHaveBeenCalledWith(
+      '/transaction-form?type=expense&shareImageOnly=1&shareImageUri=file%3A%2F%2F%2Fcache%2Fshared-receipts%2Freceipt-1.jpg',
+    );
+
+    mockPush.mockClear();
+    mockGetPendingSharedPayment.mockResolvedValueOnce({
+      text: 'Paid ₹500 to Swiggy on 2027-01-02',
+      imageUri: 'file:///cache/shared-receipts/receipt-2.jpg',
+    });
+
+    await act(async () => {
+      TestRenderer.create(<SharePaymentRuntime />);
+      await Promise.resolve();
+    });
+
+    expect(mockPush).toHaveBeenCalledWith(
+      '/transaction-form?type=expense&amount=500&date=2027-01-02&note=Swiggy&category=Food&shareImageUri=file%3A%2F%2F%2Fcache%2Fshared-receipts%2Freceipt-2.jpg',
+    );
+
+    mockPush.mockClear();
+    mockGetPendingSharedPayment.mockResolvedValueOnce({
+      text: '',
+      imageOnly: true,
+      imageError: true,
+    });
+
+    await act(async () => {
+      TestRenderer.create(<SharePaymentRuntime />);
+      await Promise.resolve();
+    });
+
+    expect(mockPush).toHaveBeenCalledWith(
+      '/transaction-form?type=expense&shareImageOnly=1&shareImageError=1',
+    );
   });
 });
