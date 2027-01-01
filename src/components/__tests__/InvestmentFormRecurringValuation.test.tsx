@@ -195,7 +195,7 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
       opening: 25000,
       actualValue: null,
       actualValueDate: null,
-      valuationMethod: 'balance',
+      valuationMethod: 'manual',
       logs: [],
     };
     setupStore([plan]);
@@ -211,8 +211,25 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
       .find((s) => s.props.title === 'Valuation');
     expect(valuationSection).toBeDefined();
 
-    // In balance mode, shows Opening balance
+    const valuationDropdown = valuationSection!.findByProps({ accessibilityLabel: 'Valuation method' });
+    expect(valuationDropdown.props.options.map((o: { title: string }) => o.title)).toEqual([
+      'Manual value',
+      'Simple Interest-based',
+      'Compound Interest-based',
+      'Unit-based',
+    ]);
     expect(valuationSection!.findAllByProps({ label: 'Opening balance' }).length).toBeGreaterThan(0);
+
+    act(() => {
+      valuationDropdown.props.onChange('simpleInterest');
+    });
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Annual accrual rate' }).length).toBeGreaterThan(0);
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Compounding' }).length).toBe(0);
+
+    act(() => {
+      valuationDropdown.props.onChange('compoundInterest');
+    });
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Compounding' }).length).toBeGreaterThan(0);
 
     act(() => renderer?.unmount());
   });
@@ -273,6 +290,12 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
     });
 
     await act(async () => {
+      expect(renderer!.root.findByProps({ accessibilityLabel: 'Holding type' }).props.value).toBe('');
+      expect(renderer!.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.value).toBe('');
+      expect(renderer!.root.findByProps({ accessibilityLabel: 'Frequency' }).props.value).toBe('');
+      renderer!.root.findByProps({ accessibilityLabel: 'Holding type' }).props.onChange('Mutual fund / SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+      renderer!.root.findByProps({ accessibilityLabel: 'Frequency' }).props.onChange('monthly');
       renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Blank Value SIP');
       renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
       renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
@@ -304,10 +327,16 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
     });
 
     await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Holding type' }).props.onChange('Mutual fund / SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+      renderer!.root.findByProps({ accessibilityLabel: 'Frequency' }).props.onChange('monthly');
       renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Zero Value SIP');
       renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
       renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
       renderer!.root.findByProps({ accessibilityLabel: 'Tenure in years' }).props.onChangeText('5');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
       renderer!.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.onChangeText('0');
       renderer!.root.findByProps({ accessibilityLabel: 'Actual value date' }).props.onChange('');
       await new Promise<void>((resolve) => setTimeout(resolve, 0));

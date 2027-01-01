@@ -35,8 +35,16 @@ import {
   type PlanFormInput,
   type PlanFormOutput,
 } from '../src/domain/schemas';
-import { planValue, projection } from '../src/domain/sip';
-import { HOLDING_TYPES, type Frequency, type ManualHolding, type PlanHolding } from '../src/domain/types';
+import { projection } from '../src/domain/sip';
+import { HOLDING_TYPES, type Compounding, type Frequency, type HoldingType, type ManualHolding, type PlanHolding, type ValuationMethod } from '../src/domain/types';
+
+function isHoldingType(value: string): value is HoldingType {
+  return (HOLDING_TYPES as readonly string[]).includes(value);
+}
+
+function isFrequency(value: string): value is Frequency {
+  return value === 'daily' || value === 'weekly' || value === 'monthly' || value === 'yearly';
+}
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync, confirmAsync } from '../src/lib/confirm';
@@ -57,15 +65,41 @@ const compoundingOptions = [
   { value: 'quarterly', title: 'Quarterly' },
   { value: 'halfYearly', title: 'Half-yearly' },
   { value: 'yearly', title: 'Yearly' },
-  { value: 'simple', title: 'Simple' },
 ] as const;
-const valuationMethodOptions = [
+type ValuationMethodChoice = 'manual' | 'simpleInterest' | 'compoundInterest' | 'unitsPrice';
+const valuationMethodOptions: readonly { value: ValuationMethodChoice; title: string }[] = [
   { value: 'manual', title: 'Manual value' },
-  { value: 'accrual', title: 'Interest-based' },
+  { value: 'simpleInterest', title: 'Simple Interest-based' },
+  { value: 'compoundInterest', title: 'Compound Interest-based' },
   { value: 'unitsPrice', title: 'Unit-based' },
-  { value: 'balance', title: 'Balance-based' },
-  { value: 'balanceInterest', title: 'Balance plus interest' },
 ];
+function toValuationChoice(
+  method: string | undefined,
+  compounding: string | undefined,
+): ValuationMethodChoice | '' {
+  if (!method) return '';
+  if (method === 'unitsPrice') return 'unitsPrice';
+  if (method === 'accrual') return compounding === 'simple' ? 'simpleInterest' : 'compoundInterest';
+  return 'manual';
+}
+function applyValuationChoice(
+  choice: string,
+  compounding: string | undefined,
+  setValuationMethod: (value: ValuationMethod) => void,
+  setCompounding: (value: Compounding) => void,
+) {
+  if (choice === 'manual') {
+    setValuationMethod('manual');
+  } else if (choice === 'simpleInterest') {
+    setValuationMethod('accrual');
+    setCompounding('simple');
+  } else if (choice === 'compoundInterest') {
+    setValuationMethod('accrual');
+    if (!compounding || compounding === 'simple') setCompounding('yearly');
+  } else {
+    setValuationMethod('unitsPrice');
+  }
+}
 const openingBalanceHint = 'Money you had already put in before you started tracking here. It counts towards your invested amount.';
 const actualValueHint = "Today's value from your statement or investment app. Leave it blank and we will use our estimate.";
 const actualValueDateHint = "The date you checked that value. We fill in today's date when you enter a value.";
@@ -158,9 +192,9 @@ function PlanEditor({
         latestPrice: plan.latestPrice === undefined ? '' : String(plan.latestPrice),
         priceAsOf: plan.priceAsOf ?? '',
       } : {
-        name: nameSeed, type: 'Mutual fund / SIP', customTypeName: '', frequency: 'monthly', amount: '', ratePct: '',
+        name: nameSeed, type: '', customTypeName: '', frequency: '', amount: '', ratePct: '',
         stepUpPct: '', tenureYears: '', startDate: today, trackFrom: today, opening: '',
-        actualValue: '', actualValueDate: '', valuationMethod: 'manual', compounding: 'yearly', maturityDate: '',
+        actualValue: '', actualValueDate: '', valuationMethod: '', compounding: 'yearly', maturityDate: '',
         unitCount: '', latestPrice: '', priceAsOf: '',
       },
     });
@@ -180,6 +214,7 @@ function PlanEditor({
   ];
   const [previewAmount, previewRatePct, previewStepUpPct, previewTenureYears] = previewValues;
   const previewPastDues = !plan && startDate < today
+    && isHoldingType(planType) && isFrequency(frequency)
     && previewValues.every(Number.isFinite) && previewAmount > 0 && previewTenureYears > 0
     ? pendingDues({
       id: 'past-dues-preview',
@@ -240,9 +275,6 @@ function PlanEditor({
         applyPlanUpdate(values, 'future');
         return;
       }
-      const configuredValues = dirtyFields.valuationMethod
-        ? values
-        : { ...values, valuationMethod: suggestedValuationMethod(values.type, false, values.ratePct) };
       if (previewPastDues?.count && pastDepositsMode !== 'show') {
         const confirmed = pastDepositsMode !== 'record' || await confirmAsync({
           title: 'Record past deposits?',
@@ -251,10 +283,10 @@ function PlanEditor({
           cancelLabel: 'Cancel',
         });
         if (!confirmed) return;
-        actions.addPlanWithHistory({ ...configuredValues, trackFrom: startDate }, pastDepositsMode, true);
+        actions.addPlanWithHistory({ ...values, trackFrom: startDate }, pastDepositsMode, true);
       } else if (previewPastDues?.count) {
-        actions.addPlan({ ...configuredValues, trackFrom: startDate });
-      } else actions.addPlan(configuredValues);
+        actions.addPlan({ ...values, trackFrom: startDate });
+      } else actions.addPlan(values);
       const state = useAppStore.getState();
       if (!state.lastError) {
         if (fromTransaction) {
@@ -304,7 +336,7 @@ function PlanEditor({
             setValue('actualValueDate', today, { shouldDirty: true });
           }
         }}
-        suggestedMethod={suggestedValuationMethod(planType, false, Number(ratePct))}
+        suggestedMethod={isHoldingType(planType) ? suggestedValuationMethod(planType, false, Number(ratePct)) : 'manual'}
         maximumDate="2100-12-31"
       />
       {!plan && startDate < today ? (
@@ -387,26 +419,20 @@ function ManualEditor({
       latestPrice: holding.latestPrice === undefined ? '' : String(holding.latestPrice),
       priceAsOf: holding.priceAsOf ?? '',
     } : {
-      name: nameSeed, type: 'EPFO / PF', customTypeName: '', invested: '', value: '',
-      valuationMethod: 'manual', ratePct: '', compounding: 'yearly', maturityDate: '',
+      name: nameSeed, type: '', customTypeName: '', invested: '', value: '',
+      valuationMethod: '', ratePct: '', compounding: 'yearly', maturityDate: '',
       unitCount: '', latestPrice: '', priceAsOf: '',
     },
   });
   const invested = useWatch({ control, name: 'invested' });
   const value = useWatch({ control, name: 'value' });
   const holdingType = useWatch({ control, name: 'type' });
-  const keepsEarlierEntries = Boolean(holding?.logs.length) && !holdingCapabilities(holdingType).entries;
+  const keepsEarlierEntries = Boolean(holding?.logs.length) && isHoldingType(holdingType) && !holdingCapabilities(holdingType).entries;
   const numeric = (raw: string | undefined) => Number((raw ?? '').replaceAll(',', ''));
   const belowCost = Number.isFinite(numeric(invested)) && Number.isFinite(numeric(value)) && numeric(value) < numeric(invested);
   const save = (values: HoldingFormOutput) => {
-    const configuredValues = !holding && !dirtyFields.valuationMethod
-      ? {
-        ...values,
-        valuationMethod: suggestedValuationMethod(values.type, false, values.ratePct),
-      }
-      : values;
-    if (holding) actions.updateHolding(holding.id, configuredValues);
-    else actions.addHolding(configuredValues);
+    if (holding) actions.updateHolding(holding.id, values);
+    else actions.addHolding(values);
     const state = useAppStore.getState();
     if (!state.lastError) {
       if (!holding && fromTransaction) {
@@ -485,7 +511,9 @@ function PlanFields({
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const { colors } = useTheme();
-  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? 'manual';
+  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? '';
+  const compounding = useWatch({ control, name: 'compounding' });
+  const valuationChoice = toValuationChoice(valuationMethod, compounding);
   const opening = useWatch({ control, name: 'opening' });
   const unitCount = useWatch({ control, name: 'unitCount' });
   const latestPrice = useWatch({ control, name: 'latestPrice' });
@@ -516,11 +544,16 @@ function PlanFields({
           label="Valuation method"
           accessibilityLabel="Valuation method"
           options={valuationMethodOptions}
-          value={field.value ?? 'manual'}
-          onChange={field.onChange}
+          value={valuationChoice}
+          onChange={(choice) => applyValuationChoice(
+            choice,
+            compounding,
+            field.onChange,
+            (nextCompounding) => setValue('compounding', nextCompounding, { shouldDirty: true }),
+          )}
           error={errors.valuationMethod?.message}
         />} />
-        {valuationMethod === 'manual' ? (
+        {valuationChoice === '' ? null : valuationChoice === 'manual' ? (
           <>
             <Controller control={control} name="opening" render={({ field }) => (
               <FieldTitle title="Opening balance">
@@ -580,7 +613,7 @@ function PlanFields({
             </Modal>
             <HelperText>Manual valuation: statement values can be entered when checking the plan. Suggested: {suggestedMethod}.</HelperText>
           </>
-        ) : valuationMethod === 'accrual' ? (
+        ) : valuationChoice === 'simpleInterest' || valuationChoice === 'compoundInterest' ? (
           <>
             <Controller control={control} name="opening" render={({ field }) => (
               <FieldTitle title="Opening balance">
@@ -599,14 +632,16 @@ function PlanFields({
                 />
               </FieldTitle>
             )} />
-            <Controller control={control} name="compounding" render={({ field }) => <Dropdown
-              label="Compounding"
-              accessibilityLabel="Compounding"
-              options={compoundingOptions}
-              value={field.value ?? 'yearly'}
-              onChange={field.onChange}
-              error={errors.compounding?.message}
-            />} />
+            {valuationChoice === 'compoundInterest' ? (
+              <Controller control={control} name="compounding" render={({ field }) => <Dropdown
+                label="Compounding"
+                accessibilityLabel="Compounding"
+                options={compoundingOptions}
+                value={field.value && field.value !== 'simple' ? field.value : 'yearly'}
+                onChange={field.onChange}
+                error={errors.compounding?.message}
+              />} />
+            ) : null}
             <Controller control={control} name="maturityDate" render={({ field }) => (
               <OptionalDateField
                 label="Maturity date"
@@ -618,10 +653,12 @@ function PlanFields({
               />
             )} />
             <HelperText>
-              Interest-based valuation: accrued value is calculated automatically from annual rate and elapsed days. Suggested: {suggestedMethod}.
+              {valuationChoice === 'simpleInterest'
+                ? `Simple interest-based valuation: accrues interest only on principal from annual rate and maturity date. Suggested: ${suggestedMethod}.`
+                : `Compound interest-based valuation: calculates compound interest on each recorded contribution from its own date. Suggested: ${suggestedMethod}.`}
             </HelperText>
           </>
-        ) : valuationMethod === 'unitsPrice' ? (
+        ) : (
           <>
             <Controller control={control} name="opening" render={({ field }) => (
               <FieldTitle title="Purchase amount">
@@ -700,33 +737,6 @@ function PlanFields({
               Unit-based valuation: calculates total value from units purchased and unit price. Suggested: {suggestedMethod}.
             </HelperText>
           </>
-        ) : valuationMethod === 'balance' ? (
-          <>
-            <Controller control={control} name="opening" render={({ field }) => (
-              <FieldTitle title="Opening balance">
-                <MoneyField
-                  label="Opening balance"
-                  accessibilityLabel="Opening balance"
-                  value={field.value ?? ''}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  error={errors.opening?.message}
-                />
-              </FieldTitle>
-            )} />
-            {plan ? (
-              <ReadOnlyRow label="Current balance" value={formatAmount(planValue(plan, today), 'exact', 1)} />
-            ) : Number(opening) > 0 ? (
-              <ReadOnlyRow label="Current balance" value={formatAmount(Number(opening), 'exact', 1)} />
-            ) : null}
-            <HelperText>
-              Balance is tracked automatically from contributions and withdrawals. Suggested: {suggestedMethod}.
-            </HelperText>
-          </>
-        ) : (
-          <HelperText>
-            Suggested: {suggestedMethod}.
-          </HelperText>
         )}
       </FormSection>
       <FormSection title="Contribution">
@@ -795,7 +805,9 @@ function ManualFields({
   today: string;
   onNameChange: (name: string) => void;
 }) {
-  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? 'manual';
+  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? '';
+  const compounding = useWatch({ control, name: 'compounding' });
+  const valuationChoice = toValuationChoice(valuationMethod, compounding);
   const holdingType = useWatch({ control, name: 'type' });
   const ratePct = useWatch({ control, name: 'ratePct' });
   const invested = useWatch({ control, name: 'invested' });
@@ -828,11 +840,16 @@ function ManualFields({
           label="Valuation method"
           accessibilityLabel="Valuation method"
           options={valuationMethodOptions}
-          value={field.value ?? 'manual'}
-          onChange={field.onChange}
+          value={valuationChoice}
+          onChange={(choice) => applyValuationChoice(
+            choice,
+            compounding,
+            field.onChange,
+            (nextCompounding) => setValue('compounding', nextCompounding, { shouldDirty: true }),
+          )}
           error={errors.valuationMethod?.message}
         />} />
-        {valuationMethod === 'manual' ? (
+        {valuationChoice === '' ? null : valuationChoice === 'manual' ? (
           <>
             <Controller control={control} name="invested" render={({ field }) => (
               <FieldTitle title="Invested">
@@ -846,7 +863,7 @@ function ManualFields({
             )} />
             <HelperText>Manual valuation: enter and update the asset value manually.</HelperText>
           </>
-        ) : valuationMethod === 'accrual' ? (
+        ) : valuationChoice === 'simpleInterest' || valuationChoice === 'compoundInterest' ? (
           <>
             <Controller control={control} name="invested" render={({ field }) => (
               <FieldTitle title="Principal invested">
@@ -865,14 +882,16 @@ function ManualFields({
                 />
               </FieldTitle>
             )} />
-            <Controller control={control} name="compounding" render={({ field }) => <Dropdown
-              label="Compounding"
-              accessibilityLabel="Compounding"
-              options={compoundingOptions}
-              value={field.value ?? 'yearly'}
-              onChange={field.onChange}
-              error={errors.compounding?.message}
-            />} />
+            {valuationChoice === 'compoundInterest' ? (
+              <Controller control={control} name="compounding" render={({ field }) => <Dropdown
+                label="Compounding"
+                accessibilityLabel="Compounding"
+                options={compoundingOptions}
+                value={field.value && field.value !== 'simple' ? field.value : 'yearly'}
+                onChange={field.onChange}
+                error={errors.compounding?.message}
+              />} />
+            ) : null}
             <Controller control={control} name="maturityDate" render={({ field }) => (
               <OptionalDateField
                 label="Maturity date"
@@ -883,9 +902,13 @@ function ManualFields({
                 error={errors.maturityDate?.message}
               />
             )} />
-            <HelperText>Interest-based valuation: accrued value is calculated automatically from annual rate and elapsed days.</HelperText>
+            <HelperText>
+              {valuationChoice === 'simpleInterest'
+                ? 'Simple interest-based valuation: accrues interest only on principal from annual rate and maturity date.'
+                : 'Compound interest-based valuation: calculates compound interest from annual rate, compounding frequency, and maturity date.'}
+            </HelperText>
           </>
-        ) : valuationMethod === 'unitsPrice' ? (
+        ) : (
           <>
             <Controller control={control} name="invested" render={({ field }) => (
               <FieldTitle title="Purchase amount">
@@ -956,55 +979,8 @@ function ManualFields({
             )} />
             <HelperText>Unit-based valuation: calculates total value from units purchased and unit price.</HelperText>
           </>
-        ) : valuationMethod === 'balance' ? (
-          <>
-            <Controller control={control} name="invested" render={({ field }) => (
-              <FieldTitle title="Opening balance">
-                <MoneyField
-                  label="Opening balance"
-                  accessibilityLabel="Holding invested amount"
-                  value={field.value ?? ''}
-                  onChangeText={(val) => {
-                    field.onChange(val);
-                    setValue('value', val, { shouldDirty: true });
-                  }}
-                  onBlur={field.onBlur}
-                  error={errors.invested?.message}
-                />
-              </FieldTitle>
-            )} />
-            <HelperText>Balance-based valuation: balance is calculated from opening balance plus deposits minus withdrawals.</HelperText>
-          </>
-        ) : (
-          <>
-            <Controller control={control} name="invested" render={({ field }) => (
-              <FieldTitle title="Opening balance">
-                <MoneyField
-                  label="Opening balance"
-                  accessibilityLabel="Holding invested amount"
-                  value={field.value ?? ''}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  error={errors.invested?.message}
-                />
-              </FieldTitle>
-            )} />
-            <Controller control={control} name="ratePct" render={({ field }) => (
-              <FieldTitle title="Annual rate">
-                <PercentField
-                  label="Annual rate"
-                  accessibilityLabel="Annual accrual rate"
-                  value={field.value ?? ''}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  error={errors.ratePct?.message}
-                />
-              </FieldTitle>
-            )} />
-            <HelperText>Balance plus interest: tracks balance with interest accrued.</HelperText>
-          </>
         )}
-        <HelperText>Suggested: {suggestedValuationMethod(holdingType, Boolean(holding?.logs.some((entry) => entry.price)), ratePct === '' ? undefined : Number(ratePct))}. Changing the suggestion configures this method.</HelperText>
+        <HelperText>Suggested: {isHoldingType(holdingType) ? suggestedValuationMethod(holdingType, Boolean(holding?.logs.some((entry) => entry.price)), ratePct === '' ? undefined : Number(ratePct)) : 'manual'}. Changing the suggestion configures this method.</HelperText>
       </FormSection>
     </>
   );

@@ -124,7 +124,7 @@ describe('HoldingValuationFormScreen dynamic forms', () => {
     act(() => renderer?.unmount());
   });
 
-  it('renders reconcile balance screen for balance holding', async () => {
+  it('renders update value screen for manual cash holding', async () => {
     setupHolding({
       id: 'cash-holding',
       kind: 'manual',
@@ -132,7 +132,7 @@ describe('HoldingValuationFormScreen dynamic forms', () => {
       type: 'Cash',
       invested: 5_000,
       value: 5_000,
-      valuationMethod: 'balance',
+      valuationMethod: 'manual',
       logs: [],
     });
 
@@ -142,17 +142,17 @@ describe('HoldingValuationFormScreen dynamic forms', () => {
     });
 
     const root = renderer!.root;
-    expect(root.findAllByProps({ title: 'Reconcile balance' }).length).toBeGreaterThan(0);
-    expect(root.findAllByProps({ label: 'Reconciled balance' }).length).toBeGreaterThan(0);
+    expect(root.findAllByProps({ title: 'Update value' }).length).toBeGreaterThan(0);
+    expect(root.findAllByProps({ label: 'Confirmed value' }).length).toBeGreaterThan(0);
 
     const updateSpy = jest.spyOn(useAppStore.getState().actions, 'updateHoldingValue');
-    const saveAction = root.findByProps({ title: 'Reconcile balance' }).props.saveAction;
+    const saveAction = root.findByProps({ title: 'Update value' }).props.saveAction;
     expect(saveAction.label).toBe('Save holding value');
     await act(async () => {
       await saveAction.onPress();
     });
 
-    expect(updateSpy).toHaveBeenCalledWith('cash-holding', 5000, today, 'balance');
+    expect(updateSpy).toHaveBeenCalledWith('cash-holding', 5000, today, 'manual');
     act(() => renderer?.unmount());
   });
 });

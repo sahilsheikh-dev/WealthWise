@@ -316,6 +316,17 @@ describe('transaction add form', () => {
       await act(async () => {
         investment.props.onChange(instrumentId);
       });
+    } else {
+      const category = renderer.root.findAll((node) =>
+        String(node.type) === 'dropdown' && node.props.label === 'Category',
+      )[0];
+      if (!category) throw new Error('Category selector was not rendered.');
+      expect(category.props.value).toBe('');
+      const firstCategory = category.props.options[0]?.value;
+      if (typeof firstCategory !== 'string') throw new Error('No category choice was rendered.');
+      await act(async () => {
+        category.props.onChange(firstCategory);
+      });
     }
 
     await act(async () => {
