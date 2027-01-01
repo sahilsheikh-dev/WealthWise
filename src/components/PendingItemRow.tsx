@@ -47,9 +47,12 @@ export function PendingItemRow({
   const amountLabel = actualAmount === undefined
     ? formatAmount(item.amount, 'exact', 1)
     : `${formatAmount(actualAmount, 'exact', 1)} of ${formatAmount(plannedAmount ?? item.amount, 'exact', 1)}`;
+  const carryForwardLabel = item.carryForwardAmount && item.carryForwardAmount > 0
+    ? `${formatAmount(item.carryForwardAmount, 'exact', 1)} carried forward`
+    : undefined;
   const accessibilityLabel = transactionDue
-    ? `${item.title}, ${dateLabel}, ${amountLabel}`
-    : `${item.title}, ${statusLabel}, ${dateLabel}, ${automatic ? 'Auto, ' : ''}${amountLabel}`;
+    ? `${item.title}, ${dateLabel}, ${amountLabel}${carryForwardLabel ? `, ${carryForwardLabel}` : ''}`
+    : `${item.title}, ${statusLabel}, ${dateLabel}, ${automatic ? 'Auto, ' : ''}${amountLabel}${carryForwardLabel ? `, ${carryForwardLabel}` : ''}`;
   const content = (
     <>
       <View style={[styles.details, transactionDue && styles.dueDetails, fontScale >= 1.3 && styles.detailsStacked]}>
@@ -61,6 +64,11 @@ export function PendingItemRow({
           <AppText style={[typography.meta, { color: colors.text3 }]}>
             {dateLabel}
           </AppText>
+          {carryForwardLabel ? (
+            <AppText style={[typography.meta, { color: colors.text3 }]}>
+              <AmountText value={item.carryForwardAmount ?? 0} tier="row" /> carried forward
+            </AppText>
+          ) : null}
         </View>
         {transactionDue ? null : (
           <View style={[styles.amountStatus, fontScale >= 1.3 && styles.amountStatusStacked]}>

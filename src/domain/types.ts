@@ -26,7 +26,9 @@ export type Transaction = {
     | { kind: 'liability-payment'; parentId: string; entryId: string }
     | { kind: 'liability-closure-charge'; parentId: string; entryId: string }
     | { kind: 'policy-payment'; parentId: string; entryId: string }
-    | { kind: 'liability-origin'; parentId: string; entryId: string };
+    | { kind: 'liability-origin'; parentId: string; entryId: string }
+    | { kind: 'budget-income'; parentId: string; entryId: string }
+    | { kind: 'budget-item'; parentId: string; entryId: string };
 };
 
 export type GoalLink = {
@@ -72,6 +74,7 @@ export const LIABILITY_TYPES = [
   'Credit card',
   'Borrowed money',
   'Other',
+  'Custom',
 ] as const;
 
 export type LiabilityType = (typeof LIABILITY_TYPES)[number];
@@ -79,6 +82,7 @@ export type LiabilityType = (typeof LIABILITY_TYPES)[number];
 export const HOLDING_TYPES = [
   'Mutual fund / SIP',
   'Stocks / ETF',
+  'Real estate',
   'Fixed deposit',
   'Recurring deposit',
   'EPFO / PF',
@@ -87,11 +91,12 @@ export const HOLDING_TYPES = [
   'Gold',
   'Silver',
   'Other',
+  'Custom',
 ] as const;
 
 export type HoldingType = (typeof HOLDING_TYPES)[number];
 
-export type ValuationMethod = 'balance' | 'balanceInterest' | 'accrual' | 'manual' | 'unitsPrice';
+export type ValuationMethod = 'accrual' | 'manual' | 'unitsPrice';
 export type Compounding = 'monthly' | 'quarterly' | 'halfYearly' | 'yearly' | 'simple';
 
 type HoldingValuation = {
@@ -101,6 +106,7 @@ type HoldingValuation = {
   maturityDate?: ISODate;
   latestPrice?: number;
   priceAsOf?: ISODate;
+  unitCount?: number;
 };
 
 export type ManualHolding = {
@@ -108,6 +114,7 @@ export type ManualHolding = {
   kind: 'manual';
   name: string;
   type: HoldingType;
+  customTypeName?: string;
   invested: number;
   value: number;
   valueAsOf?: ISODate;
@@ -119,6 +126,7 @@ export type PlanHolding = {
   kind: 'plan';
   name: string;
   type: HoldingType;
+  customTypeName?: string;
   frequency: Frequency;
   amount: number;
   ratePct: number;
@@ -139,6 +147,7 @@ type LiabilityBase = {
   id: string;
   name: string;
   type: LiabilityType;
+  customTypeName?: string;
   principal: number;
   ratePct: number;
   startDate: ISODate;
@@ -161,6 +170,7 @@ export type RecurringLiability = LiabilityBase & {
   kind: 'recurring';
   tenureMonths: number;
   emi: number;
+  emiStartDate?: ISODate;
   settlement: LiabilitySettlement | null;
   closure?: LiabilityClosure;
 };
@@ -181,7 +191,7 @@ export type PolicyKind =
   | 'home'
   | 'other';
 
-export type PolicyFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'custom';
+export type PolicyFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
 export type PolicyStatus = 'active' | 'lapsed' | 'matured' | 'cancelled';
 
 export type PolicyPayment = {
@@ -223,11 +233,12 @@ export type BudgetLine = {
 export type BudgetIncomeItem = {
   id: string;
   name: string;
-  category: EarnedIncomeCategory;
+  category: string;
   amount: number;
   day?: number;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
 };
 
 export type BudgetOtherIncomeItem = {
@@ -250,7 +261,12 @@ export type BudgetSection = {
   system?: 'income' | 'debt' | 'insurance';
 };
 
-export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly';
+export type BudgetItemFrequency = 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom';
+
+export type BudgetRecurrenceInterval = {
+  unit: 'days' | 'weeks' | 'months' | 'years';
+  count: number;
+};
 
 export type BudgetItem = {
   id: string;
@@ -261,6 +277,9 @@ export type BudgetItem = {
   dueDay?: number;
   frequency?: BudgetItemFrequency;
   firstDueMonth?: string;
+  customInterval?: BudgetRecurrenceInterval;
+  carryForward?: boolean;
+  snapshotPlanned?: number;
   holdingId?: string;
 };
 

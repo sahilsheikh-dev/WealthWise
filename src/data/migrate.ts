@@ -849,6 +849,60 @@ export function migrateV21ToV22(persisted: unknown): unknown {
   };
 }
 
+export function migrateV22ToV23(persisted: unknown): unknown {
+  return persisted;
+}
+
+export function migrateV23ToV24(persisted: unknown): unknown {
+  return persisted;
+}
+
+export function migrateV24ToV25(persisted: unknown): unknown {
+  return persisted;
+}
+
+export function migrateV25ToV26(persisted: unknown): unknown {
+  if (!isRecord(persisted)) return persisted;
+  const addCarryForwardDefault = (budget: unknown): unknown => {
+    if (!isRecord(budget) || !Array.isArray(budget.items)) return budget;
+    return {
+      ...budget,
+      items: budget.items.map((item) =>
+        isRecord(item) && item.carryForward === undefined
+          ? { ...item, carryForward: false }
+          : item,
+      ),
+    };
+  };
+  return {
+    ...persisted,
+    ...(isRecord(persisted.budgetPlan)
+      ? { budgetPlan: addCarryForwardDefault(persisted.budgetPlan) }
+      : {}),
+    ...(Array.isArray(persisted.monthBudgets)
+      ? { monthBudgets: persisted.monthBudgets.map(addCarryForwardDefault) }
+      : {}),
+  };
+}
+
+export function migrateV26ToV27(persisted: unknown): unknown {
+  return persisted;
+}
+
+export function migrateV27ToV28(persisted: unknown): unknown {
+  if (!isRecord(persisted) || !Array.isArray(persisted.holdings)) return persisted;
+  return {
+    ...persisted,
+    holdings: persisted.holdings.map((holding) => {
+      if (!isRecord(holding)) return holding;
+      if (holding.valuationMethod === 'balance' || holding.valuationMethod === 'balanceInterest') {
+        return { ...holding, valuationMethod: 'manual' };
+      }
+      return holding;
+    }),
+  };
+}
+
 export function migratePersisted(
   persisted: unknown,
   fromVersion: number,
@@ -897,6 +951,12 @@ export function migratePersisted(
     if (fromVersion <= 19) result = migrateV19ToV20(result);
     if (fromVersion <= 20) result = migrateV20ToV21(result);
     if (fromVersion <= 21) result = migrateV21ToV22(result);
+    if (fromVersion <= 22) result = migrateV22ToV23(result);
+    if (fromVersion <= 23) result = migrateV23ToV24(result);
+    if (fromVersion <= 24) result = migrateV24ToV25(result);
+    if (fromVersion === 25) result = migrateV25ToV26(result);
+    if (fromVersion === 26) result = migrateV26ToV27(result);
+    if (fromVersion <= 27) result = migrateV27ToV28(result);
     return result;
   };
   if (isRecord(persisted) && 'data' in persisted) {

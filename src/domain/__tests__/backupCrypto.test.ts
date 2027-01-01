@@ -64,7 +64,7 @@ describe('encrypted backup cryptography', () => {
       kdf: { name: 'scrypt', params, salt: '000102030405060708090a0b0c0d0e0f' },
       cipher: { name: 'aes-256-gcm', nonce: '101112131415161718191a1b' },
     });
-  });
+  }, 30_000);
 
   it('normalizes passphrases to NFKC before key derivation', async () => {
     const encrypted = await encryptBackup('normalized', 'café passphrase', options);

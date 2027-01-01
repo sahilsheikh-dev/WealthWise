@@ -2,24 +2,24 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { View } from 'react-native';
 import { z } from 'zod';
 
 import { DateField } from '../src/components/form/DateField';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FormScreen } from '../src/components/form/FormScreen';
-import { Button, EmptyState } from '../src/components/ui';
+import { EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { makeStopRecurringFormSchema } from '../src/domain/schemas';
 import { choiceAsync } from '../src/lib/confirm';
 import { todayISO } from '../src/lib/clock';
+import { closeRouteSafely, singleParam } from '../src/lib/routeParams';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 export default function RecurringPlanStopFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const holdingId = Array.isArray(id) ? id[0] : id;
+  const holdingId = singleParam(id);
   const data = useAppStore((state) => state.data);
   const error = useAppStore((state) => state.lastError);
   const actions = useAppActions();
@@ -34,7 +34,7 @@ export default function RecurringPlanStopFormScreen() {
   });
 
   if (!holding || holding.kind !== 'plan') {
-    return <FormScreen title="Stop investment" onClose={() => router.back()} isDirty={false} footer={null}>
+    return <FormScreen title="Stop investment" onClose={() => closeRouteSafely('/assets')} isDirty={false} footer={null}>
       <EmptyState title="Plan not found" />
     </FormScreen>;
   }
@@ -46,7 +46,6 @@ export default function RecurringPlanStopFormScreen() {
       title: 'Stop investment?',
       message: `Scheduled dues after ${values.stopDate} will be removed. Past unpaid dues on or before that date remain actionable.`,
       choices: [
-        { id: 'cancel', label: 'Cancel' },
         { id: 'stop', label: 'Stop investment' },
       ],
     }).then((choice) => {
@@ -63,16 +62,12 @@ export default function RecurringPlanStopFormScreen() {
       title="Stop investment"
       onClose={() => router.back()}
       isDirty={form.formState.isDirty}
-      footer={<View style={{ flexDirection: 'row' }}>
-        <Button
-          label="Stop investment"
-          icon="pause"
-          variant="primary"
-          style={{ flex: 1 }}
-          disabled={form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0}
-          onPress={() => void form.handleSubmit(save)()}
-        />
-      </View>}>
+      saveAction={{
+        label: 'Stop investment',
+        disabled: form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0,
+        onPress: () => void form.handleSubmit(save)(),
+      }}
+      footer={null}>
       <FormErrorBanner message={error} />
       <Controller control={form.control} name="stopDate" render={({ field }) => (
         <DateField
@@ -80,7 +75,7 @@ export default function RecurringPlanStopFormScreen() {
           accessibilityLabel="Stop investment date"
           value={field.value}
           onChange={field.onChange}
-          maximumDate={today}
+          maximumDate="2100-12-31"
           error={form.formState.errors.stopDate?.message}
         />
       )} />

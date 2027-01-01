@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { Dropdown, type DropdownOption } from '../src/components/Dropdown';
 import { DateField } from '../src/components/form/DateField';
+import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FormScreen } from '../src/components/form/FormScreen';
 import { FormSection } from '../src/components/form/FormSection';
@@ -21,6 +22,8 @@ import { confirmAsync } from '../src/lib/confirm';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
+import { closeRouteSafely } from '../src/lib/routeParams';
+
 const optionalAmountSchema = z.string().transform((value) => {
   const trimmed = value.trim();
   return trimmed === '' ? undefined : Number(trimmed);
@@ -32,10 +35,18 @@ const optionalText = (max: number) => z.string().trim().max(max).transform((valu
 const policyFormSchema = z.object({
   name: z.string().trim().min(1, 'Enter a policy name.').max(40),
   insurer: z.string().trim().max(40),
-  kind: z.enum(['term-life', 'health', 'life-savings', 'ulip', 'motor', 'home', 'other']),
+  kind: z.string().refine(
+    (value): value is PolicyKind =>
+      ['term-life', 'health', 'life-savings', 'ulip', 'motor', 'home', 'other'].includes(value),
+    'Choose a policy type.',
+  ),
   premium: z.string().trim().regex(/^\d+(?:\.\d{1,2})?$/, 'Enter a valid premium.')
     .transform(Number).pipe(z.number().positive().max(10_000_000)),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'custom']),
+  frequency: z.string().refine(
+    (value): value is PolicyFrequency =>
+      ['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom'].includes(value),
+    'Choose a premium frequency.',
+  ),
   customIntervalMonths: z.string(),
   nextDueDate: z.string(),
   policyNumber: optionalText(30),
@@ -70,6 +81,7 @@ const frequencyOptions: readonly DropdownOption[] = [
   { value: 'quarterly', title: 'Quarterly' },
   { value: 'half-yearly', title: 'Half-yearly' },
   { value: 'yearly', title: 'Yearly' },
+  { value: 'once', title: 'Once only' },
   { value: 'custom', title: 'Custom' },
 ];
 
@@ -97,9 +109,9 @@ export default function PolicyFormScreen() {
     defaultValues: {
       name: policy?.name ?? initialName ?? '',
       insurer: policy?.insurer ?? '',
-      kind: policy?.kind ?? (isPolicyKind(initialKind) ? initialKind : 'other'),
+      kind: policy?.kind ?? (isPolicyKind(initialKind) ? initialKind : ''),
       premium: policy ? String(policy.premium) : '',
-      frequency: policy?.frequency ?? 'yearly',
+      frequency: policy?.frequency ?? '',
       customIntervalMonths: policy?.customIntervalMonths === undefined ? '1' : String(policy.customIntervalMonths),
       nextDueDate: policy?.trackFrom ?? today,
       policyNumber: policy?.policyNumber ?? '',
@@ -112,7 +124,7 @@ export default function PolicyFormScreen() {
 
   if (editing && !policy) {
     return (
-      <FormScreen title="Policy" onClose={() => router.back()} isDirty={false} footer={null}>
+      <FormScreen title="Policy" onClose={() => closeRouteSafely('/insurance')} isDirty={false} footer={null}>
         <EmptyState title="Policy not found" />
       </FormScreen>
     );
@@ -162,7 +174,12 @@ export default function PolicyFormScreen() {
       onClose={() => router.back()}
       isDirty={isDirty}
       headerAction={policy ? { label: 'Delete policy', onPress: () => { void remove(); } } : undefined}
-      footer={
+      saveAction={!editing ? {
+        label: 'Save policy',
+        disabled: isSubmitting || (submitCount > 0 && errorCount > 0),
+        onPress: () => { void save(); },
+      } : undefined}
+      footer={editing ? (
         <View style={styles.footer}>
           {submitCount > 0 && errorCount > 0 ? (
             <AppText style={[typography.meta, { color: colors.err }]}>
@@ -177,37 +194,41 @@ export default function PolicyFormScreen() {
             onPress={() => { void save(); }}
           />
         </View>
-      }>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       <FormSection title="Policy">
         <Controller
           control={control}
           name="name"
           render={({ field }) => (
-            <TextField
-              label="Name"
-              accessibilityLabel="Policy name"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.name?.message}
-              maxLength={40}
-            />
+            <FieldTitle title="Name">
+              <TextField
+                label="Name"
+                accessibilityLabel="Policy name"
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.name?.message}
+                maxLength={40}
+              />
+            </FieldTitle>
           )}
         />
         <Controller
           control={control}
           name="insurer"
           render={({ field }) => (
-            <TextField
-              label="Insurer"
-              accessibilityLabel="Insurer"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.insurer?.message}
-              maxLength={40}
-            />
+            <FieldTitle title="Insurer">
+              <TextField
+                label="Insurer"
+                accessibilityLabel="Insurer"
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.insurer?.message}
+                maxLength={40}
+              />
+            </FieldTitle>
           )}
         />
         <Controller
@@ -230,14 +251,16 @@ export default function PolicyFormScreen() {
           control={control}
           name="premium"
           render={({ field }) => (
-            <MoneyField
-              label="Premium"
-              accessibilityLabel="Premium"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.premium?.message}
-            />
+            <FieldTitle title="Premium">
+              <MoneyField
+                label="Premium"
+                accessibilityLabel="Premium"
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.premium?.message}
+              />
+            </FieldTitle>
           )}
         />
         <Controller
@@ -261,14 +284,16 @@ export default function PolicyFormScreen() {
             control={control}
             name="customIntervalMonths"
             render={({ field }) => (
-              <TextField
-                label="Custom interval (months)"
-                accessibilityLabel="Custom interval in months"
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                error={errors.customIntervalMonths?.message}
-              />
+              <FieldTitle title="Custom interval (months)">
+                <TextField
+                  label="Custom interval (months)"
+                  accessibilityLabel="Custom interval in months"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={errors.customIntervalMonths?.message}
+                />
+              </FieldTitle>
             )}
           />
         ) : null}
@@ -290,44 +315,50 @@ export default function PolicyFormScreen() {
           control={control}
           name="sumAssured"
           render={({ field }) => (
-            <MoneyField
-              label="Sum assured"
-              accessibilityLabel="Sum assured"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.sumAssured?.message}
-            />
+            <FieldTitle title="Sum assured">
+              <MoneyField
+                label="Sum assured"
+                accessibilityLabel="Sum assured"
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.sumAssured?.message}
+              />
+            </FieldTitle>
           )}
         />
         <Controller
           control={control}
           name="policyNumber"
           render={({ field }) => (
-            <TextField
-              label="Policy number"
-              accessibilityLabel="Policy number"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.policyNumber?.message}
-              maxLength={30}
-            />
+            <FieldTitle title="Policy number">
+              <TextField
+                label="Policy number"
+                accessibilityLabel="Policy number"
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.policyNumber?.message}
+                maxLength={30}
+              />
+            </FieldTitle>
           )}
         />
         <Controller
           control={control}
           name="note"
           render={({ field }) => (
-            <TextField
-              label="Note"
-              accessibilityLabel="Policy note"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.note?.message}
-              maxLength={120}
-            />
+            <FieldTitle title="Note">
+              <TextField
+                label="Note"
+                accessibilityLabel="Policy note"
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.note?.message}
+                maxLength={120}
+              />
+            </FieldTitle>
           )}
         />
         {kind === 'life-savings' || kind === 'ulip' ? (
@@ -367,7 +398,7 @@ function isPolicyKind(value: string): value is PolicyKind {
 
 function isPolicyFrequency(value: string): value is PolicyFrequency {
   return value === 'monthly' || value === 'quarterly' || value === 'half-yearly'
-    || value === 'yearly' || value === 'custom';
+    || value === 'yearly' || value === 'once' || value === 'custom';
 }
 
 const styles = StyleSheet.create({ footer: { gap: 8 } });

@@ -1,12 +1,14 @@
 import { addDays, addMonths, parseISO } from './dates';
 import { holdingContributions, holdingValue } from './portfolio';
 import { planValue, PERIODS_PER_YEAR } from './sip';
+import { financialTypeLabel } from './typeLabels';
 import type { AppData, Goal, GoalLink, ISODate, PlanHolding, Policy } from './types';
 
 export type LinkableInstrument = {
   id: string;
   name: string;
   kind: 'manual' | 'plan' | 'policy';
+  typeLabel?: string;
   value: number;
   invested: number;
 };
@@ -50,21 +52,16 @@ function hasLinkableInstrument(data: AppData, instrumentId: string): boolean {
 }
 
 export function linkableInstruments(data: AppData, asOf: ISODate): LinkableInstrument[] {
-  const holdings = data.holdings.map((holding): LinkableInstrument => ({
+  return data.holdings.map((holding): LinkableInstrument => ({
     id: holding.id,
     name: holding.name,
     kind: holding.kind,
+    ...(holding.type === 'Custom'
+      ? { typeLabel: financialTypeLabel(holding.type, holding.customTypeName) }
+      : {}),
     value: holdingValue(holding, asOf),
     invested: holdingContributions(holding),
   }));
-  const policies = data.policies.filter(isSavingsPolicy).map((policy): LinkableInstrument => ({
-    id: policy.id,
-    name: policy.name,
-    kind: 'policy',
-    value: policyValue(policy),
-    invested: policyInvested(policy),
-  }));
-  return [...holdings, ...policies];
 }
 
 export function goalAssetValueFor(

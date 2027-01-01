@@ -25,7 +25,7 @@ export default function EmergencyFundScreen() {
   const { colors } = useTheme();
   const data = useAppData();
   const asOf = todayISO();
-  const baseline = emergencyFundBaseline(data.transactions, data.settings.monthlySalary, asOf);
+  const baseline = emergencyFundBaseline(data.transactions, asOf);
   const base = baseline.amount;
   const emergencyGoal = ensureEfGoal(data.goals, { expenseBaseline: base, asOf })
     .find((goal) => goal.auto === 'ef');
@@ -48,15 +48,38 @@ export default function EmergencyFundScreen() {
     const actual = holdings.reduce((sum, item) =>
       sum + holdingValue(item.holding, asOf), 0);
     const planned = targetAmounts[bucket.id] ?? 0;
+    const rawPct = planned > 0 ? (actual / planned) * 100 : actual > 0 ? 100 : 0;
     return {
       bucket,
       targetPct: allocation[bucket.id] ?? 0,
       planned,
       actual,
-      percent: planned > 0 ? Math.min(100, actual / planned * 100) : actual > 0 ? 100 : 0,
+      percent: Math.min(100, Math.max(0, rawPct)),
     };
   });
+  const overallPct = target.target > 0 ? Math.min(100, Math.max(0, (balance / target.target) * 100)) : 0;
+  const coveredValue = covered === null ? null : Math.trunc(covered * 10) / 10;
+  const coveredCountText = coveredValue === null
+    ? '—'
+    : Number.isInteger(coveredValue) ? coveredValue.toFixed(0) : coveredValue.toFixed(1);
+  const coveredLabel = coveredValue === null
+    ? '—'
+    : `${coveredCountText} ${coveredValue === 1 ? 'month' : 'months'} covered`;
   const openGoalEditor = () => router.push({ pathname: '/goal-form', params: { id: emergencyGoal.id } });
+
+  const expensePeriodSuffix = (amountText: string) => (
+    baseline.isCurrentMonthOnly
+      ? `(at ${amountText} spent this month)`
+      : `(at ${amountText}/mo avg over ${baseline.monthCount} ${baseline.monthCount === 1 ? 'month' : 'months'})`
+  );
+  const coverMessageText = baseline.source === 'expenses'
+    ? `${coveredLabel} ${expensePeriodSuffix(formatAmount(base, 'tile', 1))}`
+    : baseline.source === 'salary'
+      ? `${coveredLabel} (based on your monthly income)`
+      : 'Add expenses to see cover';
+  const coverAccessibilityLabel = baseline.source === 'expenses'
+    ? `${coveredLabel} ${expensePeriodSuffix(formatAmount(base, 'exact', 1))}`
+    : coverMessageText;
 
   return (
     <Screen>
@@ -67,32 +90,28 @@ export default function EmergencyFundScreen() {
         showDefaultMenu={false}
         rightActions={[{
           icon: 'edit-2',
-          label: 'Edit allocation',
+          label: 'Edit Emergency Fund',
           onPress: () => router.push('/ef-allocation-form'),
         }]}
       />
       <Card>
-        <AppText style={[typography.label, { color: colors.text3 }]}>Current value</AppText>
-        <AmountText value={balance} tier="hero" tone="primary" weight="bold" style={[typography.big, styles.amount]} />
-        <View style={styles.summaryLine}>
-          <AppText style={[typography.meta, { color: colors.text2 }]}>Target</AppText>
-          <AmountText value={target.target} tier="row" weight="semibold" />
+        <View testID="emergency-fund-hero-row" style={styles.heroAmountRow}>
+          <AmountText value={balance} tier="hero" tone="primary" weight="bold" style={typography.big} />
+          <AppText style={[typography.amount, { color: colors.text3 }]}> / </AppText>
+          <AmountText value={target.target} tier="tile" style={[typography.amount, { color: colors.text3 }]} />
         </View>
-        <ProgressBar percent={target.target > 0 ? Math.min(100, balance / target.target * 100) : 0} />
-        <View style={styles.summaryLine}>
-          <AppText style={[typography.meta, { color: colors.text2 }]}>Months of cover</AppText>
-          <AppText weight="semibold">{covered === null ? '—' : `${Math.trunc(covered * 10) / 10} mo`}</AppText>
+        <View style={styles.progressRow}>
+          <View style={styles.progressTrack}>
+            <ProgressBar percent={overallPct} />
+          </View>
+          <AppText style={[typography.meta, styles.percentLabel, { color: colors.text2 }]}>
+            {Math.round(overallPct)}%
+          </AppText>
         </View>
         <AppText
-          style={[typography.meta, { color: colors.text3 }]}
-          accessibilityLabel={baseline.source === 'expenses'
-            ? `Based on your average monthly expenses, ${formatAmount(base, 'exact', 1)}`
-            : baseline.source === 'salary'
-              ? 'Based on your monthly income'
-              : 'Add your monthly income to see cover'}>
-          {baseline.source === 'expenses' ? 'Based on your average monthly expenses' : baseline.source === 'salary'
-            ? 'Based on your monthly income'
-            : 'Add your monthly income to see cover'}
+          style={[typography.meta, styles.coverMessage, { color: colors.text3 }]}
+          accessibilityLabel={coverAccessibilityLabel}>
+          {coverMessageText}
         </AppText>
       </Card>
 
@@ -100,7 +119,7 @@ export default function EmergencyFundScreen() {
         <AppText weight="semibold" style={styles.allocationTitle}>Allocation</AppText>
         {repaired ? (
           <AppText style={[typography.meta, { color: colors.text2 }]}>
-            Your allocation was adjusted to total 100%. Check it in Edit allocation.
+            Your allocation was adjusted to total 100%. Check it in Edit Emergency Fund.
           </AppText>
         ) : null}
         {!hasLinkedAssets ? (
@@ -109,25 +128,26 @@ export default function EmergencyFundScreen() {
             <Button label="Link assets" icon="link" onPress={openGoalEditor} />
           </View>
         ) : null}
-        {bucketRows.map(({ bucket, targetPct, planned, actual, percent }) => (
+        {bucketRows.map(({ bucket, planned, actual, percent }) => (
           <View
             key={bucket.id}
             testID={`emergency-fund-allocation-item-${bucket.id}`}
             style={[styles.bucketRow, { borderBottomColor: colors.border }]}>
             <View style={styles.bucketHeader}>
               <AppText weight="semibold" style={styles.bucketName}>{bucket.label}</AppText>
+              <AppText
+                style={[typography.meta, { color: colors.text2 }]}
+                accessibilityLabel={`${formatAmount(actual, 'exact', 1)} of ${formatAmount(planned, 'exact', 1)}`}>
+                <AmountText value={actual} tier="tile" />/<AmountText value={planned} tier="tile" />
+              </AppText>
             </View>
-            <View style={styles.amountLine}>
-              <AppText style={[typography.meta, { color: colors.text3 }]}>Available amount</AppText>
-              <AmountText value={actual} tier="row" weight="semibold" />
-            </View>
-            <View style={styles.amountLine}>
-              <AppText style={[typography.meta, { color: colors.text3 }]}>Target amount</AppText>
-              <AmountText value={planned} tier="row" />
-            </View>
-            <AppText style={[typography.meta, { color: colors.text3 }]}>Target {targetPct}%</AppText>
-            <View testID={`emergency-fund-progress-${bucket.id}`} style={styles.progressBar}>
-              <ProgressBar percent={percent} />
+            <View testID={`emergency-fund-progress-${bucket.id}`} style={styles.progressRow}>
+              <View style={styles.progressTrack}>
+                <ProgressBar percent={percent} />
+              </View>
+              <AppText style={[typography.meta, styles.percentLabel, { color: colors.text2 }]}>
+                {Math.round(percent)}%
+              </AppText>
             </View>
           </View>
         ))}
@@ -137,13 +157,14 @@ export default function EmergencyFundScreen() {
 }
 
 const styles = StyleSheet.create({
-  amount: { marginTop: 5 },
-  summaryLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  heroAmountRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
+  coverMessage: { marginTop: 8 },
   allocationTitle: { marginBottom: 8 },
-  bucketRow: { gap: 5, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  bucketHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bucketRow: { gap: 6, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  bucketHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   bucketName: { flex: 1 },
-  amountLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  progressBar: { width: '100%' },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  progressTrack: { flex: 1 },
+  percentLabel: { width: 42, textAlign: 'right' },
   emptyAllocation: { gap: 8 },
 });

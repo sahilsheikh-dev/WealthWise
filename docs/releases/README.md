@@ -1,181 +1,221 @@
-# WealthWise – Release Management
+# WealthWise release management
 
-## Overview
+This directory contains release policy, build guidance, drafts, published
+notes and the verified release register.
 
-This directory contains the official release management documentation for WealthWise.
+## Documentation
 
-It maintains release configurations, version history, published release notes,
-unpublished drafts, and the reusable AI-powered GitHub release workflow.
-
-## Documentation Index
-
-| File | Description |
+| File | Purpose |
 |---|---|
-| `RELEASE_PROMPT.md` | Master reusable prompt for automated release discovery, analysis, and publication |
-| `TEMPLATE.md` | Reusable skeleton for new release notes |
-| `release-config.md` | Repository configuration and release policies |
-| `release-history.md` | Historical register of published releases |
-| `build-config.md` | EAS profiles, versioning, store tracks and build checklist |
-| `device-test-checklist.md` | Owner-run Android release candidate checklist |
-| `drafts/` | Committed unpublished release notes |
-| `published/` | Permanent Markdown records for published releases |
+| [RELEASE_PROMPT.md](RELEASE_PROMPT.md) | Reusable release discovery and verification workflow |
+| [TEMPLATE.md](TEMPLATE.md) | Release-note template |
+| [release-config.md](release-config.md) | Repository release policy |
+| [release-history.md](release-history.md) | Published releases and build records |
+| [build-config.md](build-config.md) | EAS profiles and pre/post-build gates |
+| [device-test-checklist.md](device-test-checklist.md) | Owner-run Android device checks |
+| [drafts/](drafts/) | Committed unpublished notes |
+| [published/](published/) | Permanent notes for published releases |
 
-## Project Documentation
+The shared project rules are in [AGENTS.md](../../AGENTS.md),
+[memory/rules.md](../memory/rules.md) and
+[PROGRESS.md section 3](../PROGRESS.md#3-standing-rules).
 
-The release workflow also uses the following project context:
+## Release lifecycle
 
-- `docs/memory/architecture.md`
-- `docs/memory/decisions.md`
-- `docs/memory/open-items.md`
-- `docs/memory/project.md`
-- `docs/memory/README.md`
-- `docs/memory/rules.md`
-- `docs/memory/status.md`
-- `docs/memory/working-style.md`
-- `docs/memory/rules.md`
-- `docs/PROGRESS.md`
+1. Discover the latest published GitHub Release and the previous stable
+   version. Analyze the actual merged changes and verify their implementation.
+2. Create or reuse `docs/releases/drafts/vX.Y.Z.md`, prepare the candidate
+   code and release notes, and ask the owner to approve the Markdown draft.
+   Do not commit the release candidate before this approval.
+3. Use every screenshot supplied for that release in its release notes and
+   GitHub Release body. Name each file
+   `WealthWise-vX.Y.Z-screenshot-<screen>.png`, store it in
+   `docs/releases/screenshots/vX.Y.Z/`, and commit it with the published
+   release note. Do not attach screenshots as GitHub Release assets. In
+   release notes, link each thumbnail to the absolute `blob/main` URL and load
+   its image from the matching absolute `raw.githubusercontent.com/.../main/`
+   URL; the README may use equivalent relative paths. The README Screenshots
+   section contains only the latest published release's complete screenshot
+   set and has no version title. If none are supplied, reuse the previous
+   published release's complete image set under the new version's filenames.
+   Render thumbnails 150 pixels wide in table rows with no more than four
+   images per row, ordered Home, Assets, Liabilities, Emergency Fund, Goals,
+   Insurance, Budget, Transactions; omit unavailable screens.
+4. After the owner approves the Markdown draft, finalize it with all release
+   details and screenshots, move it to `docs/releases/published/`, update
+   `CHANGELOG.md` with the new version heading, confirmed release date, and
+   verified change summary, and include both the approved note and
+   `CHANGELOG.md` update in the release-work commit before creating the GitHub
+   draft. Never assign a version or date in `CHANGELOG.md` before the owner
+   authorizes release-candidate preparation. Release notes and GitHub release
+   bodies must not contain a Contributors section.
+5. Commit the approved work on its task branch and merge it
+   task -> phase -> `develop` through PRs. Run all six gates in order and
+   complete the physical-device checklist. Never build from unmerged changes.
+6. Once the approved code is merged to `develop`, create
+   `release/vX.Y.Z` from that commit and create the GitHub Release draft at
+   the release-branch commit. This draft may create the version tag; never
+   retarget it. Use the published note's absolute repository screenshot links
+   in the body and verify that each rendered image opens the expected
+   repository file. Screenshots remain committed under
+   `docs/releases/screenshots/vX.Y.Z/`; only the APK is uploaded as a release
+   asset.
+   Then run
+   `eas build --platform android --profile android-apk`, wait for success,
+   download the APK outside the repository, and upload it to the draft as
+   `WealthWise-android-latest-vX.Y.Z.apk`. Do not wait for the owner to build
+   or upload it manually, and do not ask the owner/developer to supply an APK
+   or local APK path. The release agent owns the build, artifact download and
+   draft upload.
+7. Verify the uploaded artifact and release links. The latest **published**
+   APK filename must be `WealthWise-android-latest-vX.Y.Z.apk`; the
+   latest-route URL must use that exact filename. A draft is not yet latest.
+   When publishing a newer
+   version, remove `latest` from the previous filename and rename that asset
+   to `WealthWise-android-vX.Y.Z.apk`; its historical link must point to that
+   release and filename, never the latest route.
+   Production Android AABs are for Google Play; APKs are for GitHub. iOS
+   distribution is not currently offered.
+8. Verify the APK digest privately against the uploaded artifact before
+   publication. Never include it in human-authored release material. GitHub
+   may expose a platform-generated asset digest that cannot be removed by
+   editing the release.
+9. Keep the README Download block byte-identical to the latest published
+   release Download block. Older published notes use their versioned release
+   URL and versioned asset filename. Update the README Download and What's new
+   sections and its releases page link for every release.
+10. Check the current `/latest/` URL and every affected version-specific URL
+   with `curl -I -L`; each must return HTTP 200 and the expected artifact size.
+   Record the observed status and size in the internal verification record.
+11. Record the build ID, profile, Android `versionCode`, date and status in
+   the Builds table using verified EAS build details. Do not list
+   source commits or APK digests there.
+12. After successful verification and separate publication approval, merge
+    the release branch `--no-ff` into `main` and verify the tag target. Publish
+    only after that integration. The finalized note is already in
+    `published/`; update it only with owner-authorized final publication
+    details. Never overwrite an existing published record.
 
-## Release Lifecycle
+## Device checklist release gate
 
-Every release follows this lifecycle:
+A release must not be built, drafted, tagged or published while any row in ANY section of the device checklist (the Next release section and every earlier section) has a Result other than Pass. Not run, Fail and Blocked all block. Check the checklist first; if blocked, stop and report the blocking IDs, and do not start the build or the GitHub Release draft. A Pass may only be recorded from an owner-observed or owner-reported device result, never inferred from automated tests or Expo exports. Only an explicit written owner waiver for named IDs lifts the block; record the waiver in the ledger (Owner-run actions log) and in the release note, and leave the row's Result unchanged.
 
-1. Discover the latest published GitHub Release.
-2. Identify changes since the previous release.
-3. Analyze commits, merged pull requests, and code changes.
-4. Identify new features, improvements, bug fixes, and breaking changes.
-5. Determine and justify the next semantic version.
-6. Generate release notes.
-7. Create or reuse `docs/releases/drafts/vX.Y.Z.md` and commit it with subject
-   `docs: draft vX.Y.Z release notes`. Release content remains in Git, never
-   in `/tmp`.
-8. Obtain explicit approval.
-9. Build the production Android AAB for Play and a separate Android APK using
-   the `android-apk` profile for the GitHub release. iOS builds are for
-   TestFlight/App Store only.
-10. Download the APK artifact, name it exactly `WealthWise-android.apk`,
-    and attach it to the GitHub release draft with `gh release upload`.
-11. Add the Download block and SHA-256 to both the published Markdown and
-    GitHub release body. The latest published block matches the README and
-    uses the latest route; older published notes use their versioned asset
-    links. Add or replace only the Download block in an existing published
-    note; do not otherwise rewrite the file.
-12. Keep the README Download section and latest release Download block
-    identical. When a newer version is published, replace only the previous
-    release's Download block with its versioned link.
-13. Verify both latest and versioned APK links with `curl -I -L`; record the
-    final HTTP status and `Content-Length`. Both must return HTTP 200 and the
-    APK SHA-256 must match.
-14. Update the root README Download section with latest version/date, a
-    version-labelled latest link, SHA-256, the iOS availability message and
-    the older-versions link.
-15. Record the EAS build ID, Android `versionCode`, source commit, profile,
-    date, status and exact artifact name in the `release-history.md` Builds
-    table.
-16. Confirm both links return HTTP 200, the APK SHA-256 matches, and the
-    README, published Markdown, `release-history.md` and GitHub release assets
-    agree. The release remains incomplete until all checks pass.
-17. Publish the GitHub Release only after the checklist passes.
-18. After verifying publication, move the draft into `published/`, commit the
-    move, and update release history.
+Maintenance rules: new device checks go under Next release device checks (or the decided version's section) with the next free ID, never into a published release's section, never renumbered. When the next version is decided, retitle that section `## vX.Y.Z device checks (next release)` and fill its App version. On publication, retitle it `## vX.Y.Z device checks`, set the published date, move it to the bottom of the version list (ascending order), and create a new empty `## Next release device checks` section at the top. Device-check results the owner reports are recorded under rule R8 (Owner-run actions log) with their evidence. When updating the device checklist, agents must prompt the owner to confirm all metadata fields before making changes: Device model, Android version, Tester (always record the tester username, e.g., sahilsheikh-dev), and verification Date, providing suggestions based on previous releases data (e.g., realme Narzo 60 Pro 5g, 15 Vanilla Ice Cream, sahilsheikh-dev). For any new feature, bug fix, behavior change, or revision that modifies user-facing behavior, data integrity, calculations, navigation, or forms, agents must add the corresponding physical-device verification check(s) to the device checklist under Next release device checks with the next free sequential ID (`O<n>`) in `Not run` status, and record the check ID in `docs/PROGRESS.md`, `status.md`, and `open-items.md`. Once a release is published, move all checks verified for that specific version into its own `## vX.Y.Z device checks` section placed below previous release checks in ascending version order, keeping each specific version's checks strictly under its own release section, while `## Next release device checks` retains only unreleased checks for the next version. Agents must never add, bump, or assign a specific application version number in the device checklist, metadata tables, package manifests, or anywhere in the repository until the owner explicitly decides to prepare a release candidate draft; until a release draft is finalized, keep the version unassigned (TBD / Next release).
 
-### Release process summary
+## Release rules
 
-The current release is v1.0.0; the previous version is the initial release.
-Its APK is attached to the public GitHub release. P28-C-R3 verified HTTP 200
-and `Content-Length: 112133413` for both latest and versioned download links,
-confirmed the APK SHA-256, and matched it to EAS build
-`7addde9a-34df-4f00-a54a-b695c1578859` (profile `preview`, app version
-1.0.0, `versionCode` 1, source commit
-`cac6fedc6242b495558f11cc6d7fe8551fd354ea`). The tag now points to that
-source commit and is an ancestor of `origin/main`; the owner's GitHub
-release-body edit remains pending. The production AAB has not been verified.
-Record build evidence in
-[`release-history.md`](./release-history.md); see
-[`build-config.md`](./build-config.md).
+- Include only verified, complete and merged functionality.
+- Do not commit a release candidate before the owner approves its Markdown
+  draft. After approval, merge the approved code through the required PR path
+  before creating a GitHub Release draft.
+- After approved release code is merged and the GitHub Release draft exists,
+  build the APK from that merged source with EAS using the `android-apk`
+  profile, then upload it to the draft. Do not wait for the owner to build or
+  upload the APK, and do not ask the owner/developer to provide an APK or
+  local APK path. The release agent must build, download and upload the
+  artifact, then verify it before requesting separate publication approval.
+- Follow Semantic Versioning and document confirmed breaking changes.
+- Preserve published notes. When updating an existing note, change only its
+  Download block; older releases use versioned links.
+- Only the latest **published** release may use the expected download URL
+  `https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-vX.Y.Z.apk`
+  A draft does not change which release is latest. Only that release's
+  Download block may say `Latest version` or use the latest route/filename;
+  previous release notes say `Version`, use their own versioned APK
+  URL/filename and contain no `latest` wording. On publication of a newer
+  version, rename the previous APK to `WealthWise-android-vX.Y.Z.apk` and
+  update its Download block and history link.
+- Store screenshots named `WealthWise-vX.Y.Z-screenshot-<screen>.png` under
+  `docs/releases/screenshots/vX.Y.Z/` with the published note. Do not attach
+  screenshots as GitHub Release assets. Link release-note thumbnails to
+  absolute `blob/main` URLs and load images from matching
+  `raw.githubusercontent.com/.../main/` URLs; README may use relative paths.
+  Verify the rendered links and repository files after merge to `main`.
+- A release is incomplete until links, expected artifact size, notes, README,
+  release history and GitHub assets agree.
+- Never commit signing credentials, publish without approval, or rewrite
+  history.
 
-## Use the Release Prompt
+## Current release
 
-First, prepare the release:
+- Latest published version: v1.5.0
+- Release date: 2026-12-05
+- GitHub release:
+  [WealthWise v1.5.0](https://github.com/sahilsheikh-dev/WealthWise/releases/tag/v1.5.0)
+- APK: `WealthWise-android-latest-v1.5.0.apk`, 104,127,025 bytes; the
+  published latest and versioned URLs returned HTTP 200.
+- EAS build: `632b80f7-347b-4562-bbde-753c7e224f4b`, profile
+  `android-apk`, Android `versionCode` 7; artifact verified against EAS.
+- Tag `v1.5.0` points to the approved candidate
+  `a088f380eb02bb9645c755f0832905f316049b62`; release PR #803 merged the
+  candidate to `main` at `849ab7693d150576c4fed5d7804645d179115700`.
+- The release includes the 12 supplied screenshots under
+  `docs/releases/screenshots/v1.5.0/`; the published release note and history
+  are present on `main`.
 
-```
-Read docs/releases/RELEASE_PROMPT.md.
-Discover all changes since the last published release. Analyze the codebase and merged PRs.
-Recommend the next version, generate the release notes, and save the draft.
+### Why the README was missed
 
-Do not publish anything. Wait for approval.
-```
+Release PR #803 merged to `main` with the pre-publication README, which still
+described v1.4.0. Post-publication commit `87ed7d348df2a272cd99745527f18edded3226ee`
+corrected the README and closeout records on `develop`, but that correction
+was not promoted to `main`. The release checklist required the README and
+latest release note to agree, but did not require a branch-specific
+post-publication check on both `main` and `develop`. The correction is
+documentation-only; the published v1.5.0 tag and release asset remain
+unchanged.
 
-After reviewing and committing the draft:
+### Closeout safeguard
 
-```
-I approve the proposed release.
-Revalidate the target commit and release notes.
-Publish the GitHub Release. Once publication is verified, move the draft into
-`docs/releases/published/` and commit the move.
-```
+Before closing any release, verify on both `main` and `develop` that the
+README Download block matches the latest published note and that the README
+What's new section, screenshot gallery, release-history row, published note,
+and `CHANGELOG.md` entry all match that release. If a post-publication
+correction is required, use an owner-authorized docs-only PR to `main` and
+then a PR back to `develop`; never retarget the published tag.
 
-## Directory Structure
+## Historical release closeout notes
 
-```text
-releases/
-├── drafts/
-│   ├── .gitkeep
-│   └── vX.Y.Z.md
-├── published/
-│   └── v1.0.0.md
-├── README.md
-├── RELEASE_PROMPT.md
-├── TEMPLATE.md
-├── build-config.md
-├── release-config.md
-└── release-history.md
-```
+The following details are retained for earlier releases. See
+[release-history.md](release-history.md) for the current published records.
 
-## Important Rules
+- Historical release version: v1.2.0
+- Release date: 2026-11-11
+- GitHub release:
+  [WealthWise v1.2.0](https://github.com/sahilsheikh-dev/WealthWise/releases/tag/v1.2.0)
+- APK artifact verification at publication: latest and versioned URLs returned HTTP 200 with
+  a content length of 112,163,081 bytes; the artifact was byte-verified
+  against EAS privately.
+- v1.2.0 was published after release PR #124 merged
+  `release/v1.2.0` into `main` at `2e419f8`; tag `v1.2.0` points to the exact
+  built candidate `199ebed307ce7755bc92c1f15544999d852db54f`. Release-sync PR
+  #123 merged the final build record into the release branch at `0c8b380`.
+  The final six gates passed on integrated `develop` commit `3bd5be6`; the
+  documentation-only follow-up is integrated at `cd1fa78`. EAS build
+  `6fccf7d1-0580-46a6-9e09-ff7467fb0a30` completed with profile `android-apk`
+  and Android `versionCode` 3. All 104 rendered screenshot links returned
+  HTTP 200, with all 52 raw image sizes matching repository files. The latest
+  and four versioned APK URLs returned HTTP 200 at their expected sizes.
+- Historical release screenshot sections were updated without changing other
+  release-body content. The former v1.1.1 latest-named APK was renamed to
+  `WealthWise-android-v1.1.1.apk`; its GitHub Download block now uses
+  `Version`. Post-publication task PRs #125/#126 merged into
+  `qa-and-release` (historical branch name: `phase/28-qa-and-release`) at
+  `87c8e8f`/`9db08be`; phase PR #127 merged into
+  `develop` at `d65ce75`; develop-to-main PR #128 merged at `48a64c0`; and
+  main-to-develop PR #129 merged at `c554c0b`. Final ledger/test evidence was
+  then synchronized by task PR #130 (`202dabe`), phase PR #131 (`6f4f4df`),
+  develop-to-main PR #132 (`b678493`) and main-to-develop PR #133 (`eedff48`).
+  The `main` and `develop` trees match, and the v1.2.0 tag remains at its
+  verified build candidate.
+- v1.3.0 release: EAS build `c2ec9414-ae63-44cc-b34a-0f67f6cb51cb`
+  completed with profile `android-apk` and Android `versionCode` 4 on
+  2026-11-22. The 107,030,213-byte APK was uploaded to the GitHub release
+  and byte-verified against EAS. Publication completed; release/v1.3.0 merged
+  to main via PR #216 (341dbcb), tagged v1.3.0, and back-merged to develop via
+  PR #217 (97c6d02).
+- O45-O53 are owner-reported Pass; device model, Android version and tester
+  details were not supplied.
+- Production AAB: not verified.
 
-- Only verified and merged changes can be included.
-- Unpublished functionality must not appear as completed functionality.
-- Every release must follow Semantic Versioning.
-- Breaking changes must be explicitly documented.
-- Release publication requires approval.
-- Anyone starting or continuing release work creates or reuses
-  `docs/releases/drafts/vX.Y.Z.md` and commits it as
-  `docs: draft vX.Y.Z release notes`. After publication is verified, move it
-  into `published/` and commit the move. Never leave a published note in
-  `drafts/` or a draft in `published/`.
-- Every release must attach `WealthWise-android.apk`, include the Download
-  block and SHA-256 in published Markdown and the GitHub release body, keep
-  the README and latest published Download blocks identical, and record EAS
-  build ID, Android `versionCode`, source commit and artifact name in the
-  Builds table. Verify both latest and versioned links with `curl -I -L`;
-  both must return HTTP 200 and the downloaded APK hash must match.
-- A release is incomplete until both links return HTTP 200, the hash matches,
-  and the README, published Markdown, release history and GitHub assets agree.
-  When publishing a newer release, replace only the previous release's
-  Download block with its versioned link.
-- The production Android AAB is for Google Play; `android-apk` is for the
-  GitHub download. iOS distribution is not currently offered.
-- Never overwrite or remove published release records.
-- All release-related documentation must remain inside `docs/releases/`.
-- The shared worktree, phase, history and release-approval rules are in
-  [`AGENTS.md`](../../AGENTS.md), [`memory/rules.md`](../memory/rules.md) and
-  [`PROGRESS.md` section 3](../PROGRESS.md#3-standing-rules).
-- Run the [Android device-test checklist](./device-test-checklist.md) on the
-  release candidate before marking physical-device checks complete.
-- The owner-run device checklist is
-  [`device-test-checklist.md`](./device-test-checklist.md); build guidance is
-  in [`build-config.md`](./build-config.md).
-
-## Latest Release
-
-Update this section after every successful publication.
-
-- Current version: v1.0.0
-- Previous version: Initial release
-- Release date: 2026-11-07
-- GitHub Release: [WealthWise v1.0.0](https://github.com/sahilsheikh-dev/WealthWise/releases/tag/v1.0.0)
-- Production builds: Not built
-
-## Maintenance
-
-Update this documentation whenever the release process, repository configuration, or release management policies change.
+See [release-history.md](release-history.md) for the published release and
+build records, and [build-config.md](build-config.md) for build guidance.

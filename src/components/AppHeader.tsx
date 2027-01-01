@@ -1,7 +1,7 @@
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 
 import { typography } from '../theme/tokens';
 import { useTheme } from '../theme/useTheme';
@@ -10,21 +10,37 @@ import { HeaderMenu, type HeaderMenuItem } from './HeaderMenu';
 import { AppText } from './ui';
 import { useAppMenu } from './useAppMenu';
 
-export type AppHeaderAction = {
-  icon: keyof typeof Feather.glyphMap;
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  destructive?: boolean;
-  expanded?: boolean;
-  showIndicator?: boolean;
-};
+export type AppHeaderAction =
+  | {
+    icon: keyof typeof Feather.glyphMap;
+    iconFamily?: 'feather';
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+    destructive?: boolean;
+    expanded?: boolean;
+    showIndicator?: boolean;
+  }
+  | {
+    icon: keyof typeof MaterialCommunityIcons.glyphMap;
+    iconFamily: 'material-community';
+    label: string;
+    onPress: () => void;
+    disabled?: boolean;
+    destructive?: boolean;
+    expanded?: boolean;
+    showIndicator?: boolean;
+  };
 
 export type AppHeaderMenuItem = Omit<HeaderMenuItem, 'onPress'> & { onPress: () => void };
 
 export function AppHeader({
   title,
+  titleStyle,
+  titleWeight = 'bold',
   subtitle,
+  subtitleStyle,
+  subtitleWeight,
   showBack = false,
   backLabel = 'Go back',
   fallbackHref = '/',
@@ -35,7 +51,11 @@ export function AppHeader({
   menuIndicator = false,
 }: {
   title: string;
+  titleStyle?: StyleProp<TextStyle>;
+  titleWeight?: 'regular' | 'medium' | 'semibold' | 'bold';
   subtitle?: string;
+  subtitleStyle?: StyleProp<TextStyle>;
+  subtitleWeight?: 'regular' | 'medium' | 'semibold' | 'bold';
   showBack?: boolean;
   backLabel?: string;
   fallbackHref?: '/' | '/(tabs)' | '/assets' | '/liabilities' | '/emergency-fund';
@@ -51,7 +71,6 @@ export function AppHeader({
   const globalMenu = useAppMenu();
   const [menuVisible, setMenuVisible] = useState(false);
   const showBackControl = showBack || routeKind === 'stack';
-  const showCloseControl = routeKind === 'form';
   const hasExplicitRightContent = rightActions.length > 0 || menu !== undefined;
   const normalizedPathname = pathname.split('?')[0]?.replace(/^\/+|\/+$/g, '') ?? '';
   const isHomeRoute = normalizedPathname === '' || normalizedPathname === '(tabs)' || normalizedPathname === '(tabs)/index';
@@ -79,40 +98,46 @@ export function AppHeader({
   }
 
   useEffect(() => {
-    if (!showBackControl && !showCloseControl) return undefined;
+    if (!showBackControl) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (router.canGoBack()) router.back();
       else router.replace(fallbackHref);
       return true;
     });
     return () => subscription.remove();
-  }, [fallbackHref, showBackControl, showCloseControl]);
+  }, [fallbackHref, showBackControl]);
 
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        {showBackControl || showCloseControl ? (
+        {showBackControl ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={showCloseControl ? 'Close' : backLabel}
+            accessibilityLabel={backLabel}
             onPress={goBack}
             style={[styles.iconButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Feather name={showCloseControl ? 'x' : 'chevron-left'} size={showCloseControl ? 20 : 24} color={colors.text1} />
+            <Feather name="chevron-left" size={24} color={colors.text1} />
           </Pressable>
         ) : null}
         <View style={styles.titleBlock}>
           <AppText
-            weight="bold"
-            style={typography.h1}
+            weight={titleWeight}
+            style={[typography.h1, titleStyle]}
             numberOfLines={constrainTitle ? 1 : 2}
             ellipsizeMode={constrainTitle ? 'tail' : undefined}>
             {title}
           </AppText>
-          {subtitle ? <AppText style={[typography.meta, { color: colors.text3 }]}>{subtitle}</AppText> : null}
+          {subtitle ? (
+            <AppText
+              weight={subtitleWeight}
+              style={[typography.meta, { color: colors.text3 }, subtitleStyle]}>
+              {subtitle}
+            </AppText>
+          ) : null}
         </View>
         <View style={styles.actions}>
           {menuPlacement === 'leading' ? menuControl : null}
-          {rightActions.slice(0, 2).map((action) => (
+          {rightActions.map((action) => (
             <Pressable
               key={action.label}
               accessibilityRole="button"
@@ -124,7 +149,11 @@ export function AppHeader({
               disabled={action.disabled}
               onPress={action.onPress}
               style={[styles.iconButton, { backgroundColor: colors.surface, borderColor: colors.border }, action.disabled && styles.disabled]}>
-              <Feather name={action.icon} size={20} color={action.destructive ? colors.err : colors.primary} />
+              {action.iconFamily === 'material-community' ? (
+                <MaterialCommunityIcons name={action.icon} size={18} color={action.destructive ? colors.err : colors.primary} />
+              ) : (
+                <Feather name={action.icon} size={20} color={action.destructive ? colors.err : colors.primary} />
+              )}
               {action.showIndicator ? <View testID="header-action-indicator" style={[styles.actionIndicator, { backgroundColor: colors.primary }]} /> : null}
             </Pressable>
           ))}

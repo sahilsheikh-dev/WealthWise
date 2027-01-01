@@ -3,14 +3,14 @@ import { z } from 'zod';
 import { ensureEfGoal } from './goals';
 import { validateIntegrity } from './links';
 import { budgetGroupFor } from './budgetGroups';
+import { isInsuranceBudgetCategory } from './policyCategories';
 import { migratePersisted } from '../data/migrate';
 import { EF_BUCKETS, EF_BUCKET_META } from './efAllocation';
 import {
   appDataSchema,
-  EARNED_INCOME_CATEGORIES,
   SCHEMA_VERSION,
 } from './schemas';
-import { THEME_IDS, type AppData, type ISODate } from './types';
+import { HOLDING_TYPES, LIABILITY_TYPES, THEME_IDS, type AppData, type ISODate } from './types';
 
 export const BACKUP_APP = 'wealthwise';
 export const BACKUP_FORMAT_VERSION = 1;
@@ -19,6 +19,7 @@ export const MAX_BACKUP_CHARS = 5_000_000;
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((date) => date >= '1900-01-01' && date <= '2100-12-31');
 const idSchema = z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
+const sourceEntryIdSchema = z.string().min(1).max(128).regex(/^[A-Za-z0-9_:-]+$/);
 const money = z.number().finite().max(100_000_000_000).min(-100_000_000_000);
 const positiveMoney = money.positive();
 const note = z.string().max(200);
@@ -45,9 +46,17 @@ const transactionSchema = z.strictObject({
   note,
   date: dateSchema,
   source: z.strictObject({
-    kind: z.enum(['holding-entry', 'liability-payment', 'liability-closure-charge', 'policy-payment', 'liability-origin']),
+    kind: z.enum([
+      'holding-entry',
+      'liability-payment',
+      'liability-closure-charge',
+      'policy-payment',
+      'liability-origin',
+      'budget-income',
+      'budget-item',
+    ]),
     parentId: idSchema,
-    entryId: idSchema,
+    entryId: sourceEntryIdSchema,
   }).optional(),
 });
 const goalSchema = z.strictObject({
@@ -58,10 +67,8 @@ const goalSchema = z.strictObject({
     share: z.number().finite().min(0.1).max(100).refine((share) => Number.isInteger(share * 10)).optional(),
   })).max(1000),
 });
-const holdingType = z.enum([
-  'Mutual fund / SIP', 'Stocks / ETF', 'Fixed deposit', 'Recurring deposit',
-  'EPFO / PF', 'Savings account', 'Cash', 'Gold', 'Silver', 'Other',
-]);
+const holdingType = z.enum(HOLDING_TYPES);
+const customTypeName = z.string().trim().min(1).max(30).optional();
 const valuationFields = {
   valuationMethod: z.enum(['balance', 'balanceInterest', 'accrual', 'manual', 'unitsPrice']).optional(),
   ratePct: z.number().finite().min(0).max(100).optional(),
@@ -69,15 +76,18 @@ const valuationFields = {
   maturityDate: dateSchema.optional(),
   latestPrice: positiveMoney.optional(),
   priceAsOf: dateSchema.optional(),
+  unitCount: money.min(0).optional(),
 };
 const manualHoldingSchema = z.strictObject({
   id: idSchema, kind: z.literal('manual'), name, type: holdingType,
+  customTypeName,
   invested: money, value: money, valueAsOf: dateSchema.optional(),
   ...valuationFields,
   logs: z.array(investmentEntrySchema).max(100_000),
 });
 const planHoldingSchema = z.strictObject({
   id: idSchema, kind: z.literal('plan'), name, type: holdingType,
+  customTypeName,
   ...valuationFields,
   frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']),
   amount: money, ratePct: z.number().min(0).max(100), stepUpPct: z.number().min(0).max(100),
@@ -88,7 +98,8 @@ const planHoldingSchema = z.strictObject({
 });
 const liabilityCommon = {
   id: idSchema, name,
-  type: z.enum(['Home loan', 'Car loan', 'Personal loan', 'Education loan', 'Credit card', 'Borrowed money', 'Other']),
+  type: z.enum(LIABILITY_TYPES),
+  customTypeName,
   principal: money, ratePct: z.number().min(0).max(100), startDate: dateSchema,
   payments: z.array(liabilityPaymentSchema).max(100_000),
 };
@@ -101,11 +112,15 @@ const liabilityClosureSchema = z.strictObject({
 const recurringLiabilitySchema = z.strictObject({
   ...liabilityCommon, kind: z.literal('recurring'),
   tenureMonths: z.number().int().min(1).max(1200), emi: positiveMoney,
+  emiStartDate: dateSchema.optional(),
   settlement: z.strictObject({ asOf: dateSchema, balance: money.min(0) }).nullable(),
   closure: liabilityClosureSchema.optional(),
 }).superRefine((liability, context) => {
   if (liability.settlement !== null && liability.settlement.asOf < liability.startDate) {
     context.addIssue({ code: 'custom', path: ['settlement', 'asOf'], message: 'Settlement cannot predate the liability start date' });
+  }
+  if (liability.emiStartDate && liability.emiStartDate < liability.startDate) {
+    context.addIssue({ code: 'custom', path: ['emiStartDate'], message: 'EMI start date cannot be before the liability start date' });
   }
   if (liability.closure
     && (liability.settlement?.asOf !== liability.closure.date || liability.settlement.balance !== 0)) {
@@ -154,7 +169,7 @@ const policySchema = z.strictObject({
   insurer: z.string().max(40),
   kind: z.enum(['term-life', 'health', 'life-savings', 'ulip', 'motor', 'home', 'other']),
   premium: z.number().finite().positive().max(10_000_000),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'custom']),
+  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
   customIntervalMonths: z.number().int().min(1).max(120).optional(),
   startDate: dateSchema,
   status: z.enum(['active', 'lapsed', 'matured', 'cancelled']),
@@ -199,14 +214,38 @@ const budgetSchema = z.strictObject({
     seen.add(line.category);
   });
 });
+const budgetRecurrenceIntervalSchema = z.strictObject({
+  unit: z.enum(['days', 'weeks', 'months', 'years']),
+  count: z.number().int().min(1).max(9999),
+});
 const budgetIncomeSchema = z.strictObject({
   id: idSchema,
   name: z.string().min(1).max(40),
-  category: z.enum(EARNED_INCOME_CATEGORIES),
+  category: z.string().trim().min(1).max(60),
   amount: z.number().finite().positive().max(1_000_000_000),
   day: z.number().int().min(1).max(31).optional(),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly']).optional(),
+  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional(),
   firstDueMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
+}).superRefine((item, context) => {
+  const frequency = item.frequency ?? 'monthly';
+  if (frequency !== 'monthly' && item.firstDueMonth === undefined) {
+    context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Choose the first due month.' });
+  }
+  if (frequency === 'custom') {
+    if (item.day === undefined) {
+      context.addIssue({ code: 'custom', path: ['day'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['customInterval'],
+      message: 'Custom interval details are only valid for custom Budget income.',
+    });
+  }
 });
 const budgetOtherIncomeSchema = z.strictObject({
   id: idSchema,
@@ -221,7 +260,7 @@ const budgetSectionSchema = z.strictObject({
   type: z.enum(['spend', 'invest']),
   system: z.enum(['income', 'debt', 'insurance']).optional(),
 });
-const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly']).optional();
+const budgetItemFrequencySchema = z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']).optional();
 const budgetFirstDueMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional();
 const budgetItemSchema = z.strictObject({
   id: idSchema,
@@ -232,6 +271,9 @@ const budgetItemSchema = z.strictObject({
   dueDay: z.number().int().min(1).max(31).optional(),
   frequency: budgetItemFrequencySchema,
   firstDueMonth: budgetFirstDueMonthSchema,
+  customInterval: budgetRecurrenceIntervalSchema.optional(),
+  carryForward: z.boolean().optional(),
+  snapshotPlanned: z.number().finite().min(0).max(1_000_000_000).optional(),
   holdingId: z.string().min(1).optional(),
 }).superRefine((item, context) => {
   if (item.mode === 'percent' && item.value > 100) {
@@ -242,6 +284,23 @@ const budgetItemSchema = z.strictObject({
   }
   if (item.mode === 'percent' && (item.frequency ?? 'monthly') !== 'monthly') {
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
+  }
+  if (item.carryForward && item.frequency === 'once') {
+    context.addIssue({
+      code: 'custom',
+      path: ['carryForward'],
+      message: 'Carry-forward is only available for recurring expense items.',
+    });
+  }
+  if (item.frequency === 'custom') {
+    if (item.dueDay === undefined) {
+      context.addIssue({ code: 'custom', path: ['dueDay'], message: 'Choose a due day for custom intervals.' });
+    }
+    if (item.customInterval === undefined) {
+      context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Choose a custom recurrence interval.' });
+    }
+  } else if (item.customInterval !== undefined || item.snapshotPlanned !== undefined) {
+    context.addIssue({ code: 'custom', path: ['customInterval'], message: 'Custom interval details require custom recurrence.' });
   }
 });
 const budgetPlanSchema = z.strictObject({
@@ -261,6 +320,20 @@ const budgetPlanSchema = z.strictObject({
     if (names.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (itemIds.has(item.id)) context.addIssue({ code: 'custom', path: ['items', index, 'id'], message: 'Budget item IDs must be unique' });
     if (section?.system && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
+    if (item.snapshotPlanned !== undefined) {
+      context.addIssue({ code: 'custom', path: ['items', index, 'snapshotPlanned'], message: 'Plan items cannot contain a frozen month total.' });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });
@@ -286,6 +359,18 @@ const monthBudgetSchema = z.strictObject({
     if (!sections.has(item.sectionId)) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'Choose an existing section' });
     if (names.has(item.name.toLowerCase())) context.addIssue({ code: 'custom', path: ['items', index, 'name'], message: 'Budget item names must be unique' });
     if (section?.system && !isInsuranceSection) context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: 'System sections cannot contain editable budget items' });
+    if (item.carryForward && (
+      section?.type !== 'spend'
+      || section.system !== undefined
+      || item.frequency === 'once'
+      || isInsuranceBudgetCategory(item.name)
+    )) {
+      context.addIssue({
+        code: 'custom',
+        path: ['items', index, 'carryForward'],
+        message: 'Carry-forward is only available for recurring expense items.',
+      });
+    }
     const builtInSection = budgetGroupFor(item.name);
     if (builtInSection && builtInSection.id !== item.sectionId) {
       context.addIssue({ code: 'custom', path: ['items', index, 'sectionId'], message: `${item.name} belongs to ${builtInSection.name}` });

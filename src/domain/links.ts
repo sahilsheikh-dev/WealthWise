@@ -5,6 +5,10 @@ import type { AppData, HoldingType, InvestmentEntry, Transaction } from './types
 
 export type TransactionSource = NonNullable<Transaction['source']>;
 
+export function isEntityLedgerSource(source: TransactionSource): boolean {
+  return source.kind !== 'budget-income' && source.kind !== 'budget-item';
+}
+
 export class LinkedTransactionError extends Error {
   constructor(message = 'This transaction is linked to a holding, liability, or policy entry and must be changed there.') {
     super(message);
@@ -73,12 +77,16 @@ export function findLinkedTransaction(
 
 export function investCategoryFor(
   type: HoldingType,
-): 'Mutual fund / SIP' | 'Stocks / ETF' | 'Fixed deposit / RD' | 'Gold / Silver' | 'Other investments' {
+): 'Mutual fund / SIP' | 'Stocks / ETF' | 'Real estate' | 'Fixed deposit / RD' | 'Gold / Silver' | 'Other investments' {
   switch (type) {
     case 'Mutual fund / SIP':
       return 'Mutual fund / SIP';
     case 'Stocks / ETF':
       return 'Stocks / ETF';
+    case 'Real estate':
+      return 'Real estate';
+    case 'Custom':
+      return 'Other investments';
     case 'Fixed deposit':
     case 'Recurring deposit':
       return 'Fixed deposit / RD';
@@ -119,7 +127,7 @@ export function validateIntegrity(data: AppData): IntegrityIssue[] {
   const linked = new Map<string, Transaction[]>();
   for (const [index, transaction] of data.transactions.entries()) {
     const source = transaction.source;
-    if (!source) continue;
+    if (!source || !isEntityLedgerSource(source)) continue;
     const rows = linked.get(source.entryId) ?? [];
     rows.push(transaction);
     linked.set(source.entryId, rows);

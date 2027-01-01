@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { Dropdown, type DropdownOption } from '../src/components/Dropdown';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
+import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
 import { ReadOnlyRow } from '../src/components/form/ReadOnlyRow';
 import { SwitchRow } from '../src/components/form/SwitchRow';
@@ -19,9 +20,16 @@ import { confirmAsync } from '../src/lib/confirm';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
+import { closeRouteSafely } from '../src/lib/routeParams';
+
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
 type EfBucketFormInput = {
+  name: string;
+  access: string;
+  marketLinked: boolean;
+};
+type EfBucketFormOutput = {
   name: string;
   access: EfCustomBucket['access'];
   marketLinked: boolean;
@@ -57,7 +65,10 @@ export default function EfBucketFormScreen() {
   const fixedAccess = fixedBucket?.access ?? 'instant';
   const schema = useMemo(() => z.object({
     name: z.string().trim().min(1, 'Enter a title.').max(24, 'Title must be 1 to 24 characters.'),
-    access: z.enum(['instant', 'days', 'slow']),
+    access: z.string().refine(
+      (value): value is EfCustomBucket['access'] => ['instant', 'days', 'slow'].includes(value),
+      'Choose an access speed.',
+    ),
     marketLinked: z.boolean(),
   }).superRefine((values, context) => {
     if (isFixed) return;
@@ -79,13 +90,13 @@ export default function EfBucketFormScreen() {
     control,
     handleSubmit,
     formState: { errors, isDirty, isSubmitting, submitCount },
-  } = useForm<EfBucketFormInput>({
+  } = useForm<EfBucketFormInput, undefined, EfBucketFormOutput>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
     reValidateMode: 'onChange',
     defaultValues: {
       name: customBucket?.name ?? fixedBucket?.label ?? '',
-      access: customBucket?.access ?? fixedBucket?.access ?? 'instant',
+      access: customBucket?.access ?? fixedBucket?.access ?? '',
       marketLinked: customBucket?.marketLinked ?? fixedBucket?.marketLinked ?? false,
     },
   });
@@ -144,9 +155,21 @@ export default function EfBucketFormScreen() {
     if (!useAppStore.getState().lastError) router.back();
   };
 
+  const closeAddForm = async () => {
+    if (isDirty) {
+      const discard = await confirmAsync({
+        title: 'Discard changes?',
+        message: 'Your unsaved changes will be lost.',
+        confirmLabel: 'Discard',
+      });
+      if (!discard) return;
+    }
+    router.back();
+  };
+
   if (editing && !bucket) {
     return (
-      <FormScreen title="Allocation item" onClose={() => router.back()} footer={null}>
+      <FormScreen title="Allocation item" onClose={() => closeRouteSafely('/emergency-fund')} footer={null}>
         <EmptyState title="Allocation item not found" />
       </FormScreen>
     );
@@ -157,8 +180,16 @@ export default function EfBucketFormScreen() {
       title="Allocation item"
       onClose={() => router.back()}
       isDirty={isDirty}
+      leftAction={!editing ? {
+        icon: 'x',
+        label: 'Close',
+        hint: 'Close form. Unsaved changes will require confirmation.',
+        onPress: () => { void closeAddForm(); },
+        filled: true,
+      } : undefined}
       headerAction={editing ? { label: 'Remove allocation item', onPress: () => { void remove(); } } : undefined}
-      footer={(
+      saveAction={!editing ? { label: 'Save allocation item', disabled: isSubmitting, onPress: submit } : undefined}
+      footer={editing ? (
         <Button
           label="Save"
           icon="save"
@@ -166,21 +197,23 @@ export default function EfBucketFormScreen() {
           disabled={isSubmitting}
           onPress={submit}
         />
-      )}>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       {isFixed ? (
         <ReadOnlyRow label="Title" value={bucketLabel} />
       ) : (
         <Controller control={control} name="name" render={({ field }) => (
-          <TextField
-            label="Title"
-            accessibilityLabel="Allocation item title"
-            maxLength={24}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={errors.name?.message}
-          />
+          <FieldTitle title="Title">
+            <TextField
+              label="Title"
+              accessibilityLabel="Allocation item title"
+              maxLength={24}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.name?.message}
+            />
+          </FieldTitle>
         )} />
       )}
       {isFixed ? (
@@ -196,6 +229,7 @@ export default function EfBucketFormScreen() {
             value={field.value}
             options={ACCESS_OPTIONS}
             onChange={field.onChange}
+            error={errors.access?.message}
           />
         )} />
       )}

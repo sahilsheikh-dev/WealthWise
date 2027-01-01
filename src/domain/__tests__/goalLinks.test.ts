@@ -68,6 +68,18 @@ function baseData() {
 }
 
 describe('goal asset links', () => {
+  it('exposes custom holding type labels for goal-link pickers', () => {
+    const custom: ManualHolding = {
+      ...manual,
+      id: 'custom-linked-holding',
+      type: 'Custom',
+      customTypeName: 'Fine art',
+    };
+    const data = { ...baseData(), holdings: [custom, plan] };
+    expect(linkableInstruments(data, '2026-10-12').find((item) => item.id === custom.id))
+      .toMatchObject({ typeLabel: 'Fine art' });
+  });
+
   it('lists all holdings and savings policies but never the automatic emergency fund', () => {
     const data = {
       ...baseData(),
@@ -81,9 +93,9 @@ describe('goal asset links', () => {
       ({ id, kind, value, invested }))).toEqual([
       { id: 'manual', kind: 'manual', value: 1_000, invested: 800 },
       { id: 'plan', kind: 'plan', value: 0, invested: 0 },
-      { id: 'policy', kind: 'policy', value: 4_000, invested: 500 },
-      { id: 'ulip', kind: 'policy', value: 0, invested: 500 },
     ]);
+    expect(goalSavedFor({ ...baseData().goals[0]!, links: [{ instrumentId: 'ulip' }] }, data, '2026-10-12')).toBe(0);
+    expect(() => setGoalLinks(data, 'goal', [{ instrumentId: 'term' }])).toThrow(InvalidGoalLinksError);
     const allocated = setGoalLinks(data, 'goal', [{ instrumentId: 'manual' }]);
     expect(linkableInstruments(allocated, '2026-10-12').map(({ id }) => id))
       .toContain('manual');
@@ -292,7 +304,7 @@ describe('goal asset links', () => {
     expect(fixedDeposit.logs).toEqual([]);
     expect(recurringDeposit.type).toBe('Recurring deposit');
     expect(recurringDeposit.logs.length).toBeGreaterThan(0);
-    expect(goalSavedFor(emergency, data, '2026-10-12')).toBe(187_000);
+    expect(goalSavedFor(emergency, data, '2026-10-12')).toBe(2_000_000);
     expect(goalSavedFor(retirement, data, '2026-10-12')).toBeGreaterThan(0);
     expect(goalSavedFor(home, data, '2026-10-12')).toBeGreaterThan(0);
   });
@@ -302,6 +314,11 @@ describe('goal asset links', () => {
     const dataSets = [mockAppData, buildDemoData(asOf)];
     const totals = dataSets.map((data) => {
       const instruments = new Map(linkableInstruments(data, asOf).map((item) => [item.id, item.value]));
+      for (const policyItem of data.policies) {
+        if (policyItem.kind === 'life-savings' || policyItem.kind === 'ulip') {
+          instruments.set(policyItem.id, policyItem.currentValue ?? 0);
+        }
+      }
       return data.goals.map((goal) => ({
         id: goal.id,
         before: goal.links.length === 0

@@ -1,12 +1,14 @@
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 
+import { IconButton } from '../IconButton';
 import { PendingItemActions } from '../PendingItemActions';
 import type { PendingItem } from '../../domain/pending';
 
 const mockRouterPush = jest.fn();
 const mockConfirmAsync = jest.fn();
 const mockSetActionToast = jest.fn();
+const mockPendingItems = jest.fn();
 let mockAutoPayDialog = true;
 const mockStoreState = {
   lastError: null as string | null,
@@ -98,9 +100,20 @@ jest.mock('../../data/uiStore', () => ({ useUIStore: (selector: (state: object) 
 jest.mock('../../domain/dues', () => ({
   duesThroughPreview: () => ({ count: 3, amount: 250 }),
 }));
+jest.mock('../../domain/pending', () => {
+  const actual = jest.requireActual<typeof import('../../domain/pending')>('../../domain/pending');
+  return {
+    ...actual,
+    pendingItems: (...args: Parameters<typeof actual.pendingItems>) => mockPendingItems(...args),
+  };
+});
 jest.mock('../../lib/confirm', () => ({
   confirmAsync: (...args: unknown[]) => mockConfirmAsync(...args),
 }));
+jest.mock('@expo/vector-icons', () => {
+  const ReactModule = jest.requireActual('react') as typeof React;
+  return { Feather: (props: Record<string, unknown>) => ReactModule.createElement('feather', props) };
+});
 jest.mock('../../theme/useTheme', () => ({
   useTheme: () => ({ colors: { text2: '#222', text3: '#666' } }),
 }));
@@ -115,9 +128,10 @@ jest.mock('../ui', () => {
 jest.mock('../PaidAmountDialog', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   return {
-    PaidAmountDialog: ({ visible, dueAmount, onPaid, onNotPaid }: {
+    PaidAmountDialog: ({ visible, dueAmount, actionLabel = 'Paid', onPaid, onNotPaid }: {
       visible: boolean;
       dueAmount: number;
+      actionLabel?: 'Paid' | 'Received' | 'Invested';
       onPaid: (amount: number) => void;
       onNotPaid: () => void;
     }) => {
@@ -127,9 +141,11 @@ jest.mock('../PaidAmountDialog', () => {
         onPaid(dueAmount);
       }, [visible, dueAmount, onPaid]);
       if (!visible) return null;
-      return ReactModule.createElement('view', null,
-        ReactModule.createElement('button', { onPress: () => onPaid(dueAmount) }, 'Paid'),
-        ReactModule.createElement('button', { onPress: onNotPaid }, 'Not paid'),
+      return ReactModule.createElement('view', { testID: 'paid-amount-dialog', onNotPaid },
+        ReactModule.createElement('button', {
+          accessibilityLabel: `Mark as ${actionLabel.toLowerCase()}`,
+          onPress: () => onPaid(dueAmount),
+        }, `Mark as ${actionLabel}`),
       );
     },
   };
@@ -156,16 +172,28 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
 
-function item(source: PendingItem['source'], category = 'Food'): PendingItem {
+type TestPendingSource = Exclude<PendingItem['source'], { kind: 'budget' }>
+  | {
+    kind: 'budget';
+    category: string;
+    type: 'expense' | 'invest';
+    month?: string;
+    holdingId?: string;
+  };
+
+function item(source: TestPendingSource, category = 'Food'): PendingItem {
+  const pendingSource = source.kind === 'budget'
+    ? { ...source, month: source.month ?? '2026-10' }
+    : source;
   return {
     id: 'pending',
-    kind: source.kind === 'budget' ? 'budget' : 'due',
+    kind: pendingSource.kind === 'budget' ? 'budget' : 'due',
     title: 'Scheduled item',
     category,
     amount: 125,
     dueDate: '2026-10-10',
     status: 'upcoming',
-    source,
+    source: pendingSource,
     actionable: true,
   };
 }
@@ -180,6 +208,7 @@ beforeEach(() => {
   mockStoreState.data.budgetPlan = null;
   mockStoreState.data.monthBudgets = [];
   mockStoreState.data.holdings = [];
+  mockPendingItems.mockReset();
   Object.values(mockActions).forEach((action) => action.mockClear());
   mockActions.clearDuesThrough.mockImplementation(() => {
     mockStoreState.data.transactions = [
@@ -199,6 +228,33 @@ function pressPay(pending: PendingItem): void {
 }
 
 describe('pending item Pay navigation', () => {
+  it('opens the investment-entry form to receive maturity proceeds', () => {
+    const pending = item({
+      kind: 'maturity',
+      parentId: 'fixed-deposit',
+      slotId: 'maturity:fixed-deposit',
+    }, 'Withdrawal');
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions item={pending} today="2026-10-12" />,
+      );
+    });
+    if (!renderer) throw new Error('Maturity actions did not render.');
+    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
+      .toEqual(['Receive', 'Clear due']);
+    act(() => renderer?.root.findByProps({ children: 'Receive' }).props.onPress());
+    expect(mockRouterPush).toHaveBeenCalledWith({
+      pathname: '/investment-entry-form',
+      params: {
+        holdingId: 'fixed-deposit',
+        kind: 'Withdrawal',
+        date: '2026-10-12',
+        amount: '125',
+      },
+    });
+  });
+
   it('opens the investment-entry form with the selected plan and prefilled deposit', () => {
     pressPay(item({ kind: 'plan', parentId: 'sip-1', slotId: 'slot-1' }, 'Mutual fund / SIP'));
     expect(mockRouterPush).toHaveBeenCalledWith({
@@ -236,6 +292,64 @@ describe('pending item Pay navigation', () => {
 });
 
 describe('later due and planned item actions', () => {
+  it('clears a planned Budget row linked to a recurring plan through clearDue and offers Undo', () => {
+    mockStoreState.data.budgetPlan = { items: [{ name: 'Monthly SIP', holdingId: 'sip-1' }] };
+    mockStoreState.data.holdings = [{
+      id: 'sip-1',
+      kind: 'plan',
+      name: 'Linked SIP',
+      type: 'Mutual fund / SIP',
+      logs: [],
+    }];
+    mockPendingItems.mockReturnValue([
+      item({ kind: 'plan', parentId: 'sip-1', slotId: 'plan:2026-10' }, 'Mutual fund / SIP'),
+    ]);
+    mockActions.clearDue.mockImplementation((target, slotId, amount) => {
+      mockStoreState.data.transactions.push({
+        id: 'cleared-entry',
+        type: 'invest',
+        amount: Number(amount),
+        category: 'Mutual fund / SIP',
+        note: 'Linked SIP',
+        date: '2026-10-12',
+        source: { kind: 'holding-entry', parentId: 'sip-1', entryId: 'cleared-entry' },
+      });
+      return 'cleared-entry';
+    });
+    const planned = item({
+      kind: 'budget',
+      category: 'Monthly SIP',
+      type: 'invest',
+      month: '2026-10',
+      holdingId: 'sip-1',
+    }, 'Monthly SIP');
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions item={planned} today="2026-10-12" compact actionLabel="Invested" />,
+      );
+    });
+    if (!renderer) throw new Error('Linked Budget item actions did not render.');
+    act(() => renderer?.root.findByType('button').props.onPress());
+    expect(mockActions.clearDue).toHaveBeenCalledWith(
+      { kind: 'plan', id: 'sip-1' },
+      'plan:2026-10',
+      125,
+    );
+    expect(mockActions.addTransaction).not.toHaveBeenCalled();
+    expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'Invested ₹125',
+      actionLabel: 'Undo',
+      onAction: expect.any(Function),
+    }));
+    const toast = mockSetActionToast.mock.calls[0]?.[0] as { onAction: () => void };
+    toast.onAction();
+    expect(mockActions.undoClearDue).toHaveBeenCalledWith(
+      { kind: 'plan', id: 'sip-1' },
+      'cleared-entry',
+    );
+  });
+
   it('clears a manual Insurance budget due as an expense in Insurance', () => {
     const due = item({ kind: 'budget', category: 'Insurance', type: 'expense' }, 'Insurance');
     let renderer: TestRenderer.ReactTestRenderer | undefined;
@@ -262,7 +376,7 @@ describe('later due and planned item actions', () => {
     });
   });
 
-  it('uses the Transactions Paid label for a direct oldest-due clear and offers Undo', () => {
+  it('uses an accessible tick action for a direct oldest-due clear and offers Undo', () => {
     mockActions.clearDue.mockImplementation(() => {
       mockStoreState.data.transactions = [{
         id: 'cleared-entry',
@@ -276,17 +390,19 @@ describe('later due and planned item actions', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(
-        <PendingItemActions item={due} today="2026-10-12" compact actionLabel="Paid" />,
+        <PendingItemActions item={due} today="2026-10-12" compact iconOnly />,
       );
     });
     if (!renderer) throw new Error('Compact due action did not render.');
-    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
-      .toEqual(['Paid']);
-    act(() => renderer?.root.findByType('button').props.onPress());
+    const action = renderer.root.findByType(IconButton);
+    expect(action.props.label).toBe('Mark Scheduled item as Invested');
+    expect(action.props.hint).toBe('Enter the amount and date to record invested.');
+    expect(action.props.icon).toBe('check');
+    act(() => action.props.onPress());
     expect(mockActions.clearDue).toHaveBeenCalledWith({ kind: 'plan', id: 'sip-1' }, 'slot-1', 125);
     expect(mockConfirmAsync).not.toHaveBeenCalled();
     expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
-      message: 'Marked ₹125 as paid',
+      message: 'Invested ₹125',
       actionLabel: 'Undo',
       onAction: expect.any(Function),
     }));
@@ -295,27 +411,96 @@ describe('later due and planned item actions', () => {
     expect(mockActions.undoClearDue).toHaveBeenCalledWith({ kind: 'plan', id: 'sip-1' }, 'cleared-entry');
   });
 
-  it('supports the Received label for income dues', () => {
-    const due = item({ kind: 'budget', category: 'Food', type: 'expense' });
+  it('clears a recurring liability EMI through clearDue and offers Undo', () => {
+    mockActions.clearDue.mockImplementation(() => {
+      mockStoreState.data.transactions.push({
+        id: 'cleared-emi',
+        type: 'expense',
+        amount: 125,
+        category: 'EMI',
+        note: 'Home loan',
+        date: '2026-10-12',
+        source: { kind: 'liability-payment', parentId: 'loan-1', entryId: 'cleared-emi' },
+      });
+      return 'cleared-emi';
+    });
+    const due = item({
+      kind: 'liability',
+      parentId: 'loan-1',
+      slotId: 'liability:1',
+      paymentKind: 'EMI',
+    }, 'EMI');
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(
-        <PendingItemActions item={due} today="2026-10-12" compact actionLabel="Received" />,
+        <PendingItemActions item={due} today="2026-10-12" compact actionLabel="Paid" />,
+      );
+    });
+    if (!renderer) throw new Error('Liability due action did not render.');
+    act(() => renderer?.root.findByType('button').props.onPress());
+    expect(mockActions.clearDue).toHaveBeenCalledWith(
+      { kind: 'liability', id: 'loan-1' },
+      'liability:1',
+      125,
+    );
+    expect(mockActions.addTransaction).not.toHaveBeenCalled();
+    expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'Paid ₹125',
+      actionLabel: 'Undo',
+      onAction: expect.any(Function),
+    }));
+    const toast = mockSetActionToast.mock.calls[0]?.[0] as { onAction: () => void };
+    toast.onAction();
+    expect(mockActions.undoClearDue).toHaveBeenCalledWith({ kind: 'liability', id: 'loan-1' }, 'cleared-emi');
+  });
+
+  it('uses a tick action for income dues and dismisses without recording', () => {
+    mockAutoPayDialog = false;
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions
+          item={item({ kind: 'income', incomeId: 'income-1' }, 'Salary')}
+          today="2026-10-12"
+          compact
+          iconOnly
+        />,
       );
     });
     if (!renderer) throw new Error('Compact income action did not render.');
-    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
-      .toEqual(['Received']);
+    const action = renderer.root.findByType(IconButton);
+    expect(action.props.label).toBe('Mark Scheduled item as Received');
+    expect(action.props.hint).toBe('Enter the amount and date to record received.');
+    expect(action.props.icon).toBe('check');
+    act(() => action.props.onPress());
+    expect(renderer.root.findAllByType('button')
+      .map((button) => button.children.join(''))
+      .filter(Boolean))
+      .toEqual(['Mark as Received']);
+    act(() => renderer?.root.findByProps({ testID: 'paid-amount-dialog' }).props.onNotPaid());
+    expect(mockActions.addTransaction).not.toHaveBeenCalled();
   });
 
-  it('clears a compact budget row directly as Marked as paid and offers undo', () => {
+  it('clears a compact expense budget row as Paid and offers undo', () => {
+    mockAutoPayDialog = false;
     const planned = item({ kind: 'budget', category: 'Food', type: 'expense' });
     let renderer: TestRenderer.ReactTestRenderer | undefined;
-    act(() => { renderer = TestRenderer.create(<PendingItemActions item={planned} today="2026-10-12" compact />); });
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions item={planned} today="2026-10-12" compact iconOnly />,
+      );
+    });
     if (!renderer) throw new Error('Compact budget actions did not render.');
-    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
-      .toEqual(['Marked as paid']);
-    act(() => renderer?.root.findByType('button').props.onPress());
+    const action = renderer.root.findByType(IconButton);
+    expect(action.props.label).toBe('Mark Scheduled item as Paid');
+    expect(action.props.hint).toBe('Enter the amount and date to record paid.');
+    expect(action.props.icon).toBe('check');
+    act(() => action.props.onPress());
+    expect(renderer.root.findAllByType('button')
+      .map((button) => button.children.join(''))
+      .filter(Boolean))
+      .toEqual(['Mark as Paid']);
+    act(() => renderer?.root.findByProps({ accessibilityLabel: 'Mark as paid' }).props.onPress());
     expect(mockActions.addTransaction).toHaveBeenCalledWith({
       type: 'expense',
       amount: 125,
@@ -325,7 +510,7 @@ describe('later due and planned item actions', () => {
     });
 
     expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
-      message: 'Marked ₹125 as paid',
+      message: 'Paid ₹125',
       actionLabel: 'Undo',
       onAction: expect.any(Function),
     }));
@@ -334,7 +519,29 @@ describe('later due and planned item actions', () => {
     expect(mockActions.deleteTransaction).toHaveBeenCalledWith('budget-transaction');
   });
 
-  it('leaves a compact Budget row unchanged when Not paid is selected', () => {
+  it('clears a compact investment budget row as Invested and offers undo', () => {
+    const planned = item({ kind: 'budget', category: 'Emergency savings', type: 'invest' }, 'Emergency savings');
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => { renderer = TestRenderer.create(<PendingItemActions item={planned} today="2026-10-12" compact />); });
+    if (!renderer) throw new Error('Compact investment actions did not render.');
+    expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
+      .toEqual(['Invested']);
+    act(() => renderer?.root.findByType('button').props.onPress());
+    expect(mockActions.addTransaction).toHaveBeenCalledWith({
+      type: 'invest',
+      amount: 125,
+      category: 'Emergency savings',
+      note: '',
+      date: '2026-10-12',
+    });
+    expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'Invested ₹125',
+      actionLabel: 'Undo',
+      onAction: expect.any(Function),
+    }));
+  });
+
+  it('leaves a compact Budget row unchanged when the amount form is dismissed', () => {
     mockAutoPayDialog = false;
     const planned = item({ kind: 'budget', category: 'Food', type: 'expense' });
     let renderer: TestRenderer.ReactTestRenderer | undefined;
@@ -343,8 +550,8 @@ describe('later due and planned item actions', () => {
         renderer = TestRenderer.create(<PendingItemActions item={planned} today="2026-10-12" compact />);
       });
       if (!renderer) throw new Error('Compact Budget actions did not render.');
-      act(() => renderer?.root.findByProps({ children: 'Marked as paid' }).props.onPress());
-      act(() => renderer?.root.findByProps({ children: 'Not paid' }).props.onPress());
+      act(() => renderer?.root.findByType('button').props.onPress());
+      act(() => renderer?.root.findByProps({ testID: 'paid-amount-dialog' }).props.onNotPaid());
       expect(mockActions.addTransaction).not.toHaveBeenCalled();
       expect(mockActions.addInvestmentEntry).not.toHaveBeenCalled();
       expect(mockSetActionToast).not.toHaveBeenCalled();
@@ -376,12 +583,43 @@ describe('later due and planned item actions', () => {
       ...holding,
       logs: [...holding.logs],
     }));
+    mockActions.clearDue.mockImplementation((_target, _rowId, amount, note) => {
+      const holding = mockStoreState.data.holdings[0];
+      if (!holding) return undefined;
+      const entryId = 'investment-entry-1';
+      holding.logs.push({
+        id: entryId,
+        date: '2026-10-12',
+        amount: Number(amount),
+        kind: 'Deposit',
+        note: String(note),
+      });
+      mockStoreState.data.transactions.push({
+        id: 'investment-transaction-1',
+        type: 'invest',
+        amount: Number(amount),
+        category: 'Other investments',
+        note: 'Cash reserve deposit',
+        date: '2026-10-12',
+        source: { kind: 'holding-entry', parentId: 'manual-cash', entryId },
+      });
+      return entryId;
+    });
+    mockActions.undoClearDue.mockImplementation((_target, entryId) => {
+      mockActions.deleteInvestmentEntry('manual-cash', String(entryId));
+    });
 
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => {
       renderer = TestRenderer.create(
         <PendingItemActions
-          item={item({ kind: 'budget', category: 'Emergency cash', type: 'invest' }, 'Emergency cash')}
+          item={item({
+            kind: 'budget',
+            category: 'Emergency cash',
+            type: 'invest',
+            month: '2026-10',
+            holdingId: 'manual-cash',
+          }, 'Emergency cash')}
           today="2026-10-12"
           compact
         />,
@@ -389,16 +627,16 @@ describe('later due and planned item actions', () => {
     });
     if (!renderer) throw new Error('Linked budget actions did not render.');
     act(() => {
-      renderer?.root.findByProps({ children: 'Marked as paid' }).props.onPress();
+      renderer?.root.findByProps({ children: 'Invested' }).props.onPress();
     });
 
-    expect(mockActions.addInvestmentEntry).toHaveBeenCalledTimes(1);
-    expect(mockActions.addInvestmentEntry).toHaveBeenCalledWith('manual-cash', {
-      date: '2026-10-12',
-      amount: 125,
-      kind: 'Deposit',
-      note: 'Scheduled item',
-    });
+    expect(mockActions.clearDue).toHaveBeenCalledTimes(1);
+    expect(mockActions.clearDue).toHaveBeenCalledWith(
+      { kind: 'holding', id: 'manual-cash' },
+      undefined,
+      125,
+      'Scheduled item',
+    );
     expect(mockActions.addTransaction).not.toHaveBeenCalled();
     expect(mockStoreState.data.holdings[0]?.logs).toMatchObject([{
       kind: 'Deposit', amount: 125, date: '2026-10-12', note: 'Scheduled item',
@@ -410,9 +648,61 @@ describe('later due and planned item actions', () => {
 
     const toast = mockSetActionToast.mock.calls[0]?.[0] as { onAction: () => void };
     act(() => toast.onAction());
-    expect(mockActions.deleteInvestmentEntry).toHaveBeenCalledTimes(1);
-    expect(mockActions.deleteInvestmentEntry).toHaveBeenCalledWith('manual-cash', 'investment-entry-1');
+    expect(mockActions.undoClearDue).toHaveBeenCalledTimes(1);
+    expect(mockActions.undoClearDue).toHaveBeenCalledWith(
+      { kind: 'holding', id: 'manual-cash' },
+      'investment-entry-1',
+    );
     expect(mockStoreState.data).toEqual(original);
+  });
+
+  it('routes a snapshot-only manual holding budget row through clearDue', () => {
+    mockStoreState.data.monthBudgets = [{
+      month: '2026-09',
+      items: [{ name: 'Emergency cash', holdingId: 'manual-cash' }],
+    }];
+    mockStoreState.data.holdings = [{
+      id: 'manual-cash',
+      kind: 'manual',
+      name: 'Cash reserve',
+      type: 'Cash',
+      logs: [],
+    }];
+    mockActions.clearDue.mockReturnValue('entry-1');
+    mockStoreState.data.transactions.push({
+      id: 'linked-transaction',
+      amount: 125,
+      date: '2026-09-10',
+      source: { kind: 'holding-entry', parentId: 'manual-cash', entryId: 'entry-1' },
+    });
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions
+          item={item({
+            kind: 'budget',
+            category: 'Emergency cash',
+            type: 'invest',
+            month: '2026-09',
+            holdingId: 'manual-cash',
+          }, 'Emergency cash')}
+          today="2026-10-12"
+          compact
+          actionLabel="Invested"
+        />,
+      );
+    });
+    if (!renderer) throw new Error('Snapshot-only linked budget actions did not render.');
+    act(() => renderer?.root.findByType('button').props.onPress());
+
+    expect(mockActions.clearDue).toHaveBeenCalledWith(
+      { kind: 'holding', id: 'manual-cash' },
+      undefined,
+      125,
+      'Scheduled item',
+    );
+    expect(mockActions.addTransaction).not.toHaveBeenCalled();
   });
 
   it('records an income due as one Received transaction with undo', () => {
@@ -432,6 +722,7 @@ describe('later due and planned item actions', () => {
       category: 'Salary',
       note: 'Scheduled item',
       date: '2026-10-12',
+      source: { kind: 'budget-income', parentId: 'salary-1', entryId: 'pending' },
     });
     expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
       message: 'Received ₹125',
@@ -441,6 +732,32 @@ describe('later due and planned item actions', () => {
     const toast = mockSetActionToast.mock.calls[0]?.[0] as { onAction: () => void };
     act(() => toast.onAction());
     expect(mockActions.deleteTransaction).toHaveBeenCalledWith('budget-transaction');
+  });
+
+  it('records undated one-time income using today when Received', () => {
+    const due: PendingItem = {
+      ...item({ kind: 'income', incomeId: 'one-time-income' }, 'Freelance'),
+      dueDate: undefined,
+      status: 'planned',
+    };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PendingItemActions item={due} today="2026-10-12" compact actionLabel="Received" />,
+      );
+    });
+    if (!renderer) throw new Error('Undated income actions did not render.');
+    act(() => renderer?.root.findByType('button').props.onPress());
+
+    expect(mockActions.addTransaction).toHaveBeenCalledTimes(1);
+    expect(mockActions.addTransaction).toHaveBeenCalledWith({
+      type: 'income',
+      amount: 125,
+      category: 'Freelance',
+      note: 'Scheduled item',
+      date: '2026-10-12',
+      source: { kind: 'budget-income', parentId: 'one-time-income', entryId: 'pending' },
+    });
   });
 
   it('uses the compact paid action for later dues and confirms the exact clear-through preview', async () => {
@@ -457,7 +774,7 @@ describe('later due and planned item actions', () => {
     });
     if (!renderer) throw new Error('Compact later-due actions did not render.');
     expect(renderer.root.findAllByType('button').map((button) => button.children.join('')))
-      .toEqual(['Marked as paid']);
+      .toEqual(['Invested']);
     await act(async () => {
       renderer?.root.findByType('button').props.onPress();
       await Promise.resolve();
@@ -498,7 +815,7 @@ describe('later due and planned item actions', () => {
       125,
     );
     expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
-      message: 'Marked ₹250 as paid',
+      message: 'Invested ₹250',
       actionLabel: 'Undo',
       onAction: expect.any(Function),
     }));
@@ -527,7 +844,7 @@ describe('later due and planned item actions', () => {
       { id: 'budget-transaction', amount: 125, date: '2026-10-12', type: 'expense', category: 'Food', note: '' },
     ]);
     expect(mockSetActionToast).toHaveBeenCalledWith(expect.objectContaining({
-      message: 'Marked ₹125 as paid',
+      message: 'Paid ₹125',
       actionLabel: 'Undo',
     }));
     const toast = mockSetActionToast.mock.calls[0]?.[0] as { onAction: () => void };

@@ -3,12 +3,14 @@ import { Alert, Pressable, StyleSheet, View, useWindowDimensions } from 'react-n
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AmountText } from '../../src/components/AmountText';
 import { AppHeader } from '../../src/components/AppHeader';
 import { BudgetSummaryToggle } from '../../src/components/BudgetSummaryToggle';
 import { GoalProgressRow } from '../../src/components/GoalProgressRow';
 import { IconButton } from '../../src/components/IconButton';
 import { PaidAmountDialog } from '../../src/components/PaidAmountDialog';
+import { SortSheetModal } from '../../src/components/SortSheetModal';
 import {
   AppText,
   Button,
@@ -26,8 +28,13 @@ import { shouldNudge } from '../../src/domain/backupNudge';
 import { budgetMonthView, createDefaultBudgetPlan } from '../../src/domain/budget';
 import { addDays } from '../../src/domain/dates';
 import { duesThroughPreview, type DueTarget } from '../../src/domain/dues';
-import { goalProjection } from '../../src/domain/goalLinks';
-import { pendingItems, type PendingItem } from '../../src/domain/pending';
+import {
+  pendingActionLabel,
+  pendingItems,
+  pendingNotActionLabel,
+  pendingTransactionType,
+  type PendingItem,
+} from '../../src/domain/pending';
 import { policySummary } from '../../src/domain/policySummary';
 import { homeSummary } from '../../src/domain/summary';
 import { expenseCategoryBreakdown, transactionCategoryLabel } from '../../src/domain/transactions';
@@ -35,7 +42,18 @@ import { formatAmount } from '../../src/lib/amountDisplay';
 import { currentHour, todayISO } from '../../src/lib/clock';
 import { formatDate } from '../../src/lib/format';
 import { greetingFor } from '../../src/lib/greeting';
+import {
+  DEFAULT_SORTS,
+  resolveSortSpec,
+  SORT_OPTIONS,
+  type SortOption,
+  type SortSpec,
+} from '../../src/lib/sorting';
 import { shouldShowStorageWarning, storageLevel, storageSummary } from '../../src/lib/storageGuard';
+import {
+  loadTransactionDetectionStatus,
+  type TransactionDetectionStatusInfo,
+} from '../../src/lib/transactionDetectionStatus';
 import { typography } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
 
@@ -44,6 +62,12 @@ export const HOME_QUICK_ACTIONS = [
   { id: 'investment', label: 'New Investment', icon: 'trending-up' },
   { id: 'liability', label: 'New Liability', icon: 'credit-card' },
 ] as const;
+const HOME_DUE_SORT_OPTIONS: readonly SortOption[] = [
+  { key: 'dueDate', label: 'Due date' },
+  { key: 'amount', label: 'Amount' },
+  { key: 'name', label: 'Name' },
+];
+const HOME_DUE_DEFAULT_SORT: SortSpec = { key: 'dueDate', dir: 'asc' };
 const metaStore = createMetaStore(AsyncStorage);
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../../src/components/ScreenErrorBoundary';
@@ -60,21 +84,86 @@ export default function HomeScreen() {
   const insuranceSummary = policySummary(data, today);
   const monthBudget = budgetMonthView(data, month, today);
   const spendingByCategory = expenseCategoryBreakdown(data.transactions, month);
-  const dueItems = pendingItems(data, month, today)
-    .filter((item) => item.kind === 'due')
+  const [dueSortOpen, setDueSortOpen] = useState(false);
+  const [goalSortOpen, setGoalSortOpen] = useState(false);
+  const [backupMeta, setBackupMeta] = useState<BackupMeta>({});
+  const dueSortSpec = resolveSortSpec(backupMeta.sortSpecs?.homeDue, HOME_DUE_SORT_OPTIONS, HOME_DUE_DEFAULT_SORT)
+    ?? HOME_DUE_DEFAULT_SORT;
+  const goalSortSpec = resolveSortSpec(backupMeta.sortSpecs?.homeGoals, SORT_OPTIONS.goals, DEFAULT_SORTS.goals)
+    ?? DEFAULT_SORTS.goals;
+  const updateHomeSort = (key: 'homeDue' | 'homeGoals', spec: SortSpec) => {
+    const nextSortSpecs = { ...backupMeta.sortSpecs, [key]: spec };
+    setBackupMeta((prev) => ({ ...prev, sortSpecs: nextSortSpecs }));
+    void metaStore.updateMeta({ sortSpecs: nextSortSpecs });
+  };
+  const dueItems = [...pendingItems(data, month, today).filter((item) => item.kind === 'due')]
+    .sort((left, right) => {
+      const dir = dueSortSpec.dir === 'asc' ? 1 : -1;
+      const leftDate = left.dueDate ?? '';
+      const rightDate = right.dueDate ?? '';
+      switch (dueSortSpec.key) {
+        case 'amount':
+          return (left.amount - right.amount) * dir || leftDate.localeCompare(rightDate);
+        case 'name':
+          return left.title.localeCompare(right.title) * dir || leftDate.localeCompare(rightDate);
+        default:
+          return leftDate.localeCompare(rightDate) * dir || left.title.localeCompare(right.title);
+      }
+    })
     .slice(0, 5);
+  const sortedHomeGoals = [...summary.goals]
+    .filter((item) => item.pct < 100)
+    .sort((left, right) => {
+    if (left.goal.auto === 'ef' && right.goal.auto !== 'ef') return -1;
+    if (right.goal.auto === 'ef' && left.goal.auto !== 'ef') return 1;
+    const dir = goalSortSpec.dir === 'asc' ? 1 : -1;
+    switch (goalSortSpec.key) {
+      case 'progress':
+        return (left.pct - right.pct) * dir || left.goal.year - right.goal.year;
+      case 'targetAmount':
+        return (left.target - right.target) * dir || left.goal.name.localeCompare(right.goal.name);
+      case 'name':
+        return left.goal.name.localeCompare(right.goal.name) * dir;
+      case 'remaining':
+        return (Math.max(0, left.target - left.saved) - Math.max(0, right.target - right.saved)) * dir;
+      case 'created':
+        return left.goal.id.localeCompare(right.goal.id) * dir;
+      default:
+        return (left.goal.year - right.goal.year) * dir || left.goal.name.localeCompare(right.goal.name);
+    }
+  });
   const [spendingState, setSpendingState] = useState({ focused: isFocused, expanded: false });
   if (spendingState.focused !== isFocused) {
     setSpendingState({ focused: isFocused, expanded: false });
   }
   const spendingExpanded = spendingState.expanded;
-  const [backupMeta, setBackupMeta] = useState<BackupMeta>({});
+  const [detectionStatus, setDetectionStatus] = useState<TransactionDetectionStatusInfo | null>(null);
   const [homePayment, setHomePayment] = useState<PendingItem | null>(null);
+  const homeActionLabel = homePayment
+    ? pendingActionLabel(pendingTransactionType(homePayment))
+    : 'Paid';
+  const homeNotActionLabel = homePayment
+    ? pendingNotActionLabel(pendingTransactionType(homePayment))
+    : 'Not paid';
   const persistedBytes = useUIStore((state) => state.persistedBytes);
   const setActionToast = useUIStore((state) => state.setActionToast);
   useEffect(() => {
     void metaStore.getMeta().then(setBackupMeta);
   }, []);
+  useEffect(() => {
+    let active = true;
+    const refreshDetection = () => {
+      void loadTransactionDetectionStatus(metaStore).then((status) => {
+        if (active) setDetectionStatus(status);
+      });
+    };
+    refreshDetection();
+    const unsub = typeof metaStore?.subscribe === 'function' ? metaStore.subscribe(refreshDetection) : () => undefined;
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [isFocused]);
   const recordCount = data.transactions.length
     + data.goals.filter((goal) => !goal.auto).length
     + data.holdings.length + data.liabilities.length;
@@ -122,6 +211,7 @@ export default function HomeScreen() {
     if (!item || !item.dueDate) return;
     const source = item.source;
     if (source.kind !== 'plan' && source.kind !== 'liability' && source.kind !== 'policy') return;
+    const actionLabel = pendingActionLabel(pendingTransactionType(item));
     const target: DueTarget = { kind: source.kind, id: source.parentId };
     if (!item.actionable) {
       const entryIds = actions.clearDuesThrough(target, item.dueDate, actualAmount);
@@ -129,7 +219,7 @@ export default function HomeScreen() {
         Alert.alert('Unable to clear due', useAppStore.getState().lastError ?? 'The due could not be cleared.');
         return;
       }
-      setActionToast({ message: `${formatAmount(actualAmount, 'exact', 1)} marked as paid`, actionLabel: 'Undo', onAction: () => {
+      setActionToast({ message: `${actionLabel} ${formatAmount(actualAmount, 'exact', 1)}`, actionLabel: 'Undo', onAction: () => {
         actions.undoClearDuesThrough(target, entryIds);
       } });
     } else {
@@ -138,7 +228,7 @@ export default function HomeScreen() {
         Alert.alert('Unable to clear due', useAppStore.getState().lastError ?? 'The due could not be cleared.');
         return;
       }
-      setActionToast({ message: `${formatAmount(actualAmount, 'exact', 1)} marked as paid`, actionLabel: 'Undo', onAction: () => {
+      setActionToast({ message: `${actionLabel} ${formatAmount(actualAmount, 'exact', 1)}`, actionLabel: 'Undo', onAction: () => {
         actions.undoClearDue(target, entryId);
       } });
     }
@@ -146,10 +236,23 @@ export default function HomeScreen() {
   };
   return (
     <Screen>
-      <AppHeader title={`${greetingFor(currentHour())}, ${data.settings.name || 'Welcome'}`} />
+      <AppHeader
+        title={`${greetingFor(currentHour())},`}
+        titleWeight="medium"
+        titleStyle={[typography.name, { color: colors.text2 }]}
+        subtitle={data.settings.name || 'Welcome'}
+        subtitleWeight="bold"
+        subtitleStyle={[typography.h1, { color: colors.text1 }]}
+        showDefaultMenu={false}
+        rightActions={[
+          { icon: 'settings', label: 'Settings', onPress: () => router.push('/settings' as Href) },
+        ]}
+      />
       <Card>
-        <AppText style={[typography.label, { color: colors.text3 }]}>Net Worth</AppText>
-        <AmountText value={summary.netWorth} tier="hero" tone={summary.netWorth < 0 ? 'err' : 'primary'} weight="bold" style={[typography.big, styles.netWorth]} />
+        <View testID="home-net-worth-row" style={styles.netWorthRow}>
+          <AppText style={[typography.label, { color: colors.text3 }]}>Net Worth</AppText>
+          <AmountText value={summary.netWorth} tier="hero" tone={summary.netWorth < 0 ? 'err' : 'primary'} weight="bold" style={[typography.big, styles.netWorth]} />
+        </View>
         <StatPillRow>
           <StatPill
             label="Assets"
@@ -298,9 +401,44 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
+      {detectionStatus && detectionStatus.status !== 'enabled' && detectionStatus.status !== 'unavailable' ? (
+        <Card>
+          <Pressable
+            testID="home-transaction-detection-entry"
+            accessibilityRole="button"
+            accessibilityLabel={`Automatically detect transactions: ${detectionStatus.label}. ${detectionStatus.actionLabel}`}
+            onPress={() => router.push('/transaction-detection' as Href)}
+            style={styles.detectionEntry}
+          >
+            <View style={styles.detectionHeader}>
+              <AppText weight="semibold" style={{ flex: 1 }}>Automatically detect transactions</AppText>
+              <AppText style={[typography.meta, { color: colors.primary }]} weight="semibold">
+                {detectionStatus.label}
+              </AppText>
+            </View>
+            <AppText style={[typography.meta, { color: colors.text3 }]}>
+              {detectionStatus.description}
+            </AppText>
+            <AppText weight="semibold" style={[typography.meta, { color: colors.primary }]}>
+              {detectionStatus.actionLabel}
+            </AppText>
+          </Pressable>
+        </Card>
+      ) : null}
+
       {dueItems.length > 0 ? (
         <>
-          <AppText weight="bold" style={{ color: colors.text3, marginHorizontal: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>Upcoming and due</AppText>
+          <View style={styles.sectionHeaderRow}>
+            <AppText weight="bold" style={[styles.sectionTitle, { color: colors.text3 }]}>Upcoming and due</AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sort upcoming and due"
+              hitSlop={10}
+              onPress={() => setDueSortOpen(true)}
+              style={styles.sectionSortButton}>
+              <MaterialCommunityIcons name="sort" size={18} color={colors.text3} />
+            </Pressable>
+          </View>
           <Card style={styles.upcomingCard}>
             {dueItems.map((item) => (
               <View
@@ -319,10 +457,10 @@ export default function HomeScreen() {
                 <View
                   testID={`home-due-actions-${item.id}`}
                   style={[styles.dueActions, fontScale >= 1.3 && styles.dueActionsStacked]}>
-                  <Button
-                    label={'Paid'}
-                    accessibilityHint="Confirms whether this scheduled item was paid."
-                    style={styles.markPaidButton}
+                  <IconButton
+                  icon="check"
+                    label={`Mark ${item.title} as ${pendingActionLabel(pendingTransactionType(item))}`}
+                    hint={`Choose ${pendingActionLabel(pendingTransactionType(item))} or ${pendingNotActionLabel(pendingTransactionType(item))}.`}
                     onPress={() => { void handleDuePress(item); }}
                   />
                 </View>
@@ -332,11 +470,20 @@ export default function HomeScreen() {
         </>
       ) : null}
 
-      <AppText weight="bold" style={{ color: colors.text3, marginHorizontal: 20, marginTop: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>Goal Progress</AppText>
+      <View style={styles.sectionHeaderRow}>
+        <AppText weight="bold" style={[styles.sectionTitle, { color: colors.text3 }]}>Goal Progress</AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sort goal progress"
+          hitSlop={10}
+          onPress={() => setGoalSortOpen(true)}
+          style={styles.sectionSortButton}>
+          <MaterialCommunityIcons name="sort" size={18} color={colors.text3} />
+        </Pressable>
+      </View>
       <View testID="home-goals-section">
         <Card style={styles.goalsCard}>
-          {summary.goals.slice(0, 3).map(({ goal, target, saved, pct, minimum, raised }, index, goals) => {
-            const projection = goalProjection(goal, data, today);
+          {sortedHomeGoals.slice(0, 3).map(({ goal, target, saved, pct, minimum, raised }, index, goals) => {
             const targetYearPassed = goal.year < Number(today.slice(0, 4)) && pct < 100;
             return (
               <Pressable
@@ -354,27 +501,20 @@ export default function HomeScreen() {
                 <View style={styles.goalTop}>
                   <View style={styles.goalNameBlock}>
                     <AppText weight="semibold" style={typography.name}>{goal.name}</AppText>
-                    <AppText
-                      style={[typography.meta, { color: colors.text3 }]}
-                      accessibilityLabel={`Target ${formatAmount(target, 'exact', 1)} · ${goal.year}`}>
-                      Target <AmountText value={target} tier="row" /> · {goal.year}
-                    </AppText>
+                    {goal.auto ? (
+                      <AppText style={[typography.meta, { color: colors.text3 }]}>Synced from Emergency fund</AppText>
+                    ) : null}
                     {targetYearPassed ? (
                       <AppText style={[typography.meta, { color: colors.err }]}>Target year has passed</AppText>
-                    ) : null}
-                    {goal.links.length > 0 ? (
-                      <AppText style={[typography.meta, { color: colors.text3 }]}>
-                        Tracking {goal.links.length} {goal.links.length === 1 ? 'asset' : 'assets'}
-                      </AppText>
                     ) : null}
                   </View>
                   <AppText weight="bold" style={[styles.goalPercent, { color: colors.primary }]}>{pct.toFixed(1)}%</AppText>
                 </View>
                 <View style={styles.goalAmounts}>
                   <AppText
-                    style={[typography.meta, { color: colors.ok }]}
-                    accessibilityLabel={`${formatAmount(saved, 'exact', 1)} saved`}>
-                    <AmountText value={saved} tier="row" /> saved
+                    style={[typography.meta, styles.goalSavedSummary, { color: colors.ok }]}
+                    accessibilityLabel={`${formatAmount(saved, 'exact', 1)} of ${formatAmount(target, 'exact', 1)}, ${goal.year}`}>
+                    <AmountText value={saved} tier="row" />/<AmountText value={target} tier="row" /> · {goal.year}
                   </AppText>
                   <AppText
                     style={[typography.meta, { color: colors.text3 }]}
@@ -382,11 +522,6 @@ export default function HomeScreen() {
                     <AmountText value={Math.max(0, target - saved)} tier="row" /> left
                   </AppText>
                 </View>
-                {projection.projectedDate && projection.projectedDate !== 'Already reached' ? (
-                  <AppText style={[typography.meta, { color: colors.text2 }]}>
-                    Projected {formatDate(projection.projectedDate)}
-                  </AppText>
-                ) : null}
                 {goal.auto === 'ef' ? (
                   <>
                     <AppText
@@ -439,8 +574,25 @@ export default function HomeScreen() {
         title={homePayment?.title ?? ''}
         dueAmount={homePayment?.amount ?? 0}
         dueDate={homePayment?.dueDate}
+        actionLabel={homeActionLabel}
+        notActionLabel={homeNotActionLabel}
+        mode="save"
         onPaid={saveHomePayment}
         onNotPaid={() => setHomePayment(null)}
+      />
+      <SortSheetModal
+        visible={dueSortOpen}
+        onClose={() => setDueSortOpen(false)}
+        options={HOME_DUE_SORT_OPTIONS}
+        spec={dueSortSpec}
+        onChange={(next) => updateHomeSort('homeDue', next)}
+      />
+      <SortSheetModal
+        visible={goalSortOpen}
+        onClose={() => setGoalSortOpen(false)}
+        options={SORT_OPTIONS.goals}
+        spec={goalSortSpec}
+        onChange={(next) => updateHomeSort('homeGoals', next)}
       />
     </Screen>
   );
@@ -448,7 +600,11 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   homeHeader: { paddingHorizontal: 20, paddingTop: 16, gap: 2 },
-  netWorth: { marginTop: 5 },
+  netWorthRow: { gap: 2 },
+  netWorth: { marginTop: 2 },
+  sectionHeaderRow: { marginHorizontal: 20, marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  sectionTitle: { flex: 1 },
+  sectionSortButton: { padding: 4, alignItems: 'center', justifyContent: 'center' },
   categoryBreakdown: { gap: 10 },
   insuranceCard: { gap: 10 },
   insuranceRow: { minHeight: 42, justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
@@ -461,6 +617,8 @@ const styles = StyleSheet.create({
   categoryRow: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   backupCard: { gap: 10 },
   backupActions: { flexDirection: 'row', gap: 8 },
+  detectionEntry: { minHeight: 44, gap: 6 },
+  detectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   storageActions: { gap: 8, marginTop: 8 },
   quickActions: { marginHorizontal: 20, marginTop: 14, flexDirection: 'row', gap: 8 },
   upcomingCard: { gap: 7 },
@@ -469,7 +627,6 @@ const styles = StyleSheet.create({
   dueTitle: { flex: 1, minWidth: 0, gap: 3 },
   dueActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dueActionsStacked: { justifyContent: 'flex-end' },
-  markPaidButton: { minHeight: 44, paddingHorizontal: 8, backgroundColor: 'transparent', borderWidth: 1 },
   quickAction: { minHeight: 56, flex: 1, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   goalsCard: { paddingVertical: 4 },
   goalRow: { paddingVertical: 14 },
@@ -477,7 +634,8 @@ const styles = StyleSheet.create({
   goalTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   goalNameBlock: { flex: 1, minWidth: 0, gap: 3 },
   goalPercent: { fontSize: 12 },
-  goalAmounts: { marginTop: 8, flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  goalAmounts: { marginTop: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  goalSavedSummary: { flexShrink: 1 },
   goalMinimum: { marginTop: 7 },
   emergencyGoalActions: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

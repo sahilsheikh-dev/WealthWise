@@ -48,7 +48,7 @@ function linkedTransaction(holding: Holding, entry: InvestmentEntry, id: string)
     amount: entry.amount,
     date: entry.date,
     category: entry.kind === 'Deposit' ? investCategoryFor(holding.type) : 'Withdrawal',
-    note: entryNote(holding, entry.kind),
+    note: entry.note ? entry.note : entryNote(holding, entry.kind),
     source: { kind: 'holding-entry', parentId: holding.id, entryId: entry.id },
   };
 }
@@ -72,7 +72,6 @@ export function addInvestmentEntry(
   };
   if (entry.kind === 'Withdrawal') {
     const currentValue = holdingValue(holding, today);
-    if (entry.date > today) throw new Error('Date cannot be in the future');
     if (holding.kind === 'plan' && entry.date < holding.startDate) {
       throw new Error('Date is before the plan started');
     }
@@ -113,7 +112,6 @@ export function updateInvestmentEntry(
       ...applySnapshotAdjustment(holding, previousAdjustment === undefined ? undefined : -previousAdjustment),
       logs: holding.logs.filter((item) => item.id !== entryId),
     }, today);
-    if (updatedEntry.date > today) throw new Error('Date cannot be in the future');
     if (updatedEntry.amount > currentValue) {
       throw new Error(`Exceeds the current value of ${formatINR(currentValue)}`);
     }

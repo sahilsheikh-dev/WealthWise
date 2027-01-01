@@ -17,7 +17,7 @@ import { loanState, amortizedBalanceAfter } from '../liability';
 import { validateIntegrity } from '../links';
 import { liabilitySchedule, planSchedule, upcomingDue } from '../schedule';
 import { policySchedule } from '../policySchedule';
-import type { OneTimeLiability, PlanHolding, Policy, RecurringLiability } from '../types';
+import type { ManualHolding, OneTimeLiability, PlanHolding, Policy, RecurringLiability } from '../types';
 
 const base = () => emptyAppData('2026-01-01');
 
@@ -36,6 +36,19 @@ const plan = (changes: Partial<PlanHolding> = {}): PlanHolding => ({
   opening: 0,
   actualValue: null,
   actualValueDate: null,
+  logs: [],
+  ...changes,
+});
+
+const manual = (changes: Partial<ManualHolding> = {}): ManualHolding => ({
+  id: 'fixed-deposit',
+  kind: 'manual',
+  name: 'Fixed deposit',
+  type: 'Fixed deposit',
+  invested: 1_000,
+  value: 1_250,
+  valueAsOf: '2026-01-01',
+  maturityDate: '2026-02-15',
   logs: [],
   ...changes,
 });
@@ -339,6 +352,174 @@ describe('pending dues', () => {
 });
 
 describe('one-tap dues and undo', () => {
+  it('records and undoes a maturity receipt once with its linked income transaction', () => {
+    const data = { ...base(), holdings: [manual()] };
+    const target = { kind: 'maturity' as const, id: 'fixed-deposit' };
+    const cleared = clearDue(data, target, {
+      date: '2026-02-15',
+      newId: (() => {
+        let next = 0;
+        return () => `maturity-${++next}`;
+      })(),
+      rowId: 'maturity:fixed-deposit',
+    });
+
+    expect(cleared.data.holdings[0]).toMatchObject({
+      logs: [expect.objectContaining({ kind: 'Withdrawal', date: '2026-02-15', amount: 1_250 })],
+    });
+    expect(cleared.data.transactions).toContainEqual(expect.objectContaining({
+      type: 'income',
+      amount: 1_250,
+      category: 'Withdrawal',
+      source: { kind: 'holding-entry', parentId: 'fixed-deposit', entryId: cleared.entryId },
+    }));
+    expect(() => clearDue(cleared.data, target, {
+      date: '2026-02-16',
+      newId: () => 'duplicate',
+      rowId: 'maturity:fixed-deposit',
+    })).toThrow(NothingToClearError);
+    expect(undoClearDue(cleared.data, target, cleared.entryId)).toEqual(data);
+  });
+
+  it('rejects missing and non-manual holding targets', () => {
+    const options = {
+      date: '2026-01-10',
+      newId: () => 'manual-payment',
+      actualAmount: 250,
+    };
+
+    expect(() => clearDue(base(), { kind: 'holding', id: 'missing' }, options))
+      .toThrow(NotFoundError);
+    expect(() => clearDue(withPlan(), { kind: 'holding', id: 'plan' }, options))
+      .toThrow(NotFoundError);
+  });
+
+  it('rejects missing, nonpositive and unsupported manual deposit amounts', () => {
+    const data = {
+      ...base(),
+      holdings: [{
+        id: 'manual-savings',
+        kind: 'manual' as const,
+        name: 'Savings reserve',
+        type: 'Savings account' as const,
+        invested: 1_000,
+        value: 1_000,
+        valueAsOf: '2026-01-01',
+        logs: [],
+      }],
+    };
+    const target = { kind: 'holding' as const, id: 'manual-savings' };
+    const options = {
+      date: '2026-01-10',
+      newId: () => 'manual-payment',
+    };
+
+    expect(() => clearDue(data, target, options)).toThrow(RangeError);
+    expect(() => clearDue(data, target, { ...options, actualAmount: 0 })).toThrow(RangeError);
+    expect(() => clearDue(data, target, {
+      ...options,
+      actualAmount: 100_000_000_001,
+    })).toThrow(RangeError);
+  });
+
+  it('defaults the note for a manual holding deposit', () => {
+    const data = {
+      ...base(),
+      holdings: [{
+        id: 'manual-savings',
+        kind: 'manual' as const,
+        name: 'Savings reserve',
+        type: 'Savings account' as const,
+        invested: 1_000,
+        value: 1_000,
+        valueAsOf: '2026-01-01',
+        logs: [],
+      }],
+    };
+    let id = 0;
+    const result = clearDue(data, { kind: 'holding', id: 'manual-savings' }, {
+      date: '2026-01-10',
+      newId: () => `manual-payment-${++id}`,
+      actualAmount: 250,
+    });
+
+    expect(result.data.holdings[0]).toMatchObject({
+      kind: 'manual',
+      logs: [{ kind: 'Deposit', note: '' }],
+    });
+  });
+
+  it('clears and exactly undoes a manual holding deposit with its linked transaction', () => {
+    const original = {
+      ...base(),
+      holdings: [{
+        id: 'manual-savings',
+        kind: 'manual' as const,
+        name: 'Savings reserve',
+        type: 'Savings account' as const,
+        invested: 1_000,
+        value: 1_100,
+        valueAsOf: '2026-01-15',
+        logs: [],
+      }],
+    };
+    const target = { kind: 'holding' as const, id: 'manual-savings' };
+    let id = 0;
+    const cleared = clearDue(original, target, {
+      date: '2026-01-10',
+      newId: () => `manual-payment-${++id}`,
+      actualAmount: 250,
+      note: 'Monthly savings',
+    });
+
+    expect(cleared.data.holdings[0]).toMatchObject({
+      kind: 'manual',
+      value: 1_350,
+      logs: [{
+        id: 'manual-payment-1',
+        date: '2026-01-10',
+        amount: 250,
+        kind: 'Deposit',
+        note: 'Monthly savings',
+        snapshotAdjustment: 250,
+      }],
+    });
+    expect(cleared.data.transactions).toEqual([expect.objectContaining({
+      id: 'manual-payment-2',
+      type: 'invest',
+      amount: 250,
+      source: {
+        kind: 'holding-entry',
+        parentId: 'manual-savings',
+        entryId: 'manual-payment-1',
+      },
+    })]);
+    expect(validateIntegrity(cleared.data)).toEqual([]);
+    expect(undoClearDue(cleared.data, target, cleared.entryId)).toEqual(original);
+  });
+
+  it('does not allow a fixed deposit to use manual holding clearDue', () => {
+    const data = {
+      ...base(),
+      holdings: [{
+        id: 'fixed',
+        kind: 'manual' as const,
+        name: 'Fixed deposit',
+        type: 'Fixed deposit' as const,
+        invested: 1_000,
+        value: 1_000,
+        valueAsOf: '2026-01-01',
+        logs: [],
+      }],
+    };
+
+    expect(() => clearDue(data, { kind: 'holding', id: 'fixed' }, {
+      date: '2026-01-10',
+      newId: () => 'fixed-entry',
+      actualAmount: 100,
+    })).toThrow('does not allow deposits or investment entries');
+  });
+
   it('clears a one-time liability due with a linked Payment transaction', () => {
     const result = clearDue({ ...base(), liabilities: [oneTimeLiability()] }, {
       kind: 'liability', id: 'one-time',
@@ -933,5 +1114,34 @@ describe('bulk due handling', () => {
     expect(() => clearDue(data, { kind: 'liability', id: 'one-time' }, {
       date: '2026-01-01', newId: () => 'overpayment', actualAmount: 101,
     })).toThrow('Paid amount exceeds the outstanding liability balance.');
+  });
+
+  it('clears and undoes recurring SIP completion maturity with linked transaction', () => {
+    const sip = plan({
+      id: 'sip-1yr',
+      name: '1Y SIP',
+      startDate: '2025-02-01',
+      trackFrom: '2025-02-01',
+      tenureYears: 1,
+      opening: 12_000,
+    });
+    const data = { ...base(), holdings: [sip] };
+
+    const cleared = clearDue(data, { kind: 'maturity', id: 'sip-1yr' }, {
+      date: '2026-02-01',
+      newId: () => 'sip-payout-1',
+    });
+    expect(cleared.data.transactions).toHaveLength(1);
+    expect(cleared.data.transactions[0]).toMatchObject({
+      type: 'income',
+      category: 'Withdrawal',
+      amount: 12_000,
+      date: '2026-02-01',
+      source: { kind: 'holding-entry', parentId: 'sip-1yr', entryId: 'sip-payout-1' },
+    });
+
+    const undone = undoClearDue(cleared.data, { kind: 'maturity', id: 'sip-1yr' }, cleared.entryId);
+    expect(undone.transactions).toHaveLength(0);
+    expect(undone.holdings[0]?.logs).toHaveLength(0);
   });
 });

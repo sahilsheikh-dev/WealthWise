@@ -27,16 +27,30 @@ const styles = StyleSheet.create({
   optionText: { flex: 1, flexShrink: 1, textAlign: 'center' },
 });
 
-export function ApplyScopeDialog({
+export type ApplyScopeOption<T extends string = string> = {
+  value: T;
+  label: string;
+};
+
+const DEFAULT_SCOPE_OPTIONS: readonly [ApplyScopeOption<'month'>, ApplyScopeOption<'following'>] = [
+  { value: 'month', label: 'This month only' },
+  { value: 'following', label: 'This and following months' },
+];
+
+export function ApplyScopeDialog<T extends string = 'month' | 'following'>({
   visible,
   onClose,
   onApply,
   description,
+  title = 'Choose months',
+  options,
 }: {
   visible: boolean;
   onClose: () => void;
-  onApply: (scope: 'month' | 'following') => void;
+  onApply: (scope: T) => void;
   description?: string;
+  title?: string;
+  options?: readonly [ApplyScopeOption<T>, ApplyScopeOption<T>];
 }) {
   const { colors } = useTheme();
   const applied = useRef(false);
@@ -44,47 +58,38 @@ export function ApplyScopeDialog({
     if (!visible) applied.current = false;
   }, [visible]);
 
-  const apply = (scope: 'month' | 'following') => {
+  const apply = (scope: T) => {
     if (applied.current) return;
     applied.current = true;
     onApply(scope);
   };
+  const resolvedOptions = options ?? (DEFAULT_SCOPE_OPTIONS as unknown as readonly [ApplyScopeOption<T>, ApplyScopeOption<T>]);
 
   return (
     <TopAnchoredSheet visible={visible} onClose={onClose} sheetTestID="apply-scope-dialog" centered contentStyle={styles.card}>
       <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.content}>
           <View style={styles.header}>
-            <AppText weight="bold" style={[typography.h1, styles.title]}>Choose months</AppText>
+            <AppText weight="bold" style={[typography.h1, styles.title]}>{title}</AppText>
             <IconButton icon="x" label="Close" onPress={onClose} />
           </View>
           {description ? <AppText>{description}</AppText> : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="This month only"
-            onPress={() => apply('month')}
-            style={({ pressed }) => [
-              styles.option,
-              { backgroundColor: colors.surface2, borderColor: colors.border },
-              pressed && { opacity: 0.76 },
-            ]}>
-            <AppText style={[typography.chip, styles.optionText, { color: colors.text2 }]}>
-              This month only
-            </AppText>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="This and following months"
-            onPress={() => apply('following')}
-            style={({ pressed }) => [
-              styles.option,
-              { backgroundColor: colors.surface2, borderColor: colors.border },
-              pressed && { opacity: 0.76 },
-            ]}>
-            <AppText style={[typography.chip, styles.optionText, { color: colors.text2 }]}>
-              This and following months
-            </AppText>
-          </Pressable>
+          {resolvedOptions.map((option) => (
+            <Pressable
+              key={option.value}
+              accessibilityRole="button"
+              accessibilityLabel={option.label}
+              onPress={() => apply(option.value)}
+              style={({ pressed }) => [
+                styles.option,
+                { backgroundColor: colors.surface2, borderColor: colors.border },
+                pressed && { opacity: 0.76 },
+              ]}>
+              <AppText style={[typography.chip, styles.optionText, { color: colors.text2 }]}>
+                {option.label}
+              </AppText>
+            </Pressable>
+          ))}
         </View>
       </ScrollView>
     </TopAnchoredSheet>
