@@ -80,6 +80,7 @@ export default function TransactionFormScreen() {
     draftId?: string;
     reviewLatest?: string;
     sourcePackage?: string;
+    shareImageOnly?: string;
     pending?: string;
     sourceKind?: string;
     sourceParentId?: string;
@@ -103,6 +104,7 @@ export default function TransactionFormScreen() {
   const sourcePackageParam = Array.isArray(params.sourcePackage) ? params.sourcePackage[0] : params.sourcePackage;
   const [hydratedSourcePackage, setHydratedSourcePackage] = useState<string | undefined>(sourcePackageParam);
   const effectiveSourcePackage = sourcePackageParam ?? hydratedSourcePackage;
+  const shareImageOnly = (Array.isArray(params.shareImageOnly) ? params.shareImageOnly[0] : params.shareImageOnly) === '1';
   const pendingParam = Array.isArray(params.pending) ? params.pending[0] : params.pending;
   const pendingMode = pendingParam === '1';
   const sourceKindParam = Array.isArray(params.sourceKind) ? params.sourceKind[0] : params.sourceKind;
@@ -509,6 +511,12 @@ export default function TransactionFormScreen() {
       ) : null}>
       <>
         <FormErrorBanner message={lastError} />
+        {shareImageOnly && !editing ? (
+          <ReadOnlyRow
+            label="Shared receipt image"
+            value="Receipt images cannot be read offline. Enter the transaction details manually."
+          />
+        ) : null}
         {draftId && effectiveSourcePackage ? (
           <ReadOnlyRow
             label="Detected from"
