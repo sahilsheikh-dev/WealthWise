@@ -7,7 +7,6 @@ import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import type { z } from 'zod';
 
 import { AppHeader } from '../src/components/AppHeader';
-import { SegmentedControl } from '../src/components/form/SegmentedControl';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { HeaderMenuSelectionDialog, type HeaderMenuSelection } from '../src/components/HeaderMenu';
 import { IconButton } from '../src/components/IconButton';
@@ -16,18 +15,11 @@ import { useAppMenu } from '../src/components/useAppMenu';
 import { DEFAULT_QUICK_CAPTURE_PREFERENCES } from '../src/data/metaStore';
 import { metaStore, useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
-import {
-  buildQuickCaptureShortcutUrl,
-  QUICK_CAPTURE_TYPE_OPTIONS,
-} from '../src/domain/quickCapture';
+import { buildQuickCaptureShortcutUrl } from '../src/domain/quickCapture';
 import { makeProfileFormSchema } from '../src/domain/schemas';
-import type { Transaction } from '../src/domain/types';
 import { confirmAsync } from '../src/lib/confirm';
 import { notificationListenerAdapter } from '../src/lib/notificationListener';
-import {
-  syncQuickCaptureDefaultType,
-  syncQuickCaptureNotification,
-} from '../src/lib/quickCaptureRuntime';
+import { syncQuickCaptureNotification } from '../src/lib/quickCaptureRuntime';
 import { reminderNotificationAdapter } from '../src/lib/reminderNotifications';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
@@ -51,9 +43,6 @@ export default function SettingsScreen() {
   const [shakeToAddEnabled, setShakeToAddEnabled] = useState(
     Boolean(DEFAULT_QUICK_CAPTURE_PREFERENCES.shakeToAddEnabled),
   );
-  const [defaultQuickCaptureType, setDefaultQuickCaptureType] = useState<Transaction['type']>(
-    DEFAULT_QUICK_CAPTURE_PREFERENCES.defaultTransactionType ?? 'expense',
-  );
   const [shortcutGuideOpen, setShortcutGuideOpen] = useState(false);
   const [shortcutCopyStatus, setShortcutCopyStatus] = useState<string | null>(null);
 
@@ -64,14 +53,12 @@ export default function SettingsScreen() {
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
       setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
       setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
-      setDefaultQuickCaptureType(prefs.defaultTransactionType ?? 'expense');
     }).catch(() => undefined);
     const unsubscribe = metaStore.subscribe((meta) => {
       if (!active) return;
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
       setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
       setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
-      setDefaultQuickCaptureType(prefs.defaultTransactionType ?? 'expense');
     });
     return () => {
       active = false;
@@ -92,7 +79,7 @@ export default function SettingsScreen() {
       }
     }
     const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
-    const defaultType = current.defaultTransactionType ?? defaultQuickCaptureType;
+    const defaultType = current.defaultTransactionType ?? 'expense';
     await metaStore.updateMeta({
       quickCapture: {
         ...current,
@@ -112,23 +99,8 @@ export default function SettingsScreen() {
     });
   };
 
-  const updateDefaultQuickCaptureType = async (next: Transaction['type']) => {
-    setDefaultQuickCaptureType(next);
-    syncQuickCaptureDefaultType(next);
-    const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
-    await metaStore.updateMeta({
-      quickCapture: {
-        ...current,
-        defaultTransactionType: next,
-      },
-    });
-    if (current.notificationActionEnabled) {
-      await syncQuickCaptureNotification(true, next);
-    }
-  };
-
   const handleCopyShortcutUrl = async () => {
-    const url = buildQuickCaptureShortcutUrl(defaultQuickCaptureType);
+    const url = buildQuickCaptureShortcutUrl('expense');
     const expoModules = (globalThis as { expo?: { modules?: Record<string, unknown> } }).expo?.modules;
     if (!expoModules || !expoModules.ExpoClipboard) {
       setShortcutCopyStatus(`Shortcut URL: ${url}`);
@@ -269,14 +241,6 @@ export default function SettingsScreen() {
           value={shakeToAddEnabled}
           onValueChange={(next) => { void toggleShakeToAdd(next); }}
         />
-        <View style={styles.shortcutTypeBlock}>
-          <AppText style={[typography.meta, { color: colors.text2 }]}>Default quick-add type</AppText>
-          <SegmentedControl
-            options={QUICK_CAPTURE_TYPE_OPTIONS}
-            value={defaultQuickCaptureType}
-            onChange={(next) => { void updateDefaultQuickCaptureType(next); }}
-          />
-        </View>
         <SettingsRow
           label="External & lock-screen shortcuts"
           description="Quick Settings tile, Action Button, Back Tap & URL"
@@ -325,7 +289,7 @@ export default function SettingsScreen() {
               </AppText>
               <AppText weight="semibold" style={typography.name}>iOS Action Button, Back Tap & Lock Screen</AppText>
               <AppText style={[typography.meta, { color: colors.text2 }]}>
-                In Apple Shortcuts, create a shortcut with Open URLs set to {buildQuickCaptureShortcutUrl(defaultQuickCaptureType)}, then assign it to Action Button, Back Tap (Accessibility → Touch), Lock Screen, or Control Center.
+                In Apple Shortcuts, create a shortcut with Open URLs set to {buildQuickCaptureShortcutUrl('expense')}, then assign it to Action Button, Back Tap (Accessibility → Touch), Lock Screen, or Control Center.
               </AppText>
               {shortcutCopyStatus ? (
                 <AppText style={[typography.meta, { color: colors.primary }]}>{shortcutCopyStatus}</AppText>
@@ -404,7 +368,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
-  shortcutTypeBlock: { gap: 6, paddingTop: 4 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.45)',
