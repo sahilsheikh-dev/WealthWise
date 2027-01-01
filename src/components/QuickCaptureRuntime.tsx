@@ -14,8 +14,10 @@ import {
 } from '../domain/quickCapture';
 import {
   syncQuickCaptureAppShortcuts,
+  syncQuickCaptureDefaultType,
   syncQuickCaptureNotification,
 } from '../lib/quickCaptureRuntime';
+import type { Transaction } from '../domain/types';
 
 /**
  * Coordinates P34-B app shortcuts, quick-capture deep links, and opt-in quick-capture notification sync.
@@ -28,6 +30,7 @@ export function QuickCaptureRuntime() {
   const handledInitialUrl = useRef<string | null>(null);
   const lastShakeAtMs = useRef<number | null>(null);
   const lastNotifEnabledRef = useRef<boolean | null>(null);
+  const lastDefaultTypeRef = useRef<Transaction['type']>('expense');
   const [shakeEnabled, setShakeEnabled] = useState(false);
   const [appState, setAppState] = useState<string>(AppState.currentState ?? 'active');
 
@@ -89,11 +92,18 @@ export function QuickCaptureRuntime() {
     const applyMeta = (meta: BackupMeta) => {
       if (!active) return;
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+      const defaultType = prefs.defaultTransactionType ?? 'expense';
+      lastDefaultTypeRef.current = defaultType;
+      syncQuickCaptureDefaultType(defaultType);
       setShakeEnabled(Boolean(prefs.shakeToAddEnabled));
       const notifEnabled = Boolean(prefs.notificationActionEnabled);
       if (lastNotifEnabledRef.current !== notifEnabled) {
         lastNotifEnabledRef.current = notifEnabled;
-        void syncQuickCaptureNotification(notifEnabled);
+        if (defaultType === 'expense') {
+          void syncQuickCaptureNotification(notifEnabled);
+        } else {
+          void syncQuickCaptureNotification(notifEnabled, defaultType);
+        }
       }
     };
 
@@ -135,7 +145,7 @@ export function QuickCaptureRuntime() {
             })
           ) {
             lastShakeAtMs.current = nowMs;
-            router.push(buildQuickAddTransactionRoute('expense') as Href);
+            router.push(buildQuickAddTransactionRoute(lastDefaultTypeRef.current) as Href);
           }
         });
       })

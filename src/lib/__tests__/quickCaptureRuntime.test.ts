@@ -132,10 +132,14 @@ describe('quickCaptureRuntime (P34-B)', () => {
     expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 
-  it('config plugin defines WealthWiseQuickCaptureTileService with API 34+ PendingIntent support', () => {
+  it('config plugin defines WealthWiseQuickCaptureTileService with API 34+ PendingIntent and lock-screen unlockAndRun support', () => {
     expect(withQuickCaptureTile.TILE_SERVICE_CLASS).toBe('WealthWiseQuickCaptureTileService');
     expect(withQuickCaptureTile.TILE_SERVICE_KT).toContain('TileService');
     expect(withQuickCaptureTile.TILE_SERVICE_KT).toContain('PendingIntent.getActivity');
     expect(withQuickCaptureTile.TILE_SERVICE_KT).toContain('wealthwise://transaction-form?type=expense');
+    expect(withQuickCaptureTile.TILE_SERVICE_KT).toContain('unlockAndRun');
+    expect(withQuickCaptureTile.TILE_SERVICE_KT).toContain('isLocked');
+    expect(withQuickCaptureTile.TILE_SERVICE_KT).toContain('KEY_DEFAULT_TYPE');
+    expect(withQuickCaptureTile.TILE_MODULE_CLASS).toBe('WealthWiseQuickCaptureTileModule');
   });
 });

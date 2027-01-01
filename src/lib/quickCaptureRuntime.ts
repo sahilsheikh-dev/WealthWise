@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationPriority } from 'expo-notifications';
 import * as QuickActions from 'expo-quick-actions';
-import { Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 
 import {
   DEFAULT_QUICK_CAPTURE_ACTIONS,
@@ -10,6 +10,7 @@ import {
   QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
   QUICK_CAPTURE_NOTIFICATION_ID,
 } from '../domain/quickCapture';
+import type { Transaction } from '../domain/types';
 
 /**
  * Registers the default home-screen quick-capture app shortcuts when supported on the device.
@@ -76,23 +77,42 @@ export async function ensureQuickCaptureChannel(): Promise<void> {
 
 let quickCaptureSyncQueue: Promise<void> = Promise.resolve();
 let quickCaptureSyncedInSession = false;
+let quickCaptureSyncedType: Transaction['type'] | null = null;
 
-async function runSyncQuickCaptureNotification(enabled: boolean): Promise<void> {
+/**
+ * Syncs the user's configured quick-capture default transaction type to the Android Quick Settings tile.
+ */
+export function syncQuickCaptureDefaultType(defaultType: Transaction['type'] = 'expense'): void {
+  if (Platform.OS !== 'android') return;
+  const mod = NativeModules.WealthWiseQuickCaptureTile as
+    | { setDefaultTransactionType?: (type: string) => void }
+    | undefined;
+  mod?.setDefaultTransactionType?.(defaultType);
+}
+
+async function runSyncQuickCaptureNotification(
+  enabled: boolean,
+  defaultType: Transaction['type'] = 'expense',
+): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
     if (!enabled) {
       quickCaptureSyncedInSession = false;
+      quickCaptureSyncedType = null;
       await Notifications.dismissNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
       await Notifications.cancelScheduledNotificationAsync(QUICK_CAPTURE_NOTIFICATION_ID).catch(() => undefined);
       return;
     }
 
-    if (quickCaptureSyncedInSession) {
+    if (quickCaptureSyncedInSession && quickCaptureSyncedType === defaultType) {
       return;
     }
 
     const presented = await Notifications.getPresentedNotificationsAsync().catch(() => []);
-    if (presented.some((item) => item.request?.identifier === QUICK_CAPTURE_NOTIFICATION_ID)) {
+    if (
+      quickCaptureSyncedType === defaultType
+      && presented.some((item) => item.request?.identifier === QUICK_CAPTURE_NOTIFICATION_ID)
+    ) {
       quickCaptureSyncedInSession = true;
       return;
     }
@@ -112,12 +132,13 @@ async function runSyncQuickCaptureNotification(enabled: boolean): Promise<void> 
         priority: AndroidNotificationPriority.LOW,
         data: {
           type: QUICK_CAPTURE_NOTIFICATION_DATA_TYPE,
-          transactionType: 'expense',
+          transactionType: defaultType,
         },
       },
       trigger: Platform.OS === 'android' ? { channelId: QUICK_CAPTURE_CHANNEL_ID } : null,
     });
     quickCaptureSyncedInSession = true;
+    quickCaptureSyncedType = defaultType;
   } catch {
     // Best-effort local notification; never block app runtime.
   }
@@ -127,10 +148,13 @@ async function runSyncQuickCaptureNotification(enabled: boolean): Promise<void> 
  * Posts or cancels the opt-in quick-capture notification according to user preference.
  * Serializes concurrent sync calls so duplicate triggers never race past the presented check.
  */
-export function syncQuickCaptureNotification(enabled: boolean): Promise<void> {
+export function syncQuickCaptureNotification(
+  enabled: boolean,
+  defaultType: Transaction['type'] = 'expense',
+): Promise<void> {
   const next = quickCaptureSyncQueue.then(
-    () => runSyncQuickCaptureNotification(enabled),
-    () => runSyncQuickCaptureNotification(enabled),
+    () => runSyncQuickCaptureNotification(enabled, defaultType),
+    () => runSyncQuickCaptureNotification(enabled, defaultType),
   );
   quickCaptureSyncQueue = next.catch(() => undefined);
   return next;

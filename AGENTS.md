@@ -218,6 +218,15 @@ Work-placement quick start:
   owner-provided metadata only (never invent device model, OS, tester, date, or
   result; if required metadata is missing, continue independent work and report
   precisely what is needed).
+- **Closeout roll-up verification:** At closeout of any task, CR, or phase,
+  search every reference to the affected task/phase/lifecycle IDs, CR IDs, PRs,
+  issues, and branches across `docs/PROGRESS.md` (dashboard, prompt log,
+  register, phase history, branch index), `docs/memory/*`,
+  `docs/releases/device-test-checklist.md`, tests, and relevant remote records
+  (fresh snapshot or Git refs). Reconcile intermediate (task-to-phase/lifecycle)
+  and final (phase/lifecycle-to-`develop`/`main`) merge evidence everywhere it
+  applies, and never present an intermediate merge state as final. Use verified
+  evidence only.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
   After all approved changes have reached `develop` and CM-2 synchronization is
   complete, finish with the primary repository workspace on clean, up-to-date
