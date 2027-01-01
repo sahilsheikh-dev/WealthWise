@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useAppActions } from '../data/useAppData';
+import { buildSanitizedRecoveryReport } from '../domain/recoveryDiagnostics';
 import { todayISO } from '../lib/clock';
 import { AppText, Button, Card, Screen } from './ui';
 import { typography } from '../theme/tokens';
@@ -39,10 +40,11 @@ export function RecoveryScreen({ reason }: { reason: RecoveryReason }) {
         setMessage('Sharing is not available on this device.');
         return;
       }
-      file = new File(Paths.cache, `wealthwise-damaged-${todayISO().replaceAll('-', '')}.txt`);
+      const sanitized = buildSanitizedRecoveryReport(raw, todayISO());
+      file = new File(Paths.cache, `wealthwise-recovery-diagnostic-${todayISO().replaceAll('-', '')}.txt`);
       file.create({ overwrite: true });
-      file.write(raw);
-      await Sharing.shareAsync(file.uri, { mimeType: 'text/plain', dialogTitle: 'Share damaged data file' });
+      file.write(sanitized);
+      await Sharing.shareAsync(file.uri, { mimeType: 'text/plain', dialogTitle: 'Share recovery diagnostic report' });
     } catch {
       setMessage('The damaged data file could not be shared.');
     } finally {
@@ -69,12 +71,12 @@ export function RecoveryScreen({ reason }: { reason: RecoveryReason }) {
               ? 'This data was saved by a newer version of the app. Update Wealth Wise to open it safely.'
               : readError
                 ? "Your saved data couldn't be read right now. It has not been changed."
-                : 'Your saved data could not be read. A copy of the damaged data is kept on this device.'}
+                : 'Your saved data could not be read. The original file is preserved untouched on this device. You can share a sanitized diagnostic report (no financial details) or start fresh and restore from a backup or Google Sheets.'}
           </AppText>
           {readError ? <Button label="Try again" icon="refresh-cw" variant="primary" disabled={busy} onPress={retryHydration} /> : null}
           {reason === 'corrupt' ? (
             <>
-              <Button label="Share damaged data file" icon="share" disabled={busy} onPress={() => void shareDamagedData()} />
+              <Button label="Share diagnostic report" icon="share" disabled={busy} onPress={() => void shareDamagedData()} />
               <Button label="Start fresh" icon="refresh-cw" variant="danger-text" disabled={busy} onPress={startFresh} />
             </>
           ) : null}

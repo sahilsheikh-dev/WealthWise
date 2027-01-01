@@ -6,6 +6,7 @@ import { makeV10Fixture } from '../testFixtures/v10';
 import { makeV11Fixture } from '../testFixtures/v11';
 import { makeV12Fixture } from '../testFixtures/v12';
 import { createSafeStorage } from '../safeStorage';
+import { buildSanitizedRecoveryReport } from '../../domain/recoveryDiagnostics';
 import { utf8ByteLength } from '../../lib/storageGuard';
 
 class MemoryStorage implements StateStorage {
@@ -257,5 +258,91 @@ describe('createSafeStorage', () => {
     await safeWithArchive.setItem(name, migrated);
     expect(alreadyArchived.values.get(premigrationKey)).toBe(existingArchive);
     expect(alreadyArchived.setCalls.filter((key) => key === premigrationKey)).toHaveLength(0);
+  });
+
+  it('allows v24-v27 pre-migration persisted data (including legacy balance holdings) to pass through to migration and archives once (P30-B-R1)', async () => {
+    const base = new MemoryStorage();
+    const legacyV27 = blob({
+      ...mockAppData,
+      holdings: [
+        {
+          id: 'h-bal',
+          kind: 'manual',
+          name: 'Legacy Cash',
+          type: 'Cash',
+          invested: 5_000,
+          value: 5_000,
+          valueAsOf: '2026-10-01',
+          valuationMethod: 'balance',
+          logs: [],
+        },
+        {
+          id: 'h-bal-int',
+          kind: 'manual',
+          name: 'Legacy Savings',
+          type: 'Savings account',
+          invested: 20_000,
+          value: 20_500,
+          valueAsOf: '2026-10-01',
+          valuationMethod: 'balanceInterest',
+          logs: [],
+        },
+      ],
+    }, 27);
+    base.values.set('wealthwise.app.v1', legacyV27);
+    const onCorrupt = jest.fn();
+    const safe = createSafeStorage(base, { onWriteError: jest.fn(), onCorrupt }, { blockWrites: () => false });
+
+    await expect(safe.getItem('wealthwise.app.v1')).resolves.toBe(legacyV27);
+    expect(onCorrupt).not.toHaveBeenCalled();
+
+    await safe.setItem('wealthwise.app.v1', blob(mockAppData, 28));
+    expect(base.values.get('wealthwise.app.v1.premigration.v27')).toBe(legacyV27);
+  });
+
+  it('builds a sanitized recovery diagnostic report without exposing personal financial data (P30-B-R1)', () => {
+    const secretRaw = JSON.stringify({
+      version: 28,
+      state: {
+        data: {
+          ...mockAppData,
+          settings: { ...mockAppData.settings, name: 'Private Owner Name', monthlySalary: 123456 },
+          transactions: [
+            { id: 'tx-secret', type: 'expense', amount: 98765, category: 'Food', note: 'Secret Merchant Note', date: '2026-10-10' },
+          ],
+          holdings: [
+            { id: 'h-secret', kind: 'manual', name: 'Secret Holding', type: 'Cash', invested: 55555, value: 66666, valuationMethod: 'balance', logs: [] },
+          ],
+        },
+      },
+    });
+    const report = buildSanitizedRecoveryReport(secretRaw, '2027-01-01');
+    const parsed = JSON.parse(report) as Record<string, unknown>;
+    expect(parsed).toMatchObject({
+      app: 'wealthwise',
+      generatedAt: '2027-01-01',
+      persistedVersion: 28,
+      status: 'invalid-schema',
+      holdingValuationMethods: ['balance'],
+      containsFinancialData: false,
+    });
+    expect(report).not.toContain('Private Owner Name');
+    expect(report).not.toContain('123456');
+    expect(report).not.toContain('Secret Merchant Note');
+    expect(report).not.toContain('98765');
+    expect(report).not.toContain('Secret Holding');
+    expect(report).not.toContain('55555');
+
+    const invalidJson = JSON.parse(buildSanitizedRecoveryReport('{not json', '2027-01-01')) as Record<string, unknown>;
+    expect(invalidJson).toMatchObject({ status: 'invalid-json', containsFinancialData: false });
+
+    const arrayBlob = JSON.parse(buildSanitizedRecoveryReport('[1, 2, 3]', '2027-01-01')) as Record<string, unknown>;
+    expect(arrayBlob).toMatchObject({ status: 'invalid-blob', valueType: 'array', containsFinancialData: false });
+
+    const missingData = JSON.parse(buildSanitizedRecoveryReport(JSON.stringify({ version: 28, state: {} }), '2027-01-01')) as Record<string, unknown>;
+    expect(missingData).toMatchObject({ status: 'missing-data', persistedVersion: 28, containsFinancialData: false });
+
+    const validSchema = JSON.parse(buildSanitizedRecoveryReport(blob(mockAppData, 28), '2027-01-01')) as Record<string, unknown>;
+    expect(validSchema).toMatchObject({ status: 'valid-schema', persistedVersion: 28, schemaIssues: [], containsFinancialData: false });
   });
 });
