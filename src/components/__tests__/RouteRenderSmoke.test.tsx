@@ -4204,7 +4204,7 @@ describe('route render smoke audit', () => {
       ]));
       expect(labelsFor(React.createElement(EmergencyFundScreen))).toEqual(expect.arrayContaining([
         exactA,
-        expect.stringContaining(`your average monthly expense is ${exactB}.`),
+        expect.stringContaining(`${exactB}/mo avg over`),
       ]));
       expect(labelsFor(React.createElement(GoalsScreen)).some((label) =>
         label.includes(`target ${exactA}`) && label.includes(`saved ${exactB}`),
@@ -6825,16 +6825,16 @@ describe('route render smoke audit', () => {
           {
             id: 'goal-1',
             name: 'House Downpayment',
-            targetAmount: 1000000,
-            savedAmount: 515052,
+            target: 1000000,
+            saved: 515052,
             year: 2028,
             links: [{ instrumentId: 'inst-shared', allocationPct: 50 }],
           },
           {
             id: 'goal-2',
             name: 'Car Fund',
-            targetAmount: 500000,
-            savedAmount: 100000,
+            target: 500000,
+            saved: 100000,
             year: 2027,
             links: [{ instrumentId: 'inst-shared', allocationPct: 50 }],
           },

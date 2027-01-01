@@ -86,6 +86,7 @@ jest.mock('../../data/useAppData', () => ({
     deleteLinkedTransaction: jest.fn(),
   }),
 }));
+let mockMetaSubscriber: ((meta: unknown) => void) | null = null;
 jest.mock('../../data/store', () => ({
   useAppStore: Object.assign(
     (selector: (state: { data: typeof mockData; status: string; lastError: string | null }) => unknown) =>
@@ -103,7 +104,12 @@ jest.mock('../../data/store', () => ({
       },
     })),
     updateMeta: jest.fn(async () => ({})),
-    subscribe: () => () => undefined,
+    subscribe: (cb: (meta: unknown) => void) => {
+      mockMetaSubscriber = cb;
+      return () => {
+        if (mockMetaSubscriber === cb) mockMetaSubscriber = null;
+      };
+    },
   },
 }));
 jest.mock('../../lib/confirm', () => ({
@@ -435,5 +441,50 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
     } finally {
       mockData = prevData;
     }
+  });
+
+  it('hydrates reviewLatest=1 asynchronously after drain and skips invalid drafts (P35-C-R17)', async () => {
+    const { metaStore } = jest.requireMock('../../data/store') as {
+      metaStore: { getMeta: jest.Mock };
+    };
+    metaStore.getMeta.mockResolvedValueOnce({
+      transactionDetection: {
+        enabled: true,
+        disclosureAcceptedAt: '2026-11-28T00:00:00.000Z',
+        allowedPackages: ['com.google.android.apps.nbu.paisa.user'],
+        pendingDrafts: [
+          { ...sampleDraft, id: 'invalid-blank', suggestedNote: '   ' },
+        ],
+        seenFingerprints: [],
+      },
+    });
+    mockParams = { reviewLatest: '1' };
+
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<TransactionFormScreen />);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(JSON.stringify(tree.toJSON())).not.toContain('invalid-blank');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Coffee House');
+
+    await act(async () => {
+      mockMetaSubscriber?.({
+        transactionDetection: {
+          enabled: true,
+          disclosureAcceptedAt: '2026-11-28T00:00:00.000Z',
+          allowedPackages: ['com.google.android.apps.nbu.paisa.user'],
+          pendingDrafts: [sampleDraft],
+          seenFingerprints: [],
+        },
+      });
+      await Promise.resolve();
+    });
+
+    const treeText = JSON.stringify(tree.toJSON());
+    expect(treeText).toContain('450');
+    expect(treeText).toContain('Coffee House');
   });
 });

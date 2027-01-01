@@ -48,6 +48,22 @@ export function buildQuickAddTransactionRoute(type: Transaction['type'] = 'expen
   };
 }
 
+export const QUICK_CAPTURE_TYPE_OPTIONS: readonly {
+  value: Transaction['type'];
+  label: string;
+}[] = [
+  { value: 'expense', label: 'Expense' },
+  { value: 'income', label: 'Income' },
+  { value: 'invest', label: 'Investment' },
+];
+
+/**
+ * Builds the `wealthwise://quick-capture` URL for iOS Shortcuts, Action Button, Back Tap, and external launchers.
+ */
+export function buildQuickCaptureShortcutUrl(type: Transaction['type'] = 'expense'): string {
+  return `wealthwise://quick-capture?type=${type}`;
+}
+
 /**
  * Maps an app-shortcut action payload to a validated transaction type, or null if unrelated.
  */

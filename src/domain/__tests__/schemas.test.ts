@@ -1386,3 +1386,114 @@ describe('cash-flow form schemas', () => {
     }).safeParse({ ...input, allocationKind: 'invest', targetId: 'asset' }).success).toBe(true);
   });
 });
+
+describe('P18-R19 blank / zero / null numeric input audit', () => {
+  it('handles blank and explicit 0 across holding, valuation, budget, goal, liability, plan, and profile schemas', () => {
+    const holdingSchema = makeHoldingFormSchema({ otherNames: [], today: '2026-12-20' });
+    const blankManual = holdingSchema.safeParse({
+      name: 'Cash reserve',
+      type: 'Cash',
+      invested: '',
+      value: '',
+      valuationMethod: 'balance',
+      ratePct: '',
+      unitCount: '',
+      latestPrice: '',
+    });
+    expect(blankManual.success).toBe(true);
+    if (blankManual.success) {
+      expect(blankManual.data.invested).toBe(0);
+      expect(blankManual.data.value).toBe(0);
+      expect(blankManual.data.ratePct).toBeUndefined();
+      expect(blankManual.data.unitCount).toBeUndefined();
+    }
+
+    const zeroUnitManual = holdingSchema.safeParse({
+      name: 'Zero units',
+      type: 'Stocks / ETF',
+      invested: '0',
+      value: '0',
+      valuationMethod: 'unitsPrice',
+      unitCount: '0',
+      latestPrice: '100',
+    });
+    expect(zeroUnitManual.success).toBe(true);
+    if (zeroUnitManual.success) {
+      expect(zeroUnitManual.data.unitCount).toBe(0);
+    }
+    expect(holdingSchema.safeParse({
+      name: 'Zero price',
+      type: 'Stocks / ETF',
+      invested: '0',
+      value: '0',
+      valuationMethod: 'unitsPrice',
+      unitCount: '1',
+      latestPrice: '0',
+    }).success).toBe(false);
+
+    const valuationSchema = makeHoldingValuationFormSchema('2026-12-20');
+    const blankVal = valuationSchema.safeParse({ value: '', date: '2026-12-20' });
+    expect(blankVal.success && blankVal.data.value).toBe(0);
+
+    const budgetEdit = makeBudgetItemEditSchema();
+    const blankBudget = budgetEdit.safeParse({ amount: '', day: '', scope: 'month' });
+    expect(blankBudget.success).toBe(true);
+    if (blankBudget.success) {
+      expect(blankBudget.data.amount).toBe(0);
+      expect(blankBudget.data.day).toBeUndefined();
+    }
+
+    const liabilitySchema = makeLiabilityFormSchema('2026-12-20', { otherNames: [], earliestPaymentDate: null });
+    const zeroRateRecurring = liabilitySchema.safeParse({
+      kind: 'recurring',
+      name: 'No-cost EMI',
+      type: 'Personal loan',
+      principal: '12000',
+      ratePct: '0',
+      tenureMonths: '12',
+      emi: '',
+      startDate: '2026-01-01',
+    });
+    expect(zeroRateRecurring.success).toBe(true);
+    if (zeroRateRecurring.success && zeroRateRecurring.data.kind === 'recurring') {
+      expect(zeroRateRecurring.data.ratePct).toBe(0);
+      expect(zeroRateRecurring.data.emi).toBe(1000);
+    }
+
+    const solvedRateRecurring = liabilitySchema.safeParse({
+      kind: 'recurring',
+      name: 'Solved rate EMI',
+      type: 'Personal loan',
+      principal: '12000',
+      ratePct: '',
+      tenureMonths: '12',
+      emi: '1100',
+      startDate: '2026-01-01',
+    });
+    expect(solvedRateRecurring.success).toBe(true);
+    if (solvedRateRecurring.success && solvedRateRecurring.data.kind === 'recurring') {
+      expect(solvedRateRecurring.data.ratePct).toBeGreaterThan(0);
+    }
+
+    expect(liabilitySchema.safeParse({
+      kind: 'recurring',
+      name: 'Zero principal',
+      type: 'Personal loan',
+      principal: '0',
+      ratePct: '0',
+      tenureMonths: '12',
+      emi: '',
+      startDate: '2026-01-01',
+    }).success).toBe(false);
+
+    const profileSchema = makeProfileFormSchema();
+    const blankSalary = profileSchema.safeParse({ name: 'Sahil', monthlySalary: '' });
+    expect(blankSalary.success && blankSalary.data.monthlySalary).toBeNull();
+    expect(profileSchema.safeParse({ name: 'Sahil', monthlySalary: '0' }).success).toBe(false);
+
+    const goalSchema = makeGoalFormSchema('2026-12-20', { otherNames: [], locked: false });
+    const blankSaved = goalSchema.safeParse({ name: 'Bike', target: '100000', saved: '', year: '2028' });
+    expect(blankSaved.success && blankSaved.data.saved).toBe(0);
+    expect(goalSchema.safeParse({ name: 'Zero target', target: '0', saved: '', year: '2028' }).success).toBe(false);
+  });
+});
