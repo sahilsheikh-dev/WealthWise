@@ -2,6 +2,11 @@
 
 # Open items
 
+## O210 Physical-device v28 pre-migration upgrade & sanitized recovery check (Not run)
+
+- `O210`: On a physical device, verify pre-v28 persisted data containing legacy `balance`/`balanceInterest` holdings upgrades cleanly into v28 without triggering `RecoveryScreen`; when simulating unreadable corrupt storage, verify `RecoveryScreen` preserves the original `.corrupt.latest` copy untouched, `Share diagnostic report` exports only sanitized schema/count diagnostics with zero personal financial data, and `Start fresh` requires explicit destructive confirmation (`P30-B-R1` `#1243`; owner-reported emulator incident logged separately).
+- Added to `docs/releases/device-test-checklist.md` as `Not run`.
+
 ## O209 Android create-flow empty dropdown defaults & edit-flow preservation check (Not run)
 
 - `O209`: Open create/new forms across Policy (`app/policy-form.tsx`), EF Bucket (`app/ef-bucket-form.tsx`), Budget Income (`app/budget-income-form.tsx`), Budget Item (`app/budget-item-form.tsx`), Investment (`app/investment-form.tsx`), Liability (`app/liability-form.tsx`), Liability Payment (`app/liability-payment-form.tsx`), and Transaction (`app/transaction-form.tsx`); verify every dropdown starts empty with no automatically selected option, required dropdowns show validation errors if submitted blank, optional blank `holdingId` stays valid, and edit flows keep saved dropdown values populated (`P18-R20` `#1234`).
