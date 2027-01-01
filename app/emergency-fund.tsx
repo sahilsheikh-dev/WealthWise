@@ -21,16 +21,6 @@ import { useTheme } from '../src/theme/useTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
 
-function formatShortCompact(amount: number): string {
-  const abs = Math.abs(amount);
-  const sign = amount < 0 ? '-' : '';
-  const trim = (val: number) => String(Number(val.toFixed(1)));
-  if (abs < 1_000) return `${sign}${Math.round(abs)}`;
-  if (abs < 100_000) return `${sign}${trim(abs / 1_000)}k`;
-  if (abs < 10_000_000) return `${sign}${trim(abs / 100_000)}L`;
-  return `${sign}${trim(abs / 10_000_000)}Cr`;
-}
-
 export default function EmergencyFundScreen() {
   const { colors } = useTheme();
   const data = useAppData();
@@ -69,10 +59,27 @@ export default function EmergencyFundScreen() {
   });
   const overallPct = target.target > 0 ? Math.min(100, Math.max(0, (balance / target.target) * 100)) : 0;
   const coveredValue = covered === null ? null : Math.trunc(covered * 10) / 10;
+  const coveredCountText = coveredValue === null
+    ? '—'
+    : Number.isInteger(coveredValue) ? coveredValue.toFixed(0) : coveredValue.toFixed(1);
   const coveredLabel = coveredValue === null
     ? '—'
-    : `${Number.isInteger(coveredValue) ? coveredValue.toFixed(0) : coveredValue.toFixed(1)} Months covered`;
+    : `${coveredCountText} ${coveredValue === 1 ? 'month' : 'months'} covered`;
   const openGoalEditor = () => router.push({ pathname: '/goal-form', params: { id: emergencyGoal.id } });
+
+  const expensePeriodSuffix = (amountText: string) => (
+    baseline.isCurrentMonthOnly
+      ? `(at ${amountText} spent this month)`
+      : `(at ${amountText}/mo avg over ${baseline.monthCount} ${baseline.monthCount === 1 ? 'month' : 'months'})`
+  );
+  const coverMessageText = baseline.source === 'expenses'
+    ? `${coveredLabel} ${expensePeriodSuffix(formatAmount(base, 'tile', 1))}`
+    : baseline.source === 'salary'
+      ? `${coveredLabel} (based on your monthly income)`
+      : 'Add expenses to see cover';
+  const coverAccessibilityLabel = baseline.source === 'expenses'
+    ? `${coveredLabel} ${expensePeriodSuffix(formatAmount(base, 'exact', 1))}`
+    : coverMessageText;
 
   return (
     <Screen>
@@ -103,16 +110,8 @@ export default function EmergencyFundScreen() {
         </View>
         <AppText
           style={[typography.meta, styles.coverMessage, { color: colors.text3 }]}
-          accessibilityLabel={baseline.source === 'expenses'
-            ? `${coveredLabel} · Based on ${formatAmount(base, 'exact', 1)} average monthly expenses`
-            : baseline.source === 'salary'
-              ? `${coveredLabel} · Based on your monthly income`
-              : 'Add expenses to see cover'}>
-          {baseline.source === 'expenses'
-            ? `${coveredLabel} · Based on ₹${formatShortCompact(base)} average monthly expenses`
-            : baseline.source === 'salary'
-              ? `${coveredLabel} · Based on your monthly income`
-              : 'Add expenses to see cover'}
+          accessibilityLabel={coverAccessibilityLabel}>
+          {coverMessageText}
         </AppText>
       </Card>
 

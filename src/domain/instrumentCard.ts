@@ -25,6 +25,7 @@ export type InstrumentCardModel = {
   progressPct?: number;
   progressCaption: string;
   description: InstrumentCardTextSegment[];
+  gainTone: 'ok' | 'err' | 'neutral';
   statuses: InstrumentCardStatus[];
   headerAction: InstrumentCardAction;
   actions: InstrumentCardAction[];
@@ -43,27 +44,23 @@ export function buildInstrumentCardModel(row: PortfolioRow, _ctx: InstrumentCard
 
   const categoryLabel = financialTypeLabel(holding.type, holding.customTypeName);
   const cashOrBank = isCashOrBankHoldingType(holding.type);
-  const supportsReturns = holding.kind === 'plan'
-    ? holdingCapabilities(holding.type).returns
-    : !cashOrBank;
+  const netInvested = row.invested;
+  const gain = cashOrBank ? 0 : row.value - netInvested;
+  const hasValidReturn = !cashOrBank && netInvested > 0 && gain !== 0;
+  const gainPct = hasValidReturn ? (gain / netInvested) * 100 : 0;
 
-  const description: InstrumentCardTextSegment[] = !supportsReturns
-    ? []
-    : holding.kind === 'plan'
-      ? [
-        { text: row.gain >= 0 ? '+' : '-' },
-        { amount: Math.abs(row.gain) },
-        { text: ` (${formatPlanReturnSuffix(row.returnSummary)})` },
-      ]
-      : [
-        { text: row.gain >= 0 ? '+' : '-' },
-        { amount: Math.abs(row.gain) },
-        {
-          text: row.gainPct === null
-            ? ' (Absolute return unavailable)'
-            : ` (${row.gainPct > 0 ? '+' : ''}${row.gainPct.toFixed(1)}% Absolute return)`,
-        },
-      ];
+  const description: InstrumentCardTextSegment[] = !hasValidReturn
+    ? [{ text: '₹0.00 (+0.00%)' }]
+    : [
+      { text: gain > 0 ? '+' : '-' },
+      { amount: Math.abs(gain) },
+      { text: ` (${gainPct > 0 ? '+' : ''}${gainPct.toFixed(2)}%)` },
+    ];
+  const gainTone: InstrumentCardModel['gainTone'] = !hasValidReturn
+    ? 'neutral'
+    : gain > 0
+      ? 'ok'
+      : 'err';
 
   return {
     kind: holding.kind,
@@ -73,21 +70,9 @@ export function buildInstrumentCardModel(row: PortfolioRow, _ctx: InstrumentCard
     valueCaption: '',
     progressCaption: '',
     description,
+    gainTone,
     statuses: [],
     headerAction: { id: 'entries', label: 'Details' },
     actions: [],
   };
-}
-
-function formatPlanReturnSuffix(summary: PortfolioRow['returnSummary']): string {
-  const annualized = summary?.annualizedLabel === 'XIRR'
-    ? summary.xirr
-    : summary?.cagr;
-  if (summary?.annualizedLabel && annualized !== null && annualized !== undefined) {
-    const pct = annualized * 100;
-    return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}% ${summary.annualizedLabel}`;
-  }
-  if (summary?.absoluteReturnPct == null) return 'Return unavailable';
-  const pct = summary.absoluteReturnPct;
-  return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}% Absolute return`;
 }

@@ -143,16 +143,43 @@ export function planNextRows(plan: PlanHolding, asOf: ISODate, count: number): S
   }));
 }
 
-export function maturitySchedule(holding: Holding, asOf: ISODate): PlanSchedule {
-  const maturityDate = holding.maturityDate;
-  if (!maturityDate) return { rows: [], summary: summarizeSlots([]) };
+export function effectiveMaturityDate(holding: Holding): ISODate | undefined {
+  if (holding.maturityDate) return holding.maturityDate;
+  if (
+    holding.kind === 'plan'
+    && holdingCapabilities(holding.type).recurring
+    && holdingCapabilities(holding.type).returns
+    && !holding.stopDate
+  ) {
+    const periods = totalPeriods(holding);
+    if (periods > 0) return scheduledDate(holding, periods);
+  }
+  return undefined;
+}
 
-  const amount = holdingValue(holding, maturityDate);
-  if (!Number.isFinite(amount) || amount <= 0) return { rows: [], summary: summarizeSlots([]) };
+function prePayoutMaturityHolding(holding: Holding, payoutId: string, snapshotAdjustment?: number): Holding {
+  const logs = holding.logs.filter((entry) => entry.id !== payoutId);
+  if (!snapshotAdjustment) return { ...holding, logs };
+  if (holding.kind === 'manual') {
+    return { ...holding, value: holding.value - snapshotAdjustment, logs };
+  }
+  if (holding.actualValue === null) return { ...holding, logs };
+  return { ...holding, actualValue: holding.actualValue - snapshotAdjustment, logs };
+}
+
+export function maturitySchedule(holding: Holding, asOf: ISODate): PlanSchedule {
+  const maturityDate = effectiveMaturityDate(holding);
+  if (!maturityDate) return { rows: [], summary: summarizeSlots([]) };
 
   const payout = orderedByDate(holding.logs.filter((entry) =>
     entry.kind === 'Withdrawal' && entry.date >= maturityDate && entry.date <= asOf,
   ))[0];
+  const valueSource = payout
+    ? prePayoutMaturityHolding(holding, payout.id, payout.snapshotAdjustment)
+    : holding;
+  const amount = holdingValue(valueSource, maturityDate);
+  if (!Number.isFinite(amount) || amount <= 0) return { rows: [], summary: summarizeSlots([]) };
+
   const row: ScheduleRow = {
     id: `maturity:${holding.id}`,
     index: 0,

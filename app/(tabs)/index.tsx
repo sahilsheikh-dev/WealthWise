@@ -111,7 +111,9 @@ export default function HomeScreen() {
       }
     })
     .slice(0, 5);
-  const sortedHomeGoals = [...summary.goals].sort((left, right) => {
+  const sortedHomeGoals = [...summary.goals]
+    .filter((item) => item.pct < 100)
+    .sort((left, right) => {
     if (left.goal.auto === 'ef' && right.goal.auto !== 'ef') return -1;
     if (right.goal.auto === 'ef' && left.goal.auto !== 'ef') return 1;
     const dir = goalSortSpec.dir === 'asc' ? 1 : -1;
@@ -248,8 +250,8 @@ export default function HomeScreen() {
       />
       <Card>
         <View testID="home-net-worth-row" style={styles.netWorthRow}>
-          <AmountText value={summary.netWorth} tier="hero" tone={summary.netWorth < 0 ? 'err' : 'primary'} weight="bold" style={[typography.big, styles.netWorth]} />
           <AppText style={[typography.label, { color: colors.text3 }]}>Net Worth</AppText>
+          <AmountText value={summary.netWorth} tier="hero" tone={summary.netWorth < 0 ? 'err' : 'primary'} weight="bold" style={[typography.big, styles.netWorth]} />
         </View>
         <StatPillRow>
           <StatPill
@@ -598,7 +600,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   homeHeader: { paddingHorizontal: 20, paddingTop: 16, gap: 2 },
-  netWorthRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 },
+  netWorthRow: { gap: 2 },
   netWorth: { marginTop: 2 },
   sectionHeaderRow: { marginHorizontal: 20, marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   sectionTitle: { flex: 1 },

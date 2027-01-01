@@ -110,7 +110,7 @@ describe('investment return reproduction and spec', () => {
     expect(cashCard.valueCaption).toBe('');
     expect(cashCard.subtitle).toEqual([{ text: 'Cash' }]);
     expect(cashCard.progressPct).toBeUndefined();
-    expect(cashCard.description).toEqual([]);
+    expect(cashCard.description).toEqual([{ text: '₹0.00 (+0.00%)' }]);
     expect(JSON.stringify(cashCard)).not.toContain('40.0%');
 
     const depositAndWithdrawal = [

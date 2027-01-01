@@ -668,4 +668,18 @@ describe('emergency-fund allocation item form', () => {
     expect(renderer.root.findByProps({ label: 'Link assets: Cash' })).toBeDefined();
     act(() => renderer.unmount());
   });
+
+  it('omits the calculated = ₹ helper line below Target amount while keeping formatting and validation (P21-G-R2)', async () => {
+    const renderer = renderForm();
+    const targetField = renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' });
+    await act(async () => {
+      targetField.props.onChangeText('1000000');
+      await Promise.resolve();
+    });
+    const allText = renderer.root.findAllByType('text').map((node) => node.children.join('')).join(' ');
+    expect(allText).not.toContain('= ₹');
+    expect(allText).not.toContain('10.00 L');
+    expect(renderer.root.findByProps({ accessibilityLabel: 'Emergency fund target' }).props.value).toBe('10,00,000');
+    act(() => renderer.unmount());
+  });
 });

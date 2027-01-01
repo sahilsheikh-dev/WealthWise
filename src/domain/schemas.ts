@@ -874,7 +874,7 @@ export function makePlanFormSchema(
     trackFrom: value.trackFrom || value.startDate,
     opening: value.opening ?? 0,
     actualValue: value.actualValue ?? 0,
-    actualValueDate: value.actualValue === undefined
+    actualValueDate: value.actualValue === undefined || value.actualValue === 0
       ? (value.actualValueDate || (today >= value.startDate ? today : value.startDate))
       : (value.actualValueDate || null),
     maturityDate: value.maturityDate || undefined,
