@@ -2,6 +2,11 @@
 
 # Open items
 
+## O212 Android External & lock-screen shortcuts popup check (Not run)
+
+- `O212`: In Settings (`app/settings.tsx`), open `External & lock-screen shortcuts` and verify the `Hardware Buttons` explanatory section is removed while concise guidance for `Android Quick Settings & Lock Screen`, `iOS Action Button, Back Tap & Lock Screen`, and `Copy shortcut URL` (`wealthwise://quick-capture?type=expense`) remains intact (`P34-D-R2` `#1245`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O211 Android Shake to add transaction Expense default check (Not run)
 
 - `O211`: In Settings (`app/settings.tsx`), verify `Default quick-add type` is removed under `Shake to add transaction`; enable `Shake to add transaction`, shake the phone while active to confirm `/transaction-form` opens with `Expense` selected, and verify the user can switch the form to `Income` or `Invest` (`P34-D-R1` `#1244`).

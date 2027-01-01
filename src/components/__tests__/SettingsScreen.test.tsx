@@ -421,6 +421,9 @@ describe('Settings screen and Home gear entry point', () => {
     });
     const rendered = JSON.stringify(tree.toJSON());
     expect(rendered).toContain('Android Quick Settings');
+    expect(rendered).toContain('iOS Action Button, Back Tap');
     expect(rendered).toContain('wealthwise://quick-capture?type=expense');
+    expect(rendered).not.toContain('Hardware Buttons');
+    expect(rendered).not.toContain('volume or power button');
   });
 });

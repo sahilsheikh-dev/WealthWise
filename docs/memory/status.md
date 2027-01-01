@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **P34-D-R2 (`#1245`) — Remove `Hardware Buttons` from shortcut popup & document hardware-key limits (Done — 2027-01-01):**
+  Removed the `Hardware Buttons` explanatory section from the `External & lock-screen shortcuts` modal in `app/settings.tsx`, keeping only concise guidance for `Quick Settings tile, Action Button, Back Tap & URL`. Official Android (`KEYCODE_POWER` framework block & Google Play AccessibilityService restriction), Apple (App Store Guideline 2.5.9 & no public background API), and Expo SDK 58 / React Native 0.88 docs confirm no distribution-acceptable public API exists for global volume/power button shortcuts. Updated `SettingsScreen.test.tsx` and added `O212` (`Not run`).
 - **P34-D-R1 (`#1244`) — Simplify Shake to add transaction setting (Done — 2027-01-01):**
   Removed `Default quick-add type` under `Shake to add transaction` in `app/settings.tsx` and updated `src/components/QuickCaptureRuntime.tsx` so active shake always opens `/transaction-form?type=expense` (users can still switch to Income or Investment inside the form) while preserving opt-in, debounce, duplicate-route protection, `LockGate`, and other quick-capture entry points. Updated `SettingsScreen.test.tsx`, `QuickCaptureRuntime.test.tsx`, and added `O211` (`Not run`).
 - **P30-B-R1 (`#1243`) — Fix pre-migration `safeStorage` `v24–v27` rejection & sanitize recovery export (Done — 2027-01-01):**
