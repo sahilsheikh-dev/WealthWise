@@ -106,7 +106,7 @@ describe('QuickCaptureRuntime (P34-B)', () => {
     Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
 
     (metaStore.getMeta as jest.Mock).mockResolvedValueOnce({
-      quickCapture: { notificationActionEnabled: false, shakeToAddEnabled: true },
+      quickCapture: { notificationActionEnabled: false, shakeToAddEnabled: true, defaultTransactionType: 'income' },
     });
 
     await act(async () => {
