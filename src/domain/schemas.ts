@@ -14,8 +14,12 @@ import {
   LIABILITY_TYPES,
   THEME_IDS,
   type AppData,
+  type Compounding,
+  type Frequency,
+  type HoldingType,
   type ISODate,
   type Transaction,
+  type ValuationMethod,
 } from './types';
 
 export const SCHEMA_VERSION = 28;
@@ -820,13 +824,25 @@ export type TransactionFormOutput = z.output<ReturnType<typeof makeTransactionFo
 export type MonthAllocationFormInput = z.input<ReturnType<typeof makeMonthAllocationFormSchema>>;
 export type MonthAllocationFormOutput = z.output<ReturnType<typeof makeMonthAllocationFormSchema>>;
 
-const holdingTypeFormSchema = z.enum(HOLDING_TYPES);
+const holdingTypeFormSchema = z.string().refine(
+  (value): value is HoldingType => (HOLDING_TYPES as readonly string[]).includes(value),
+  'Choose a holding type.',
+);
 const customTypeNameFormSchema = z.string().trim()
   .max(30, 'Enter a custom type name up to 30 characters')
   .default('');
-const frequencyFormSchema = z.enum(['daily', 'weekly', 'monthly', 'yearly']);
-const valuationMethodFormSchema = z.enum(['accrual', 'manual', 'unitsPrice']);
-const compoundingFormSchema = z.enum(['monthly', 'quarterly', 'halfYearly', 'yearly', 'simple']);
+const frequencyFormSchema = z.string().refine(
+  (value): value is Frequency => ['daily', 'weekly', 'monthly', 'yearly'].includes(value),
+  'Choose a frequency.',
+);
+const valuationMethodFormSchema = z.string().refine(
+  (value): value is ValuationMethod => ['accrual', 'manual', 'unitsPrice'].includes(value),
+  'Choose a valuation method.',
+);
+const compoundingFormSchema = z.string().refine(
+  (value): value is Compounding => ['monthly', 'quarterly', 'halfYearly', 'yearly', 'simple'].includes(value),
+  'Choose a compounding frequency.',
+);
 const optionalRate = (max: number, message: string, emptyZero = false) => {
   const rate = z.string().trim()
     .refine((value) => /^\d+(\.\d{1,2})?$/.test(value), message)
@@ -958,7 +974,10 @@ export function makeLiabilityFormSchema(
   const common = {
     name: z.string().trim().min(1, 'Enter a name up to 40 characters').max(40, 'Enter a name up to 40 characters')
       .refine((name) => !ctx.otherNames.some((other) => other.toLocaleLowerCase() === name.toLocaleLowerCase()), 'A liability with this name already exists'),
-    type: z.enum(LIABILITY_TYPES),
+    type: z.string().refine(
+      (value): value is (typeof LIABILITY_TYPES)[number] => (LIABILITY_TYPES as readonly string[]).includes(value),
+      'Choose a liability type.',
+    ),
     customTypeName: customTypeNameFormSchema,
     principal: moneyInputSchema({ minimum: 0.01, maximum: 1_000_000_000, maximumMessage: 'Amount is too large' }),
     ratePct: optionalRate(60, 'Enter a rate between 0 and 60', true),
@@ -1218,7 +1237,9 @@ export function makeLiabilityPaymentFormSchema(
     date: dateInputSchema()
       .refine((date) => !isValidISO(date) || date >= ctx.startDate, 'Date is before the liability started'),
     amount: moneyInputSchema({ minimum: 0.01, maximum: Number.MAX_SAFE_INTEGER }),
-    kind: ctx.oneTime ? z.literal('Payment') : z.enum(['EMI', 'Prepayment']),
+    kind: ctx.oneTime
+      ? z.literal('Payment')
+      : z.string().refine((value): value is 'EMI' | 'Prepayment' => value === 'EMI' || value === 'Prepayment', 'Choose a payment type.'),
     note: z.string().trim().max(60, 'Keep the note under 60 characters'),
   }).superRefine((value, context) => {
     if (ctx.outstandingExcludingThis < 1) {

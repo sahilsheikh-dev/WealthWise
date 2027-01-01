@@ -35,9 +35,13 @@ const budgetIncomeFormSchema = z.object({
     .transform(Number).pipe(z.number().positive().max(1_000_000_000)),
   day: z.string(),
   scope: z.enum(['month', 'following']),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
+  frequency: z.string().refine(
+    (value): value is 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom' =>
+      ['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom'].includes(value),
+    'Choose a frequency.',
+  ),
   firstDueMonth: z.string(),
-  intervalUnit: z.enum(['days', 'weeks', 'months', 'years']),
+  intervalUnit: z.string(),
   intervalCount: z.string(),
 }).superRefine((values, context) => {
   if (values.day !== '' && (!/^\d+$/.test(values.day) || Number(values.day) < 1 || Number(values.day) > 31)) {
@@ -47,6 +51,9 @@ const budgetIncomeFormSchema = z.object({
     context.addIssue({ code: 'custom', path: ['firstDueMonth'], message: 'Enter a first due month as YYYY-MM.' });
   }
   if (values.frequency === 'custom') {
+    if (!['days', 'weeks', 'months', 'years'].includes(values.intervalUnit)) {
+      context.addIssue({ code: 'custom', path: ['intervalUnit'], message: 'Choose an interval unit.' });
+    }
     if (!/^\d+$/.test(values.intervalCount)
       || Number(values.intervalCount) < 1 || Number(values.intervalCount) > 9999) {
       context.addIssue({
@@ -60,6 +67,10 @@ const budgetIncomeFormSchema = z.object({
     }
   }
 });
+
+function isRecurrenceUnit(unit: string): unit is 'days' | 'weeks' | 'months' | 'years' {
+  return unit === 'days' || unit === 'weeks' || unit === 'months' || unit === 'years';
+}
 
 type BudgetIncomeFormInput = z.input<typeof budgetIncomeFormSchema>;
 
@@ -113,9 +124,9 @@ export default function BudgetIncomeFormScreen() {
         ? String(income.day)
         : firstParam(params.day),
       scope: requestedScope === 'month' ? 'month' : 'following',
-      frequency: income?.frequency ?? 'monthly',
-      firstDueMonth: income?.firstDueMonth ?? month,
-      intervalUnit: income?.customInterval?.unit ?? 'months',
+      frequency: income ? (income.frequency ?? 'monthly') : '',
+      firstDueMonth: income ? (income.firstDueMonth ?? month) : '',
+      intervalUnit: income ? (income.customInterval?.unit ?? 'months') : '',
       intervalCount: income?.customInterval ? String(income.customInterval.count) : '1',
     },
   });
@@ -190,7 +201,7 @@ export default function BudgetIncomeFormScreen() {
         || dirtyFields.firstDueMonth === true
         ? { firstDueMonth: values.firstDueMonth }
         : {}),
-      ...(values.frequency === 'custom'
+      ...(values.frequency === 'custom' && isRecurrenceUnit(values.intervalUnit)
         ? {
           customInterval: {
             unit: values.intervalUnit,

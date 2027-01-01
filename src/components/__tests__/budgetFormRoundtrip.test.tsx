@@ -339,6 +339,7 @@ describe('Budget form persisted store roundtrip', () => {
       form.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Custom charge');
       form.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('500');
       form.root.findByProps({ accessibilityLabel: 'Due day' }).props.onChangeText('31');
+      form.root.findByProps({ accessibilityLabel: 'Budget item start month' }).props.onChange(month);
     });
     pressAccessibleControl(form, 'Budget item frequency');
     pressAccessibleControl(form, 'Custom interval');
@@ -372,6 +373,8 @@ describe('Budget form persisted store roundtrip', () => {
     act(() => {
       form.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Zero budget item');
       form.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('');
+      form.root.findByProps({ accessibilityLabel: 'Budget item frequency' }).props.onChange('monthly');
+      form.root.findByProps({ accessibilityLabel: 'Budget item start month' }).props.onChange(month);
     });
     await act(async () => {
       form.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
