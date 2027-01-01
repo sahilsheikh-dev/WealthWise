@@ -1562,6 +1562,8 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Salary');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('5000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
@@ -1757,6 +1759,8 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Pet sitting');
         renderer?.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('500');
+        renderer?.root.findByProps({ accessibilityLabel: 'Budget item frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Budget item start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
         await Promise.resolve();
       });
@@ -1788,7 +1792,7 @@ describe('route render smoke audit', () => {
       const firstDueDropdown = renderer.root.findAllByType(Dropdown)
         .find((node) => node.props.label === 'Start month');
       if (!firstDueDropdown) throw new Error('Start month control missing.');
-      expect(firstDueDropdown.props.value).toBe(month);
+      expect(firstDueDropdown.props.value).toBe('');
       expect(firstDueDropdown.props.options).toHaveLength(25);
       expect(firstDueDropdown.props.options[0]).toMatchObject({ value: month });
       const firstDueControl = renderer.root.findAllByProps({
@@ -1947,6 +1951,8 @@ describe('route render smoke audit', () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Consulting');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('1500');
         renderer?.root.findByProps({ accessibilityLabel: 'Income day' }).props.onChangeText('15');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
@@ -2206,6 +2212,8 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Anand Returns');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('10000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
@@ -4280,6 +4288,7 @@ describe('route render smoke audit', () => {
     const renderer = renderScreen(React.createElement(LiabilityFormScreen));
     try {
       await act(async () => {
+        renderer.root.findByProps({ accessibilityLabel: 'Liability type' }).props.onChange('Other');
         renderer.root.findByProps({ accessibilityLabel: 'Liability name' }).props.onChangeText('Test loan');
         renderer.root.findByProps({ accessibilityLabel: 'Liability principal' }).props.onChangeText('1000000');
         for (const [label, value] of Object.entries(fields)) {
@@ -4359,6 +4368,7 @@ describe('route render smoke audit', () => {
     const renderer = renderScreen(React.createElement(LiabilityFormScreen));
     try {
       await act(async () => {
+        renderer.root.findByProps({ accessibilityLabel: 'Liability type' }).props.onChange('Other');
         renderer.root.findByProps({ accessibilityLabel: 'Liability name' }).props.onChangeText('Received loan');
         renderer.root.findByProps({ accessibilityLabel: 'Liability principal' }).props.onChangeText('1000000');
         renderer.root.findByProps({ accessibilityLabel: 'Annual interest rate' }).props.onChangeText('10');
@@ -4396,6 +4406,7 @@ describe('route render smoke audit', () => {
     const renderer = renderScreen(React.createElement(LiabilityFormScreen));
     try {
       await act(async () => {
+        renderer.root.findByProps({ accessibilityLabel: 'Liability type' }).props.onChange('Other');
         renderer.root.findByProps({ accessibilityLabel: 'Liability name' }).props.onChangeText('Test loan');
         renderer.root.findByProps({ accessibilityLabel: 'Liability principal' }).props.onChangeText('1000000');
         renderer.root.findByProps({ accessibilityLabel: 'Annual interest rate' }).props.onChangeText('10');
@@ -6073,6 +6084,11 @@ describe('route render smoke audit', () => {
 
     try {
       renderer = renderScreen(React.createElement(InvestmentFormScreen));
+      if (mode === 'create') {
+        act(() => {
+          renderer?.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+        });
+      }
       const helpers = [
         'Money you had already put in before you started tracking here. It counts towards your invested amount.',
         "Today's value from your statement or investment app. Leave it blank and we will use our estimate.",
@@ -6114,6 +6130,9 @@ describe('route render smoke audit', () => {
   it('prefills today as the actual value date when the user enters an actual value', async () => {
     const renderer = renderScreen(React.createElement(InvestmentFormScreen));
     try {
+      act(() => {
+        renderer.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+      });
       await act(async () => {
         renderer.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.onChangeText('1100');
         await new Promise<void>((resolve) => setTimeout(resolve, 0));

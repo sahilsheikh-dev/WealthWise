@@ -36,7 +36,15 @@ import {
   type PlanFormOutput,
 } from '../src/domain/schemas';
 import { projection } from '../src/domain/sip';
-import { HOLDING_TYPES, type Compounding, type Frequency, type ManualHolding, type PlanHolding, type ValuationMethod } from '../src/domain/types';
+import { HOLDING_TYPES, type Compounding, type Frequency, type HoldingType, type ManualHolding, type PlanHolding, type ValuationMethod } from '../src/domain/types';
+
+function isHoldingType(value: string): value is HoldingType {
+  return (HOLDING_TYPES as readonly string[]).includes(value);
+}
+
+function isFrequency(value: string): value is Frequency {
+  return value === 'daily' || value === 'weekly' || value === 'monthly' || value === 'yearly';
+}
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync, confirmAsync } from '../src/lib/confirm';
@@ -66,16 +74,17 @@ const valuationMethodOptions: readonly { value: ValuationMethodChoice; title: st
   { value: 'unitsPrice', title: 'Unit-based' },
 ];
 function toValuationChoice(
-  method: ValuationMethod | undefined,
-  compounding: Compounding | undefined,
-): ValuationMethodChoice {
+  method: string | undefined,
+  compounding: string | undefined,
+): ValuationMethodChoice | '' {
+  if (!method) return '';
   if (method === 'unitsPrice') return 'unitsPrice';
   if (method === 'accrual') return compounding === 'simple' ? 'simpleInterest' : 'compoundInterest';
   return 'manual';
 }
 function applyValuationChoice(
   choice: string,
-  compounding: Compounding | undefined,
+  compounding: string | undefined,
   setValuationMethod: (value: ValuationMethod) => void,
   setCompounding: (value: Compounding) => void,
 ) {
@@ -183,9 +192,9 @@ function PlanEditor({
         latestPrice: plan.latestPrice === undefined ? '' : String(plan.latestPrice),
         priceAsOf: plan.priceAsOf ?? '',
       } : {
-        name: nameSeed, type: 'Mutual fund / SIP', customTypeName: '', frequency: 'monthly', amount: '', ratePct: '',
+        name: nameSeed, type: '', customTypeName: '', frequency: '', amount: '', ratePct: '',
         stepUpPct: '', tenureYears: '', startDate: today, trackFrom: today, opening: '',
-        actualValue: '', actualValueDate: '', valuationMethod: 'manual', compounding: 'yearly', maturityDate: '',
+        actualValue: '', actualValueDate: '', valuationMethod: '', compounding: 'yearly', maturityDate: '',
         unitCount: '', latestPrice: '', priceAsOf: '',
       },
     });
@@ -205,6 +214,7 @@ function PlanEditor({
   ];
   const [previewAmount, previewRatePct, previewStepUpPct, previewTenureYears] = previewValues;
   const previewPastDues = !plan && startDate < today
+    && isHoldingType(planType) && isFrequency(frequency)
     && previewValues.every(Number.isFinite) && previewAmount > 0 && previewTenureYears > 0
     ? pendingDues({
       id: 'past-dues-preview',
@@ -265,9 +275,6 @@ function PlanEditor({
         applyPlanUpdate(values, 'future');
         return;
       }
-      const configuredValues = dirtyFields.valuationMethod
-        ? values
-        : { ...values, valuationMethod: suggestedValuationMethod(values.type, false, values.ratePct) };
       if (previewPastDues?.count && pastDepositsMode !== 'show') {
         const confirmed = pastDepositsMode !== 'record' || await confirmAsync({
           title: 'Record past deposits?',
@@ -276,10 +283,10 @@ function PlanEditor({
           cancelLabel: 'Cancel',
         });
         if (!confirmed) return;
-        actions.addPlanWithHistory({ ...configuredValues, trackFrom: startDate }, pastDepositsMode, true);
+        actions.addPlanWithHistory({ ...values, trackFrom: startDate }, pastDepositsMode, true);
       } else if (previewPastDues?.count) {
-        actions.addPlan({ ...configuredValues, trackFrom: startDate });
-      } else actions.addPlan(configuredValues);
+        actions.addPlan({ ...values, trackFrom: startDate });
+      } else actions.addPlan(values);
       const state = useAppStore.getState();
       if (!state.lastError) {
         if (fromTransaction) {
@@ -329,7 +336,7 @@ function PlanEditor({
             setValue('actualValueDate', today, { shouldDirty: true });
           }
         }}
-        suggestedMethod={suggestedValuationMethod(planType, false, Number(ratePct))}
+        suggestedMethod={isHoldingType(planType) ? suggestedValuationMethod(planType, false, Number(ratePct)) : 'manual'}
         maximumDate="2100-12-31"
       />
       {!plan && startDate < today ? (
@@ -412,26 +419,20 @@ function ManualEditor({
       latestPrice: holding.latestPrice === undefined ? '' : String(holding.latestPrice),
       priceAsOf: holding.priceAsOf ?? '',
     } : {
-      name: nameSeed, type: 'EPFO / PF', customTypeName: '', invested: '', value: '',
-      valuationMethod: 'manual', ratePct: '', compounding: 'yearly', maturityDate: '',
+      name: nameSeed, type: '', customTypeName: '', invested: '', value: '',
+      valuationMethod: '', ratePct: '', compounding: 'yearly', maturityDate: '',
       unitCount: '', latestPrice: '', priceAsOf: '',
     },
   });
   const invested = useWatch({ control, name: 'invested' });
   const value = useWatch({ control, name: 'value' });
   const holdingType = useWatch({ control, name: 'type' });
-  const keepsEarlierEntries = Boolean(holding?.logs.length) && !holdingCapabilities(holdingType).entries;
+  const keepsEarlierEntries = Boolean(holding?.logs.length) && isHoldingType(holdingType) && !holdingCapabilities(holdingType).entries;
   const numeric = (raw: string | undefined) => Number((raw ?? '').replaceAll(',', ''));
   const belowCost = Number.isFinite(numeric(invested)) && Number.isFinite(numeric(value)) && numeric(value) < numeric(invested);
   const save = (values: HoldingFormOutput) => {
-    const configuredValues = !holding && !dirtyFields.valuationMethod
-      ? {
-        ...values,
-        valuationMethod: suggestedValuationMethod(values.type, false, values.ratePct),
-      }
-      : values;
-    if (holding) actions.updateHolding(holding.id, configuredValues);
-    else actions.addHolding(configuredValues);
+    if (holding) actions.updateHolding(holding.id, values);
+    else actions.addHolding(values);
     const state = useAppStore.getState();
     if (!state.lastError) {
       if (!holding && fromTransaction) {
@@ -510,7 +511,7 @@ function PlanFields({
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const { colors } = useTheme();
-  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? 'manual';
+  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? '';
   const compounding = useWatch({ control, name: 'compounding' });
   const valuationChoice = toValuationChoice(valuationMethod, compounding);
   const opening = useWatch({ control, name: 'opening' });
@@ -552,7 +553,7 @@ function PlanFields({
           )}
           error={errors.valuationMethod?.message}
         />} />
-        {valuationChoice === 'manual' ? (
+        {valuationChoice === '' ? null : valuationChoice === 'manual' ? (
           <>
             <Controller control={control} name="opening" render={({ field }) => (
               <FieldTitle title="Opening balance">
@@ -804,7 +805,7 @@ function ManualFields({
   today: string;
   onNameChange: (name: string) => void;
 }) {
-  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? 'manual';
+  const valuationMethod = useWatch({ control, name: 'valuationMethod' }) ?? '';
   const compounding = useWatch({ control, name: 'compounding' });
   const valuationChoice = toValuationChoice(valuationMethod, compounding);
   const holdingType = useWatch({ control, name: 'type' });
@@ -848,7 +849,7 @@ function ManualFields({
           )}
           error={errors.valuationMethod?.message}
         />} />
-        {valuationChoice === 'manual' ? (
+        {valuationChoice === '' ? null : valuationChoice === 'manual' ? (
           <>
             <Controller control={control} name="invested" render={({ field }) => (
               <FieldTitle title="Invested">
@@ -979,7 +980,7 @@ function ManualFields({
             <HelperText>Unit-based valuation: calculates total value from units purchased and unit price.</HelperText>
           </>
         )}
-        <HelperText>Suggested: {suggestedValuationMethod(holdingType, Boolean(holding?.logs.some((entry) => entry.price)), ratePct === '' ? undefined : Number(ratePct))}. Changing the suggestion configures this method.</HelperText>
+        <HelperText>Suggested: {isHoldingType(holdingType) ? suggestedValuationMethod(holdingType, Boolean(holding?.logs.some((entry) => entry.price)), ratePct === '' ? undefined : Number(ratePct)) : 'manual'}. Changing the suggestion configures this method.</HelperText>
       </FormSection>
     </>
   );
