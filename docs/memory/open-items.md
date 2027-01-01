@@ -2,6 +2,11 @@
 
 # Open items
 
+## O214 Android shared receipt image loading & safe fallback check (Not run)
+
+- `O214`: Share a UPI receipt image from an Android UPI app or gallery to WealthWise (both image-only and image-plus-text) while offline; verify WealthWise appears in the share sheet, opens `/transaction-form` behind `LockGate` with the shared receipt image preview loaded locally (no internet upload), preserves editable fields without auto-saving, and shows a clear safe fallback notice without crashing if an inaccessible/invalid image URI is shared (`P35-D-R2` `#1252`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` after rebuild (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`).
+
 ## O213 Android unified recurring investment Start date check (Not run)
 
 - `O213`: In Recurring Investment create/edit (`app/investment-form.tsx`), verify `Dates` shows a single `Start date` field (no separate `First scheduled contribution` or `Count scheduled deposits from` fields); create a new SIP/RD and verify both first scheduled contribution and scheduled-deposit counting use that date, while editing an unrelated field on an existing plan with distinct stored `startDate`/`trackFrom` preserves both dates and history (`P29-U-R10` `#1251`).
@@ -47,10 +52,10 @@
 - `O205`: With Automatically detect transactions enabled on Android, trigger: (1) a ₹1,200/₹1200 UPI debit and verify review opens with ₹1,200.00 (not ₹120) and merchant note; (2) vouchers, promo offers, and conditional cashback offers ("Get ₹100 cashback on next UPI") and verify they are ignored without surfacing a review draft or notification; (3) an actual credited cashback ("₹50 cashback credited") and verify it detects as Income ₹50; and (4) blank/amount-only notifications and verify no blank/invalid draft surfaces (`P35-C-R17` `#1221`).
 - Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
 
-## O204 Android UPI share-sheet visibility & image/text sharing check (Not run)
+## O204 Android UPI share-sheet visibility & image/text sharing check (Fail — 2027-01-02)
 
 - `O204`: After completing a UPI payment in an Android UPI app (e.g., Google Pay, PhonePe, Paytm, BHIM), tap Share and verify WealthWise appears in Android's share sheet for both text and receipt-image shares; confirm sharing text/image+text opens `/transaction-form` behind `LockGate` with parsed details prefilled (and `₹1200` parsed as `1200`, not `120`) without auto-saving, and sharing an image-only receipt opens `/transaction-form` with the offline manual-entry notice (`P35-D-R1` `#1220`).
-- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+- Owner-reported `Fail` on physical device (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`): WealthWise appeared in Android's share sheet, but sharing a receipt image reported that it could not load the image even with an internet connection. Follow-up implemented in `P35-D-R2` (`#1252`) and tracked for retest in `O214` (`Not run`).
 
 ## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)
 
