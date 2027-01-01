@@ -215,17 +215,11 @@ export default function SettingsScreen() {
           value={quickCaptureNotificationEnabled}
           onValueChange={(next) => { void toggleQuickCaptureNotification(next); }}
         />
-        <AppText style={[typography.meta, { color: colors.text3 }]}>
-          Keep a notification shortcut to open the transaction form.
-        </AppText>
         <SwitchRow
           label="Shake to add transaction"
           value={shakeToAddEnabled}
           onValueChange={(next) => { void toggleShakeToAdd(next); }}
         />
-        <AppText style={[typography.meta, { color: colors.text3 }]}>
-          Shake your phone while the app is open to add a transaction.
-        </AppText>
       </Card>
 
       {dangerItems.length > 0 ? (

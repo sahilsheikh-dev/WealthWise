@@ -9,7 +9,6 @@ import { MonthYearPicker } from '../src/components/MonthYearPicker';
 import {
   AppText,
   Card,
-  Chip,
   EmptyState,
   ListItem,
   Screen,
@@ -94,7 +93,6 @@ export default function SpendingHeatmapScreen() {
 
   const [metric, setMetric] = useState<HeatmapMetric>('all');
   const [rawMonth, setRawMonth] = useState<string>(bounds.latestMonth);
-  const [excludeNonEarnedInflows, setExcludeNonEarnedInflows] = useState<boolean>(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [monthPickerOpen, setMonthPickerOpen] = useState<boolean>(false);
 
@@ -104,9 +102,8 @@ export default function SpendingHeatmapScreen() {
     () => buildMonthlyHeatmap(data.transactions, {
       month,
       metric,
-      excludeNonEarnedInflows,
     }),
-    [data.transactions, month, metric, excludeNonEarnedInflows],
+    [data.transactions, month, metric],
   );
 
   const canGoPrev = month > bounds.earliestMonth;
@@ -235,17 +232,6 @@ export default function SpendingHeatmapScreen() {
           })}
         </View>
 
-        {metric === 'income' ? (
-          <View style={styles.toggleWrap}>
-            <Chip
-              label="Exclude non-earned inflows"
-              accessibilityLabel="Exclude non-earned inflows"
-              selected={excludeNonEarnedInflows}
-              onPress={() => setExcludeNonEarnedInflows((prev) => !prev)}
-            />
-          </View>
-        ) : null}
-
       </Card>
 
       <Card style={styles.sectionCard}>
@@ -313,7 +299,6 @@ export default function SpendingHeatmapScreen() {
       </Card>
 
       <Card style={styles.sectionCard}>
-        <SectionTitle>Day detail</SectionTitle>
         {selectedDay ? (
           <View style={styles.detailList}>
             <AppText weight="semibold" style={[styles.detailSubtitle, { color: colors.text2 }]}>
@@ -438,9 +423,6 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: 12,
     textAlign: 'center',
-  },
-  toggleWrap: {
-    marginTop: 10,
   },
   summaryRow: {
     flexDirection: 'row',

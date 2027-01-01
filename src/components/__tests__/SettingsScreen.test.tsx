@@ -398,5 +398,8 @@ describe('Settings screen and Home gear entry point', () => {
     expect(notificationToggle.props.value).toBe(false);
     const shakeToggle = tree.root.findByProps({ label: 'Shake to add transaction' });
     expect(shakeToggle.props.value).toBe(false);
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).not.toContain('Keep a notification shortcut to open the transaction form.');
+    expect(rendered).not.toContain('Shake your phone while the app is open to add a transaction.');
   });
 });

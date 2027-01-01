@@ -27,6 +27,7 @@ export function QuickCaptureRuntime() {
   const handledInitialAction = useRef(false);
   const handledInitialUrl = useRef<string | null>(null);
   const lastShakeAtMs = useRef<number | null>(null);
+  const lastNotifEnabledRef = useRef<boolean | null>(null);
   const [shakeEnabled, setShakeEnabled] = useState(false);
   const [appState, setAppState] = useState<string>(AppState.currentState ?? 'active');
 
@@ -89,7 +90,11 @@ export function QuickCaptureRuntime() {
       if (!active) return;
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
       setShakeEnabled(Boolean(prefs.shakeToAddEnabled));
-      void syncQuickCaptureNotification(prefs.notificationActionEnabled);
+      const notifEnabled = Boolean(prefs.notificationActionEnabled);
+      if (lastNotifEnabledRef.current !== notifEnabled) {
+        lastNotifEnabledRef.current = notifEnabled;
+        void syncQuickCaptureNotification(notifEnabled);
+      }
     };
 
     const unsubscribe = metaStore.subscribe(applyMeta);

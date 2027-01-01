@@ -110,9 +110,19 @@ describe('income baseline selection', () => {
   });
 
   it('ignores settings.monthlySalary in emergencyFundBaseline', () => {
-    expect(emergencyFundBaseline([], '2026-01-01')).toEqual({ amount: 0, source: null });
+    expect(emergencyFundBaseline([], '2026-01-01')).toEqual({
+      amount: 0,
+      source: null,
+      monthCount: 0,
+      isCurrentMonthOnly: false,
+    });
     expect(emergencyFundBaseline([tx('exp', 'expense', 30_000, '2025-12-15')], '2026-01-01'))
-      .toEqual({ amount: 30_000, source: 'expenses' });
+      .toEqual({
+        amount: 30_000,
+        source: 'expenses',
+        monthCount: 1,
+        isCurrentMonthOnly: false,
+      });
   });
 });
 
