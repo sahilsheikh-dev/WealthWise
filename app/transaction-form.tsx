@@ -49,6 +49,7 @@ import { useTheme } from '../src/theme/useTheme';
 import { closeRouteSafely } from '../src/lib/routeParams';
 import {
   incomeCategoriesForTransaction,
+  isReviewableTransactionDraft,
   isTrustedSourcePackage,
   sourceAppLabel,
 } from '../src/domain/transactionDetection';
@@ -80,6 +81,7 @@ export default function TransactionFormScreen() {
     draftId?: string;
     reviewLatest?: string;
     sourcePackage?: string;
+    shareImageOnly?: string;
     pending?: string;
     sourceKind?: string;
     sourceParentId?: string;
@@ -103,6 +105,7 @@ export default function TransactionFormScreen() {
   const sourcePackageParam = Array.isArray(params.sourcePackage) ? params.sourcePackage[0] : params.sourcePackage;
   const [hydratedSourcePackage, setHydratedSourcePackage] = useState<string | undefined>(sourcePackageParam);
   const effectiveSourcePackage = sourcePackageParam ?? hydratedSourcePackage;
+  const shareImageOnly = (Array.isArray(params.shareImageOnly) ? params.shareImageOnly[0] : params.shareImageOnly) === '1';
   const pendingParam = Array.isArray(params.pending) ? params.pending[0] : params.pending;
   const pendingMode = pendingParam === '1';
   const sourceKindParam = Array.isArray(params.sourceKind) ? params.sourceKind[0] : params.sourceKind;
@@ -436,22 +439,37 @@ export default function TransactionFormScreen() {
   useEffect(() => {
     if ((!draftIdParam && !reviewLatest) || editing || requestedAmount) return;
     let active = true;
-    void metaStore.getMeta().then((meta) => {
-      if (!active) return;
-      const pendingDrafts = (meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION).pendingDrafts;
+    const hydrateFromMeta = (meta: Awaited<ReturnType<typeof metaStore.getMeta>>) => {
+      if (!active) return false;
+      const pendingDrafts = (meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION)
+        .pendingDrafts
+        .filter(isReviewableTransactionDraft);
       const draft = draftIdParam
         ? pendingDrafts.find((candidate) => candidate.id === draftIdParam)
         : pendingDrafts[0];
-      if (!draft) return;
+      if (!draft) return false;
       setHydratedDraftId(draft.id);
       setValue('type', draft.type, { shouldDirty: false });
       setValue('amount', String(draft.amount), { shouldDirty: false });
       setValue('date', draft.date, { shouldDirty: false });
       setValue('note', draft.suggestedNote, { shouldDirty: false });
       setHydratedSourcePackage(draft.sourcePackage);
+      return true;
+    };
+
+    const unsubscribe = metaStore.subscribe((meta) => {
+      if (hydrateFromMeta(meta)) {
+        unsubscribe();
+      }
+    });
+    void metaStore.getMeta().then((meta) => {
+      if (hydrateFromMeta(meta)) {
+        unsubscribe();
+      }
     });
     return () => {
       active = false;
+      unsubscribe();
     };
   }, [draftIdParam, editing, requestedAmount, reviewLatest, setValue]);
 
@@ -509,6 +527,12 @@ export default function TransactionFormScreen() {
       ) : null}>
       <>
         <FormErrorBanner message={lastError} />
+        {shareImageOnly && !editing ? (
+          <ReadOnlyRow
+            label="Shared receipt image"
+            value="Receipt images cannot be read offline. Enter the transaction details manually."
+          />
+        ) : null}
         {draftId && effectiveSourcePackage ? (
           <ReadOnlyRow
             label="Detected from"

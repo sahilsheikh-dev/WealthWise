@@ -108,4 +108,18 @@ describe('SharePaymentRuntime', () => {
       '/transaction-form?type=expense&amount=199&date=2026-12-19&note=Netflix&category=Subscriptions',
     );
   });
+
+  it('routes image-only UPI receipt shares to /transaction-form with shareImageOnly=1', async () => {
+    mockGetPendingSharedPayment.mockResolvedValueOnce({
+      text: '',
+      imageOnly: true,
+    });
+
+    await act(async () => {
+      TestRenderer.create(<SharePaymentRuntime />);
+      await Promise.resolve();
+    });
+
+    expect(mockPush).toHaveBeenCalledWith('/transaction-form?type=expense&shareImageOnly=1');
+  });
 });

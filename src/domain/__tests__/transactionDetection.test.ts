@@ -398,4 +398,68 @@ describe('transactionDetection domain', () => {
     expect(isTrustedSourcePackage('com.oplus.mms')).toBe(true);
     expect(DEFAULT_DETECTION_SOURCE_APPS.some((a) => a.packageName === 'com.google.android.apps.messaging')).toBe(true);
   });
+
+  it('fixes ₹1200/₹1,200 fraction parsing, ignores vouchers/conditional cashback, and preserves credited cashback (P35-C-R17)', () => {
+    const ungrouped1200 = parseTransactionNotification(
+      {
+        packageName: 'com.google.android.apps.nbu.paisa.user',
+        title: 'Paid ₹1200 to Swiggy',
+        text: 'Debited ₹1200 from your bank account via UPI',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-r17-1200',
+    );
+    expect(ungrouped1200).toMatchObject({ type: 'expense', amount: 1200 });
+
+    const balanceBeforeAmount = parseTransactionNotification(
+      {
+        packageName: 'com.snapwork.hdfc',
+        title: 'Debit Alert',
+        text: 'Avl bal ₹120.00. Account debited ₹1,200.00 at BigBasket',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-r17-bal',
+    );
+    expect(balanceBeforeAmount).toMatchObject({ type: 'expense', amount: 1200 });
+
+    const nonTransactionCases = [
+      { title: 'Paytm Voucher', text: 'Claim your ₹500 voucher on your next order', packageName: 'net.one97.paytm' },
+      { title: 'Scratch Card', text: 'You unlocked a scratch card worth ₹120!', packageName: 'com.google.android.apps.nbu.paisa.user' },
+      { title: 'Cashback Offer', text: 'Get ₹100 cashback on your next UPI payment of ₹500', packageName: 'com.phonepe.app' },
+      { title: 'Special Offer', text: 'Flat ₹200 cashback on min spend ₹999. Valid till Sunday.', packageName: 'com.dreamplug.androidapp' },
+      { title: 'Amount only', text: '₹1,200', packageName: 'com.snapwork.hdfc' },
+      { title: '   ', text: '   ', packageName: 'com.snapwork.hdfc' },
+    ];
+    for (const item of nonTransactionCases) {
+      expect(
+        parseTransactionNotification({ ...item, postedAtMs: NOW }, NOW, 'draft-r17-ignore'),
+      ).toBeNull();
+    }
+
+    const creditedCashback = parseTransactionNotification(
+      {
+        packageName: 'net.one97.paytm',
+        title: 'Cashback Credited',
+        text: '₹50 cashback credited to your Paytm Wallet',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-r17-cb-1',
+    );
+    expect(creditedCashback).toMatchObject({ type: 'income', amount: 50 });
+
+    const receivedCashback = parseTransactionNotification(
+      {
+        packageName: 'com.google.android.apps.nbu.paisa.user',
+        title: 'Google Pay',
+        text: 'You received ₹75 cashback from Google Pay',
+        postedAtMs: NOW,
+      },
+      NOW,
+      'draft-r17-cb-2',
+    );
+    expect(receivedCashback).toMatchObject({ type: 'income', amount: 75 });
+  });
 });

@@ -1,13 +1,16 @@
-const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
+const { withAndroidManifest, withDangerousMod, withMainApplication } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
 const PACKAGE_NAME = 'com.begawo.WealthWise';
 const TILE_SERVICE_CLASS = 'WealthWiseQuickCaptureTileService';
+const TILE_MODULE_CLASS = 'WealthWiseQuickCaptureTileModule';
+const TILE_PACKAGE_CLASS = 'WealthWiseQuickCaptureTilePackage';
 
 const TILE_SERVICE_KT = `package ${PACKAGE_NAME}
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -24,7 +27,26 @@ class ${TILE_SERVICE_CLASS} : TileService() {
 
   override fun onClick() {
     super.onClick()
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("wealthwise://transaction-form?type=expense")).apply {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isLocked) {
+      unlockAndRun {
+        launchTransactionForm()
+      }
+    } else {
+      launchTransactionForm()
+    }
+  }
+
+  private fun launchTransactionForm() {
+    val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val defaultType = prefs.getString(KEY_DEFAULT_TYPE, "expense")?.takeIf {
+      it == "expense" || it == "income" || it == "invest"
+    } ?: "expense"
+    val targetUrl = when (defaultType) {
+      "income" -> "wealthwise://transaction-form?type=income"
+      "invest" -> "wealthwise://transaction-form?type=invest"
+      else -> "wealthwise://transaction-form?type=expense"
+    }
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).apply {
       setPackage(packageName)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     }
@@ -41,6 +63,54 @@ class ${TILE_SERVICE_CLASS} : TileService() {
       startActivityAndCollapse(intent)
     }
   }
+
+  companion object {
+    const val PREFS_NAME = "wealthwise_quick_capture"
+    const val KEY_DEFAULT_TYPE = "default_type"
+  }
+}
+`;
+
+const TILE_MODULE_KT = `package ${PACKAGE_NAME}
+
+import android.content.Context
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+
+class ${TILE_MODULE_CLASS}(
+  private val reactContext: ReactApplicationContext,
+) : ReactContextBaseJavaModule(reactContext) {
+  override fun getName(): String = "WealthWiseQuickCaptureTile"
+
+  @ReactMethod
+  fun setDefaultTransactionType(type: String) {
+    val normalized = when (type) {
+      "income", "invest" -> type
+      else -> "expense"
+    }
+    reactContext
+      .getSharedPreferences(${TILE_SERVICE_CLASS}.PREFS_NAME, Context.MODE_PRIVATE)
+      .edit()
+      .putString(${TILE_SERVICE_CLASS}.KEY_DEFAULT_TYPE, normalized)
+      .apply()
+  }
+}
+`;
+
+const TILE_PACKAGE_KT = `package ${PACKAGE_NAME}
+
+import com.facebook.react.ReactPackage
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.uimanager.ViewManager
+
+class ${TILE_PACKAGE_CLASS} : ReactPackage {
+  override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
+    listOf(${TILE_MODULE_CLASS}(reactContext))
+
+  override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
+    emptyList()
 }
 `;
 
@@ -89,9 +159,22 @@ function withQuickCaptureTile(config) {
       );
       fs.mkdirSync(targetDir, { recursive: true });
       fs.writeFileSync(path.join(targetDir, `${TILE_SERVICE_CLASS}.kt`), TILE_SERVICE_KT, 'utf8');
+      fs.writeFileSync(path.join(targetDir, `${TILE_MODULE_CLASS}.kt`), TILE_MODULE_KT, 'utf8');
+      fs.writeFileSync(path.join(targetDir, `${TILE_PACKAGE_CLASS}.kt`), TILE_PACKAGE_KT, 'utf8');
       return mod;
     },
   ]);
+
+  config = withMainApplication(config, (mod) => {
+    const line = `add(${TILE_PACKAGE_CLASS}())`;
+    if (!mod.modResults.contents.includes(line)) {
+      mod.modResults.contents = mod.modResults.contents.replace(
+        /PackageList\(this\)\.packages\.apply\s*\{/,
+        `PackageList(this).packages.apply {\n              ${line}`,
+      );
+    }
+    return mod;
+  });
 
   return config;
 }
@@ -99,3 +182,5 @@ function withQuickCaptureTile(config) {
 module.exports = withQuickCaptureTile;
 module.exports.TILE_SERVICE_CLASS = TILE_SERVICE_CLASS;
 module.exports.TILE_SERVICE_KT = TILE_SERVICE_KT;
+module.exports.TILE_MODULE_CLASS = TILE_MODULE_CLASS;
+module.exports.TILE_PACKAGE_CLASS = TILE_PACKAGE_CLASS;

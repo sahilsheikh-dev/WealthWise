@@ -43,7 +43,7 @@ describe('schema migration', () => {
     expect(migrated).toEqual(mockAppData);
     expect(appDataSchema.safeParse(migrated).success).toBe(true);
     expect(migratePersisted(mockAppData, 26)).toEqual(mockAppData);
-    expect(SCHEMA_VERSION).toBe(27);
+    expect(SCHEMA_VERSION).toBe(28);
   });
 
   it('preserves every v23 Budget income category string byte-for-byte in v24', () => {
@@ -149,7 +149,7 @@ describe('schema migration', () => {
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'unknown-version' }),
     );
     expect(() => migratePersisted({ foo: 'bar' }, 3)).toThrow(PersistedVersionError);
-    expect(() => migratePersisted({}, 28)).toThrow(
+    expect(() => migratePersisted({}, 29)).toThrow(
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'future-version' }),
     );
     expect(() => migratePersisted({}, -1)).toThrow(PersistedVersionError);
@@ -208,7 +208,7 @@ describe('schema migration', () => {
 
   it('passes the current persisted schema through unchanged', () => {
     const persisted = { data: { version13: true } };
-    expect(migratePersisted(persisted, 27)).toBe(persisted);
+    expect(migratePersisted(persisted, 28)).toBe(persisted);
   });
 
   it('preserves v22 financial records unchanged through the v23 migration', () => {
@@ -232,7 +232,7 @@ describe('schema migration', () => {
     const data = mockAppData;
     expect(migrateV18ToV19(data)).toBe(data);
     expect(migratePersisted({ data }, 18)).toEqual({ data: migrateV21ToV22(data) });
-    expect(() => migratePersisted({}, 28)).toThrow(
+    expect(() => migratePersisted({}, 29)).toThrow(
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'future-version' }),
     );
   });
@@ -308,7 +308,7 @@ describe('schema migration', () => {
     expect(migratePersisted({ data: legacy }, 12, { today: '2026-11-04', newId: () => 'unused' })).toMatchObject({
       data: { budgetPlan: { items: expect.arrayContaining([expect.objectContaining({ frequency: 'monthly' })]) } },
     });
-    expect(() => migratePersisted({}, 28)).toThrow(
+    expect(() => migratePersisted({}, 29)).toThrow(
       expect.objectContaining({ name: 'PersistedVersionError', reason: 'future-version' }),
     );
   });
@@ -478,8 +478,8 @@ describe('schema migration', () => {
     });
     expect(migratePersisted({ data }, 16, { today: '2026-11-04', newId: () => 'unused' }))
       .toEqual({ data: migrateV21ToV22(migrated) });
-    expect(() => migratePersisted(data, 28)).toThrow(
-      new PersistedVersionError(28, 'future-version'),
+    expect(() => migratePersisted(data, 29)).toThrow(
+      new PersistedVersionError(29, 'future-version'),
     );
   });
 
@@ -1054,5 +1054,54 @@ describe('schema migration', () => {
         expect(newTemplateTotals[group.id]).toBeCloseTo(oldTemplateTotals[group.id] ?? 0, 8);
       }
     }
+  });
+
+  it('migrates v27 balance and balanceInterest valuation methods to manual without losing values or logs', () => {
+    const legacyV27 = {
+      ...mockAppData,
+      holdings: [
+        {
+          id: 'h-balance',
+          kind: 'manual',
+          name: 'Cash Wallet',
+          type: 'Cash',
+          invested: 5_000,
+          value: 5_000,
+          valueAsOf: '2026-10-01',
+          valuationMethod: 'balance',
+          logs: [
+            { id: 'log-1', date: '2026-10-05', amount: 1_500, note: 'Deposit', kind: 'Deposit' },
+            { id: 'log-2', date: '2026-10-06', amount: 500, note: 'Spend', kind: 'Withdrawal' },
+          ],
+        },
+        {
+          id: 'h-balance-interest',
+          kind: 'plan',
+          name: 'Savings Recurring',
+          type: 'Savings account',
+          frequency: 'monthly',
+          amount: 2_000,
+          ratePct: 3.5,
+          stepUpPct: 0,
+          tenureYears: 2,
+          startDate: '2026-01-01',
+          trackFrom: '2026-01-01',
+          opening: 10_000,
+          actualValue: 12_000,
+          actualValueDate: '2026-10-01',
+          valuationMethod: 'balanceInterest',
+          logs: [
+            { id: 'log-3', date: '2026-10-05', amount: 2_000, note: 'Oct', kind: 'Deposit' },
+          ],
+        },
+      ],
+    };
+
+    const migrated = migratePersisted(legacyV27, 27) as AppData;
+    expect(appDataSchema.safeParse(migrated).success).toBe(true);
+    expect(migrated.holdings[0]?.valuationMethod).toBe('manual');
+    expect(migrated.holdings[1]?.valuationMethod).toBe('manual');
+    expect(holdingValue(migrated.holdings[0]!, '2026-10-10')).toBe(6_000);
+    expect(holdingValue(migrated.holdings[1]!, '2026-10-10')).toBe(14_000);
   });
 });

@@ -30,7 +30,7 @@ export function SharePaymentRuntime() {
 
   useEffect(() => {
     const openSharedPayment = (input: SharedPaymentInput) => {
-      const dedupKey = `${input.subject ?? ''}|${input.text}`;
+      const dedupKey = `${input.subject ?? ''}|${input.text}|${input.imageOnly ? '1' : '0'}`;
       if (lastHandledPayload.current === dedupKey) return;
       const draft = parseSharedPaymentText(input);
       if (!draft) return;

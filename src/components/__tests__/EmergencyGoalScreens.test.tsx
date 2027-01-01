@@ -10,6 +10,7 @@ import EmergencyFundScreen from '../../../app/emergency-fund';
 import { emptyAppData } from '../../domain/actions';
 import { homeSummary } from '../../domain/summary';
 import { THEME_IDS, type AppData, type Policy, type ThemeId } from '../../domain/types';
+import { formatAmount } from '../../lib/amountDisplay';
 import { assertNoVerbText } from '../testUtils/assertNoVerbText';
 
 const mockData: { current: AppData } = { current: emptyAppData('2026-10-11') };
@@ -265,7 +266,7 @@ describe('three-month emergency target screens', () => {
       if (expenses > 0) {
       expect(homeText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(goalsText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
-      expect(emergencyText).toMatch(/Months covered · Based on (?:your last \d+ months? of expenses, your average monthly expense is|this month's expenses, your monthly expense is) ₹.+?\./);
+      expect(emergencyText).toMatch(/months? covered \(at ₹.+?(?:spent this month|\/mo avg over \d+ months?)\)/);
       } else {
       if (linkedValue < stored || expenses * 3 > linkedValue) {
         expect(homeText).toContain('Add your monthly income to see cover');
@@ -649,5 +650,77 @@ describe('three-month emergency target screens', () => {
     expect(targetAmount?.props.tier).toBe('tile');
     expect(targetAmount?.props.weight).toBeUndefined();
     act(() => screen?.unmount());
+  });
+
+  it('states truthful months covered and expense period for current-month, 1/2/3-month avg, and zero history (P21-G-R3)', () => {
+    const renderCover = (transactions: ReturnType<typeof emptyAppData>['transactions']) => {
+      mockData.current = {
+        ...emptyAppData('2026-10-11'),
+        holdings: [{
+          id: 'ef-bank',
+          kind: 'manual',
+          name: 'EF Bank',
+          type: 'Savings account',
+          invested: 300_000,
+          value: 300_000,
+          valueAsOf: '2026-10-11',
+          logs: [],
+        }],
+        goals: [{
+          id: 'goal-ef',
+          name: 'Emergency fund',
+          target: 600_000,
+          saved: 0,
+          year: 2026,
+          auto: 'ef',
+          links: [{ instrumentId: 'ef-bank' }],
+        }],
+        transactions,
+      };
+      let screen: TestRenderer.ReactTestRenderer | undefined;
+      act(() => {
+        screen = TestRenderer.create(<EmergencyFundScreen />);
+      });
+      if (!screen) throw new Error('EmergencyFundScreen did not render.');
+      const coverNode = screen.root.findAll((node) =>
+        typeof node.props?.accessibilityLabel === 'string'
+        && (node.props.accessibilityLabel.includes('covered') || node.props.accessibilityLabel.includes('Add expenses to see cover')),
+      )[0];
+      const visible = renderedText(screen.root);
+      const a11y = coverNode?.props.accessibilityLabel as string | undefined;
+      act(() => screen?.unmount());
+      return { visible, a11y };
+    };
+
+    const currentOnly = renderCover([
+      { id: 't1', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-10-05' },
+    ]);
+    expect(currentOnly.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)} spent this month)`);
+    expect(currentOnly.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)} spent this month)`);
+
+    const oneMonth = renderCover([
+      { id: 't1', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-09-10' },
+    ]);
+    expect(oneMonth.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)}/mo avg over 1 month)`);
+    expect(oneMonth.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)}/mo avg over 1 month)`);
+
+    const twoMonths = renderCover([
+      { id: 't1', type: 'expense', amount: 100_000, category: 'Food', note: '', date: '2026-09-10' },
+      { id: 't2', type: 'expense', amount: 140_000, category: 'Food', note: '', date: '2026-08-10' },
+    ]);
+    expect(twoMonths.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)}/mo avg over 2 months)`);
+    expect(twoMonths.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)}/mo avg over 2 months)`);
+
+    const threeMonths = renderCover([
+      { id: 't1', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-09-10' },
+      { id: 't2', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-08-10' },
+      { id: 't3', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-07-10' },
+    ]);
+    expect(threeMonths.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)}/mo avg over 3 months)`);
+    expect(threeMonths.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)}/mo avg over 3 months)`);
+
+    const zeroHistory = renderCover([]);
+    expect(zeroHistory.visible).toContain('Add expenses to see cover');
+    expect(zeroHistory.a11y).toBe('Add expenses to see cover');
   });
 });
