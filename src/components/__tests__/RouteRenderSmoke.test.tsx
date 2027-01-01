@@ -5690,22 +5690,20 @@ describe('route render smoke audit', () => {
     expect(monthLabel()).toBe(`Selected month: ${formatMonth(expectedMonth)}`);
   });
 
-  it('explains the first scheduled deposit and deposit tracking dates', () => {
+  it('uses one unified start date for first scheduled deposit and deposit tracking (P29-U-R10)', () => {
     const renderer = renderScreen(React.createElement(InvestmentFormScreen));
     const dates = renderer.root.findAll((node) => String(node.type) === 'datefield');
-    const firstDate = dates.find((node) => node.props.accessibilityLabel === 'First scheduled contribution date');
-    const trackDate = dates.find((node) => node.props.accessibilityLabel === 'Scheduled deposit tracking start date');
-    expect(firstDate?.props).toMatchObject({
-      accessibilityLabel: 'First scheduled contribution date',
-      accessibilityHint: 'The first date on your recurring investment schedule.',
+    const unifiedDate = dates.find((node) => node.props.accessibilityLabel === 'Schedule and tracking start date');
+    const legacyFirst = dates.find((node) => node.props.accessibilityLabel === 'First scheduled contribution date');
+    const legacyTrack = dates.find((node) => node.props.accessibilityLabel === 'Scheduled deposit tracking start date');
+    expect(unifiedDate?.props).toMatchObject({
+      accessibilityLabel: 'Schedule and tracking start date',
+      accessibilityHint: 'First scheduled contribution date and start date for counting scheduled deposits.',
     });
-    expect(trackDate?.props).toMatchObject({
-      accessibilityLabel: 'Scheduled deposit tracking start date',
-      accessibilityHint: 'Only deposits due on or after this date count toward missed contributions.',
-    });
+    expect(legacyFirst).toBeUndefined();
+    expect(legacyTrack).toBeUndefined();
     const helperText = renderer.root.findAllByType('text').map((node) => node.children.join(' ')).join(' ');
-    expect(helperText).toContain('The plan schedule starts on this date.');
-    expect(helperText).toContain('For an existing SIP, choose when you want WealthWise to start counting expected deposits.');
+    expect(helperText).toContain('Sets both your first scheduled contribution and when scheduled deposits begin counting.');
   });
 
   it('keeps one-time and manual holding forms free of plan-only value fields', () => {
