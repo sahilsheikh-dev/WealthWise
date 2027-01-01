@@ -2,6 +2,16 @@
 
 # Open items
 
+## O212 Android External & lock-screen shortcuts popup check (Not run)
+
+- `O212`: In Settings (`app/settings.tsx`), open `External & lock-screen shortcuts` and verify the `Hardware Buttons` explanatory section is removed while concise guidance for `Android Quick Settings & Lock Screen`, `iOS Action Button, Back Tap & Lock Screen`, and `Copy shortcut URL` (`wealthwise://quick-capture?type=expense`) remains intact (`P34-D-R2` `#1245`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O211 Android Shake to add transaction Expense default check (Not run)
+
+- `O211`: In Settings (`app/settings.tsx`), verify `Default quick-add type` is removed under `Shake to add transaction`; enable `Shake to add transaction`, shake the phone while active to confirm `/transaction-form` opens with `Expense` selected, and verify the user can switch the form to `Income` or `Invest` (`P34-D-R1` `#1244`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O210 Physical-device v28 pre-migration upgrade & sanitized recovery check (Not run)
 
 - `O210`: On a physical device, verify pre-v28 persisted data containing legacy `balance`/`balanceInterest` holdings upgrades cleanly into v28 without triggering `RecoveryScreen`; when simulating unreadable corrupt storage, verify `RecoveryScreen` preserves the original `.corrupt.latest` copy untouched, `Share diagnostic report` exports only sanitized schema/count diagnostics with zero personal financial data, and `Start fresh` requires explicit destructive confirmation (`P30-B-R1` `#1243`; owner-reported emulator incident logged separately).
