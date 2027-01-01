@@ -4836,4 +4836,28 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('P21-G-R3 (`#1217`) / CR-294');
     expect(openItems).toContain('## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)');
   });
+
+  it('enforces closeout roll-up verification rule and prevents stale intermediate-only CR summaries (CR-297)', () => {
+    const ledger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+    const agents = readFileSync(join(process.cwd(), 'AGENTS.md'), 'utf8');
+    const rules = readFileSync(join(process.cwd(), 'docs/memory/rules.md'), 'utf8');
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    expect(agents).toContain('Closeout roll-up verification');
+    expect(rules).toContain('Closeout roll-up verification');
+
+    const cr295 = register.split('\n').find((line) => line.startsWith('| CR-295 |'));
+    expect(cr295).toContain('PR `#1225` merged to `develop` at `3d6fe4cb`');
+    expect(cr295).toContain('PR `#1226` merged to `phase/34-quick-capture` at `1279c272`');
+    expect(cr295).toContain('PR `#1227` merged to `develop` at `8ab795a5`');
+
+    const crRows = register.split('\n').filter((line) => /^\| CR-\d+ \|/.test(line));
+    for (const row of crRows) {
+      const idMatch = row.match(/^\| CR-(\d+) \|/);
+      const crNumber = idMatch ? Number(idMatch[1]) : 0;
+      if (crNumber >= 295 && /\bDone\b/.test(row) && /merged (?:to|into) `phase\//.test(row)) {
+        expect(row).toMatch(/\b(?:develop|main)\b/);
+      }
+    }
+  });
 });
