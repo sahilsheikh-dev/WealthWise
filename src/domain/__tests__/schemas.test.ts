@@ -40,7 +40,7 @@ const validInput = {
 describe('appDataSchema', () => {
   it('accepts the typed mock app data and exports schema version twenty-seven', () => {
     expect(appDataSchema.parse(mockAppData)).toEqual(mockAppData);
-    expect(SCHEMA_VERSION).toBe(27);
+    expect(SCHEMA_VERSION).toBe(28);
     expect(new Set(TRANSACTION_CATEGORIES.expense).size).toBe(TRANSACTION_CATEGORIES.expense.length);
   });
 
@@ -1145,14 +1145,14 @@ describe('makeTransactionFormSchema', () => {
         value: 35000,
       });
 
-      const balanceBasedHolding = holdingSchema.parse({
+      const manualCashHolding = holdingSchema.parse({
         name: 'Wallet Cash',
         type: 'Cash',
-        valuationMethod: 'balance',
+        valuationMethod: 'manual',
         invested: '5000',
       });
-      expect(balanceBasedHolding).toMatchObject({
-        valuationMethod: 'balance',
+      expect(manualCashHolding).toMatchObject({
+        valuationMethod: 'manual',
         invested: 5000,
         value: 5000,
       });
@@ -1395,7 +1395,7 @@ describe('P18-R19 blank / zero / null numeric input audit', () => {
       type: 'Cash',
       invested: '',
       value: '',
-      valuationMethod: 'balance',
+      valuationMethod: 'manual',
       ratePct: '',
       unitCount: '',
       latestPrice: '',

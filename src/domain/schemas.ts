@@ -18,7 +18,7 @@ import {
   type Transaction,
 } from './types';
 
-export const SCHEMA_VERSION = 27;
+export const SCHEMA_VERSION = 28;
 
 export function makeStopRecurringFormSchema(
   today: ISODate,
@@ -45,7 +45,7 @@ const moneySchema = z.number().finite().min(-100_000_000_000).max(100_000_000_00
 const frequencySchema = z.enum(['daily', 'weekly', 'monthly', 'yearly']);
 const holdingTypeSchema = z.enum(HOLDING_TYPES);
 const valuationFields = {
-  valuationMethod: z.enum(['balance', 'balanceInterest', 'accrual', 'manual', 'unitsPrice']).optional(),
+  valuationMethod: z.enum(['accrual', 'manual', 'unitsPrice']).optional(),
   ratePct: moneySchema.min(0).max(100).optional(),
   compounding: z.enum(['monthly', 'quarterly', 'halfYearly', 'yearly', 'simple']).optional(),
   maturityDate: isoDateSchema.optional(),
@@ -825,7 +825,7 @@ const customTypeNameFormSchema = z.string().trim()
   .max(30, 'Enter a custom type name up to 30 characters')
   .default('');
 const frequencyFormSchema = z.enum(['daily', 'weekly', 'monthly', 'yearly']);
-const valuationMethodFormSchema = z.enum(['balance', 'balanceInterest', 'accrual', 'manual', 'unitsPrice']);
+const valuationMethodFormSchema = z.enum(['accrual', 'manual', 'unitsPrice']);
 const compoundingFormSchema = z.enum(['monthly', 'quarterly', 'halfYearly', 'yearly', 'simple']);
 const optionalRate = (max: number, message: string, emptyZero = false) => {
   const rate = z.string().trim()
@@ -873,7 +873,7 @@ export function makePlanFormSchema(
     customTypeName: value.type === 'Custom' && value.customTypeName ? value.customTypeName : undefined,
     trackFrom: value.trackFrom || value.startDate,
     opening: value.opening ?? 0,
-    actualValue: value.actualValue ?? 0,
+    actualValue: value.actualValue ?? value.opening ?? 0,
     actualValueDate: value.actualValue === undefined || value.actualValue === 0
       ? (value.actualValueDate || (today >= value.startDate ? today : value.startDate))
       : (value.actualValueDate || null),
@@ -1188,7 +1188,7 @@ export function makeHoldingFormSchema(ctx: { otherNames: string[]; entriesExist?
           resolvedValue = Math.round(resolvedUnitCount * latestPrice * 100) / 100;
         }
       }
-    } else if (valuationMethod === 'balance' || valuationMethod === 'accrual') {
+    } else if (valuationMethod === 'accrual') {
       if (resolvedValue === undefined) {
         resolvedValue = resolvedInvested;
       }
