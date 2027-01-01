@@ -2,6 +2,11 @@
 
 # Open items
 
+## O204 Android Quick Settings lock-screen unlockAndRun & shortcut configuration check (Not run)
+
+- `O204`: In Settings (`app/settings.tsx`), change `Default quick-add type` (e.g., `Income`), open `External & lock-screen shortcuts` to verify the platform guidance and shortcut URL copy (`wealthwise://quick-capture?type=income`), and tap the Android `Add Transaction` Quick Settings tile from both unlocked and lock-screen states to verify `unlockAndRun` prompts device unlock and opens `/transaction-form` with the configured default type behind `LockGate` (`P34-D` `#1222`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)
 
 - `O203`: On Emergency fund (`app/emergency-fund.tsx`), verify the cover explanation below the available/target progress bar displays the calculated months covered alongside the actual history window and amount: `<N> month(s) covered (at ₹<amount> spent this month)` when only current-month expenses exist, `<N> month(s) covered (at ₹<amount>/mo avg over 1/2/3 month(s))` when 1–3 completed months of expenses exist, and `Add expenses to see cover` when no expense history exists (`P21-G-R3` `#1217`).

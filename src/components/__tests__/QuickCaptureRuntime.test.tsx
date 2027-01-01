@@ -22,6 +22,7 @@ jest.mock('../../data/store', () => ({
 
 jest.mock('../../lib/quickCaptureRuntime', () => ({
   syncQuickCaptureAppShortcuts: jest.fn(async () => true),
+  syncQuickCaptureDefaultType: jest.fn(),
   syncQuickCaptureNotification: jest.fn(async () => undefined),
 }));
 
