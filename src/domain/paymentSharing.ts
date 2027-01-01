@@ -3,6 +3,7 @@ import type { ISODate } from './types';
 export type SharedPaymentInput = {
   text: string;
   subject?: string;
+  imageOnly?: boolean;
 };
 
 export type SharedPaymentDraft = {
@@ -11,6 +12,7 @@ export type SharedPaymentDraft = {
   date?: ISODate;
   note?: string;
   category?: string;
+  imageOnly?: boolean;
 };
 
 const SENSITIVE_OR_NOISE_PATTERNS = [
@@ -32,11 +34,11 @@ const DEBIT_VERBS =
   /\b(?:debited|auto-?debited|spent|paid|sent|charged|withdrawn|purchased|transferred|deducted|recharged)\b/i;
 
 const AMOUNT_BEFORE_PATTERN =
-  /(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i;
+  /(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)\s*((?:[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?))/i;
 const AMOUNT_AFTER_PATTERN =
-  /\b([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:₹|rs\.?|inr|rupees|\$|usd)\b/i;
+  /\b((?:[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?))\s*(?:₹|rs\.?|inr|rupees|\$|usd)\b/i;
 const AMOUNT_VERB_PATTERN =
-  /\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited|amount|amt)\s*(?:by|of|:)?\s*(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)?\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/i;
+  /\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited|amount|amt)\s*(?:by|of|:)?\s*(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)?\s*((?:[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?))\b/i;
 
 const MONTHS: Readonly<Record<string, string>> = {
   jan: '01',
@@ -234,7 +236,9 @@ export function parseSharedPaymentText(input: SharedPaymentInput): SharedPayment
     ? `${subject} ${text}`.replace(/\s+/g, ' ').trim()
     : text.replace(/\s+/g, ' ').trim();
 
-  if (!combined) return null;
+  if (!combined) {
+    return input.imageOnly ? { type: 'expense', imageOnly: true } : null;
+  }
   if (SENSITIVE_OR_NOISE_PATTERNS.some((pattern) => pattern.test(combined))) {
     return null;
   }
@@ -246,7 +250,7 @@ export function parseSharedPaymentText(input: SharedPaymentInput): SharedPayment
   const category = inferSharedPaymentCategory(combined, type);
 
   if (amount === undefined && note === undefined && category === undefined && date === undefined) {
-    return null;
+    return input.imageOnly ? { type: 'expense', imageOnly: true } : null;
   }
 
   return {
@@ -265,6 +269,7 @@ export function buildSharedPaymentFormRoute(draft: SharedPaymentDraft): string {
   if (draft.date !== undefined) params.set('date', draft.date);
   if (draft.note !== undefined) params.set('note', draft.note);
   if (draft.category !== undefined) params.set('category', draft.category);
+  if (draft.imageOnly) params.set('shareImageOnly', '1');
   return `/transaction-form?${params.toString().replace(/\+/g, '%20')}`;
 }
 

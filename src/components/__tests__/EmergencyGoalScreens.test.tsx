@@ -10,6 +10,7 @@ import EmergencyFundScreen from '../../../app/emergency-fund';
 import { emptyAppData } from '../../domain/actions';
 import { homeSummary } from '../../domain/summary';
 import { THEME_IDS, type AppData, type Policy, type ThemeId } from '../../domain/types';
+import { formatAmount } from '../../lib/amountDisplay';
 import { assertNoVerbText } from '../testUtils/assertNoVerbText';
 
 const mockData: { current: AppData } = { current: emptyAppData('2026-10-11') };
@@ -90,7 +91,7 @@ jest.mock('../../components/ui', () => {
     StatusBadge: node('badge'),
   };
 });
-jest.mock('@expo/vector-icons', () => ({ Feather: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Feather: () => null, MaterialCommunityIcons: () => null }));
 jest.mock('react-native', () => {
   const ReactModule = jest.requireActual('react') as typeof React;
   const node = (type: string) => ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) =>
@@ -166,11 +167,11 @@ describe('three-month emergency target screens', () => {
     let renderer: TestRenderer.ReactTestRenderer | undefined;
     act(() => { renderer = TestRenderer.create(<EmergencyFundScreen />); });
     if (!renderer) throw new Error('Emergency fund did not render.');
-    expect(renderedText(renderer.root)).toContain('Target');
-    expect(renderedText(renderer.root)).toContain('₹80,000');
-    expect(renderedText(renderer.root)).toContain('₹8,000');
-    expect(renderedText(renderer.root)).toContain('₹32,000');
-    expect(renderedText(renderer.root)).toContain('₹40,000');
+    const efText = renderedText(renderer.root);
+    expect(efText).toContain('₹80.00 K');
+    expect(efText).toContain('₹0 / ₹8.00 K');
+    expect(efText).toContain('₹0 / ₹32.00 K');
+    expect(efText).toContain('₹0 / ₹40.00 K');
     act(() => renderer?.unmount());
   });
 
@@ -248,10 +249,13 @@ describe('three-month emergency target screens', () => {
       const goalsText = renderedText(goalsRenderer.root);
       const emergencyText = renderedText(emergencyRenderer.root);
       expect(goalsRenderer.root.findByProps({ accessibilityLabel: 'Track emergency fund' })).toBeDefined();
-      expect(homeText).toContain(rowTarget);
+      if (linkedValue < stored || expenses * 3 > linkedValue) {
+        expect(homeText).toContain(rowTarget);
+      } else {
+        expect(homeText).not.toContain(rowTarget);
+      }
       expect(goalsText).toContain(rowTarget);
-      if (linkedValue > 0) expect(emergencyText).toContain(heroTarget);
-      else expect(emergencyText).toContain('Current value');
+      expect(emergencyText).toContain(heroTarget);
       if (raised) {
       expect(homeText).toContain('Raised to the 3-month minimum');
       expect(goalsText).toContain('Raised to the 3-month minimum');
@@ -262,9 +266,11 @@ describe('three-month emergency target screens', () => {
       if (expenses > 0) {
       expect(homeText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
       expect(goalsText).toMatch(/Based on your average monthly expenses:\s+₹20,000/);
-      expect(emergencyText).toContain('Based on your average monthly expenses');
+      expect(emergencyText).toMatch(/months? covered \(at ₹.+?(?:spent this month|\/mo avg over \d+ months?)\)/);
       } else {
-      expect(homeText).toContain('Add your monthly income to see cover');
+      if (linkedValue < stored || expenses * 3 > linkedValue) {
+        expect(homeText).toContain('Add your monthly income to see cover');
+      }
       expect(goalsText).toContain('Add your monthly income to see cover');
       expect(emergencyText).toContain('Add expenses to see cover');
       }
@@ -314,9 +320,12 @@ describe('three-month emergency target screens', () => {
       rightActions: [{ icon: 'edit-2', label: 'Edit Emergency Fund' }],
     });
     expect(renderer.root.findAllByProps({ label: 'Edit emergency fund allocation' })).toHaveLength(0);
+    expect(text).not.toContain('Current value');
     expect(text).not.toContain('Over');
     expect(text).not.toContain('Under');
     expect(text).not.toContain('On target');
+    expect(text).toContain('Add expenses to see cover');
+    expect(text).toContain('₹2.50 K / ₹10.00 K');
     const items = renderer.root.findAll((node) => {
       const testID = node.props.testID;
       return typeof testID === 'string'
@@ -603,5 +612,115 @@ describe('three-month emergency target screens', () => {
       goals?.unmount();
       home?.unmount();
     });
+  });
+
+  it('formats EmergencyFundScreen header target smaller and unhighlighted and allocation rows with currency compact notation (P21-G-R1)', () => {
+    mockData.current = {
+      ...emptyAppData('2026-10-11'),
+      holdings: [{
+        id: 'ef-bank',
+        kind: 'manual',
+        name: 'EF Bank',
+        type: 'Savings account',
+        invested: 30_000,
+        value: 30_000,
+        valueAsOf: '2026-10-11',
+        logs: [],
+      }],
+      goals: [{
+        id: 'goal-ef',
+        name: 'Emergency fund',
+        target: 100_000,
+        saved: 0,
+        year: 2026,
+        auto: 'ef',
+        links: [{ instrumentId: 'ef-bank' }],
+      }],
+    };
+    let screen: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      screen = TestRenderer.create(<EmergencyFundScreen />);
+    });
+    if (!screen) throw new Error('EmergencyFundScreen did not render.');
+    const bankRow = screen.root.findByProps({ testID: 'emergency-fund-allocation-item-bank' });
+    const bankText = renderedText(bankRow);
+    expect(bankText).toContain('₹');
+    const headerRow = screen.root.findByProps({ testID: 'emergency-fund-hero-row' });
+    const targetAmount = headerRow.findAll((node) => node.props?.value === 100_000)[0];
+    expect(targetAmount?.props.tier).toBe('tile');
+    expect(targetAmount?.props.weight).toBeUndefined();
+    act(() => screen?.unmount());
+  });
+
+  it('states truthful months covered and expense period for current-month, 1/2/3-month avg, and zero history (P21-G-R3)', () => {
+    const renderCover = (transactions: ReturnType<typeof emptyAppData>['transactions']) => {
+      mockData.current = {
+        ...emptyAppData('2026-10-11'),
+        holdings: [{
+          id: 'ef-bank',
+          kind: 'manual',
+          name: 'EF Bank',
+          type: 'Savings account',
+          invested: 300_000,
+          value: 300_000,
+          valueAsOf: '2026-10-11',
+          logs: [],
+        }],
+        goals: [{
+          id: 'goal-ef',
+          name: 'Emergency fund',
+          target: 600_000,
+          saved: 0,
+          year: 2026,
+          auto: 'ef',
+          links: [{ instrumentId: 'ef-bank' }],
+        }],
+        transactions,
+      };
+      let screen: TestRenderer.ReactTestRenderer | undefined;
+      act(() => {
+        screen = TestRenderer.create(<EmergencyFundScreen />);
+      });
+      if (!screen) throw new Error('EmergencyFundScreen did not render.');
+      const coverNode = screen.root.findAll((node) =>
+        typeof node.props?.accessibilityLabel === 'string'
+        && (node.props.accessibilityLabel.includes('covered') || node.props.accessibilityLabel.includes('Add expenses to see cover')),
+      )[0];
+      const visible = renderedText(screen.root);
+      const a11y = coverNode?.props.accessibilityLabel as string | undefined;
+      act(() => screen?.unmount());
+      return { visible, a11y };
+    };
+
+    const currentOnly = renderCover([
+      { id: 't1', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-10-05' },
+    ]);
+    expect(currentOnly.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)} spent this month)`);
+    expect(currentOnly.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)} spent this month)`);
+
+    const oneMonth = renderCover([
+      { id: 't1', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-09-10' },
+    ]);
+    expect(oneMonth.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)}/mo avg over 1 month)`);
+    expect(oneMonth.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)}/mo avg over 1 month)`);
+
+    const twoMonths = renderCover([
+      { id: 't1', type: 'expense', amount: 100_000, category: 'Food', note: '', date: '2026-09-10' },
+      { id: 't2', type: 'expense', amount: 140_000, category: 'Food', note: '', date: '2026-08-10' },
+    ]);
+    expect(twoMonths.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)}/mo avg over 2 months)`);
+    expect(twoMonths.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)}/mo avg over 2 months)`);
+
+    const threeMonths = renderCover([
+      { id: 't1', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-09-10' },
+      { id: 't2', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-08-10' },
+      { id: 't3', type: 'expense', amount: 120_000, category: 'Food', note: '', date: '2026-07-10' },
+    ]);
+    expect(threeMonths.visible).toContain(`2.5 months covered (at ${formatAmount(120_000, 'tile', 1)}/mo avg over 3 months)`);
+    expect(threeMonths.a11y).toBe(`2.5 months covered (at ${formatAmount(120_000, 'exact', 1)}/mo avg over 3 months)`);
+
+    const zeroHistory = renderCover([]);
+    expect(zeroHistory.visible).toContain('Add expenses to see cover');
+    expect(zeroHistory.a11y).toBe('Add expenses to see cover');
   });
 });

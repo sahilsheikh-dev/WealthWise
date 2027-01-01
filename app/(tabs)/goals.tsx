@@ -11,11 +11,9 @@ import { AppText, Card, Chip, ChipRow, EmptyState, ProgressBar, SearchField, Scr
 import { useAppData } from '../../src/data/useAppData';
 import { useSort } from '../../src/data/useSort';
 import { emergencyFundBaseline, monthsCovered } from '../../src/domain/ef';
-import { goalProjection } from '../../src/domain/goalLinks';
 import { ensureEfGoal, goalTotals, goalView } from '../../src/domain/goals';
 import { formatAmount } from '../../src/lib/amountDisplay';
 import { todayISO } from '../../src/lib/clock';
-import { formatDate } from '../../src/lib/format';
 import { SORT_OPTIONS } from '../../src/lib/sorting';
 import { typography } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/useTheme';
@@ -77,16 +75,9 @@ export default function GoalsScreen() {
 
   const renderGoalCard = (goal: (typeof sortedGoals)[number]) => {
     const view = goalView(goal, { expenseBaseline, data, asOf });
-    const projection = goalProjection(goal, data, asOf);
     const { target, saved, pct: goalPercent } = view;
     const targetYearPassed = goal.year < Number(asOf.slice(0, 4)) && goalPercent < 100;
     const coverMonths = goal.auto === 'ef' ? monthsCovered(saved, emergencyBaseline.amount) : null;
-    const sharedGoalCount = new Set(
-      goal.links.flatMap((link) =>
-        data.goals
-          .filter((other) => other.id !== goal.id && other.links.some((candidate) => candidate.instrumentId === link.instrumentId))
-          .map((other) => other.id)),
-    ).size;
     return (
       <Pressable
         key={goal.id}
@@ -98,32 +89,20 @@ export default function GoalsScreen() {
         <View style={styles.goalHeader}>
           <View style={styles.nameBlock}>
             <AppText weight="semibold" style={typography.name}>{goal.name}</AppText>
-            <AppText
-              style={[typography.meta, { color: colors.text3 }]}
-              accessibilityLabel={`Target ${formatAmount(target, 'exact', 1)} · ${goal.year}`}>
-              Target <AmountText value={target} tier="row" /> · {goal.year}{goal.auto ? ' · Synced from Emergency fund' : ''}
-            </AppText>
+            {goal.auto ? (
+              <AppText style={[typography.meta, { color: colors.text3 }]}>Synced from Emergency fund</AppText>
+            ) : null}
             {targetYearPassed ? (
               <AppText style={[typography.meta, { color: colors.err }]}>Target year has passed</AppText>
-            ) : null}
-            {goal.links.length > 0 ? (
-              <AppText style={[typography.meta, { color: colors.text3 }]}>
-                Tracking {goal.links.length} {goal.links.length === 1 ? 'asset' : 'assets'}
-              </AppText>
-            ) : null}
-            {sharedGoalCount > 0 ? (
-              <AppText style={[typography.meta, { color: colors.text3 }]}>
-                Also counted in {sharedGoalCount} other goal(s)
-              </AppText>
             ) : null}
           </View>
           <AppText weight="bold" style={[styles.percentage, { color: colors.primary }]}>{goalPercent.toFixed(1)}%</AppText>
         </View>
         <View style={styles.amounts}>
           <AppText
-            style={[typography.meta, { color: colors.ok }]}
-            accessibilityLabel={`${formatAmount(saved, 'exact', 1)} saved`}>
-            <AmountText value={saved} tier="row" /> saved
+            style={[typography.meta, styles.savedSummary, { color: colors.ok }]}
+            accessibilityLabel={`${formatAmount(saved, 'exact', 1)} of ${formatAmount(target, 'exact', 1)}, ${goal.year}`}>
+            <AmountText value={saved} tier="row" />/<AmountText value={target} tier="row" /> · {goal.year}
           </AppText>
           <AppText
             style={[typography.meta, { color: colors.text3 }]}
@@ -131,13 +110,6 @@ export default function GoalsScreen() {
             <AmountText value={Math.max(0, target - saved)} tier="row" /> left
           </AppText>
         </View>
-        {projection.projectedDate && projection.projectedDate !== 'Already reached' ? (
-          <View style={styles.projection}>
-            <AppText style={[typography.meta, { color: colors.text2 }]}>
-              Projected completion {formatDate(projection.projectedDate)}
-            </AppText>
-          </View>
-        ) : null}
         {goal.auto === 'ef' ? (
           <>
             <AppText
@@ -280,8 +252,8 @@ const styles = StyleSheet.create({
   goalHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   nameBlock: { flex: 1, minWidth: 0, gap: 3 },
   percentage: { fontSize: 12 },
-  amounts: { marginTop: 8, flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  projection: { marginTop: 8, gap: 3 },
+  amounts: { marginTop: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  savedSummary: { flexShrink: 1 },
   minimum: { marginTop: 7 },
   achievedToggle: {
     minHeight: 48,

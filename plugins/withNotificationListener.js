@@ -124,11 +124,18 @@ class ${SERVICE_CLASS} : NotificationListenerService() {
     private const val MAX_OBSERVED_APPS = 40
     private const val CHANNEL_ID = "transaction-drafts"
     private const val REVIEW_NOTIFICATION_ID = 35001
-    private val CANDIDATE_REGEX = Regex(
-      "(?:₹|rs\\\\.?:?|inr:?|rupees|\\\\$|usd:?)\\\\s*[0-9]|[0-9][0-9,]*(?:\\\\.[0-9]{1,2})?\\\\s*(?:₹|rs\\\\.?|inr|rupees|\\\\$|usd)\\\\b|\\\\b(?:debited|credited|paid|received|spent|transferred|withdrawn|deposited)\\\\s+(?:by|of)\\\\s+[0-9]",
+    private val CANDIDATE_AMOUNT_REGEX = Regex(
+      "(?:₹|rs\\\\.?:?|inr:?|rupees|\\\\$|usd:?)\\\\s*[0-9]|[0-9][0-9,]*(?:\\\\.[0-9]{1,2})?\\\\s*(?:₹|rs\\\\.?|inr|rupees|\\\\$|usd)\\\\b|\\\\b(?:debited|credited|paid|received|spent|transferred|withdrawn|deposited)\\\\s*(?:by|of|for|:)?\\\\s*[0-9]",
       RegexOption.IGNORE_CASE,
     )
-    private val IGNORE_REGEX = Regex("\\\\b(?:otp|one[- ]?time\\\\s+password|verification\\\\s+code|do\\\\s+not\\\\s+share)\\\\b", RegexOption.IGNORE_CASE)
+    private val CANDIDATE_VERB_REGEX = Regex(
+      "\\\\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited|refund(?:ed)?|purchased|deducted|recharged)\\\\b",
+      RegexOption.IGNORE_CASE,
+    )
+    private val IGNORE_REGEX = Regex(
+      "\\\\b(?:otp|one[- ]?time\\\\s+password|verification\\\\s+code|do\\\\s+not\\\\s+share|voucher|coupon|scratch\\\\s+card|cashback\\\\s+up\\\\s+to|cashback\\\\s+offer|win\\\\s+up\\\\s+to|failed|declined|unsuccessful)\\\\b",
+      RegexOption.IGNORE_CASE,
+    )
 
     private fun recordObservedApp(context: Context, prefs: android.content.SharedPreferences, pkg: String) {
       val label = try {
@@ -155,7 +162,9 @@ class ${SERVICE_CLASS} : NotificationListenerService() {
 
     private fun looksLikeTransactionCandidate(title: String, text: String): Boolean {
       val combined = "$title $text"
-      return CANDIDATE_REGEX.containsMatchIn(combined) && !IGNORE_REGEX.containsMatchIn(combined)
+      return CANDIDATE_AMOUNT_REGEX.containsMatchIn(combined)
+        && CANDIDATE_VERB_REGEX.containsMatchIn(combined)
+        && !IGNORE_REGEX.containsMatchIn(combined)
     }
 
     private fun enqueueEvent(prefs: android.content.SharedPreferences, item: JSONObject) {

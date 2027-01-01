@@ -1,5 +1,6 @@
 import {
   buildQuickAddTransactionRoute,
+  buildQuickCaptureShortcutUrl,
   DEFAULT_QUICK_CAPTURE_ACTIONS,
   isShakeSample,
   parseQuickActionTarget,
@@ -152,5 +153,11 @@ describe('quickCapture shake detection (P34-C)', () => {
         pathname: '/transaction-form',
       }),
     ).toBe(false);
+  });
+
+  it('builds external quick-capture shortcut URLs for Action Button, Back Tap, and Shortcuts (P34-D)', () => {
+    expect(buildQuickCaptureShortcutUrl()).toBe('wealthwise://quick-capture?type=expense');
+    expect(buildQuickCaptureShortcutUrl('income')).toBe('wealthwise://quick-capture?type=income');
+    expect(buildQuickCaptureShortcutUrl('invest')).toBe('wealthwise://quick-capture?type=invest');
   });
 });

@@ -3,22 +3,31 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { z } from 'zod';
 
 import { AppHeader } from '../src/components/AppHeader';
+import { SegmentedControl } from '../src/components/form/SegmentedControl';
 import { SwitchRow } from '../src/components/form/SwitchRow';
 import { HeaderMenuSelectionDialog, type HeaderMenuSelection } from '../src/components/HeaderMenu';
 import { IconButton } from '../src/components/IconButton';
-import { AppText, Card, Screen } from '../src/components/ui';
+import { AppText, Button, Card, Screen } from '../src/components/ui';
 import { useAppMenu } from '../src/components/useAppMenu';
 import { DEFAULT_QUICK_CAPTURE_PREFERENCES } from '../src/data/metaStore';
 import { metaStore, useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
+import {
+  buildQuickCaptureShortcutUrl,
+  QUICK_CAPTURE_TYPE_OPTIONS,
+} from '../src/domain/quickCapture';
 import { makeProfileFormSchema } from '../src/domain/schemas';
+import type { Transaction } from '../src/domain/types';
 import { confirmAsync } from '../src/lib/confirm';
 import { notificationListenerAdapter } from '../src/lib/notificationListener';
-import { syncQuickCaptureNotification } from '../src/lib/quickCaptureRuntime';
+import {
+  syncQuickCaptureDefaultType,
+  syncQuickCaptureNotification,
+} from '../src/lib/quickCaptureRuntime';
 import { reminderNotificationAdapter } from '../src/lib/reminderNotifications';
 import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
@@ -42,6 +51,11 @@ export default function SettingsScreen() {
   const [shakeToAddEnabled, setShakeToAddEnabled] = useState(
     Boolean(DEFAULT_QUICK_CAPTURE_PREFERENCES.shakeToAddEnabled),
   );
+  const [defaultQuickCaptureType, setDefaultQuickCaptureType] = useState<Transaction['type']>(
+    DEFAULT_QUICK_CAPTURE_PREFERENCES.defaultTransactionType ?? 'expense',
+  );
+  const [shortcutGuideOpen, setShortcutGuideOpen] = useState(false);
+  const [shortcutCopyStatus, setShortcutCopyStatus] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -50,12 +64,14 @@ export default function SettingsScreen() {
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
       setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
       setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
+      setDefaultQuickCaptureType(prefs.defaultTransactionType ?? 'expense');
     }).catch(() => undefined);
     const unsubscribe = metaStore.subscribe((meta) => {
       if (!active) return;
       const prefs = meta.quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
       setQuickCaptureNotificationEnabled(prefs.notificationActionEnabled);
       setShakeToAddEnabled(Boolean(prefs.shakeToAddEnabled));
+      setDefaultQuickCaptureType(prefs.defaultTransactionType ?? 'expense');
     });
     return () => {
       active = false;
@@ -76,13 +92,14 @@ export default function SettingsScreen() {
       }
     }
     const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+    const defaultType = current.defaultTransactionType ?? defaultQuickCaptureType;
     await metaStore.updateMeta({
       quickCapture: {
         ...current,
         notificationActionEnabled: next,
       },
     });
-    await syncQuickCaptureNotification(next);
+    await syncQuickCaptureNotification(next, defaultType);
   };
 
   const toggleShakeToAdd = async (next: boolean) => {
@@ -93,6 +110,38 @@ export default function SettingsScreen() {
         shakeToAddEnabled: next,
       },
     });
+  };
+
+  const updateDefaultQuickCaptureType = async (next: Transaction['type']) => {
+    setDefaultQuickCaptureType(next);
+    syncQuickCaptureDefaultType(next);
+    const current = (await metaStore.getMeta()).quickCapture ?? DEFAULT_QUICK_CAPTURE_PREFERENCES;
+    await metaStore.updateMeta({
+      quickCapture: {
+        ...current,
+        defaultTransactionType: next,
+      },
+    });
+    if (current.notificationActionEnabled) {
+      await syncQuickCaptureNotification(true, next);
+    }
+  };
+
+  const handleCopyShortcutUrl = async () => {
+    const url = buildQuickCaptureShortcutUrl(defaultQuickCaptureType);
+    const expoModules = (globalThis as { expo?: { modules?: Record<string, unknown> } }).expo?.modules;
+    if (!expoModules || !expoModules.ExpoClipboard) {
+      setShortcutCopyStatus(`Shortcut URL: ${url}`);
+      return;
+    }
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Clipboard = require('expo-clipboard') as typeof import('expo-clipboard');
+      await Clipboard.setStringAsync(url);
+      setShortcutCopyStatus(`Copied ${url}`);
+    } catch {
+      setShortcutCopyStatus(`Shortcut URL: ${url}`);
+    }
   };
 
   const {
@@ -215,17 +264,30 @@ export default function SettingsScreen() {
           value={quickCaptureNotificationEnabled}
           onValueChange={(next) => { void toggleQuickCaptureNotification(next); }}
         />
-        <AppText style={[typography.meta, { color: colors.text3 }]}>
-          Keep a notification shortcut to open the transaction form.
-        </AppText>
         <SwitchRow
           label="Shake to add transaction"
           value={shakeToAddEnabled}
           onValueChange={(next) => { void toggleShakeToAdd(next); }}
         />
-        <AppText style={[typography.meta, { color: colors.text3 }]}>
-          Shake your phone while the app is open to add a transaction.
-        </AppText>
+        <View style={styles.shortcutTypeBlock}>
+          <AppText style={[typography.meta, { color: colors.text2 }]}>Default quick-add type</AppText>
+          <SegmentedControl
+            options={QUICK_CAPTURE_TYPE_OPTIONS}
+            value={defaultQuickCaptureType}
+            onChange={(next) => { void updateDefaultQuickCaptureType(next); }}
+          />
+        </View>
+        <SettingsRow
+          label="External & lock-screen shortcuts"
+          description="Quick Settings tile, Action Button, Back Tap & URL"
+          icon="smartphone"
+          destructive={false}
+          divider={false}
+          onPress={() => {
+            setShortcutCopyStatus(null);
+            setShortcutGuideOpen(true);
+          }}
+        />
       </Card>
 
       {dangerItems.length > 0 ? (
@@ -244,6 +306,48 @@ export default function SettingsScreen() {
         </Card>
       ) : null}
       <HeaderMenuSelectionDialog selection={selection} onClose={() => setSelection(null)} />
+      <Modal
+        visible={shortcutGuideOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShortcutGuideOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <AppText weight="bold" style={typography.h1}>External & lock-screen shortcuts</AppText>
+            <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalBody}>
+              <AppText weight="semibold" style={typography.name}>Android Quick Settings & Lock Screen</AppText>
+              <AppText style={[typography.meta, { color: colors.text2 }]}>
+                Add the Add Transaction tile to Android Quick Settings. From the lock screen, tapping the tile prompts you to unlock your device and then opens WealthWise behind App Lock.
+              </AppText>
+              <AppText weight="semibold" style={typography.name}>Hardware Buttons</AppText>
+              <AppText style={[typography.meta, { color: colors.text2 }]}>
+                Android and iOS do not allow finance apps to intercept volume or power button combinations outside the app. Use Quick Settings, the Quick-add notification, launcher shortcuts, or your device&apos;s built-in system gesture settings.
+              </AppText>
+              <AppText weight="semibold" style={typography.name}>iOS Action Button, Back Tap & Lock Screen</AppText>
+              <AppText style={[typography.meta, { color: colors.text2 }]}>
+                In Apple Shortcuts, create a shortcut with Open URLs set to {buildQuickCaptureShortcutUrl(defaultQuickCaptureType)}, then assign it to Action Button, Back Tap (Accessibility → Touch), Lock Screen, or Control Center.
+              </AppText>
+              {shortcutCopyStatus ? (
+                <AppText style={[typography.meta, { color: colors.primary }]}>{shortcutCopyStatus}</AppText>
+              ) : null}
+            </ScrollView>
+            <View style={styles.modalActions}>
+              <Button
+                label="Copy shortcut URL"
+                variant="soft"
+                style={styles.modalButton}
+                onPress={() => { void handleCopyShortcutUrl(); }}
+              />
+              <Button
+                label="Close"
+                variant="primary"
+                style={styles.modalButton}
+                onPress={() => setShortcutGuideOpen(false)}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -300,4 +404,22 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
+  shortcutTypeBlock: { gap: 6, paddingTop: 4 },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 18,
+    gap: 12,
+    maxHeight: '80%',
+  },
+  modalScroll: { flexGrow: 0 },
+  modalBody: { gap: 8 },
+  modalActions: { flexDirection: 'row', gap: 10 },
+  modalButton: { flex: 1 },
 });

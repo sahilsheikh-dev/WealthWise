@@ -11,6 +11,7 @@ import {
   makeGoalFormSchema,
   makeEmergencyFundTargetFormSchema,
   makeHoldingFormSchema,
+  makeHoldingValuationFormSchema,
   makeLiabilityFormSchema,
   makeLiabilityPaymentFormSchema,
   makeLiabilityClosureFormSchema,
@@ -799,6 +800,10 @@ describe('makeTransactionFormSchema', () => {
         actualValue: 0,
         actualValueDate: '2026-10-10',
       });
+      expect(schema.parse({ ...planValues, actualValue: '0', actualValueDate: '' })).toMatchObject({
+        actualValue: 0,
+        actualValueDate: '2026-10-10',
+      });
       expect(schema.safeParse({ ...planValues, actualValue: '0', actualValueDate: '2026-10-10' }).success).toBe(true);
       expect(schema.safeParse({ ...planValues, actualValue: '1', actualValueDate: '2026-10-11' }).success).toBe(true);
       expect(schema.safeParse({
@@ -1183,9 +1188,9 @@ describe('makeTransactionFormSchema', () => {
       expect(holdingSchema.safeParse({
         name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'unitsPrice', latestPrice: '100', unitCount: '10000000001',
       }).success).toBe(false);
-      expect(holdingSchema.safeParse({
+      expect(holdingSchema.parse({
         name: 'Stock', type: 'Stocks / ETF', valuationMethod: 'manual', invested: '1000',
-      }).success).toBe(false);
+      })).toMatchObject({ invested: 1000, value: 1000 });
 
       // Plan form schema with dynamic valuation fields
       const planSchema = makePlanFormSchema('2026-11-23', { otherNames: [], earliestLogDate: null });
@@ -1250,7 +1255,81 @@ describe('makeTransactionFormSchema', () => {
       expect(editSchema.safeParse({ amount: '1', day, scope: 'month' }).success).toBe(false);
     }
     expect(editSchema.safeParse({ amount: '-1', day: '', scope: 'month' }).success).toBe(false);
-    expect(editSchema.safeParse({ amount: '', day: '', scope: 'month' }).success).toBe(false);
+    expect(editSchema.parse({ amount: '', day: '', scope: 'month' })).toEqual({
+      amount: 0, day: undefined, scope: 'month',
+    });
+    expect(editSchema.parse({ amount: '0', day: '', scope: 'month' })).toEqual({
+      amount: 0, day: undefined, scope: 'month',
+    });
+  });
+
+  it('allows blank submission defaulting to 0 on numeric fields where zero is valid (P18-R13)', () => {
+    const planSchema = makePlanFormSchema('2026-10-10', { otherNames: [], earliestLogDate: null });
+    expect(planSchema.parse({
+      name: 'Zero rate SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: '1000',
+      ratePct: '',
+      stepUpPct: '',
+      tenureYears: '5',
+      startDate: '2026-10-10',
+      trackFrom: '2026-10-10',
+      opening: '',
+      actualValue: '',
+      actualValueDate: '',
+    })).toMatchObject({ ratePct: 0, stepUpPct: 0, opening: 0, actualValue: 0 });
+    expect(planSchema.safeParse({
+      name: 'Bad rate SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: '1000',
+      ratePct: '30.01',
+      stepUpPct: '',
+      tenureYears: '5',
+      startDate: '2026-10-10',
+      trackFrom: '2026-10-10',
+      opening: '',
+      actualValue: '',
+      actualValueDate: '',
+    }).success).toBe(false);
+
+    const valuationSchema = makeHoldingValuationFormSchema('2026-10-10');
+    expect(valuationSchema.parse({ value: '', date: '2026-10-10' })).toEqual({ value: 0, date: '2026-10-10' });
+    expect(valuationSchema.parse({ value: '0', date: '2026-10-10' })).toEqual({ value: 0, date: '2026-10-10' });
+    expect(valuationSchema.safeParse({ value: '-1', date: '2026-10-10' }).success).toBe(false);
+
+    const goalSchema = makeGoalFormSchema('2026-10-10', { otherNames: [], locked: false });
+    expect(goalSchema.parse({
+      name: 'Emergency buffer',
+      target: '10000',
+      saved: '',
+      links: [],
+      year: '2028',
+    })).toMatchObject({ saved: 0 });
+    expect(goalSchema.parse({
+      name: 'Emergency buffer',
+      target: '10000',
+      saved: '0',
+      links: [],
+      year: '2028',
+    })).toMatchObject({ saved: 0 });
+
+    const holdingSchema = makeHoldingFormSchema({ otherNames: [] });
+    expect(holdingSchema.parse({
+      name: 'Zero cash reserve',
+      type: 'Cash',
+      invested: '',
+      value: '',
+      valuationMethod: 'manual',
+    })).toMatchObject({ invested: 0, value: 0 });
+    expect(holdingSchema.parse({
+      name: 'Partial cash reserve',
+      type: 'Cash',
+      invested: '500',
+      value: '',
+      valuationMethod: 'manual',
+    })).toMatchObject({ invested: 500, value: 500 });
   });
 
   it('enforces note length and the category list for the chosen type', () => {
@@ -1305,5 +1384,116 @@ describe('cash-flow form schemas', () => {
     expect(makeMonthAllocationFormSchema('surplus', {
       liabilityIds: ['liability'], instrumentIds: ['asset'], maximumAmount: 100,
     }).safeParse({ ...input, allocationKind: 'invest', targetId: 'asset' }).success).toBe(true);
+  });
+});
+
+describe('P18-R19 blank / zero / null numeric input audit', () => {
+  it('handles blank and explicit 0 across holding, valuation, budget, goal, liability, plan, and profile schemas', () => {
+    const holdingSchema = makeHoldingFormSchema({ otherNames: [], today: '2026-12-20' });
+    const blankManual = holdingSchema.safeParse({
+      name: 'Cash reserve',
+      type: 'Cash',
+      invested: '',
+      value: '',
+      valuationMethod: 'balance',
+      ratePct: '',
+      unitCount: '',
+      latestPrice: '',
+    });
+    expect(blankManual.success).toBe(true);
+    if (blankManual.success) {
+      expect(blankManual.data.invested).toBe(0);
+      expect(blankManual.data.value).toBe(0);
+      expect(blankManual.data.ratePct).toBeUndefined();
+      expect(blankManual.data.unitCount).toBeUndefined();
+    }
+
+    const zeroUnitManual = holdingSchema.safeParse({
+      name: 'Zero units',
+      type: 'Stocks / ETF',
+      invested: '0',
+      value: '0',
+      valuationMethod: 'unitsPrice',
+      unitCount: '0',
+      latestPrice: '100',
+    });
+    expect(zeroUnitManual.success).toBe(true);
+    if (zeroUnitManual.success) {
+      expect(zeroUnitManual.data.unitCount).toBe(0);
+    }
+    expect(holdingSchema.safeParse({
+      name: 'Zero price',
+      type: 'Stocks / ETF',
+      invested: '0',
+      value: '0',
+      valuationMethod: 'unitsPrice',
+      unitCount: '1',
+      latestPrice: '0',
+    }).success).toBe(false);
+
+    const valuationSchema = makeHoldingValuationFormSchema('2026-12-20');
+    const blankVal = valuationSchema.safeParse({ value: '', date: '2026-12-20' });
+    expect(blankVal.success && blankVal.data.value).toBe(0);
+
+    const budgetEdit = makeBudgetItemEditSchema();
+    const blankBudget = budgetEdit.safeParse({ amount: '', day: '', scope: 'month' });
+    expect(blankBudget.success).toBe(true);
+    if (blankBudget.success) {
+      expect(blankBudget.data.amount).toBe(0);
+      expect(blankBudget.data.day).toBeUndefined();
+    }
+
+    const liabilitySchema = makeLiabilityFormSchema('2026-12-20', { otherNames: [], earliestPaymentDate: null });
+    const zeroRateRecurring = liabilitySchema.safeParse({
+      kind: 'recurring',
+      name: 'No-cost EMI',
+      type: 'Personal loan',
+      principal: '12000',
+      ratePct: '0',
+      tenureMonths: '12',
+      emi: '',
+      startDate: '2026-01-01',
+    });
+    expect(zeroRateRecurring.success).toBe(true);
+    if (zeroRateRecurring.success && zeroRateRecurring.data.kind === 'recurring') {
+      expect(zeroRateRecurring.data.ratePct).toBe(0);
+      expect(zeroRateRecurring.data.emi).toBe(1000);
+    }
+
+    const solvedRateRecurring = liabilitySchema.safeParse({
+      kind: 'recurring',
+      name: 'Solved rate EMI',
+      type: 'Personal loan',
+      principal: '12000',
+      ratePct: '',
+      tenureMonths: '12',
+      emi: '1100',
+      startDate: '2026-01-01',
+    });
+    expect(solvedRateRecurring.success).toBe(true);
+    if (solvedRateRecurring.success && solvedRateRecurring.data.kind === 'recurring') {
+      expect(solvedRateRecurring.data.ratePct).toBeGreaterThan(0);
+    }
+
+    expect(liabilitySchema.safeParse({
+      kind: 'recurring',
+      name: 'Zero principal',
+      type: 'Personal loan',
+      principal: '0',
+      ratePct: '0',
+      tenureMonths: '12',
+      emi: '',
+      startDate: '2026-01-01',
+    }).success).toBe(false);
+
+    const profileSchema = makeProfileFormSchema();
+    const blankSalary = profileSchema.safeParse({ name: 'Sahil', monthlySalary: '' });
+    expect(blankSalary.success && blankSalary.data.monthlySalary).toBeNull();
+    expect(profileSchema.safeParse({ name: 'Sahil', monthlySalary: '0' }).success).toBe(false);
+
+    const goalSchema = makeGoalFormSchema('2026-12-20', { otherNames: [], locked: false });
+    const blankSaved = goalSchema.safeParse({ name: 'Bike', target: '100000', saved: '', year: '2028' });
+    expect(blankSaved.success && blankSaved.data.saved).toBe(0);
+    expect(goalSchema.safeParse({ name: 'Zero target', target: '0', saved: '', year: '2028' }).success).toBe(false);
   });
 });

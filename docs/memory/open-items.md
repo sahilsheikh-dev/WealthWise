@@ -2,6 +2,151 @@
 
 # Open items
 
+## O206 Android Quick Settings lock-screen unlockAndRun & shortcut configuration check (Not run)
+
+- `O206`: In Settings (`app/settings.tsx`), change `Default quick-add type` (e.g., `Income`), open `External & lock-screen shortcuts` to verify the platform guidance and shortcut URL copy (`wealthwise://quick-capture?type=income`), and tap the Android `Add Transaction` Quick Settings tile from both unlocked and lock-screen states to verify `unlockAndRun` prompts device unlock and opens `/transaction-form` with the configured default type behind `LockGate` (`P34-D` `#1222`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O205 Android automatic-deduction detection, offer filtering & review hydration check (Not run)
+
+- `O205`: With Automatically detect transactions enabled on Android, trigger: (1) a ₹1,200/₹1200 UPI debit and verify review opens with ₹1,200.00 (not ₹120) and merchant note; (2) vouchers, promo offers, and conditional cashback offers ("Get ₹100 cashback on next UPI") and verify they are ignored without surfacing a review draft or notification; (3) an actual credited cashback ("₹50 cashback credited") and verify it detects as Income ₹50; and (4) blank/amount-only notifications and verify no blank/invalid draft surfaces (`P35-C-R17` `#1221`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O204 Android UPI share-sheet visibility & image/text sharing check (Not run)
+
+- `O204`: After completing a UPI payment in an Android UPI app (e.g., Google Pay, PhonePe, Paytm, BHIM), tap Share and verify WealthWise appears in Android's share sheet for both text and receipt-image shares; confirm sharing text/image+text opens `/transaction-form` behind `LockGate` with parsed details prefilled (and `₹1200` parsed as `1200`, not `120`) without auto-saving, and sharing an image-only receipt opens `/transaction-form` with the offline manual-entry notice (`P35-D-R1` `#1220`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)
+
+- `O203`: On Emergency fund (`app/emergency-fund.tsx`), verify the cover explanation below the available/target progress bar displays the calculated months covered alongside the actual history window and amount: `<N> month(s) covered (at ₹<amount> spent this month)` when only current-month expenses exist, `<N> month(s) covered (at ₹<amount>/mo avg over 1/2/3 month(s))` when 1–3 completed months of expenses exist, and `Add expenses to see cover` when no expense history exists (`P21-G-R3` `#1217`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-21`).
+
+## O202 Android blank / zero / null numeric form input behavior check (Not run)
+
+- `O202`: Across Holding (`invested`, `value`, `unitCount`, `ratePct`), Liability (`ratePct: 0` vs blank), Budget item (`amount`), Goal (`saved`), and Profile (`monthlySalary` blank) forms, verify leaving optional/zero-valid numeric inputs blank or entering `0` saves cleanly with expected default/null semantics while strictly-positive fields (`principal`, `target`, `premium`, transaction `amount`) still reject `0` (`P18-R19` `#1214`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O201 Android FD maturity & SIP completion in Budget and Transactions check (Not run)
+
+- `O201`: Create a Fixed Deposit with a maturity date in the current month and a recurring SIP/RD completing in the current month (without an explicit `maturityDate`); verify both appear in Transactions (`Pending` dues) and Budget (`Income` section), clearing/recording the payout creates a single linked Withdrawal transaction with working Undo and no double counting in Budget, and payment confirmation opens cleanly (`P29-O1-R7` `#1211`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O200 Android Investment form blank/0 Latest actual value & auto-fill date check (Not run)
+
+- `O200`: In Recurring Investment add/edit (`app/investment-form.tsx`), leave `Latest actual value` blank or enter `0` with either a blank or populated `Actual value date`, and enter `Opening balance` / `Unit price` / `Units purchased`; verify saving succeeds without mandatory `Latest actual value` or missing-date errors while nonzero `Latest actual value` still requires a date (`P29-U-R8` `#1208`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O199 Android consistent sort icon family, size & naming check (Not run)
+
+- `O199`: Verify the `MaterialCommunityIcons` `sort` icon (`size=18`) appears consistently with `Sort...` accessible naming across Home (`Upcoming and due`, `Goal Progress`), Asset details (`app/investment-entries.tsx`), and Liability details (`app/liability-payments.tsx`), while preserving sort options, persistence, and `Filter` panels (`P18-R18` `#1205`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O198 Android Home hide achieved goals & Net Worth label above amount check (Not run)
+
+- `O198`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` label appears above its hero amount, and achieved/completed goals (`100%` funded) are hidden from Home's `Goal Progress` section while active goals and sorting remain intact (`P18-R17` `#1202`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O197 Android Liabilities stacked debt-free date & action-free list rows check (Not run)
+
+- `O197`: In Liabilities (`app/liabilities.tsx`), verify the header shows the debt-free month/year immediately below the total outstanding debt amount (without `/`), and liability list rows omit `Pay EMI`, `Foreclosure`, `Edit closure note`, and due-action buttons while keeping those actions in the Liability details three-dot menu (`P29-W-R6` `#1199`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O196 Android EF Target helper removal & truthful expense-cover period check (Not run)
+
+- `O196`: In Edit Emergency Fund (`app/ef-allocation-form.tsx`), enter a `Target amount` (e.g. `1000000`) and verify the input formats with commas and validates without any `= ₹10.00L` helper line below it; in Emergency Fund (`app/emergency-fund.tsx`), verify the cover explanation states the actual history period (e.g. `Based on your last 3 months of expenses, your average monthly expense is ₹...`, or 1/2 months / current month / no expenses when fewer exist) (`P21-G-R2` `#1196`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O195 Android Assets full-width cards & uniform gain/return formatting check (Not run)
+
+- `O195`: In Assets (`app/assets.tsx`), verify each asset card matches the full width of the `Total Overall` card above it, shows title + amount on line 1 and category + gain/percentage below without `Absolute return`/`XIRR` labels, colors positive gains green, negative gains red, and zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in normal text color (`P29-O1-R6` `#1193`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O194 Android Quick-add silent channel & session deduplication check (Not run)
+
+- `O194`: In Settings (`app/settings.tsx`), enable `Quick-add notification`, navigate across tabs, lock/unlock, and background/foreground on Android; verify `Quick capture` is posted once silently on `quick-capture-silent` (legacy `quick-capture` deleted) without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R3` `#1190`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-20`).
+
+## O193 Android Home compact sorting icons & SortSheetModal check (Not run)
+
+- `O193`: On Home (`app/(tabs)/index.tsx`), verify `Upcoming and due` and `Goal Progress` use compact sorting icons (not filter icons) consistent with the section-title scale, and tapping each opens the sort options modal directly without rendering a second row of sort chips below the section while persisting the selected sort (`P18-R16` `#1187`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O192 Android Goal form Target amount helper removal check (Not run)
+
+- `O192`: In Goal add/edit (`app/goal-form.tsx`), enter a `Target amount` (e.g. `1000000`) and verify the input formats with commas (`10,00,000`) and validates normally without any calculated `= ₹10.00L` helper line below the input (`P20-T-R11` `#1184`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O191 Android Emergency Fund header target, currency compact amounts & allocation label check (Not run)
+
+- `O191`: In Emergency fund (`app/emergency-fund.tsx`), verify the header keeps the current amount large and highlighted and shows `/ target amount` in smaller, regular, unhighlighted text, and allocation rows show currency-prefixed compact notation (e.g. `₹30.00 K/₹1.00 L`); in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify the redundant `Allocation percent` label is removed while title, stability info, full-height `%` input, pencil/link controls, and allocation math remain intact (`P21-G-R1` `#1181`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O190 Android Liabilities Details title, summary & header sorting check (Not run)
+
+- `O190`: In Liabilities (`app/liabilities.tsx`), verify tapping a liability row opens `Liability details` (`app/liability-payments.tsx`) with generic navigation-bar title `Liability details`, Sort icon left of the three-dot menu, liability title first in the summary card with remaining details in two columns, chronological records, and context-appropriate menu actions preserved (`P29-W-R5` `#1178`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O189 Android Assets streamlined rows & Asset details screen check (Not run)
+
+- `O189`: In Assets (`app/assets.tsx`), verify asset rows show only title + current/estimated amount on line 1 and category + gain amount/percentage below (no action buttons or extra list details); tap an asset row to open `Asset details` (`app/investment-entries.tsx`) and verify the generic `Asset details` header title, Sort icon left of the three-dot menu, title-first two-column summary, and Pending/Paid records without `Opening` or expand/collapse toggles (`P29-O1-R5` `#1175`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O188 Android Quick-add notification silent channel & non-repeating shade check (Not run)
+
+- `O188`: In Settings (`app/settings.tsx`), toggle `Quick-add notification` on, navigate across tabs/settings, and background/foreground the app on Android; verify `Quick capture` is posted once on the low-importance `quick-capture` channel without sound or repeated heads-up popups, remains in the notification shade, and does not suppress unrelated reminder or transaction notifications (`P34-B-R2` `#1172`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O187 Android Home section sorting, Goal Progress parity & inline Net Worth check (Not run)
+
+- `O187`: On Home (`app/(tabs)/index.tsx`), verify `Net Worth` appears beside the hero amount with the amount first and `Net Worth` after it, `Goal Progress` rows match the revised Goals presentation, and the filter/sort icons beside `Upcoming and due` and `Goal Progress` open sort options whose selections persist across navigation and app restarts (`P18-R15` `#1169`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O186 Android Goals row presentation check (Not run)
+
+- `O186`: In Goals (`app/(tabs)/goals.tsx`), verify goal rows omit projected completion date, asset-tracking count, `also counted in other goals` messages, and the separate `Target` line, and show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility (`P18-R14` `#1166`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O185 Android Liabilities header, cards & Liability Payments menu check (Not run)
+
+- `O185`: In Liabilities (`app/liabilities.tsx`), verify the header shows the outstanding amount without `Total outstanding` and the debt-free date after `/` in normal text color, each row shows title + balance on line 1 and interest p.a. + next due + right-aligned monthly EMI on line 2 (without `Entries` button), and tapping a row opens Liability Payments (`app/liability-payments.tsx`); on Liability Payments, verify moved details (`Start date`, `Total months`, `Months left`, `Payoff date`), chronological entries, and context-appropriate actions in the top-right three-dot menu (`P29-W-R4` `#1163`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O184 Android Assets cards & Investment Entries menu check (Not run)
+
+- `O184`: In Assets (`app/assets.tsx`), verify asset rows omit progress bars, `Entries`, `Stop investment`, backdated-valuation messages, and plan contribution/tracking/last-deposit copy, show consistent type-aware summaries (`<type>, invested ₹...`, `+₹... (+Y% Absolute return / XIRR)` or unavailable return, and `Maturity date: <date>`), and tapping an asset row opens Investment Entries (`app/investment-entries.tsx`); on Investment Entries, verify actions live in the top-right three-dot menu (only valid actions for that asset type) and entries display chronologically (`P29-O1-R4` `#1160`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O183 Android Emergency Fund header, allocation rows & edit form check (Not run)
+
+- `O183`: In Emergency fund (`app/emergency-fund.tsx`), verify the header omits `Current value` and shows highlighted current value followed by unhighlighted target, progress bar + percentage, and cover message, and each allocation row shows title left and compact `actual/target` right (e.g., `35.4k/1L`) with a fixed-width progress bar and percentage below; in Edit Emergency Fund (`app/ef-allocation-form.tsx`), verify redundant target/total copy is removed, `Add allocation` is a full-width plus-icon control below the list, and `Save changes` is in the top-right header (`P21-G` `#1157`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O182 Android Insurance Cover card detail spacing check (Not run)
+
+- `O182`: In Insurance cover (`app/insurance.tsx`), verify policy cards show tighter vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` while remaining readable and accessible at normal and larger font scales (`P23-C-R1` `#1154`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O181 Android Spending Heat Map Income & Day detail check (Not run)
+
+- `O181`: On Spending Heat Map (`app/spending-heatmap.tsx`), select `Income` and verify the `Exclude non-earned inflows` toggle is removed and all income transactions are included; select a date and verify selected-date details render without the `Day detail` heading while other heat-map behavior remains unchanged (`P44-C-R3` `#1151`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O180 Android Settings quick-add/shake helper text & persistent notification check (Not run)
+
+- `O180`: In Settings (`app/settings.tsx`), verify `Quick-add notification` and `Shake to add transaction` toggles no longer show helper text beneath them; enable `Quick-add notification` and verify it stays silently in the Android notification shade without repeated heads-up popups on app activity or unrelated Settings/sort changes, while unrelated reminder and transaction notifications remain intact (`P34-B-R1` `#1148`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O179 Android blank-as-zero numeric inputs check (Not run)
+
+- `O179`: On Budget item (`app/budget-item-form.tsx`), Goal (`app/goal-form.tsx` saved), Holding valuation (`app/holding-valuation-form.tsx`), Recurring SIP (`app/investment-form.tsx` return rate), and manual Holding (`app/investment-form.tsx` value) forms, clear/leave blank numeric fields where `0` is valid and save; verify blank saves as `0` (or invested value for manual holding) and explicit `0` remains valid while strictly positive/required fields still reject blank (`P18-R13` `#1143`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
+## O178 Android Goals and EF asset-linking insurance exclusion check (Not run)
+
+- `O178`: With insurance policies and holdings present, open Goals (`app/goal-form.tsx`) → `Link an asset` and Emergency Fund (`app/ef-allocation-form.tsx`) → `Link assets`; verify insurance policies/payments do not appear in either selector while eligible holdings remain linkable and existing links/insurance records remain intact (`P20-T-R10` `#1142`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-19`).
+
 ## O177 Android user-initiated payment confirmation sharing check (Not run)
 
 - `O177`: Share a UPI or card payment confirmation text (e.g., from Messages, a banking/UPI app, or `wealthwise://share-payment?text=...`) to WealthWise; verify `LockGate` is enforced when locked, `/transaction-form` opens with available fields prefilled (amount, notes, date, and identifiable category), all fields remain editable, nothing is saved automatically until explicit user confirmation, and OTP/CVV/MPIN shares are ignored (`P35-D` `#1121`).

@@ -366,6 +366,23 @@ describe('Budget form persisted store roundtrip', () => {
     act(() => form.unmount());
   });
 
+  it('allows blank planned amount on BudgetItemForm and defaults it to 0 (P18-R13)', async () => {
+    mockRouteParams = { month, sectionId: 'survival' };
+    const form = renderScreen(React.createElement(BudgetItemFormScreen));
+    act(() => {
+      form.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Zero budget item');
+      form.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('');
+    });
+    await act(async () => {
+      form.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
+      await flushPersistence();
+    });
+    expect(storage.writes).toBe(1);
+    const savedItem = mockStore?.getState().data.budgetPlan?.items.find((item) => item.name === 'Zero budget item');
+    expect(savedItem?.value).toBe(0);
+    act(() => form.unmount());
+  });
+
   it('uses the same recurrence and start-month choices for Income and Budget items', () => {
     mockRouteParams = { month, sectionId: 'survival' };
     const itemForm = renderScreen(React.createElement(BudgetItemFormScreen));

@@ -398,5 +398,37 @@ describe('Settings screen and Home gear entry point', () => {
     expect(notificationToggle.props.value).toBe(false);
     const shakeToggle = tree.root.findByProps({ label: 'Shake to add transaction' });
     expect(shakeToggle.props.value).toBe(false);
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).not.toContain('Keep a notification shortcut to open the transaction form.');
+    expect(rendered).not.toContain('Shake your phone while the app is open to add a transaction.');
+  });
+
+  it('allows configuring default quick-add type and opening the external & lock-screen shortcuts guide (P34-D)', async () => {
+    let tree!: TestRenderer.ReactTestRenderer;
+    await act(async () => {
+      tree = TestRenderer.create(<SettingsScreen />);
+    });
+
+    const incomeOption = tree.root.findByProps({ accessibilityLabel: 'Income' });
+    await act(async () => {
+      incomeOption.props.onPress();
+    });
+    expect(mockUpdateMeta).toHaveBeenCalledWith(
+      expect.objectContaining({
+        quickCapture: expect.objectContaining({
+          defaultTransactionType: 'income',
+        }),
+      }),
+    );
+
+    const guideRow = tree.root.findByProps({
+      accessibilityLabel: 'External & lock-screen shortcuts, Quick Settings tile, Action Button, Back Tap & URL',
+    });
+    await act(async () => {
+      guideRow.props.onPress();
+    });
+    const rendered = JSON.stringify(tree.toJSON());
+    expect(rendered).toContain('Android Quick Settings');
+    expect(rendered).toContain('wealthwise://quick-capture?type=income');
   });
 });
