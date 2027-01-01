@@ -2,6 +2,11 @@
 
 # Open items
 
+## O207 Android Transaction Detection screen header removal check (Not run)
+
+- `O207`: Open Settings → Automatically detect transactions (`app/transaction-detection.tsx`) on Android and verify the collapsible `Auto-detection options` header/toggle is removed so the screen starts directly with `Status & opt-in` and keeps all source-app and permission controls intact (`P35-C-R18` `#1232`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O206 Android Quick Settings lock-screen unlockAndRun & shortcut configuration check (Not run)
 
 - `O206`: In Settings (`app/settings.tsx`), change `Default quick-add type` (e.g., `Income`), open `External & lock-screen shortcuts` to verify the platform guidance and shortcut URL copy (`wealthwise://quick-capture?type=income`), and tap the Android `Add Transaction` Quick Settings tile from both unlocked and lock-screen states to verify `unlockAndRun` prompts device unlock and opens `/transaction-form` with the configured default type behind `LockGate` (`P34-D` `#1222`).
