@@ -2,6 +2,26 @@
 
 # Open items
 
+## O212 Android External & lock-screen shortcuts popup check (Not run)
+
+- `O212`: In Settings (`app/settings.tsx`), open `External & lock-screen shortcuts` and verify the `Hardware Buttons` explanatory section is removed while concise guidance for `Android Quick Settings & Lock Screen`, `iOS Action Button, Back Tap & Lock Screen`, and `Copy shortcut URL` (`wealthwise://quick-capture?type=expense`) remains intact (`P34-D-R2` `#1245`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O211 Android Shake to add transaction Expense default check (Not run)
+
+- `O211`: In Settings (`app/settings.tsx`), verify `Default quick-add type` is removed under `Shake to add transaction`; enable `Shake to add transaction`, shake the phone while active to confirm `/transaction-form` opens with `Expense` selected, and verify the user can switch the form to `Income` or `Invest` (`P34-D-R1` `#1244`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O210 Physical-device v28 pre-migration upgrade & sanitized recovery check (Not run)
+
+- `O210`: On a physical device, verify pre-v28 persisted data containing legacy `balance`/`balanceInterest` holdings upgrades cleanly into v28 without triggering `RecoveryScreen`; when simulating unreadable corrupt storage, verify `RecoveryScreen` preserves the original `.corrupt.latest` copy untouched, `Share diagnostic report` exports only sanitized schema/count diagnostics with zero personal financial data, and `Start fresh` requires explicit destructive confirmation (`P30-B-R1` `#1243`; owner-reported emulator incident logged separately).
+- Added to `docs/releases/device-test-checklist.md` as `Not run`.
+
+## O209 Android create-flow empty dropdown defaults & edit-flow preservation check (Not run)
+
+- `O209`: Open create/new forms across Policy (`app/policy-form.tsx`), EF Bucket (`app/ef-bucket-form.tsx`), Budget Income (`app/budget-income-form.tsx`), Budget Item (`app/budget-item-form.tsx`), Investment (`app/investment-form.tsx`), Liability (`app/liability-form.tsx`), Liability Payment (`app/liability-payment-form.tsx`), and Transaction (`app/transaction-form.tsx`); verify every dropdown starts empty with no automatically selected option, required dropdowns show validation errors if submitted blank, optional blank `holdingId` stays valid, and edit flows keep saved dropdown values populated (`P18-R20` `#1234`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O208 Android investment valuation methods & v28 migration check (Not run)
 
 - `O208`: In one-time and recurring investment forms (`app/investment-form.tsx`), verify the Valuation method dropdown offers only `Manual value`, `Simple Interest-based`, `Compound Interest-based`, and `Unit-based` (with no `Balance-based` or `Balance plus interest`); verify Simple Interest-based hides Compounding, Compound Interest-based shows Monthly/Quarterly/Half-yearly/Yearly, Manual value updates current value without overwriting later logged contributions/withdrawals, and existing legacy `balance`/`balanceInterest` holdings migrate to `manual` without losing value or double-counting logs (`P29-U-R9` `#1233`).

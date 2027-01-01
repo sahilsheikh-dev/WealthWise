@@ -26,6 +26,11 @@ export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenEr
 
 type EfBucketFormInput = {
   name: string;
+  access: string;
+  marketLinked: boolean;
+};
+type EfBucketFormOutput = {
+  name: string;
   access: EfCustomBucket['access'];
   marketLinked: boolean;
 };
@@ -60,7 +65,10 @@ export default function EfBucketFormScreen() {
   const fixedAccess = fixedBucket?.access ?? 'instant';
   const schema = useMemo(() => z.object({
     name: z.string().trim().min(1, 'Enter a title.').max(24, 'Title must be 1 to 24 characters.'),
-    access: z.enum(['instant', 'days', 'slow']),
+    access: z.string().refine(
+      (value): value is EfCustomBucket['access'] => ['instant', 'days', 'slow'].includes(value),
+      'Choose an access speed.',
+    ),
     marketLinked: z.boolean(),
   }).superRefine((values, context) => {
     if (isFixed) return;
@@ -82,13 +90,13 @@ export default function EfBucketFormScreen() {
     control,
     handleSubmit,
     formState: { errors, isDirty, isSubmitting, submitCount },
-  } = useForm<EfBucketFormInput>({
+  } = useForm<EfBucketFormInput, undefined, EfBucketFormOutput>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
     reValidateMode: 'onChange',
     defaultValues: {
       name: customBucket?.name ?? fixedBucket?.label ?? '',
-      access: customBucket?.access ?? fixedBucket?.access ?? 'instant',
+      access: customBucket?.access ?? fixedBucket?.access ?? '',
       marketLinked: customBucket?.marketLinked ?? fixedBucket?.marketLinked ?? false,
     },
   });
@@ -221,6 +229,7 @@ export default function EfBucketFormScreen() {
             value={field.value}
             options={ACCESS_OPTIONS}
             onChange={field.onChange}
+            error={errors.access?.message}
           />
         )} />
       )}

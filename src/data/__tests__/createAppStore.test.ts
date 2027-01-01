@@ -126,6 +126,53 @@ it('hydrates v22 data through v26, archives the original bytes once and erases t
   expect(storage.values.has(archiveKey)).toBe(false);
 });
 
+it('hydrates v27 data with legacy balance/balanceInterest holdings into v28 without triggering recovery (P30-B-R1)', async () => {
+  const storage = new MemoryStorage();
+  const legacyV27Data = {
+    ...mockAppData,
+    holdings: [
+      {
+        id: 'holding-legacy-bal',
+        kind: 'manual',
+        name: 'Wallet',
+        type: 'Cash',
+        invested: 5_000,
+        value: 5_500,
+        valueAsOf: '2026-10-01',
+        valuationMethod: 'balance',
+        logs: [
+          { id: 'log-bal-1', date: '2026-10-05', amount: 1_000, note: 'Top-up', kind: 'Deposit' },
+        ],
+      },
+      {
+        id: 'holding-legacy-bal-int',
+        kind: 'manual',
+        name: 'Savings',
+        type: 'Savings account',
+        invested: 20_000,
+        value: 20_400,
+        valueAsOf: '2026-10-01',
+        valuationMethod: 'balanceInterest',
+        logs: [],
+      },
+    ],
+    goals: mockAppData.goals.map((goal) => ({ ...goal, links: [] })),
+    efBucketLinks: {},
+  };
+  const originalBytes = JSON.stringify({ state: { data: legacyV27Data }, version: 27 });
+  storage.values.set('wealthwise.app.v1', originalBytes);
+
+  const store = makeStore(storage, { isDev: false });
+  await waitForHydration(store);
+  expect(store.getState().status).toBe('ready');
+  expect(store.getState().recoveryReason).toBeNull();
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(28);
+  expect(store.getState().data.holdings.map((h) => h.valuationMethod)).toEqual(['manual', 'manual']);
+  expect(holdingValue(store.getState().data.holdings[0]!, '2026-10-10')).toBe(6_500);
+  expect(holdingValue(store.getState().data.holdings[1]!, '2026-10-10')).toBe(20_400);
+  expect(storage.values.get('wealthwise.app.v1.premigration.v27')).toBe(originalBytes);
+});
+
 it('hydrates v23 data through v26, archives its exact original bytes once and erases the archive', async () => {
   const storage = new MemoryStorage();
   const originalBytes = JSON.stringify({ state: { data: mockAppData }, version: 23 });
@@ -146,6 +193,53 @@ it('hydrates v23 data through v26, archives its exact original bytes once and er
   expect(storage.calls.filter((call) => call === `set:${archiveKey}`)).toHaveLength(archiveWrites);
   expect((await second.getState().actions.eraseAllData()).ok).toBe(true);
   expect(storage.values.has(archiveKey)).toBe(false);
+});
+
+it('hydrates v27 data with legacy balance/balanceInterest holdings into v28 without triggering recovery (P30-B-R1)', async () => {
+  const storage = new MemoryStorage();
+  const legacyV27Data = {
+    ...mockAppData,
+    holdings: [
+      {
+        id: 'holding-legacy-bal',
+        kind: 'manual',
+        name: 'Wallet',
+        type: 'Cash',
+        invested: 5_000,
+        value: 5_500,
+        valueAsOf: '2026-10-01',
+        valuationMethod: 'balance',
+        logs: [
+          { id: 'log-bal-1', date: '2026-10-05', amount: 1_000, note: 'Top-up', kind: 'Deposit' },
+        ],
+      },
+      {
+        id: 'holding-legacy-bal-int',
+        kind: 'manual',
+        name: 'Savings',
+        type: 'Savings account',
+        invested: 20_000,
+        value: 20_400,
+        valueAsOf: '2026-10-01',
+        valuationMethod: 'balanceInterest',
+        logs: [],
+      },
+    ],
+    goals: mockAppData.goals.map((goal) => ({ ...goal, links: [] })),
+    efBucketLinks: {},
+  };
+  const originalBytes = JSON.stringify({ state: { data: legacyV27Data }, version: 27 });
+  storage.values.set('wealthwise.app.v1', originalBytes);
+
+  const store = makeStore(storage, { isDev: false });
+  await waitForHydration(store);
+  expect(store.getState().status).toBe('ready');
+  expect(store.getState().recoveryReason).toBeNull();
+  expect(JSON.parse(storage.values.get('wealthwise.app.v1') ?? '{}').version).toBe(28);
+  expect(store.getState().data.holdings.map((h) => h.valuationMethod)).toEqual(['manual', 'manual']);
+  expect(holdingValue(store.getState().data.holdings[0]!, '2026-10-10')).toBe(6_500);
+  expect(holdingValue(store.getState().data.holdings[1]!, '2026-10-10')).toBe(20_400);
+  expect(storage.values.get('wealthwise.app.v1.premigration.v27')).toBe(originalBytes);
 });
 
 it('hydrates v14 insurance data, archives exact original bytes once and erases the archive', async () => {

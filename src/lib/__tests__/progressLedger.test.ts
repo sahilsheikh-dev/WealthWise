@@ -256,7 +256,7 @@ describe('permanent progress ledger', () => {
     expectedIds.push('O204');
     expectedIds.push('O205');
     expectedIds.push('O206');
-    expectedIds.push('O207', 'O208');
+    expectedIds.push('O207', 'O208', 'O209', 'O210', 'O211', 'O212');
 
 
     expect(h1).toEqual(['# WealthWise Android Device Test Checklist']);
@@ -302,7 +302,7 @@ describe('permanent progress ledger', () => {
 
       const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
       if (heading === 'Next release device checks') {
-        expect(results).toHaveLength(88);
+        expect(results).toHaveLength(92);
 
         expect(results[0]?.[1]).toBe('O121');
         expect(results[0]?.[2]).toBe('Pass');
@@ -697,7 +697,7 @@ describe('permanent progress ledger', () => {
     expect(p20uR1).toContain('start month, frequency, due day');
     expect(p20uR1).toContain('both scopes');
     expect(p20uR1).toContain('H1–H5 findings are recorded in CONT3');
-    expect(ledger).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(ledger).toContain('Overall progress ██████████ 97% (337/348)');
 
     expect(ledger).toContain('P20         ██████████ 99% (80/81)');
 
@@ -1242,7 +1242,7 @@ describe('permanent progress ledger', () => {
         expect(branch).toBe('phase/34-quick-capture');
         expect(tag).toBe('—');
         expect(commit).toBe('—');
-        expect(Number(count)).toBe(7);
+        expect(Number(count)).toBe(9);
         continue;
       }
       if (number === 35) {
@@ -1649,7 +1649,7 @@ describe('permanent progress ledger', () => {
     expect(registerRow).toContain('185a5ea125f64ac104344f00ad013d68cdb7a946');
     expect(registerRow).toContain('6b50a1d');
     expect(phaseRow).toContain('| 81 |');
-    expect(ledger).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(ledger).toContain('Overall progress ██████████ 97% (337/348)');
 
     expect(ledger).toContain('P20         ██████████ 99% (80/81)');
 
@@ -1684,7 +1684,7 @@ describe('permanent progress ledger', () => {
     expect(registerRow).toContain('CM-2 synchronized local `develop`');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P20-W-R1 |'))).toHaveLength(1);
     expect(phaseRow).toContain('| 81 |');
-    expect(ledger).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(ledger).toContain('Overall progress ██████████ 97% (337/348)');
 
     expect(ledger).toContain('P20         ██████████ 99% (80/81)');
 
@@ -3337,7 +3337,7 @@ describe('permanent progress ledger', () => {
     expect(p34a).toMatch(/Placement:\s+rule 3/);
     expect(p34a).toContain('/tmp/wealthwise/reports/p34-a-quick-capture-research.md');
     expect(p34a).toContain('#437');
-    expect(dashboard).toMatch(/P34\s+(?:███░░░░░░░ 33% \(1\/3\)|██████████ 100% \(3\/3\)|██████████ 100% \(4\/4\)|██████████ 100% \(5\/5\)|██████████ 100% \(6\/6\)|██████████ 100% \(7\/7\)|██████████ 100% \(7\/7\))/);
+    expect(dashboard).toMatch(/P34\s+(?:███░░░░░░░ 33% \(1\/3\)|██████████ 100% \(3\/3\)|██████████ 100% \(4\/4\)|██████████ 100% \(5\/5\)|██████████ 100% \(6\/6\)|██████████ 100% \(7\/7\)|██████████ 100% \(8\/8\)|██████████ 100% \(9\/9\))/);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-175 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-175 |'))).toHaveLength(1);
     expect(matrix).toContain('CR-175');
@@ -3813,7 +3813,7 @@ describe('permanent progress ledger', () => {
     expect(openItems).toContain('O118–O120 are owner-reported `Pass`');
     expect(historyMap).toContain('| `3c78161` | P35-C-R11 / CR-228 | P35 | No | Merge pull request #795');
     expect(historyMap).toContain('| `5d3b62a` | P35-C-R11 / CR-228 | develop | No | Merge pull request #796');
-    expect(ledger).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(ledger).toContain('Overall progress ██████████ 97% (337/348)');
 
 
   });
@@ -4510,7 +4510,7 @@ describe('permanent progress ledger', () => {
     expect(roadmap).toContain('P35-C-R12 — Done (`#860` closed)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 22 |');
     expect(deviceCheck).toContain('| Pass | Owner-reported by user, 2026-12-08. |');
-    expect(dashboard).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(dashboard).toContain('Overall progress ██████████ 97% (337/348)');
 
 
     expect(dashboard).toContain('P35         ██████████ 100% (22/22)');
@@ -4662,7 +4662,7 @@ describe('permanent progress ledger', () => {
     expect(p35d).toContain('CR-262');
     expect(p35d).toContain('O177');
     expect(p35d).toMatch(/Placement:\s+rule 3;/);
-    expect(dashboard).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(dashboard).toContain('Overall progress ██████████ 97% (337/348)');
     expect(dashboard).toContain('P35         ██████████ 100% (22/22)');
 
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P35-D |'))).toHaveLength(1);
@@ -4690,8 +4690,8 @@ describe('permanent progress ledger', () => {
     expect(p34b).toContain('O173');
     expect(p34c).toContain('| #439 | Done |');
     expect(p34c).toContain('O174');
-    expect(dashboard).toContain('Overall progress ██████████ 97% (333/344)');
-    expect(dashboard).toContain('P34         ██████████ 100% (7/7)');
+    expect(dashboard).toContain('Overall progress ██████████ 97% (337/348)');
+    expect(dashboard).toContain('P34         ██████████ 100% (9/9)');
 
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P34-B |'))).toHaveLength(1);
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P34-C |'))).toHaveLength(1);
@@ -4728,7 +4728,7 @@ describe('permanent progress ledger', () => {
     const p29ur6 = dashboard.split('\n').find((line) => line.startsWith('| P29-U-R6 |'));
     expect(p29ur6).toContain('| #1130 | Done; Revised by P29-U-R7 |');
     expect(p29ur6).toContain('O175');
-    expect(dashboard).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(dashboard).toContain('Overall progress ██████████ 97% (337/348)');
 
     expect(dashboard).toContain('P29         ██████████ 100% (63/63)');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-U-R6 |'))).toHaveLength(1);
@@ -4749,7 +4749,7 @@ describe('permanent progress ledger', () => {
     const p29ac = dashboard.split('\n').find((line) => line.startsWith('| P29-AC |'));
     expect(p29ac).toContain('| #1132 | Done |');
     expect(p29ac).toContain('O176');
-    expect(dashboard).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(dashboard).toContain('Overall progress ██████████ 97% (337/348)');
 
     expect(dashboard).toContain('P29         ██████████ 100% (63/63)');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-AC |'))).toHaveLength(1);
@@ -4767,7 +4767,7 @@ describe('permanent progress ledger', () => {
 
     const p29ur7 = dashboard.split('\n').find((line) => line.startsWith('| P29-U-R7 |'));
     expect(p29ur7).toContain('| #1135 | Done; Revised by P29-U-R8 |');
-    expect(dashboard).toContain('Overall progress ██████████ 97% (333/344)');
+    expect(dashboard).toContain('Overall progress ██████████ 97% (337/348)');
 
     expect(dashboard).toContain('P29         ██████████ 100% (63/63)');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-U-R7 |'))).toHaveLength(1);
@@ -4807,7 +4807,7 @@ describe('permanent progress ledger', () => {
     const p18r18 = dashboard.split('\n').find((line) => line.startsWith('| P18-R18 |'));
     expect(p18r18).toContain('Done; Revised by P18-R19');
     const p18r19 = dashboard.split('\n').find((line) => line.startsWith('| P18-R19 |'));
-    expect(p18r19).toContain('| P18-R18 | Done |');
+    expect(p18r19).toContain('| P18-R18 | Done; Revised by P18-R20 |');
     expect(p18r19).toContain('#1214');
     expect(p18r19).toContain('O202');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P18-R19 |'))).toHaveLength(1);
@@ -4880,5 +4880,81 @@ describe('permanent progress ledger', () => {
     expect(status).toContain('Schema version: v28');
     expect(status).toContain('P29-U-R9 (`#1233`)');
     expect(openItems).toContain('## O208 Android investment valuation methods & v28 migration check (Not run)');
+  });
+
+  it('records P18-R20 empty create-flow dropdown defaults and O209 (#1234)', () => {
+    const ledger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+
+    const p18r19 = dashboard.split('\n').find((line) => line.startsWith('| P18-R19 |'));
+    expect(p18r19).toContain('| P18-R18 | Done; Revised by P18-R20 |');
+    const p18r20 = dashboard.split('\n').find((line) => line.startsWith('| P18-R20 |'));
+    expect(p18r20).toContain('| P18-R19 | Done |');
+    expect(p18r20).toContain('O209');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| P18-R20 |'))).toHaveLength(1);
+    expect(checklist).toMatch(/^\| O209 \|.*\| Not run \|/m);
+    expect(status).toContain('P18-R20 (`#1234`)');
+    expect(openItems).toContain('## O209 Android create-flow empty dropdown defaults & edit-flow preservation check (Not run)');
+  });
+
+  it('records P30-B-R1 safeStorage pre-migration fix, sanitized recovery export, and O210 (#1243)', () => {
+    const ledger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+
+    const p30b = dashboard.split('\n').find((line) => line.startsWith('| P30-B |'));
+    expect(p30b).toContain('Done; Revised by P30-B-R1');
+    const p30br1 = dashboard.split('\n').find((line) => line.startsWith('| P30-B-R1 |'));
+    expect(p30br1).toContain('| #1243 | Done |');
+    expect(p30br1).toContain('O210');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| P30-B-R1 |'))).toHaveLength(1);
+    expect(checklist).toMatch(/^\| O210 \|.*\| Not run \|/m);
+    expect(status).toContain('P30-B-R1 (`#1243`)');
+    expect(openItems).toContain('## O210 Physical-device v28 pre-migration upgrade & sanitized recovery check (Not run)');
+  });
+
+  it('records P34-D-R1 shake-to-add Expense default simplification and O211 (#1244)', () => {
+    const ledger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+
+    const p34d = dashboard.split('\n').find((line) => line.startsWith('| P34-D |'));
+    expect(p34d).toContain('Done; Revised by P34-D-R1');
+    const p34dr1 = dashboard.split('\n').find((line) => line.startsWith('| P34-D-R1 |'));
+    expect(p34dr1).toContain('| #1244 | Done |');
+    expect(p34dr1).toContain('O211');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| P34-D-R1 |'))).toHaveLength(1);
+    expect(checklist).toMatch(/^\| O211 \|.*\| Not run \|/m);
+    expect(status).toContain('P34-D-R1 (`#1244`)');
+    expect(openItems).toContain('## O211 Android Shake to add transaction Expense default check (Not run)');
+  });
+
+  it('records P34-D-R2 shortcut popup update and O212 (#1245)', () => {
+    const ledger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const dashboard = ledger.split('## 2. Status dashboard')[1]?.split('## 3. Standing rules')[0] ?? '';
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+
+    const p34d = dashboard.split('\n').find((line) => line.startsWith('| P34-D |'));
+    expect(p34d).toContain('Done; Revised by P34-D-R1 and P34-D-R2');
+    const p34dr2 = dashboard.split('\n').find((line) => line.startsWith('| P34-D-R2 |'));
+    expect(p34dr2).toContain('| #1245 | Done |');
+    expect(p34dr2).toContain('O212');
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| P34-D-R2 |'))).toHaveLength(1);
+    expect(checklist).toMatch(/^\| O212 \|.*\| Not run \|/m);
+    expect(status).toContain('P34-D-R2 (`#1245`)');
+    expect(openItems).toContain('## O212 Android External & lock-screen shortcuts popup check (Not run)');
   });
 });

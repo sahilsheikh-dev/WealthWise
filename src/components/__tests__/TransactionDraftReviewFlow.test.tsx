@@ -393,6 +393,9 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
       expect(treeText).toContain('Trusted');
       expect(treeText).toContain('450');
       expect(treeText).toContain('Coffee House');
+      const categoryBtn = tree.root.findByProps({ testID: 'dropdown-control', accessibilityLabel: 'Category' });
+      act(() => categoryBtn.props.onPress());
+      act(() => tree.root.findByProps({ accessibilityLabel: 'Food' }).props.onPress());
       const saveBtn = tree.root.findByProps({ accessibilityLabel: 'Save transaction' });
       await act(async () => {
         saveBtn.props.onPress();
@@ -431,6 +434,9 @@ describe('P35-C-R3 direct draft modal review flow and source-app picker', () => 
       expect(treeText).toContain('Metro Card');
       expect(treeText).not.toContain('Coffee House');
 
+      const categoryBtn = tree.root.findByProps({ testID: 'dropdown-control', accessibilityLabel: 'Category' });
+      act(() => categoryBtn.props.onPress());
+      act(() => tree.root.findByProps({ accessibilityLabel: 'Food' }).props.onPress());
       const saveBtn = tree.root.findByProps({ accessibilityLabel: 'Save transaction' });
       await act(async () => {
         saveBtn.props.onPress();
