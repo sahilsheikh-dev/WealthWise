@@ -1027,7 +1027,12 @@ export async function parseSheetsImportToBackupPreview(
           const type = cellStr(r, 3).trim() as Holding['type'];
           const customTypeName = optStr(r, 8);
           const ratePct = optNum(r, 7);
-          const valuationMethod = optStr(r, 19) as Holding['valuationMethod'];
+          const rawValuationMethod = optStr(r, 19);
+          const valuationMethod = (
+            rawValuationMethod === 'balance' || rawValuationMethod === 'balanceInterest'
+              ? 'manual'
+              : rawValuationMethod
+          ) as Holding['valuationMethod'];
           const compounding = optStr(r, 20) as Holding['compounding'];
           const maturityDateRaw = optStr(r, 21);
           const latestPrice = optNum(r, 22);
