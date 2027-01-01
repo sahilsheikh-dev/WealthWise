@@ -23,7 +23,11 @@ class ${MODULE_CLASS}(
   private val reactContext: ReactApplicationContext,
 ) : ReactContextBaseJavaModule(reactContext), ActivityEventListener {
 
-  private data class SharedPayload(val text: String, val subject: String?)
+  private data class SharedPayload(
+    val text: String,
+    val subject: String?,
+    val imageOnly: Boolean = false,
+  )
 
   private var pendingPayload: SharedPayload? = null
 
@@ -72,17 +76,48 @@ class ${MODULE_CLASS}(
 
   private fun extractAndConsumeIntent(intent: Intent): SharedPayload? {
     if (intent.action != Intent.ACTION_SEND) return null
-    val mimeType = intent.type ?: return null
-    if (!mimeType.startsWith("text/")) return null
+    val mimeType = intent.type?.lowercase() ?: return null
+    val isTextShare = mimeType.startsWith("text/") || mimeType == "*/*"
+    val isImageShare = mimeType.startsWith("image/")
+    if (!isTextShare && !isImageShare) return null
 
-    val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim() ?: return null
-    if (text.isEmpty()) return null
-    val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.takeIf { it.isNotEmpty() }
+    val extraText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+    val extraHtml = intent.getCharSequenceExtra(Intent.EXTRA_HTML_TEXT)
+      ?.toString()
+      ?.replace(Regex("<[^>]+>"), " ")
+      ?.replace(Regex("\\\\s+"), " ")
+      ?.trim()
+      ?.takeIf { it.isNotEmpty() }
+    val clipText = if (extraText == null && extraHtml == null) {
+      val clip = intent.clipData
+      if (clip != null && clip.itemCount > 0) {
+        (0 until clip.itemCount)
+          .mapNotNull { index ->
+            val item = clip.getItemAt(index)
+            if (item.uri != null && isImageShare) null
+            else item.coerceToText(reactContext)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+          }
+          .joinToString(" ")
+          .trim()
+          .takeIf { it.isNotEmpty() }
+      } else {
+        null
+      }
+    } else {
+      null
+    }
+
+    val text = extraText ?: extraHtml ?: clipText ?: ""
+    val subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+    if (text.isEmpty() && !isImageShare) return null
 
     intent.removeExtra(Intent.EXTRA_TEXT)
+    intent.removeExtra(Intent.EXTRA_HTML_TEXT)
     intent.removeExtra(Intent.EXTRA_SUBJECT)
+    intent.removeExtra(Intent.EXTRA_STREAM)
+    intent.clipData = null
     intent.action = null
-    return SharedPayload(text = text, subject = subject)
+    return SharedPayload(text = text, subject = subject, imageOnly = text.isEmpty() && isImageShare)
   }
 
   private fun toWritableMap(payload: SharedPayload): WritableMap {
@@ -90,6 +125,9 @@ class ${MODULE_CLASS}(
       putString("text", payload.text)
       if (payload.subject != null) {
         putString("subject", payload.subject)
+      }
+      if (payload.imageOnly) {
+        putBoolean("imageOnly", true)
       }
     }
   }
@@ -130,17 +168,32 @@ function withSharePaymentIntent(config) {
     if (!mainActivity) return mod;
 
     mainActivity['intent-filter'] = mainActivity['intent-filter'] || [];
-    const hasSendTextFilter = mainActivity['intent-filter'].some(
-      (filter) =>
-        filter.action?.some((action) => action.$?.['android:name'] === 'android.intent.action.SEND')
-        && filter.data?.some((data) => data.$?.['android:mimeType'] === 'text/plain'),
+    const hasMime = (filter, mimeType) =>
+      filter.action?.some((action) => action.$?.['android:name'] === 'android.intent.action.SEND')
+      && filter.data?.some((data) => data.$?.['android:mimeType'] === mimeType);
+
+    const hasTextFilter = mainActivity['intent-filter'].some(
+      (filter) => hasMime(filter, 'text/*') || hasMime(filter, 'text/plain'),
+    );
+    const hasImageFilter = mainActivity['intent-filter'].some(
+      (filter) => hasMime(filter, 'image/*'),
     );
 
-    if (!hasSendTextFilter) {
+    if (!hasTextFilter || !hasImageFilter) {
+      mainActivity['intent-filter'] = mainActivity['intent-filter'].filter(
+        (filter) =>
+          !(
+            filter.action?.some((action) => action.$?.['android:name'] === 'android.intent.action.SEND')
+            && filter.data?.some((data) => data.$?.['android:mimeType'] === 'text/plain')
+          ),
+      );
       mainActivity['intent-filter'].push({
         action: [{ $: { 'android:name': 'android.intent.action.SEND' } }],
         category: [{ $: { 'android:name': 'android.intent.category.DEFAULT' } }],
-        data: [{ $: { 'android:mimeType': 'text/plain' } }],
+        data: [
+          { $: { 'android:mimeType': 'text/*' } },
+          { $: { 'android:mimeType': 'image/*' } },
+        ],
       });
     }
 

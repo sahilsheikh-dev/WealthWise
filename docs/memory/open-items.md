@@ -2,6 +2,16 @@
 
 # Open items
 
+## O205 Android automatic-deduction detection, offer filtering & review hydration check (Not run)
+
+- `O205`: With Automatically detect transactions enabled on Android, trigger: (1) a ₹1,200/₹1200 UPI debit and verify review opens with ₹1,200.00 (not ₹120) and merchant note; (2) vouchers, promo offers, and conditional cashback offers ("Get ₹100 cashback on next UPI") and verify they are ignored without surfacing a review draft or notification; (3) an actual credited cashback ("₹50 cashback credited") and verify it detects as Income ₹50; and (4) blank/amount-only notifications and verify no blank/invalid draft surfaces (`P35-C-R17` `#1221`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O204 Android UPI share-sheet visibility & image/text sharing check (Not run)
+
+- `O204`: After completing a UPI payment in an Android UPI app (e.g., Google Pay, PhonePe, Paytm, BHIM), tap Share and verify WealthWise appears in Android's share sheet for both text and receipt-image shares; confirm sharing text/image+text opens `/transaction-form` behind `LockGate` with parsed details prefilled (and `₹1200` parsed as `1200`, not `120`) without auto-saving, and sharing an image-only receipt opens `/transaction-form` with the offline manual-entry notice (`P35-D-R1` `#1220`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)
 
 - `O203`: On Emergency fund (`app/emergency-fund.tsx`), verify the cover explanation below the available/target progress bar displays the calculated months covered alongside the actual history window and amount: `<N> month(s) covered (at ₹<amount> spent this month)` when only current-month expenses exist, `<N> month(s) covered (at ₹<amount>/mo avg over 1/2/3 month(s))` when 1–3 completed months of expenses exist, and `Add expenses to see cover` when no expense history exists (`P21-G-R3` `#1217`).

@@ -132,4 +132,37 @@ describe('paymentSharing domain', () => {
 
     expect(parseSharedPaymentText({ text: 'https://example.com' })).toBeNull();
   });
+
+  it('parses ungrouped 4+ digit amounts like ₹1200 without truncating to ₹120 and handles imageOnly shares', () => {
+    expect(parseSharedPaymentText({ text: 'Paid ₹1200 to Swiggy on 2026-12-19' })).toEqual({
+      type: 'expense',
+      amount: 1200,
+      date: '2026-12-19',
+      note: 'Swiggy',
+      category: 'Food',
+    });
+    expect(parseSharedPaymentText({ text: 'Debited Rs 1500.50 at Uber' })).toMatchObject({
+      type: 'expense',
+      amount: 1500.5,
+      category: 'Transport',
+    });
+    expect(parseSharedPaymentText({ text: '', imageOnly: true })).toEqual({
+      type: 'expense',
+      imageOnly: true,
+    });
+    expect(buildSharedPaymentFormRoute({ type: 'expense', imageOnly: true })).toBe(
+      '/transaction-form?type=expense&shareImageOnly=1',
+    );
+  });
+
+  it('configures Android ACTION_SEND for both text/* and image/* in withSharePaymentIntent', () => {
+    const pluginSource = fs.readFileSync(
+      path.resolve(__dirname, '../../../plugins/withSharePaymentIntent.js'),
+      'utf8',
+    );
+    expect(pluginSource).toContain("android:mimeType': 'text/*'");
+    expect(pluginSource).toContain("android:mimeType': 'image/*'");
+    expect(pluginSource).toContain('getCharSequenceExtra(Intent.EXTRA_TEXT)');
+    expect(pluginSource).toContain('imageOnly');
+  });
 });

@@ -2,8 +2,14 @@ import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 
 import type { SharedPaymentInput } from '../domain/paymentSharing';
 
+type NativeSharePaymentPayload = {
+  text?: string;
+  subject?: string;
+  imageOnly?: boolean;
+};
+
 type NativeSharePaymentModule = {
-  getPendingSharedPayment?: () => Promise<{ text?: string; subject?: string } | null>;
+  getPendingSharedPayment?: () => Promise<NativeSharePaymentPayload | null>;
   addListener?: (eventName: string) => void;
   removeListeners?: (count: number) => void;
 };
@@ -17,14 +23,19 @@ function getNativeModule(): NativeSharePaymentModule | null {
   );
 }
 
-function normalizePayload(raw: { text?: string; subject?: string } | null | undefined): SharedPaymentInput | null {
-  if (!raw || typeof raw.text !== 'string') return null;
-  const text = raw.text.trim();
-  if (!text) return null;
+function normalizePayload(raw: NativeSharePaymentPayload | null | undefined): SharedPaymentInput | null {
+  if (!raw) return null;
+  const text = typeof raw.text === 'string' ? raw.text.trim() : '';
   const subject = typeof raw.subject === 'string' && raw.subject.trim().length > 0
     ? raw.subject.trim()
     : undefined;
-  return subject ? { text, subject } : { text };
+  const imageOnly = raw.imageOnly === true;
+  if (!text && !imageOnly) return null;
+  return {
+    text,
+    ...(subject ? { subject } : {}),
+    ...(imageOnly ? { imageOnly: true } : {}),
+  };
 }
 
 export async function getPendingSharedPayment(): Promise<SharedPaymentInput | null> {
@@ -46,7 +57,7 @@ export function subscribeSharedPayment(
   const emitter = new NativeEventEmitter(mod as never);
   const subscription = emitter.addListener(
     SHARE_RECEIVED_EVENT,
-    (raw: { text?: string; subject?: string } | null | undefined) => {
+    (raw: NativeSharePaymentPayload | null | undefined) => {
       const normalized = normalizePayload(raw);
       if (normalized) listener(normalized);
     },
