@@ -38,10 +38,14 @@ const budgetItemFormSchema = z.object({
   name: z.string().trim().min(1, 'Enter an item name.').max(30, 'Keep the name under 30 characters.'),
   mode: z.enum(['amount', 'percent']),
   value: z.string().trim(),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
+  frequency: z.string().refine(
+    (value): value is 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom' =>
+      ['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom'].includes(value),
+    'Choose a frequency.',
+  ),
   firstDueMonth: z.string(),
   day: z.string(),
-  intervalUnit: z.enum(['days', 'weeks', 'months', 'years']),
+  intervalUnit: z.string(),
   intervalCount: z.string(),
   carryForward: z.boolean(),
   scope: z.enum(['month', 'following']),
@@ -68,6 +72,9 @@ const budgetItemFormSchema = z.object({
     context.addIssue({ code: 'custom', path: ['frequency'], message: 'Percent items can only be monthly.' });
   }
   if (values.frequency === 'custom') {
+    if (!['days', 'weeks', 'months', 'years'].includes(values.intervalUnit)) {
+      context.addIssue({ code: 'custom', path: ['intervalUnit'], message: 'Choose an interval unit.' });
+    }
     if (!/^\d+$/.test(values.intervalCount)
       || Number(values.intervalCount) < 1 || Number(values.intervalCount) > 9999) {
       context.addIssue({
@@ -88,6 +95,17 @@ const budgetItemFormSchema = z.object({
     });
   }
 });
+
+function isRecurrenceUnit(unit: string): unit is 'days' | 'weeks' | 'months' | 'years' {
+  return unit === 'days' || unit === 'weeks' || unit === 'months' || unit === 'years';
+}
+
+function isRecurrenceFrequency(
+  value: string,
+): value is 'monthly' | 'quarterly' | 'half-yearly' | 'yearly' | 'once' | 'custom' {
+  return value === 'monthly' || value === 'quarterly' || value === 'half-yearly'
+    || value === 'yearly' || value === 'once' || value === 'custom';
+}
 
 type BudgetItemFormInput = z.input<typeof budgetItemFormSchema>;
 
@@ -138,10 +156,10 @@ export default function BudgetItemFormScreen() {
       name: item?.name ?? firstParam(params.name),
       mode: item?.mode ?? 'amount',
       value: item ? String(item.value) : '',
-      frequency: item?.frequency ?? 'monthly',
-      firstDueMonth: item?.firstDueMonth ?? month,
+      frequency: item ? (item.frequency ?? 'monthly') : '',
+      firstDueMonth: item ? (item.firstDueMonth ?? month) : '',
       day: item?.dueDay === undefined ? '' : String(item.dueDay),
-      intervalUnit: item?.customInterval?.unit ?? 'months',
+      intervalUnit: item ? (item.customInterval?.unit ?? 'months') : '',
       intervalCount: item?.customInterval ? String(item.customInterval.count) : '1',
       carryForward: item?.carryForward ?? false,
       scope: requestedScope === 'month' ? 'month' : 'following',
@@ -150,7 +168,7 @@ export default function BudgetItemFormScreen() {
   });
   const mode = useWatch({ control, name: 'mode' }) ?? 'amount';
   const name = useWatch({ control, name: 'name' }) ?? '';
-  const frequency = useWatch({ control, name: 'frequency' }) ?? 'monthly';
+  const frequency = useWatch({ control, name: 'frequency' }) ?? '';
   const holdingId = useWatch({ control, name: 'holdingId' }) ?? '';
   const linkedHolding = data.holdings.find((holding) => holding.id === holdingId);
   const carryForwardAvailable = section?.type === 'spend'
@@ -160,7 +178,7 @@ export default function BudgetItemFormScreen() {
   const firstDueMonths = budgetStartMonths(month, item?.firstDueMonth);
   const [scopeDialogOpen, setScopeDialogOpen] = useState(false);
   const [deleteScopeDialogOpen, setDeleteScopeDialogOpen] = useState(false);
-  const [pendingValues, setPendingValues] = useState<z.output<typeof budgetItemFormSchema> | null>(null);
+  const [pendingValues, setPendingValues] = useState<BudgetItemFormInput | null>(null);
   if (!firstDueMonths.includes(item?.firstDueMonth ?? '')) {
     if (item?.firstDueMonth) firstDueMonths.unshift(item.firstDueMonth);
   }
@@ -208,11 +226,11 @@ export default function BudgetItemFormScreen() {
 
   const applySave = (
     selectedScope: 'month' | 'following',
-    submittedValues?: z.output<typeof budgetItemFormSchema>,
+    submittedValues?: BudgetItemFormInput,
   ) => {
     setScopeDialogOpen(false);
     const values = submittedValues ?? pendingValues;
-    if (!values) return;
+    if (!values || !isRecurrenceFrequency(values.frequency)) return;
     if (selectedScope === 'month' && values.firstDueMonth > month) {
       setError('firstDueMonth', { type: 'manual', message: 'This month only conflicts with a start month later than the viewed month.' });
       return;
@@ -225,7 +243,7 @@ export default function BudgetItemFormScreen() {
     const resolvedMode = linkedPlan ? 'amount' : values.mode;
     const resolvedValue = linkedPlan ? linkedPlan.amount : Number(values.value);
     const resolvedFrequency = linkedPlan ? 'monthly' : values.frequency;
-    const resolvedCustomInterval = values.frequency === 'custom'
+    const resolvedCustomInterval = values.frequency === 'custom' && isRecurrenceUnit(values.intervalUnit)
       ? { unit: values.intervalUnit, count: Number(values.intervalCount) }
       : null;
     const resolvedFirstDueMonth = linkedPlan ? linkedPlan.trackFrom.slice(0, 7) : values.firstDueMonth;
@@ -446,6 +464,7 @@ export default function BudgetItemFormScreen() {
                       value={field.value}
                       options={BUDGET_RECURRENCE_INTERVAL_OPTIONS}
                       onChange={field.onChange}
+                      error={errors.intervalUnit?.message}
                     />
                   )}
                 />

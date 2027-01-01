@@ -68,7 +68,7 @@ export default function LiabilityPaymentFormScreen() {
             liability.kind === 'recurring' ? liability.emi : loanState(liability, today).balance,
             Math.ceil(loanState(liability, today).balance),
           )),
-          kind: requestedKind ?? (liability.kind === 'recurring' ? 'EMI' : 'Payment'),
+          kind: requestedKind ?? (liability.kind === 'recurring' ? '' : 'Payment'),
           note: '',
         }
         : { date: today, amount: '', kind: 'EMI', note: '' },
