@@ -2,6 +2,11 @@
 
 # Open items
 
+## O205 Android automatic-deduction detection, offer filtering & review hydration check (Not run)
+
+- `O205`: With Automatically detect transactions enabled on Android, trigger: (1) a ₹1,200/₹1200 UPI debit and verify review opens with ₹1,200.00 (not ₹120) and merchant note; (2) vouchers, promo offers, and conditional cashback offers ("Get ₹100 cashback on next UPI") and verify they are ignored without surfacing a review draft or notification; (3) an actual credited cashback ("₹50 cashback credited") and verify it detects as Income ₹50; and (4) blank/amount-only notifications and verify no blank/invalid draft surfaces (`P35-C-R17` `#1221`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O204 Android UPI share-sheet visibility & image/text sharing check (Not run)
 
 - `O204`: After completing a UPI payment in an Android UPI app (e.g., Google Pay, PhonePe, Paytm, BHIM), tap Share and verify WealthWise appears in Android's share sheet for both text and receipt-image shares; confirm sharing text/image+text opens `/transaction-form` behind `LockGate` with parsed details prefilled (and `₹1200` parsed as `1200`, not `120`) without auto-saving, and sharing an image-only receipt opens `/transaction-form` with the offline manual-entry notice (`P35-D-R1` `#1220`).
