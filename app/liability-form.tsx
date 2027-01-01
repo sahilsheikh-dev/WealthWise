@@ -23,6 +23,10 @@ import { pendingDues, type PastDuesMode } from '../src/domain/dues';
 import { solveLoan } from '../src/domain/liability';
 import { makeLiabilityFormSchema, type LiabilityFormInput, type LiabilityFormOutput } from '../src/domain/schemas';
 import { LIABILITY_TYPES } from '../src/domain/types';
+
+function isLiabilityType(value: string): value is (typeof LIABILITY_TYPES)[number] {
+  return (LIABILITY_TYPES as readonly string[]).includes(value);
+}
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync, confirmAsync } from '../src/lib/confirm';
@@ -90,7 +94,7 @@ export default function LiabilityFormScreen() {
         : {
           kind: 'recurring',
           name: '',
-          type: 'Other',
+          type: '',
           customTypeName: '',
           principal: '',
           ratePct: '',
@@ -148,6 +152,7 @@ export default function LiabilityFormScreen() {
   const [pastInstallmentsMode, setPastInstallmentsMode] = useState<PastDuesMode | 'show'>('settle');
   const [outstandingBalance, setOutstandingBalance] = useState('');
   const previewPastDues = !liabilityId && kind === 'recurring' && emiStartDate < today
+    && isLiabilityType(liabilityType)
     && calculated?.ratePct !== null && calculated?.ratePct !== undefined
     && calculated.tenureMonths !== null && calculated.emi !== null
     ? pendingDues({

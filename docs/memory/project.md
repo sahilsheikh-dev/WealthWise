@@ -11,7 +11,7 @@ runtime synchronization.
   migration), Zod, React Hook Form and Jest.
 - Toolchain: Node.js 26; `.nvmrc` selects 26.13.0 and `engines` allows
   `>=26.0.0 <27`.
-- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`). Custom
+- Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`). Custom
   interval recurrence is supported for Budget items and Budget income; opt-in carry-forward
   applies only to recurring, non-insurance Budget expenses. Existing recurrence
   behavior for Budget items, Budget income, and insurance premiums remains

@@ -186,20 +186,16 @@ export default function TransactionFormScreen() {
       note: requestedNote ?? '',
       type: initialType,
       category: (() => {
-        const initialDate = requestedDate && isValidISO(requestedDate) ? requestedDate : today;
         if (initialType === 'invest') return '';
-        if (initialType === 'income') {
-          const categories = incomeCategoriesForTransaction(data, monthKey(initialDate), today);
-          if (requestedCategoryParam && categories.some((category) => category === requestedCategoryParam)) {
-            return requestedCategoryParam;
-          }
-          return categories[0] ?? '';
-        }
         if (requestedCategoryParam) {
+          if (initialType === 'income') {
+            const initialDate = requestedDate && isValidISO(requestedDate) ? requestedDate : today;
+            const categories = incomeCategoriesForTransaction(data, monthKey(initialDate), today);
+            return categories.some((category) => category === requestedCategoryParam) ? requestedCategoryParam : '';
+          }
           return requestedCategoryParam;
         }
-        const categories = budgetItemCategoriesForTransaction(data, monthKey(initialDate), today, 'expense');
-        return categories[0] ?? customExpenseCategory;
+        return '';
       })(),
       customCategory: '',
       instrumentId: undefined,
@@ -590,10 +586,8 @@ export default function TransactionFormScreen() {
                         : type === 'income'
                           ? incomeCategoriesForTransaction(data, monthKey(getValues('date') || today), today)
                           : TRANSACTION_CATEGORIES[type];
-                      if (type === 'invest') {
+                      if (type === 'invest' || !categories.some((value) => value === category)) {
                         setValue('category', '', { shouldDirty: true, shouldValidate: true });
-                      } else if (!categories.some((value) => value === category)) {
-                        setValue('category', categories[0] ?? '', { shouldDirty: true, shouldValidate: true });
                       }
                     }}
                   />
