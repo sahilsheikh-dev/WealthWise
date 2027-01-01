@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { DEFAULT_TRANSACTION_DETECTION, type PersistedTransactionDetection } from '../data/metaStore';
 import { metaStore } from '../data/store';
 import {
+  isReviewableTransactionDraft,
   pruneExpiredDetectionState,
   reconcileTransactionDrafts,
   type PendingTransactionDraft,
@@ -122,7 +123,8 @@ export function buildDraftFormRoute(draft: PendingTransactionDraft) {
 export async function loadPendingDraftById(draftId: string): Promise<PendingTransactionDraft | null> {
   const meta = await metaStore.getMeta();
   const current = meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION;
-  return current.pendingDrafts.find((draft) => draft.id === draftId) ?? null;
+  const match = current.pendingDrafts.find((draft) => draft.id === draftId);
+  return match && isReviewableTransactionDraft(match) ? match : null;
 }
 
 export async function syncNativeDetectionConfig(): Promise<void> {

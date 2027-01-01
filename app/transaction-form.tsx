@@ -49,6 +49,7 @@ import { useTheme } from '../src/theme/useTheme';
 import { closeRouteSafely } from '../src/lib/routeParams';
 import {
   incomeCategoriesForTransaction,
+  isReviewableTransactionDraft,
   isTrustedSourcePackage,
   sourceAppLabel,
 } from '../src/domain/transactionDetection';
@@ -438,22 +439,37 @@ export default function TransactionFormScreen() {
   useEffect(() => {
     if ((!draftIdParam && !reviewLatest) || editing || requestedAmount) return;
     let active = true;
-    void metaStore.getMeta().then((meta) => {
-      if (!active) return;
-      const pendingDrafts = (meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION).pendingDrafts;
+    const hydrateFromMeta = (meta: Awaited<ReturnType<typeof metaStore.getMeta>>) => {
+      if (!active) return false;
+      const pendingDrafts = (meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION)
+        .pendingDrafts
+        .filter(isReviewableTransactionDraft);
       const draft = draftIdParam
         ? pendingDrafts.find((candidate) => candidate.id === draftIdParam)
         : pendingDrafts[0];
-      if (!draft) return;
+      if (!draft) return false;
       setHydratedDraftId(draft.id);
       setValue('type', draft.type, { shouldDirty: false });
       setValue('amount', String(draft.amount), { shouldDirty: false });
       setValue('date', draft.date, { shouldDirty: false });
       setValue('note', draft.suggestedNote, { shouldDirty: false });
       setHydratedSourcePackage(draft.sourcePackage);
+      return true;
+    };
+
+    const unsubscribe = metaStore.subscribe((meta) => {
+      if (hydrateFromMeta(meta)) {
+        unsubscribe();
+      }
+    });
+    void metaStore.getMeta().then((meta) => {
+      if (hydrateFromMeta(meta)) {
+        unsubscribe();
+      }
     });
     return () => {
       active = false;
+      unsubscribe();
     };
   }, [draftIdParam, editing, requestedAmount, reviewLatest, setValue]);
 
