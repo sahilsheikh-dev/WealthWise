@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { DateField } from '../src/components/form/DateField';
 import { FieldTitle } from '../src/components/form/FieldTitle';
@@ -82,6 +82,8 @@ export default function TransactionFormScreen() {
     reviewLatest?: string;
     sourcePackage?: string;
     shareImageOnly?: string;
+    shareImageUri?: string;
+    shareImageError?: string;
     pending?: string;
     sourceKind?: string;
     sourceParentId?: string;
@@ -106,6 +108,13 @@ export default function TransactionFormScreen() {
   const [hydratedSourcePackage, setHydratedSourcePackage] = useState<string | undefined>(sourcePackageParam);
   const effectiveSourcePackage = sourcePackageParam ?? hydratedSourcePackage;
   const shareImageOnly = (Array.isArray(params.shareImageOnly) ? params.shareImageOnly[0] : params.shareImageOnly) === '1';
+  const rawShareImageUri = Array.isArray(params.shareImageUri) ? params.shareImageUri[0] : params.shareImageUri;
+  const shareImageUri = rawShareImageUri && /^(?:file|content):\/\//i.test(rawShareImageUri.trim())
+    ? rawShareImageUri.trim()
+    : undefined;
+  const shareImageError = (Array.isArray(params.shareImageError) ? params.shareImageError[0] : params.shareImageError) === '1';
+  const [failedImageUri, setFailedImageUri] = useState<string | null>(null);
+  const imageLoadFailed = Boolean(shareImageUri && failedImageUri === shareImageUri);
   const pendingParam = Array.isArray(params.pending) ? params.pending[0] : params.pending;
   const pendingMode = pendingParam === '1';
   const sourceKindParam = Array.isArray(params.sourceKind) ? params.sourceKind[0] : params.sourceKind;
@@ -523,11 +532,29 @@ export default function TransactionFormScreen() {
       ) : null}>
       <>
         <FormErrorBanner message={lastError} />
-        {shareImageOnly && !editing ? (
-          <ReadOnlyRow
-            label="Shared receipt image"
-            value="Receipt images cannot be read offline. Enter the transaction details manually."
-          />
+        {(shareImageUri || shareImageOnly || shareImageError) && !editing ? (
+          shareImageUri && !shareImageError && !imageLoadFailed ? (
+            <View style={styles.receiptPreviewCard}>
+              <AppText style={[typography.label, { color: colors.text2 }]}>Shared receipt image</AppText>
+              <Image
+                source={{ uri: shareImageUri }}
+                style={[styles.receiptPreviewImage, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                resizeMode="contain"
+                accessibilityLabel="Shared receipt image"
+                onError={() => setFailedImageUri(shareImageUri ?? null)}
+              />
+              <AppText style={[typography.meta, { color: colors.text2 }]}>
+                {shareImageOnly
+                  ? 'Receipt image loaded locally. Enter the transaction details manually before saving.'
+                  : 'Receipt image loaded locally. Review the prefilled details before saving.'}
+              </AppText>
+            </View>
+          ) : (
+            <ReadOnlyRow
+              label="Shared receipt image"
+              value="Could not load the shared receipt image on this device. You can still enter the transaction details manually."
+            />
+          )
         ) : null}
         {draftId && effectiveSourcePackage ? (
           <ReadOnlyRow
@@ -807,4 +834,6 @@ const styles = StyleSheet.create({
   footerActions: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   errorSummary: { flex: 1, alignItems: 'center' },
   save: { flex: 1 },
+  receiptPreviewCard: { gap: 8, marginBottom: 12 },
+  receiptPreviewImage: { width: '100%', height: 220, borderRadius: 12, borderWidth: 1 },
 });

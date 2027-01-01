@@ -6,6 +6,8 @@ type NativeSharePaymentPayload = {
   text?: string;
   subject?: string;
   imageOnly?: boolean;
+  imageUri?: string;
+  imageError?: boolean;
 };
 
 type NativeSharePaymentModule = {
@@ -30,11 +32,17 @@ function normalizePayload(raw: NativeSharePaymentPayload | null | undefined): Sh
     ? raw.subject.trim()
     : undefined;
   const imageOnly = raw.imageOnly === true;
-  if (!text && !imageOnly) return null;
+  const imageUri = typeof raw.imageUri === 'string' && raw.imageUri.trim().length > 0
+    ? raw.imageUri.trim()
+    : undefined;
+  const imageError = raw.imageError === true;
+  if (!text && !imageOnly && !imageUri && !imageError) return null;
   return {
     text,
     ...(subject ? { subject } : {}),
     ...(imageOnly ? { imageOnly: true } : {}),
+    ...(imageUri ? { imageUri } : {}),
+    ...(imageError ? { imageError: true } : {}),
   };
 }
 

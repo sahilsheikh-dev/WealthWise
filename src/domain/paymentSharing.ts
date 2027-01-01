@@ -4,6 +4,8 @@ export type SharedPaymentInput = {
   text: string;
   subject?: string;
   imageOnly?: boolean;
+  imageUri?: string;
+  imageError?: boolean;
 };
 
 export type SharedPaymentDraft = {
@@ -13,6 +15,8 @@ export type SharedPaymentDraft = {
   note?: string;
   category?: string;
   imageOnly?: boolean;
+  imageUri?: string;
+  imageError?: boolean;
 };
 
 const SENSITIVE_OR_NOISE_PATTERNS = [
@@ -229,15 +233,35 @@ export function inferSharedPaymentCategory(
   return undefined;
 }
 
+export function sanitizeSharedImageUri(uri?: string): string | undefined {
+  const trimmed = uri?.trim();
+  if (!trimmed) return undefined;
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('file://') || lower.startsWith('content://')) {
+    return trimmed;
+  }
+  return undefined;
+}
+
 export function parseSharedPaymentText(input: SharedPaymentInput): SharedPaymentDraft | null {
   const text = input.text.trim();
   const subject = input.subject?.trim();
   const combined = subject && !text.toLowerCase().includes(subject.toLowerCase())
     ? `${subject} ${text}`.replace(/\s+/g, ' ').trim()
     : text.replace(/\s+/g, ' ').trim();
+  const safeImageUri = sanitizeSharedImageUri(input.imageUri);
+  const hasImageContext = Boolean(input.imageOnly || safeImageUri || input.imageError);
+  const imageError = input.imageError === true || (Boolean(input.imageUri?.trim()) && !safeImageUri);
 
   if (!combined) {
-    return input.imageOnly ? { type: 'expense', imageOnly: true } : null;
+    return hasImageContext
+      ? {
+        type: 'expense',
+        imageOnly: true,
+        ...(safeImageUri ? { imageUri: safeImageUri } : {}),
+        ...(imageError ? { imageError: true } : {}),
+      }
+      : null;
   }
   if (SENSITIVE_OR_NOISE_PATTERNS.some((pattern) => pattern.test(combined))) {
     return null;
@@ -250,7 +274,14 @@ export function parseSharedPaymentText(input: SharedPaymentInput): SharedPayment
   const category = inferSharedPaymentCategory(combined, type);
 
   if (amount === undefined && note === undefined && category === undefined && date === undefined) {
-    return input.imageOnly ? { type: 'expense', imageOnly: true } : null;
+    return hasImageContext
+      ? {
+        type: 'expense',
+        imageOnly: true,
+        ...(safeImageUri ? { imageUri: safeImageUri } : {}),
+        ...(imageError ? { imageError: true } : {}),
+      }
+      : null;
   }
 
   return {
@@ -259,6 +290,8 @@ export function parseSharedPaymentText(input: SharedPaymentInput): SharedPayment
     ...(date !== undefined ? { date } : {}),
     ...(note !== undefined ? { note } : {}),
     ...(category !== undefined ? { category } : {}),
+    ...(safeImageUri ? { imageUri: safeImageUri } : {}),
+    ...(input.imageError ? { imageError: true } : {}),
   };
 }
 
@@ -270,6 +303,8 @@ export function buildSharedPaymentFormRoute(draft: SharedPaymentDraft): string {
   if (draft.note !== undefined) params.set('note', draft.note);
   if (draft.category !== undefined) params.set('category', draft.category);
   if (draft.imageOnly) params.set('shareImageOnly', '1');
+  if (draft.imageUri) params.set('shareImageUri', draft.imageUri);
+  if (draft.imageError) params.set('shareImageError', '1');
   return `/transaction-form?${params.toString().replace(/\+/g, '%20')}`;
 }
 
