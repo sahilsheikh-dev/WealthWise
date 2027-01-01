@@ -283,10 +283,6 @@ export default function SettingsScreen() {
               <AppText style={[typography.meta, { color: colors.text2 }]}>
                 Add the Add Transaction tile to Android Quick Settings. From the lock screen, tapping the tile prompts you to unlock your device and then opens WealthWise behind App Lock.
               </AppText>
-              <AppText weight="semibold" style={typography.name}>Hardware Buttons</AppText>
-              <AppText style={[typography.meta, { color: colors.text2 }]}>
-                Android and iOS do not allow finance apps to intercept volume or power button combinations outside the app. Use Quick Settings, the Quick-add notification, launcher shortcuts, or your device&apos;s built-in system gesture settings.
-              </AppText>
               <AppText weight="semibold" style={typography.name}>iOS Action Button, Back Tap & Lock Screen</AppText>
               <AppText style={[typography.meta, { color: colors.text2 }]}>
                 In Apple Shortcuts, create a shortcut with Open URLs set to {buildQuickCaptureShortcutUrl('expense')}, then assign it to Action Button, Back Tap (Accessibility → Touch), Lock Screen, or Control Center.
