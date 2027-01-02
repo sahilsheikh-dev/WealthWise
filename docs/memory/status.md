@@ -1,6 +1,20 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-05 | Updates: owner and AI agents -->
 
 # Status
+- **v1.6.0 candidate preparation (2027-01-02) — In progress:**
+  Finalized the candidate version and created the open GitHub milestone
+  `v1.6.0` (`milestone 10`). Fresh remote snapshot exported at
+  `2027-01-02T13:20:24+05:30`; live milestone state reports 225 closed items
+  and 187 post-`v1.5.0` merged PRs assigned to the candidate. Draft
+  `docs/releases/published/v1.6.0.md` is finalized on
+  `task/qa-v1.6.0-candidate`. The owner-supplied screenshot set is staged in
+  `docs/releases/screenshots/v1.6.0/` under v1.6.0 filenames. App, package,
+  lockfile, changelog, README, and release docs are prepared for v1.6.0.
+  Candidate commit `88cb5f1` is local on `task/qa-v1.6.0-candidate`.
+  Gate 1 exit 0 (132 suites, 1,736 passed, 1 skipped); Gate 2 exit 0; Gate 3
+  exit 0 (34 warnings, 0 errors); Gate 4 exit 0 (20/20); Gate 5 exit 0;
+  Gate 6 exit 0. No GitHub Release draft, APK build, tag, publication, push,
+  merge, or store action has been performed.
 - Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
 - **CR-230 (`#820`) — Prune merged v1.5.0 closeout task refs (Done in develop).**
   Removed all seven local and remote refs after verifying each PR merge and
