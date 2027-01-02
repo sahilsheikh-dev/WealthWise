@@ -155,6 +155,7 @@ describe('permanent progress ledger', () => {
       'v1.3.0 device checks',
       'v1.4.0 device checks',
       'v1.5.0 device checks',
+      'v1.6.0 device checks',
     ];
     const ids = [...checklist.matchAll(/^\| ([A-Z]+[0-9]+) \|/gm)].map(([, id]) => id);
     const expectedIds = ['X1', 'X2', 'X3', 'X4', 'A1', 'A2', 'A3', 'A4', 'B5', 'B6', 'C7', 'C8', 'D9', 'D10', 'D11', 'D12', 'E13', 'E14', 'E15', 'E16', 'E17', 'F18', 'F19', 'F20', 'G21', 'G22', 'G23', 'H24', 'H25', 'H26', 'H27', 'H28', 'I29', 'I30', 'J31', 'J32', 'J33', 'K34', 'K35', 'K36', 'L37', 'M38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'O45', 'O46', 'O47', 'O48', 'O49', 'O50', 'O51', 'O52', 'O53', 'O54', 'O55', 'O56', 'O57', 'O58', 'O59', 'O60', 'O61', 'O62', 'O63', 'O64', 'O65', 'O66', 'O67', 'O68', 'O69', 'O70', 'O71', 'O72', 'O73', 'O74', 'O75', 'O76', 'O77', 'O78', 'O79', 'O80', 'O81', 'O82', 'O83', 'O84', 'O85', 'O86', 'O87', 'O88', 'O89', 'O90', 'O91', 'O92', 'O93', 'O94', 'O95', 'O96', 'O97', 'O98', 'O99', 'O100', 'O101', 'O102', 'O103', 'O104', 'O105'];
@@ -276,19 +277,20 @@ describe('permanent progress ledger', () => {
     expect(nextRelease).toContain('| Tester | sahilsheikh-dev |');
     expect(nextRelease).toContain('| Date | 2027-01-02 |');
     expect(nextRelease).toContain('| ID | Test | Result | Notes |');
-    expect(nextRelease).toMatch(/^\| O121 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O122 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O123 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O124 \|.*\| Pass \| P29-U-R3 \/ CR-242; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O125 \|.*\| Pass \| P20-J-R1 \/ P20-L-R2, CR-243; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O126 \|.*\| Pass \| P20-T-R1, CR-243; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O127 \|.*\| Pass \| P6-A \/ CR-243; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O128 \|.*\| Pass \| P20-T-R2 \/ CR-244; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O129 \|.*\| Pass \| P20-J-R2 \/ CR-245 \/ #911; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O130 \|.*\| Pass \| P20-T-R3 \/ CR-245 \/ #912; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O131 \|.*\| Pass \| P35-C-R15 \/ CR-245 \/ #913; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O132 \|.*\| Pass \| P20-T-R4 \/ #929; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
-    expect(nextRelease).toMatch(/^\| O133 \|.*\| Pass \| P29-U-R4 \/ #926; owner-reported Pass on realme Narzo 60 Pro 5g \(Android 15 Vanilla Ice Cream, sahilsheikh-dev, 2026-12-12\)\. \|$/m);
+    expect(nextRelease).not.toMatch(/^\| O\d+ \|/m);
+
+    const v16Start = checklist.indexOf('## v1.6.0 device checks');
+    const v16End = checklist.indexOf('\n## Release gate', v16Start);
+    const v16 = checklist.slice(v16Start, v16End);
+    expect(v16).toContain('Version 1.6.0 · Published 2027-01-02');
+    expect(v16).toContain('| App version | 1.6.0 |');
+    expect(v16).toContain('| Device model | realme Narzo 60 Pro 5g |');
+    expect(v16).toContain('| Android version | 15 Vanilla Ice Cream |');
+    expect(v16).toContain('| Tester | sahilsheikh-dev |');
+    expect(v16).toContain('| Date | 2027-01-02 |');
+    expect(v16).toMatch(/^\| O121 \|.*\| Pass \|/m);
+    expect(v16).toMatch(/^\| O214 \|.*\| Pass \|/m);
+    expect(nextRelease).not.toMatch(/^\| O\d+ \|/m);
 
     for (const heading of expectedSections) {
       const start = checklist.indexOf(`## ${heading}`);
@@ -302,34 +304,7 @@ describe('permanent progress ledger', () => {
 
       const results = [...section.matchAll(/^\| ([A-Z]+[0-9]+) \| .*? \| (.*?) \|/gm)];
       if (heading === 'Next release device checks') {
-        expect(results).toHaveLength(94);
-
-        expect(results[0]?.[1]).toBe('O121');
-        expect(results[0]?.[2]).toBe('Pass');
-        expect(results[1]?.[1]).toBe('O122');
-        expect(results[1]?.[2]).toBe('Pass');
-        expect(results[2]?.[1]).toBe('O123');
-        expect(results[2]?.[2]).toBe('Pass');
-        expect(results[3]?.[1]).toBe('O124');
-        expect(results[3]?.[2]).toBe('Pass');
-        expect(results[4]?.[1]).toBe('O125');
-        expect(results[4]?.[2]).toBe('Pass');
-        expect(results[5]?.[1]).toBe('O126');
-        expect(results[5]?.[2]).toBe('Pass');
-        expect(results[6]?.[1]).toBe('O127');
-        expect(results[6]?.[2]).toBe('Pass');
-        expect(results[7]?.[1]).toBe('O128');
-        expect(results[7]?.[2]).toBe('Pass');
-        expect(results[8]?.[1]).toBe('O129');
-        expect(results[8]?.[2]).toBe('Pass');
-        expect(results[9]?.[1]).toBe('O130');
-        expect(results[9]?.[2]).toBe('Pass');
-        expect(results[10]?.[1]).toBe('O131');
-        expect(results[10]?.[2]).toBe('Pass');
-        expect(results[11]?.[1]).toBe('O132');
-        expect(results[11]?.[2]).toBe('Pass');
-        expect(results[12]?.[1]).toBe('O133');
-        expect(results[12]?.[2]).toBe('Pass');
+        expect(results).toHaveLength(0);
         continue;
       }
 
