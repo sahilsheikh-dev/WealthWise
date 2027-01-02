@@ -1562,6 +1562,8 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Salary');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('5000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
@@ -1757,6 +1759,8 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Budget item name' }).props.onChangeText('Pet sitting');
         renderer?.root.findByProps({ accessibilityLabel: 'Planned amount' }).props.onChangeText('500');
+        renderer?.root.findByProps({ accessibilityLabel: 'Budget item frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Budget item start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save budget item' }).props.onPress();
         await Promise.resolve();
       });
@@ -1788,7 +1792,7 @@ describe('route render smoke audit', () => {
       const firstDueDropdown = renderer.root.findAllByType(Dropdown)
         .find((node) => node.props.label === 'Start month');
       if (!firstDueDropdown) throw new Error('Start month control missing.');
-      expect(firstDueDropdown.props.value).toBe(month);
+      expect(firstDueDropdown.props.value).toBe('');
       expect(firstDueDropdown.props.options).toHaveLength(25);
       expect(firstDueDropdown.props.options[0]).toMatchObject({ value: month });
       const firstDueControl = renderer.root.findAllByProps({
@@ -1947,6 +1951,8 @@ describe('route render smoke audit', () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Consulting');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('1500');
         renderer?.root.findByProps({ accessibilityLabel: 'Income day' }).props.onChangeText('15');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
@@ -2206,6 +2212,8 @@ describe('route render smoke audit', () => {
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Income name' }).props.onChangeText('Anand Returns');
         renderer?.root.findByProps({ accessibilityLabel: 'Income amount' }).props.onChangeText('10000');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income frequency' }).props.onChange('monthly');
+        renderer?.root.findByProps({ accessibilityLabel: 'Income start month' }).props.onChange(month);
         await renderer?.root.findByProps({ accessibilityLabel: 'Save income' }).props.onPress();
         await Promise.resolve();
       });
@@ -4280,6 +4288,7 @@ describe('route render smoke audit', () => {
     const renderer = renderScreen(React.createElement(LiabilityFormScreen));
     try {
       await act(async () => {
+        renderer.root.findByProps({ accessibilityLabel: 'Liability type' }).props.onChange('Other');
         renderer.root.findByProps({ accessibilityLabel: 'Liability name' }).props.onChangeText('Test loan');
         renderer.root.findByProps({ accessibilityLabel: 'Liability principal' }).props.onChangeText('1000000');
         for (const [label, value] of Object.entries(fields)) {
@@ -4359,6 +4368,7 @@ describe('route render smoke audit', () => {
     const renderer = renderScreen(React.createElement(LiabilityFormScreen));
     try {
       await act(async () => {
+        renderer.root.findByProps({ accessibilityLabel: 'Liability type' }).props.onChange('Other');
         renderer.root.findByProps({ accessibilityLabel: 'Liability name' }).props.onChangeText('Received loan');
         renderer.root.findByProps({ accessibilityLabel: 'Liability principal' }).props.onChangeText('1000000');
         renderer.root.findByProps({ accessibilityLabel: 'Annual interest rate' }).props.onChangeText('10');
@@ -4396,6 +4406,7 @@ describe('route render smoke audit', () => {
     const renderer = renderScreen(React.createElement(LiabilityFormScreen));
     try {
       await act(async () => {
+        renderer.root.findByProps({ accessibilityLabel: 'Liability type' }).props.onChange('Other');
         renderer.root.findByProps({ accessibilityLabel: 'Liability name' }).props.onChangeText('Test loan');
         renderer.root.findByProps({ accessibilityLabel: 'Liability principal' }).props.onChangeText('1000000');
         renderer.root.findByProps({ accessibilityLabel: 'Annual interest rate' }).props.onChangeText('10');
@@ -5679,22 +5690,20 @@ describe('route render smoke audit', () => {
     expect(monthLabel()).toBe(`Selected month: ${formatMonth(expectedMonth)}`);
   });
 
-  it('explains the first scheduled deposit and deposit tracking dates', () => {
+  it('uses one unified start date for first scheduled deposit and deposit tracking (P29-U-R10)', () => {
     const renderer = renderScreen(React.createElement(InvestmentFormScreen));
     const dates = renderer.root.findAll((node) => String(node.type) === 'datefield');
-    const firstDate = dates.find((node) => node.props.accessibilityLabel === 'First scheduled contribution date');
-    const trackDate = dates.find((node) => node.props.accessibilityLabel === 'Scheduled deposit tracking start date');
-    expect(firstDate?.props).toMatchObject({
-      accessibilityLabel: 'First scheduled contribution date',
-      accessibilityHint: 'The first date on your recurring investment schedule.',
+    const unifiedDate = dates.find((node) => node.props.accessibilityLabel === 'Schedule and tracking start date');
+    const legacyFirst = dates.find((node) => node.props.accessibilityLabel === 'First scheduled contribution date');
+    const legacyTrack = dates.find((node) => node.props.accessibilityLabel === 'Scheduled deposit tracking start date');
+    expect(unifiedDate?.props).toMatchObject({
+      accessibilityLabel: 'Schedule and tracking start date',
+      accessibilityHint: 'First scheduled contribution date and start date for counting scheduled deposits.',
     });
-    expect(trackDate?.props).toMatchObject({
-      accessibilityLabel: 'Scheduled deposit tracking start date',
-      accessibilityHint: 'Only deposits due on or after this date count toward missed contributions.',
-    });
+    expect(legacyFirst).toBeUndefined();
+    expect(legacyTrack).toBeUndefined();
     const helperText = renderer.root.findAllByType('text').map((node) => node.children.join(' ')).join(' ');
-    expect(helperText).toContain('The plan schedule starts on this date.');
-    expect(helperText).toContain('For an existing SIP, choose when you want WealthWise to start counting expected deposits.');
+    expect(helperText).toContain('Sets both your first scheduled contribution and when scheduled deposits begin counting.');
   });
 
   it('keeps one-time and manual holding forms free of plan-only value fields', () => {
@@ -6073,6 +6082,11 @@ describe('route render smoke audit', () => {
 
     try {
       renderer = renderScreen(React.createElement(InvestmentFormScreen));
+      if (mode === 'create') {
+        act(() => {
+          renderer?.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+        });
+      }
       const helpers = [
         'Money you had already put in before you started tracking here. It counts towards your invested amount.',
         "Today's value from your statement or investment app. Leave it blank and we will use our estimate.",
@@ -6114,6 +6128,9 @@ describe('route render smoke audit', () => {
   it('prefills today as the actual value date when the user enters an actual value', async () => {
     const renderer = renderScreen(React.createElement(InvestmentFormScreen));
     try {
+      act(() => {
+        renderer.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+      });
       await act(async () => {
         renderer.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.onChangeText('1100');
         await new Promise<void>((resolve) => setTimeout(resolve, 0));

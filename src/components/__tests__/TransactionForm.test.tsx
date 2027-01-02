@@ -13,7 +13,17 @@ import { budgetPlanFromLines, monthBudgetFromLines } from '../../testFixtures/bu
 
 const mockData = { ...mockAppData, transactions: [] as Transaction[] };
 const mockState = { data: mockData, lastError: null as string | null };
-let mockParams: { id?: string; type?: string; category?: string; amount?: string; date?: string; note?: string } = {};
+let mockParams: {
+  id?: string;
+  type?: string;
+  category?: string;
+  amount?: string;
+  date?: string;
+  note?: string;
+  shareImageOnly?: string;
+  shareImageUri?: string;
+  shareImageError?: string;
+} = {};
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 let instrumentIdSequence = 0;
@@ -180,6 +190,7 @@ jest.mock('react-native', () => {
   return {
     StyleSheet: { create: (styles: object) => styles, hairlineWidth: 1 },
     View: ({ children }: React.PropsWithChildren) => ReactModule.createElement('view', null, children),
+    Image: (props: Record<string, unknown>) => ReactModule.createElement('image', props),
   };
 });
 
@@ -315,6 +326,17 @@ describe('transaction add form', () => {
       if (typeof instrumentId !== 'string') throw new Error('No investment choice was rendered.');
       await act(async () => {
         investment.props.onChange(instrumentId);
+      });
+    } else {
+      const category = renderer.root.findAll((node) =>
+        String(node.type) === 'dropdown' && node.props.label === 'Category',
+      )[0];
+      if (!category) throw new Error('Category selector was not rendered.');
+      expect(category.props.value).toBe('');
+      const firstCategory = category.props.options[0]?.value;
+      if (typeof firstCategory !== 'string') throw new Error('No category choice was rendered.');
+      await act(async () => {
+        category.props.onChange(firstCategory);
       });
     }
 
@@ -899,6 +921,38 @@ describe('transaction add form', () => {
         note: 'Swiggy Dinner',
         category: 'Food',
       }));
+    } finally {
+      mockParams = {};
+      if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('displays local shared receipt image preview and falls back safely on load error without auto-saving (P35-D-R2)', async () => {
+    mockParams = {
+      type: 'expense',
+      shareImageOnly: '1',
+      shareImageUri: 'file:///cache/shared-receipts/receipt-1.jpg',
+    };
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      await act(async () => {
+        renderer = TestRenderer.create(<TransactionFormScreen />);
+      });
+      if (!renderer) throw new Error('Transaction form renderer was not created.');
+
+      expect(mockAddTransaction).not.toHaveBeenCalled();
+
+      const previewImage = renderer.root.findByProps({ accessibilityLabel: 'Shared receipt image' });
+      expect(previewImage.props.source).toEqual({
+        uri: 'file:///cache/shared-receipts/receipt-1.jpg',
+      });
+
+      await act(async () => {
+        previewImage.props.onError();
+      });
+
+      const readonlyRows = renderer.root.findAll((node) => node.props.label === 'Shared receipt image');
+      expect(readonlyRows[0]?.props.value).toContain('Could not load the shared receipt image on this device');
     } finally {
       mockParams = {};
       if (renderer) act(() => renderer?.unmount());

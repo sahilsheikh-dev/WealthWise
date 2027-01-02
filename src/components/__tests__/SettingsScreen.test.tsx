@@ -403,23 +403,15 @@ describe('Settings screen and Home gear entry point', () => {
     expect(rendered).not.toContain('Shake your phone while the app is open to add a transaction.');
   });
 
-  it('allows configuring default quick-add type and opening the external & lock-screen shortcuts guide (P34-D)', async () => {
+  it('omits Default quick-add type under Shake to add transaction and opens the external & lock-screen shortcuts guide (P34-D-R1)', async () => {
     let tree!: TestRenderer.ReactTestRenderer;
     await act(async () => {
       tree = TestRenderer.create(<SettingsScreen />);
     });
 
-    const incomeOption = tree.root.findByProps({ accessibilityLabel: 'Income' });
-    await act(async () => {
-      incomeOption.props.onPress();
-    });
-    expect(mockUpdateMeta).toHaveBeenCalledWith(
-      expect.objectContaining({
-        quickCapture: expect.objectContaining({
-          defaultTransactionType: 'income',
-        }),
-      }),
-    );
+    const initialRendered = JSON.stringify(tree.toJSON());
+    expect(initialRendered).not.toContain('Default quick-add type');
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Income' })).toHaveLength(0);
 
     const guideRow = tree.root.findByProps({
       accessibilityLabel: 'External & lock-screen shortcuts, Quick Settings tile, Action Button, Back Tap & URL',
@@ -429,6 +421,9 @@ describe('Settings screen and Home gear entry point', () => {
     });
     const rendered = JSON.stringify(tree.toJSON());
     expect(rendered).toContain('Android Quick Settings');
-    expect(rendered).toContain('wealthwise://quick-capture?type=income');
+    expect(rendered).toContain('iOS Action Button, Back Tap');
+    expect(rendered).toContain('wealthwise://quick-capture?type=expense');
+    expect(rendered).not.toContain('Hardware Buttons');
+    expect(rendered).not.toContain('volume or power button');
   });
 });

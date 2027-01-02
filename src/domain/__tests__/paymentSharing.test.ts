@@ -98,6 +98,78 @@ describe('paymentSharing domain', () => {
     expect(partialRoute).toBe('/transaction-form?type=expense&note=Corner%20Shop');
   });
 
+  it('preserves local file/content receipt image URIs for image-only and image-plus-text shares while rejecting remote URIs (P35-D-R2)', () => {
+    const imageOnly = parseSharedPaymentText({
+      text: '',
+      imageOnly: true,
+      imageUri: 'file:///data/user/0/com.begawo.WealthWise/cache/shared-receipts/receipt-1.jpg',
+    });
+    expect(imageOnly).toEqual({
+      type: 'expense',
+      imageOnly: true,
+      imageUri: 'file:///data/user/0/com.begawo.WealthWise/cache/shared-receipts/receipt-1.jpg',
+    });
+    expect(buildSharedPaymentFormRoute(imageOnly!)).toContain('shareImageOnly=1');
+    expect(buildSharedPaymentFormRoute(imageOnly!)).toContain(
+      'shareImageUri=file%3A%2F%2F%2Fdata%2Fuser%2F0%2Fcom.begawo.WealthWise%2Fcache%2Fshared-receipts%2Freceipt-1.jpg',
+    );
+
+    const imagePlusText = parseSharedPaymentText({
+      text: 'Paid ₹640 to Zomato on 2027-01-02 via UPI',
+      imageUri: 'file:///cache/receipt-2.png',
+    });
+    expect(imagePlusText).toEqual({
+      type: 'expense',
+      amount: 640,
+      date: '2027-01-02',
+      note: 'Zomato',
+      category: 'Food',
+      imageUri: 'file:///cache/receipt-2.png',
+    });
+
+    const remoteRejected = parseSharedPaymentText({
+      text: '',
+      imageOnly: true,
+      imageUri: 'https://example.com/receipt.png',
+    });
+    expect(remoteRejected).toEqual({
+      type: 'expense',
+      imageOnly: true,
+      imageError: true,
+    });
+    expect(buildSharedPaymentFormRoute(remoteRejected!)).toBe(
+      '/transaction-form?type=expense&shareImageOnly=1&shareImageError=1',
+    );
+
+    const contentScheme = parseSharedPaymentText({
+      text: '   ',
+      imageUri: 'content://media/external/images/media/42',
+    });
+    expect(contentScheme).toEqual({
+      type: 'expense',
+      imageOnly: true,
+      imageUri: 'content://media/external/images/media/42',
+    });
+
+    const unrecognizedWithImageError = parseSharedPaymentText({
+      text: 'OTP',
+      imageUri: 'file:///cache/receipt-3.jpg',
+    });
+    expect(unrecognizedWithImageError).toBeNull();
+
+    const imagePlusError = parseSharedPaymentText({
+      text: 'Paid ₹200 to Uber',
+      imageError: true,
+    });
+    expect(imagePlusError).toEqual({
+      type: 'expense',
+      amount: 200,
+      note: 'Uber',
+      category: 'Transport',
+      imageError: true,
+    });
+  });
+
   it('parses wealthwise://share-payment deep links', () => {
     expect(
       parseSharePaymentDeepLink('wealthwise://share-payment?text=Paid%20Rs%20300%20to%20Metro'),

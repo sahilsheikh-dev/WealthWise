@@ -4,6 +4,8 @@ import InvestmentFormScreen from '../../../app/investment-form';
 import { useAppStore } from '../../data/store';
 import { emptyAppData } from '../../domain/actions';
 import type { AppData, PlanHolding } from '../../domain/types';
+import { planVisibleSlots } from '../../domain/schedule';
+import { pendingDues } from '../../domain/dues';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: {} }));
 jest.mock('react-native-safe-area-context', () => {
@@ -195,7 +197,7 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
       opening: 25000,
       actualValue: null,
       actualValueDate: null,
-      valuationMethod: 'balance',
+      valuationMethod: 'manual',
       logs: [],
     };
     setupStore([plan]);
@@ -211,8 +213,25 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
       .find((s) => s.props.title === 'Valuation');
     expect(valuationSection).toBeDefined();
 
-    // In balance mode, shows Opening balance
+    const valuationDropdown = valuationSection!.findByProps({ accessibilityLabel: 'Valuation method' });
+    expect(valuationDropdown.props.options.map((o: { title: string }) => o.title)).toEqual([
+      'Manual value',
+      'Simple Interest-based',
+      'Compound Interest-based',
+      'Unit-based',
+    ]);
     expect(valuationSection!.findAllByProps({ label: 'Opening balance' }).length).toBeGreaterThan(0);
+
+    act(() => {
+      valuationDropdown.props.onChange('simpleInterest');
+    });
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Annual accrual rate' }).length).toBeGreaterThan(0);
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Compounding' }).length).toBe(0);
+
+    act(() => {
+      valuationDropdown.props.onChange('compoundInterest');
+    });
+    expect(valuationSection!.findAllByProps({ accessibilityLabel: 'Compounding' }).length).toBeGreaterThan(0);
 
     act(() => renderer?.unmount());
   });
@@ -273,6 +292,12 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
     });
 
     await act(async () => {
+      expect(renderer!.root.findByProps({ accessibilityLabel: 'Holding type' }).props.value).toBe('');
+      expect(renderer!.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.value).toBe('');
+      expect(renderer!.root.findByProps({ accessibilityLabel: 'Frequency' }).props.value).toBe('');
+      renderer!.root.findByProps({ accessibilityLabel: 'Holding type' }).props.onChange('Mutual fund / SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+      renderer!.root.findByProps({ accessibilityLabel: 'Frequency' }).props.onChange('monthly');
       renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Blank Value SIP');
       renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
       renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
@@ -295,7 +320,8 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
   });
 
   it('allows explicit 0 and blank Latest actual value with blank or populated date in add and edit modes (P29-U-R8)', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     setupStore();
 
     let renderer: TestRenderer.ReactTestRenderer | undefined;
@@ -304,10 +330,16 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
     });
 
     await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Holding type' }).props.onChange('Mutual fund / SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+      renderer!.root.findByProps({ accessibilityLabel: 'Frequency' }).props.onChange('monthly');
       renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Zero Value SIP');
       renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
       renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
       renderer!.root.findByProps({ accessibilityLabel: 'Tenure in years' }).props.onChangeText('5');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
       renderer!.root.findByProps({ accessibilityLabel: 'Latest actual value' }).props.onChangeText('0');
       renderer!.root.findByProps({ accessibilityLabel: 'Actual value date' }).props.onChange('');
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -322,6 +354,126 @@ describe('InvestmentFormScreen recurring asset dynamic valuation', () => {
     if (created?.kind === 'plan') {
       expect(created.actualValue).toBe(0);
       expect(created.actualValueDate).toBe(today);
+    }
+
+    act(() => renderer?.unmount());
+  });
+
+  it('uses one Start date for both first scheduled contribution and scheduled deposit counting, while preserving legacy distinct dates unless edited (P29-U-R10)', async () => {
+    const now = new Date();
+    const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const futureHorizon = `${now.getFullYear() + 1}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    setupStore();
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Holding type' }).props.onChange('Mutual fund / SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Valuation method' }).props.onChange('manual');
+      renderer!.root.findByProps({ accessibilityLabel: 'Frequency' }).props.onChange('monthly');
+      renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Unified Date SIP');
+      renderer!.root.findByProps({ accessibilityLabel: 'Contribution amount' }).props.onChangeText('5000');
+      renderer!.root.findByProps({ accessibilityLabel: 'Annual return percentage' }).props.onChangeText('12');
+      renderer!.root.findByProps({ accessibilityLabel: 'Tenure in years' }).props.onChangeText('5');
+      renderer!.root.findByProps({ accessibilityLabel: 'Schedule and tracking start date' }).props.onChange(localToday);
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+
+    await act(async () => {
+      renderer!.root.findByType('formscreen' as any).props.saveAction.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    });
+
+    const created = useAppStore.getState().data.holdings.find((item) => item.name === 'Unified Date SIP');
+    expect(created?.kind).toBe('plan');
+    if (created?.kind === 'plan') {
+      expect(created.startDate).toBe(localToday);
+      expect(created.trackFrom).toBe(localToday);
+      const slots = planVisibleSlots(created);
+      expect(slots[0]).toMatchObject({ index: 0, dueDate: localToday });
+      const dues = pendingDues(created, futureHorizon);
+      expect(dues?.rows[0]?.dueDate).toBe(localToday);
+      expect(dues?.count).toBeGreaterThanOrEqual(1);
+    }
+
+    act(() => renderer?.unmount());
+
+    // Editing an unrelated field on a legacy plan whose startDate !== trackFrom preserves both dates and history
+    const legacyPlan: PlanHolding = {
+      id: 'legacy-split-dates',
+      kind: 'plan',
+      name: 'Legacy Split SIP',
+      type: 'Mutual fund / SIP',
+      frequency: 'monthly',
+      amount: 3000,
+      ratePct: 12,
+      stepUpPct: 0,
+      tenureYears: 5,
+      startDate: '2025-01-10',
+      trackFrom: '2026-08-10',
+      opening: 0,
+      actualValue: null,
+      actualValueDate: null,
+      valuationMethod: 'manual',
+      logs: [{ id: 'log-1', date: '2026-08-10', kind: 'Deposit', amount: 3000, note: '' }],
+    };
+    setupStore([legacyPlan]);
+    mockRouteParams.mockReturnValue({ id: 'legacy-split-dates' });
+
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Investment name' }).props.onChangeText('Legacy Split SIP Renamed');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      renderer!.root.findByProps({ label: 'Save' }).props.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    });
+
+    const preserved = useAppStore.getState().data.holdings.find((item) => item.id === 'legacy-split-dates');
+    expect(preserved?.kind).toBe('plan');
+    if (preserved?.kind === 'plan') {
+      expect(preserved.name).toBe('Legacy Split SIP Renamed');
+      expect(preserved.startDate).toBe('2025-01-10');
+      expect(preserved.trackFrom).toBe('2026-08-10');
+      expect(preserved.logs).toHaveLength(1);
+    }
+
+    // Editing the unified Start date updates both startDate and trackFrom
+    act(() => renderer?.unmount());
+    setupStore([legacyPlan]);
+    mockRouteParams.mockReturnValue({ id: 'legacy-split-dates' });
+
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(InvestmentFormScreen));
+    });
+
+    await act(async () => {
+      renderer!.root.findByProps({ accessibilityLabel: 'Schedule and tracking start date' }).props.onChange('2026-07-10');
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      renderer!.root.findByProps({ label: 'Save' }).props.onPress();
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    });
+    await act(async () => {
+      const scopeDialog = renderer!.root.findAll((node) => typeof node.props?.onApply === 'function' && node.props?.visible === true)[0];
+      expect(scopeDialog).toBeDefined();
+      scopeDialog.props.onApply('future');
+      await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    });
+
+    const updated = useAppStore.getState().data.holdings.find((item) => item.id === 'legacy-split-dates');
+    expect(updated?.kind).toBe('plan');
+    if (updated?.kind === 'plan') {
+      expect(updated.startDate).toBe('2026-07-10');
+      expect(updated.trackFrom).toBe('2026-07-10');
     }
 
     act(() => renderer?.unmount());

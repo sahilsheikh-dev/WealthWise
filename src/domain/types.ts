@@ -96,7 +96,7 @@ export const HOLDING_TYPES = [
 
 export type HoldingType = (typeof HOLDING_TYPES)[number];
 
-export type ValuationMethod = 'balance' | 'balanceInterest' | 'accrual' | 'manual' | 'unitsPrice';
+export type ValuationMethod = 'accrual' | 'manual' | 'unitsPrice';
 export type Compounding = 'monthly' | 'quarterly' | 'halfYearly' | 'yearly' | 'simple';
 
 type HoldingValuation = {

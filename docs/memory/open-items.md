@@ -2,6 +2,46 @@
 
 # Open items
 
+## O214 Android shared receipt image loading & safe fallback check (Not run)
+
+- `O214`: Share a UPI receipt image from an Android UPI app or gallery to WealthWise (both image-only and image-plus-text) while offline; verify WealthWise appears in the share sheet, opens `/transaction-form` behind `LockGate` with the shared receipt image preview loaded locally (no internet upload), preserves editable fields without auto-saving, and shows a clear safe fallback notice without crashing if an inaccessible/invalid image URI is shared (`P35-D-R2` `#1252`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` after rebuild (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`).
+
+## O213 Android unified recurring investment Start date check (Not run)
+
+- `O213`: In Recurring Investment create/edit (`app/investment-form.tsx`), verify `Dates` shows a single `Start date` field (no separate `First scheduled contribution` or `Count scheduled deposits from` fields); create a new SIP/RD and verify both first scheduled contribution and scheduled-deposit counting use that date, while editing an unrelated field on an existing plan with distinct stored `startDate`/`trackFrom` preserves both dates and history (`P29-U-R10` `#1251`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`).
+
+## O212 Android External & lock-screen shortcuts popup check (Not run)
+
+- `O212`: In Settings (`app/settings.tsx`), open `External & lock-screen shortcuts` and verify the `Hardware Buttons` explanatory section is removed while concise guidance for `Android Quick Settings & Lock Screen`, `iOS Action Button, Back Tap & Lock Screen`, and `Copy shortcut URL` (`wealthwise://quick-capture?type=expense`) remains intact (`P34-D-R2` `#1245`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O211 Android Shake to add transaction Expense default check (Not run)
+
+- `O211`: In Settings (`app/settings.tsx`), verify `Default quick-add type` is removed under `Shake to add transaction`; enable `Shake to add transaction`, shake the phone while active to confirm `/transaction-form` opens with `Expense` selected, and verify the user can switch the form to `Income` or `Invest` (`P34-D-R1` `#1244`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O210 Physical-device v28 pre-migration upgrade & sanitized recovery check (Not run)
+
+- `O210`: On a physical device, verify pre-v28 persisted data containing legacy `balance`/`balanceInterest` holdings upgrades cleanly into v28 without triggering `RecoveryScreen`; when simulating unreadable corrupt storage, verify `RecoveryScreen` preserves the original `.corrupt.latest` copy untouched, `Share diagnostic report` exports only sanitized schema/count diagnostics with zero personal financial data, and `Start fresh` requires explicit destructive confirmation (`P30-B-R1` `#1243`; owner-reported emulator incident logged separately).
+- Added to `docs/releases/device-test-checklist.md` as `Not run`.
+
+## O209 Android create-flow empty dropdown defaults & edit-flow preservation check (Not run)
+
+- `O209`: Open create/new forms across Policy (`app/policy-form.tsx`), EF Bucket (`app/ef-bucket-form.tsx`), Budget Income (`app/budget-income-form.tsx`), Budget Item (`app/budget-item-form.tsx`), Investment (`app/investment-form.tsx`), Liability (`app/liability-form.tsx`), Liability Payment (`app/liability-payment-form.tsx`), and Transaction (`app/transaction-form.tsx`); verify every dropdown starts empty with no automatically selected option, required dropdowns show validation errors if submitted blank, optional blank `holdingId` stays valid, and edit flows keep saved dropdown values populated (`P18-R20` `#1234`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O208 Android investment valuation methods & v28 migration check (Not run)
+
+- `O208`: In one-time and recurring investment forms (`app/investment-form.tsx`), verify the Valuation method dropdown offers only `Manual value`, `Simple Interest-based`, `Compound Interest-based`, and `Unit-based` (with no `Balance-based` or `Balance plus interest`); verify Simple Interest-based hides Compounding, Compound Interest-based shows Monthly/Quarterly/Half-yearly/Yearly, Manual value updates current value without overwriting later logged contributions/withdrawals, and existing legacy `balance`/`balanceInterest` holdings migrate to `manual` without losing value or double-counting logs (`P29-U-R9` `#1233`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
+## O207 Android Transaction Detection screen header removal check (Not run)
+
+- `O207`: Open Settings → Automatically detect transactions (`app/transaction-detection.tsx`) on Android and verify the collapsible `Auto-detection options` header/toggle is removed so the screen starts directly with `Status & opt-in` and keeps all source-app and permission controls intact (`P35-C-R18` `#1232`).
+- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+
 ## O206 Android Quick Settings lock-screen unlockAndRun & shortcut configuration check (Not run)
 
 - `O206`: In Settings (`app/settings.tsx`), change `Default quick-add type` (e.g., `Income`), open `External & lock-screen shortcuts` to verify the platform guidance and shortcut URL copy (`wealthwise://quick-capture?type=income`), and tap the Android `Add Transaction` Quick Settings tile from both unlocked and lock-screen states to verify `unlockAndRun` prompts device unlock and opens `/transaction-form` with the configured default type behind `LockGate` (`P34-D` `#1222`).
@@ -12,10 +52,10 @@
 - `O205`: With Automatically detect transactions enabled on Android, trigger: (1) a ₹1,200/₹1200 UPI debit and verify review opens with ₹1,200.00 (not ₹120) and merchant note; (2) vouchers, promo offers, and conditional cashback offers ("Get ₹100 cashback on next UPI") and verify they are ignored without surfacing a review draft or notification; (3) an actual credited cashback ("₹50 cashback credited") and verify it detects as Income ₹50; and (4) blank/amount-only notifications and verify no blank/invalid draft surfaces (`P35-C-R17` `#1221`).
 - Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
 
-## O204 Android UPI share-sheet visibility & image/text sharing check (Not run)
+## O204 Android UPI share-sheet visibility & image/text sharing check (Fail — 2027-01-02)
 
 - `O204`: After completing a UPI payment in an Android UPI app (e.g., Google Pay, PhonePe, Paytm, BHIM), tap Share and verify WealthWise appears in Android's share sheet for both text and receipt-image shares; confirm sharing text/image+text opens `/transaction-form` behind `LockGate` with parsed details prefilled (and `₹1200` parsed as `1200`, not `120`) without auto-saving, and sharing an image-only receipt opens `/transaction-form` with the offline manual-entry notice (`P35-D-R1` `#1220`).
-- Added to `docs/releases/device-test-checklist.md` as `Not run` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-01`).
+- Owner-reported `Fail` on physical device (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`): WealthWise appeared in Android's share sheet, but sharing a receipt image reported that it could not load the image even with an internet connection. Follow-up implemented in `P35-D-R2` (`#1252`) and tracked for retest in `O214` (`Not run`).
 
 ## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)
 
