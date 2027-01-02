@@ -2,6 +2,14 @@
 
 # Open items
 
+- **v1.6.0 candidate (2027-01-02):** The Markdown draft, owner-supplied
+  screenshots, app/package version `1.6.0`, changelog, and release docs are
+  prepared and committed locally at `88cb5f1`; synchronized on
+  `qa-and-release` at `0dfa6ef`. All six local gates pass after synchronization.
+  Remaining owner decisions: authorize the
+  candidate task/phase/develop merge workflow, GitHub Release draft, Android
+  APK build, final publication, and store submission. No build, tag,
+  publication, or store action is authorized yet.
 - **CR-298 (`#1257`, 2027-01-02):** Owner-reported physical-device `Pass` recorded for `O173`–`O214` (including retested `O204`) on `realme Narzo 60 Pro 5g` (`15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`). Zero pending device checks remain in `docs/releases/device-test-checklist.md`.
 
 ## O214 Android shared receipt image loading & safe fallback check (Pass — 2027-01-02)

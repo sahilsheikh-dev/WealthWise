@@ -13,6 +13,24 @@ Update this file for every release: add the new version heading and confirmed re
 - Consolidated the remaining GitHub issue milestone audit: moved nine closed, implemented issues to their verified published release milestones and retained 22 open or post-release/unimplemented issues in `Planned`.
 - Consolidated the remaining GitHub PR milestone audit: 109 PRs were assigned to their verified published release milestones using PR/repository evidence or the owner-authorized merge-date fallback, and 21 merged-after-v1.5.0, closed-unmerged, or unresolved PRs remain in `Planned`.
 
+## [1.6.0] - 2027-01-02
+
+### New Features
+- Added opt-in foreground shake quick capture and external Android quick-capture shortcuts.
+- Added UPI payment sharing and local receipt-image loading in the transaction form.
+- Simplified recurring investment scheduling to one Start date and streamlined valuation methods.
+
+### Improvements
+- Improved create-flow dropdown defaults, Settings and form controls, date/time pickers, sorting, and screen presentation.
+- Improved Google Sheets, Budget attribution, numeric input, recurring schedules, maturity handling, and backup-import behavior.
+- Improved Android transaction-detection parsing, offer filtering, draft hydration, and notification review handling.
+
+### Fixes
+- Fixed pre-migration v24-v27 storage upgrades and recovery diagnostics.
+- Fixed repeated and unresolved Android Quick-add notifications.
+- Fixed image-only and image-plus-text Android receipt sharing.
+- Fixed legacy valuation migration to the v28 schema and Emergency Fund/asset presentation edge cases.
+
 ## [1.5.0] - 2026-12-05
 
 ### New Features

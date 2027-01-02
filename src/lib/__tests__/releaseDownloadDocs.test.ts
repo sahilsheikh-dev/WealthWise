@@ -303,6 +303,10 @@ describe('published release download documentation', () => {
         'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
         'transactions', 'backup-and-restore', 'reminders', 'security', 'theme',
       ],
+      'v1.6.0': [
+        'home', 'assets', 'liabilities', 'emergency-fund', 'goals', 'insurance', 'budget',
+        'transactions', 'backup-and-restore', 'reminders', 'security', 'theme',
+      ],
     } as const;
     const markdownByVersion = {
       'v1.0.0': 'docs/releases/published/v1.0.0.md',
@@ -312,6 +316,7 @@ describe('published release download documentation', () => {
       'v1.3.0': 'docs/releases/published/v1.3.0.md',
       'v1.4.0': 'docs/releases/published/v1.4.0.md',
       'v1.5.0': 'docs/releases/published/v1.5.0.md',
+      'v1.6.0': 'docs/releases/published/v1.6.0.md',
     } as const;
 
     expect(template).toContain('## Screenshots');
@@ -460,7 +465,7 @@ describe('published release download documentation', () => {
     expect(releaseNote).not.toContain('**Status:**');
   });
 
-  it('keeps the approved release note aligned with application package versions', () => {
+  it('keeps the approved v1.6.0 candidate note aligned with application package versions', () => {
     const appConfig: { expo: { version: string } } = JSON.parse(
       readFileSync(join(root, 'app.json'), 'utf8'),
     );
@@ -471,12 +476,12 @@ describe('published release download documentation', () => {
       readFileSync(join(root, 'package-lock.json'), 'utf8'),
     );
     const releaseNote = readFileSync(
-      join(root, 'docs', 'releases', 'published', 'v1.5.0.md'),
+      join(root, 'docs', 'releases', 'published', 'v1.6.0.md'),
       'utf8',
     );
     const releaseVersion = releaseNote.match(/^# WealthWise v(\d+\.\d+\.\d+)$/m)?.[1];
 
-    expect(releaseVersion).toBe('1.5.0');
+    expect(releaseVersion).toBe('1.6.0');
     expect(appConfig.expo.version).toBe(releaseVersion);
     expect(packageManifest.version).toBe(releaseVersion);
     expect(lockfile.version).toBe(releaseVersion);
