@@ -14,9 +14,9 @@ export function suggestedValuationMethod(
 ): ValuationMethod {
   switch (type) {
     case 'Cash':
-      return 'balance';
+      return 'manual';
     case 'Savings account':
-      return 'balanceInterest';
+      return ratePct === undefined ? 'manual' : 'accrual';
     case 'Fixed deposit':
     case 'Recurring deposit':
     case 'EPFO / PF':
@@ -108,10 +108,10 @@ export function configuredHoldingValue(
       return accrualValue(holding, asOf, legacyValue);
     case 'unitsPrice':
       return unitsValue(holding, asOf, legacyValue);
-    case 'balance':
-    case 'balanceInterest':
     case 'manual':
     case undefined:
+      return legacyValue;
+    default:
       return legacyValue;
   }
 }

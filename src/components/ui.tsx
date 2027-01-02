@@ -118,7 +118,11 @@ export function StatPill({
     <>
       <View style={styles.statPillText}>
         <AppText style={[typography.label, styles.statLabel, { color: colors.text3 }]}>{label}</AppText>
-        <AppText style={[styles.statValue, { color: toneColor(colors, tone) }]} numberOfLines={2}>
+        <AppText
+          style={[styles.statValue, { color: toneColor(colors, tone) }]}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          numberOfLines={2}>
           {value}
         </AppText>
       </View>
@@ -308,7 +312,7 @@ export function Button({
   disabled?: boolean;
   icon?: keyof typeof Feather.glyphMap;
   style?: StyleProp<ViewStyle>;
-} & Pick<PressableProps, 'accessibilityHint' | 'accessibilityLabel'>) {
+} & Pick<PressableProps, 'accessibilityHint' | 'accessibilityLabel' | 'testID'>) {
   const { colors } = useTheme();
   const backgroundColor = variant === 'primary' ? colors.primaryDim : colors.surface2;
   const foregroundColor = variant === 'primary' ? colors.primary : variant === 'danger-text' ? colors.err : colors.text2;
@@ -395,16 +399,22 @@ export function SearchField({
   placeholder,
   accessibilityLabel,
   onClear,
+  style,
+  testID,
 }: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
   accessibilityLabel: string;
   onClear?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View
+      testID={testID}
+      style={[styles.searchField, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
       <Feather name="search" size={16} color={colors.text3} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
@@ -415,11 +425,11 @@ export function SearchField({
         style={[styles.searchInput, { color: colors.text1 }]}
         returnKeyType="search"
       />
-      {value.length > 0 && onClear ? (
+      {value.length > 0 ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          onPress={onClear}
+          onPress={onClear ?? (() => onChangeText(''))}
           style={styles.searchClear}>
           <Feather name="x" size={16} color={colors.text3} />
         </Pressable>

@@ -61,6 +61,6 @@ describe('P29-X recurring plan stop and resume', () => {
         : holding),
     };
     expect(() => stopPlan(data, 'plan', '2026-04-30', '2026-05-31')).toThrow('before the last paid entry');
-    expect(() => stopPlan(data, 'plan', '2026-06-01', '2026-05-31')).toThrow('future');
+    expect(() => stopPlan(data, 'plan', '2026-06-01', '2026-05-31')).not.toThrow();
   });
 });

@@ -889,6 +889,20 @@ export function migrateV26ToV27(persisted: unknown): unknown {
   return persisted;
 }
 
+export function migrateV27ToV28(persisted: unknown): unknown {
+  if (!isRecord(persisted) || !Array.isArray(persisted.holdings)) return persisted;
+  return {
+    ...persisted,
+    holdings: persisted.holdings.map((holding) => {
+      if (!isRecord(holding)) return holding;
+      if (holding.valuationMethod === 'balance' || holding.valuationMethod === 'balanceInterest') {
+        return { ...holding, valuationMethod: 'manual' };
+      }
+      return holding;
+    }),
+  };
+}
+
 export function migratePersisted(
   persisted: unknown,
   fromVersion: number,
@@ -942,6 +956,7 @@ export function migratePersisted(
     if (fromVersion <= 24) result = migrateV24ToV25(result);
     if (fromVersion === 25) result = migrateV25ToV26(result);
     if (fromVersion === 26) result = migrateV26ToV27(result);
+    if (fromVersion <= 27) result = migrateV27ToV28(result);
     return result;
   };
   if (isRecord(persisted) && 'data' in persisted) {

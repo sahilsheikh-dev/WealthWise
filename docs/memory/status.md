@@ -1,19 +1,472 @@
-<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
+<!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-19 | Updates: owner and AI agents -->
 
 # Status
-- Schema version: v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
-- **CR-231 (`#825`) — Correct published v1.5.0 README and release closeout safeguards (in progress).**
-  Issue #825 is open, assigned to `sahilsheikh-dev`, with documentation
+- **v1.6.0 candidate preparation (2027-01-02) — In progress:**
+  Finalized the candidate version and created the open GitHub milestone
+  `v1.6.0` (`milestone 10`). Fresh remote snapshot exported at
+  `2027-01-02T13:20:24+05:30`; live milestone state reports 225 closed items
+  and 187 post-`v1.5.0` merged PRs assigned to the candidate. Draft
+  `docs/releases/published/v1.6.0.md` is finalized on
+  `task/qa-v1.6.0-candidate`. The owner-supplied screenshot set is staged in
+  `docs/releases/screenshots/v1.6.0/` under v1.6.0 filenames. App, package,
+  lockfile, changelog, README, and release docs are prepared for v1.6.0.
+  Candidate commit `88cb5f1` is local on `task/qa-v1.6.0-candidate`.
+  QA synchronization merge `0dfa6ef` includes the current develop state.
+  Gate 1 exit 0 (145 suites, 1,921 passed, 1 skipped); Gate 2 exit 0; Gate 3
+  exit 0 (82 warnings, 0 errors); Gate 4 exit 0 (20/20); Gate 5 exit 0;
+  Gate 6 exit 0. No GitHub Release draft, APK build, tag, publication, push,
+  merge, or store action has been performed.
+- Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-298 (`#1257`) — Physical-device verification `Pass` recorded for `O173`–`O214` (Done — 2027-01-02):**
+  Recorded owner-reported `Pass` for all 42 remaining checks (`O173`–`O214`, including retested `O204`) in `docs/releases/device-test-checklist.md` using owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`). Zero `Not run`, `Fail`, or `Blocked` rows remain in `docs/releases/device-test-checklist.md`.
+- **P35-D-R2 (`#1252`) — Fix shared receipt image loading in `TransactionForm` (`O204` Fail — 2027-01-02):**
+  Recorded owner-reported **`O204` = `Fail`** (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`: WealthWise appeared in Android's share sheet, but sharing a receipt image reported that it could not load the image even with an internet connection). Root cause: `WealthWiseSharePaymentModule.kt` (`plugins/withSharePaymentIntent.js`) ignored `Intent.EXTRA_STREAM` / `clipData` image URIs. Updated the native module to copy local `content://`/`file://` streams into `cacheDir/shared-receipts/` while the read permission grant is active (with bounded size and zero image-content logging), updated `src/lib/sharePaymentIntent.ts`, `src/domain/paymentSharing.ts`, and `app/transaction-form.tsx` to load and display the shared receipt `<Image>` locally for both image-only and image-plus-text shares with a safe fallback notice and no auto-save or upload. Updated `paymentSharing.test.ts`, `SharePaymentRuntime.test.tsx`, `TransactionForm.test.tsx`, and added `O214` (`Not run`).
+- **P29-U-R10 (`#1251`) — Combine recurring investment dates into one `Start date` field (Done — 2027-01-02):**
+  Replaced `First scheduled contribution` (`startDate`) and `Count scheduled deposits from` (`trackFrom`) in `app/investment-form.tsx` with a single `Start date` field (`Schedule and tracking start date`) so new plans save both concepts from one date and editing the date updates both, while editing unrelated fields on legacy plans with `startDate !== trackFrom` preserves both stored dates, logs, and totals. Updated `InvestmentFormRecurringValuation.test.tsx`, `RouteRenderSmoke.test.tsx`, and added `O213` (`Not run`).
+- **P34-D-R2 (`#1245`) — Remove `Hardware Buttons` from shortcut popup & document hardware-key limits (Done — 2027-01-01):**
+  Removed the `Hardware Buttons` explanatory section from the `External & lock-screen shortcuts` modal in `app/settings.tsx`, keeping only concise guidance for `Quick Settings tile, Action Button, Back Tap & URL`. Official Android (`KEYCODE_POWER` framework block & Google Play AccessibilityService restriction), Apple (App Store Guideline 2.5.9 & no public background API), and Expo SDK 58 / React Native 0.88 docs confirm no distribution-acceptable public API exists for global volume/power button shortcuts. Updated `SettingsScreen.test.tsx` and added `O212` (`Not run`).
+- **P34-D-R1 (`#1244`) — Simplify Shake to add transaction setting (Done — 2027-01-01):**
+  Removed `Default quick-add type` under `Shake to add transaction` in `app/settings.tsx` and updated `src/components/QuickCaptureRuntime.tsx` so active shake always opens `/transaction-form?type=expense` (users can still switch to Income or Investment inside the form) while preserving opt-in, debounce, duplicate-route protection, `LockGate`, and other quick-capture entry points. Updated `SettingsScreen.test.tsx`, `QuickCaptureRuntime.test.tsx`, and added `O211` (`Not run`).
+- **P30-B-R1 (`#1243`) — Fix pre-migration `safeStorage` `v24–v27` rejection & sanitize recovery export (Done — 2027-01-01):**
+  Investigated owner-reported emulator recovery failure ("Saved data could not be read", recovered via Start fresh + Google Sheets; recorded as emulator incident, not a physical-device Pass). Verified root cause: `createSafeStorage().getItem` (`src/data/safeStorage.ts`) only allowed `v1..v23` to bypass `appDataSchema.safeParse` before Zustand's `migratePersisted`, causing `v27` data with legacy `balance`/`balanceInterest` holdings to fail `v28` schema validation before `migrateV27ToV28` could run. Widened pre-migration bypass and `.premigration.v<n>` archiving to `1 <= version < SCHEMA_VERSION`, added `buildSanitizedRecoveryReport` (`src/domain/recoveryDiagnostics.ts`) so `RecoveryScreen` `Share diagnostic report` exports non-financial diagnostics only while preserving `.corrupt.latest` and explicit destructive `Start fresh` confirmation. Added regressions in `safeStorage.test.ts` and `createAppStore.test.ts`, and `O210` (`Not run`).
+- **P18-R20 (`#1234`) — Start all create-flow dropdowns empty while preserving edit-flow values (Done — 2027-01-01):**
+  Audited every user-facing `<Dropdown>` across `app/` and `src/components/`: updated create/new flows in `app/policy-form.tsx`, `app/ef-bucket-form.tsx`, `app/budget-income-form.tsx`, `app/budget-item-form.tsx`, `app/investment-form.tsx`, `app/liability-form.tsx`, `app/liability-payment-form.tsx`, and `app/transaction-form.tsx` (plus `src/domain/schemas.ts`) to start every dropdown empty with no automatically selected option while preserving saved values in edit flows and valid optional blanks. Added `CreateFlowDropdownDefaults.test.tsx`, updated `InvestmentFormRecurringValuation.test.tsx`, `TransactionForm.test.tsx`, `budgetFormRoundtrip.test.tsx`, and `RouteRenderSmoke.test.tsx`, and added `O209` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-U-R9 (`#1233`) — Streamline investment valuation methods (Done — 2027-01-01):**
+  Updated one-time and recurring investment forms (`app/investment-form.tsx`, `app/holding-valuation-form.tsx`) to expose only `Manual value`, `Simple Interest-based`, `Compound Interest-based`, and `Unit-based`, removing `Balance-based` and `Balance plus interest` as separate options and migrating legacy `balance`/`balanceInterest` records to `manual` via `SCHEMA_VERSION = 28` (`migrateV27ToV28` in `src/data/migrate.ts`) and Google Sheets import normalization without losing current values or double-counting logs. Updated `valuation.test.ts`, `schemas.test.ts`, `backup.test.ts`, `budgetCarryForward.test.ts`, `migrate.test.ts`, `HoldingValuationDynamic.test.tsx`, `InvestmentFormRecurringValuation.test.tsx`, and added `O208` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P35-C-R18 (`#1232`) — Remove collapsible `Auto-detection options` header from Transaction Detection screen (Done — 2027-01-01):**
+  Removed the collapsible `Auto-detection options` header/toggle in `app/transaction-detection.tsx` so the screen starts directly with `Status & opt-in` while preserving all controls and ordering. Updated `TransactionDetectionScreen.test.tsx` and added `O207` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **CR-297 (`#1231`) — Closeout roll-up verification rule & `CR-295` reconciliation (`documentation`, 2027-01-01):**
+  Added the standing closeout roll-up verification rule to `AGENTS.md` and `docs/memory/rules.md`, reconciled `CR-295` in `docs/PROGRESS.md` to include `P34-D` PR `#1227` merged to `develop` (`8ab795a5`), and added regression coverage in `progressLedger.test.ts`.
+- **P34-D (`#1222`) / CR-295 — External & lock-screen quick transaction shortcuts (Done — 2027-01-01):**
+  Documented Android/iOS/Expo SDK 58 hardware-button and lock-screen constraints (`/tmp/wealthwise/reports/p34-d-external-lockscreen-shortcut-research.md`); updated `plugins/withQuickCaptureTile.js` (`unlockAndRun` when `isLocked` + `SharedPreferences` `default_type` + `WealthWiseQuickCaptureTileModule`), `src/domain/quickCapture.ts`, `src/data/metaStore.ts`, `src/lib/quickCaptureRuntime.ts`, `src/components/QuickCaptureRuntime.tsx`, and `app/settings.tsx` (`Default quick-add type` + `External & lock-screen shortcuts` guide modal with `wealthwise://quick-capture?type=...` copy). Added regression tests in `quickCapture.test.ts`, `quickCaptureRuntime.test.ts`, and `SettingsScreen.test.tsx`, and added `O206` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P35-C-R17 (`#1221`) / CR-295 — Automatic-deduction detection parsing, offer filtering & review hydration (Done — 2027-01-01):**
+  Fixed ungrouped 4+ digit amount truncation (`₹1200` -> `120`), stripped balance amounts before extraction, and prioritized verb-linked amounts in `src/domain/transactionDetection.ts`; added voucher/coupon/scratch-card/prospective-cashback offer filters while preserving actual credited cashback (`income`); tightened `plugins/withNotificationListener.js` candidate filter to require transaction verbs and exclude promos/vouchers; guarded `loadPendingDraftById` and `app/transaction-form.tsx` with `isReviewableTransactionDraft` plus `metaStore.subscribe` hydration for `reviewLatest=1`. Added regression tests in `transactionDetection.test.ts` and `TransactionDraftReviewFlow.test.tsx`, and added `O205` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P35-D-R1 (`#1220`) / CR-295 — Android share-sheet visibility for UPI payment sharing (Done — 2027-01-01):**
+  Expanded `plugins/withSharePaymentIntent.js` `ACTION_SEND` intent filter to cover `text/*` and `image/*` MIME types so WealthWise appears in Android's share sheet for both text and receipt-image UPI shares; updated `WealthWiseSharePaymentModule.kt` to extract `EXTRA_TEXT` (`CharSequence`), `EXTRA_HTML_TEXT`, and text `clipData` without reading image URIs and emit `imageOnly: true` when no text accompanies an image; fixed ungrouped 4+ digit amount truncation (`₹1200` -> `120`) in `src/domain/paymentSharing.ts`; added `shareImageOnly=1` offline manual-entry notice in `app/transaction-form.tsx`. Added regression tests in `paymentSharing.test.ts` and `SharePaymentRuntime.test.tsx`, and added `O204` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **CR-296 (`#1228`) — Expo SDK 58 patch alignment (`cleanup`, 2027-01-01):**
+  Aligned `expo` (`~58.1.5`), `expo-linking` (`~58.0.18`), `expo-router` (`~58.1.2`), `expo-sharing` (`~58.0.25`), `expo-splash-screen` (`~58.0.16`), `expo-sqlite` (`~58.0.20`), and `jest-expo` (`~58.0.18`) in `package.json` and `package-lock.json` so `npx expo-doctor` passes `20/20` (`exit=0`).
+- **P21-G-R3 (`#1217`) / CR-294 — Emergency Fund expense-cover period wording refinement (Done — 2026-12-21):**
+  Refined the cover explanation in `app/emergency-fund.tsx` to state both calculated months covered and actual expense period/amount (`<N> month(s) covered (at ₹<amount> spent this month)` for current-month spending, `<N> month(s) covered (at ₹<amount>/mo avg over 1 month)` / `... over 2 months` / `... over 3 months` for completed month history, and `Add expenses to see cover` for zero/insufficient history) using `formatAmount(..., 'tile', 1)` visually and `formatAmount(..., 'exact', 1)` for accessibility. Updated `EmergencyGoalScreens.test.tsx`, `RouteRenderSmoke.test.tsx`, and added `O203` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R19 (`#1214`) / CR-293 — Broader blank / zero / null numeric input audit (Done — 2026-12-20):**
+  Audited all form schemas in `src/domain/schemas.ts` and `app/*-form.tsx`: confirmed blank->0/null/undefined semantics for `makeHoldingFormSchema` (`invested`, `value`, `ratePct`, `unitCount`), `makeHoldingValuationFormSchema` (`value`), `makeBudgetItemEditSchema` (`amount`, `day`), `budgetItemFormSchema` (`value`, `day`), `makeGoalFormSchema` (`saved`), `makePlanFormSchema` (`opening`, `ratePct`, `stepUpPct`, `actualValue`, `unitCount`), `makeLiabilityFormSchema` (`ratePct` `''`->null solved vs `'0'`->0% interest, one-time `ratePct`->0), `makeProfileFormSchema` (`monthlySalary` `''`->null), and `policyFormSchema` (`sumAssured` `''`->undefined); excluded strictly-positive (`>0`) and integrity fields (`amount`, `amountPaid`, `principal`, `emi`, `target`, `premium`, `latestPrice`, `monthlySalary` explicit `0`, `tenureYears`, `tenureMonths`, `year`). Added regression suite in `src/domain/__tests__/schemas.test.ts` and `O202` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-O1-R7 (`#1211`) / CR-292 — One-time FD maturity and recurring SIP completion in Budget and Transactions (Done — 2026-12-20):**
+  Added `effectiveMaturityDate` in `src/domain/schedule.ts` so active recurring plans without an explicit `maturityDate` project completion at `scheduledDate(holding, totalPeriods(holding))`, added `prePayoutMaturityHolding` in `maturitySchedule` so same-day maturity payouts preserve pre-payout value in `budgetMonthView`/`budgetOverview` without disappearing or double counting, and updated `app/payment-confirm.tsx` to use `pendingItemsWithMaturities`. Added regressions in `pending.test.ts`, `budget.test.ts`, and `dues.test.ts`, and added `O201` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-U-R8 (`#1208`) / CR-291 — Investment form blank/0 Latest actual value & auto-fill date sync (Done — 2026-12-20):**
+  Updated `makePlanFormSchema` (`src/domain/schemas.ts`) to default `actualValueDate` when `actualValue` is `0` or blank with a blank date (while preserving nonzero value-without-date validation), and updated `app/investment-form.tsx` to invoke `onActualValueEntered()` when `Opening balance`, `Unit price`, or `Units purchased` auto-fill `actualValue`. Updated `schemas.test.ts`, `InvestmentFormRecurringValuation.test.tsx`, and added `O200` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R18 (`#1205`) / CR-290 — Sort icon consistency across Home, Asset details, and Liability details (Done — 2026-12-20):**
+  Added `iconFamily: 'material-community'` support to `AppHeaderAction` (`src/components/AppHeader.tsx`) and updated Asset details (`app/investment-entries.tsx`) and Liability details (`app/liability-payments.tsx`) header Sort actions to use `MaterialCommunityIcons` `sort` (`size=18`, `label: 'Sort'`), matching Home (`app/(tabs)/index.tsx`) while preserving sort options, `metaStore` persistence, `Filter` panels, and frozen `SortChip.tsx`/`sorting.ts`. Updated `RouteRenderSmoke.test.tsx` and added `O199` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R17 (`#1202`) / CR-289 — Home hide achieved goals & Net Worth label above amount (Done — 2026-12-20):**
+  Updated `app/(tabs)/index.tsx` (authorized edit) to filter out achieved/completed goals (`pct >= 100`) from Home's `Goal Progress` section and place the `Net Worth` label above its hero amount. Updated `RouteRenderSmoke.test.tsx`, `EmergencyGoalScreens.test.tsx`, and added `O198` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-W-R6 (`#1199`) / CR-288 — Liabilities stacked debt-free date & action-free list rows (Done — 2026-12-20):**
+  Updated `app/liabilities.tsx` to place the debt-free month/year directly below the remaining total outstanding debt amount (without `/`) and removed `Pay EMI`, `Foreclosure`, `Edit closure note`, and `DueActions` buttons from liability list rows while keeping all context-appropriate actions in the Liability details (`app/liability-payments.tsx`) three-dot menu. Updated `RouteRenderSmoke.test.tsx` and added `O197` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P21-G-R2 (`#1196`) / CR-287 — EF Target helper removal & truthful expense-cover period copy (Done — 2026-12-20):**
+  Removed the calculated `= ₹...` helper line below Target amount in `app/ef-allocation-form.tsx` via an inline grouped rupee `TextInput` without modifying frozen `MoneyField.tsx`; added `monthlyBaselineDetails` (`monthCount`, `isCurrentMonthOnly`) in `src/domain/ef.ts` so `app/emergency-fund.tsx` states the actual expense-history period (1/2/3 completed months or current month) rather than claiming 3 months when fewer exist. Updated `EfAllocationForm.test.tsx`, `EmergencyGoalScreens.test.tsx`, and added `O196` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-O1-R6 (`#1193`) / CR-286 — Full-width Assets cards & uniform return display (Done — 2026-12-20):**
+  Removed duplicate `marginHorizontal: 20` on `holdingList` in `app/assets.tsx` so every asset card matches the full `Total Overall` card width; updated `src/domain/instrumentCard.ts` and `src/components/InstrumentCard.tsx` to compute `gain = value - netInvested` and percentage over `netInvested`, drop `Absolute return`/`XIRR` labels, color positive green (`colors.ok`) and negative red (`colors.err`), and render zero/unavailable/Cash/Savings account rows as `₹0.00 (+0.00%)` in neutral `colors.text2`. Updated `instrumentCard.test.ts` and added `O195` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P34-B-R3 (`#1190`) / CR-285 — Quick-add silent channel migration & session trigger deduplication (Done — 2026-12-20):**
+  Migrated `src/lib/quickCaptureRuntime.ts` to a fresh silent Android channel `quick-capture-silent` (`AndroidImportance.LOW`, `sound: null`, `enableVibrate: false`, `showBadge: false`), deleted the legacy `quick-capture` channel, set `AndroidNotificationPriority.LOW`, and added `quickCaptureSyncedInSession` deduplication so back-to-back calls from `app/settings.tsx`, `QuickCaptureRuntime.tsx`, or LockGate remounts do not re-post. Updated `quickCaptureRuntime.test.ts` and added `O194` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R16 (`#1187`) / CR-284 — Home compact sorting icons & SortSheetModal (Done — 2026-12-20):**
+  Updated `app/(tabs)/index.tsx` (authorized edit) to replace the `filter` `IconButton` and inline `SortChip` panels (`home-due-sort-panel`, `home-goals-sort-panel`) beside `Upcoming and due` and `Goal Progress` with compact section-title-scale `MaterialCommunityIcons` `sort` buttons that open `SortSheetModal` directly while keeping `metaStore` (`homeDue`, `homeGoals`) sort persistence intact. Updated `RouteRenderSmoke.test.tsx`, `HomeThemeSmoke.test.tsx`, and added `O193` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P20-T-R11 (`#1184`) / CR-283 — Goal form Target amount helper removal (Done — 2026-12-20):**
+  Removed the calculated `= ₹...` decimal/currency helper line below the `Target amount` input in `app/goal-form.tsx` by using an inline grouped rupee `TextInput` (`cleanGoalMoney`, `groupGoalMoney`, `FieldError`) without modifying frozen `src/components/form/MoneyField.tsx`, preserving input formatting and validation. Updated `RouteRenderSmoke.test.tsx` and added `O192` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P21-G-R1 (`#1181`) / CR-282 — Emergency Fund header target, currency compact amounts & allocation edit label (Done — 2026-12-19):**
+  Updated `app/emergency-fund.tsx` to keep the header current amount large and highlighted while rendering `/ target amount` in smaller regular unhighlighted text (`typography.amount`, `colors.text3`, `tier="tile"`), and to format allocation row amounts with currency symbols and compact notation (`<AmountText tier="tile" />`); updated `app/ef-allocation-form.tsx` to remove the redundant `Allocation percent` `FieldTitle` while preserving allocation title, access/stability info, compact `%` input, pencil/link controls, and allocation math. Updated `EmergencyGoalScreens.test.tsx`, `EfAllocationForm.test.tsx`, and added `O191` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-W-R5 (`#1178`) / CR-281 — Liabilities Details title, summary & header sorting (Done — 2026-12-19):**
+  Renamed user-facing `Entries` terminology to `Details` in `app/liabilities.tsx` and `app/liability-payments.tsx`, set generic `Liability details` navigation-bar title (without liability name), placed liability title first in the summary card with remaining details in two columns, and moved sorting to the top navigation bar left of the three-dot menu via `SortSheetModal` while preserving list-row layout, chronological records, and context-appropriate menu actions. Updated `RouteRenderSmoke.test.tsx` and added `O190` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-O1-R5 (`#1175`) / CR-280 — Assets rows & Asset details refinements (Done — 2026-12-19):**
+  Removed all deposit, withdrawal, update-value, and due action buttons from `Assets` rows (`src/domain/instrumentCard.ts`, `src/components/InstrumentCard.tsx`, `app/assets.tsx`), showing only asset title + current/estimated amount on line 1 and category + gain amount/percentage below; renamed user-facing `Entries` terminology to `Details` with generic `Asset details` header title in `app/investment-entries.tsx`; placed asset title first in the summary card with two-column details; moved sorting to the top navigation bar left of the three-dot menu via `src/components/SortSheetModal.tsx`; removed the `Opening` row and Paid expand/collapse toggle. Updated `instrumentCard.test.ts`, `investmentReturns.test.ts`, `RouteRenderSmoke.test.tsx`, and added `O189` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P34-B-R2 (`#1172`) / CR-279 — Quick-add notification Android `trigger.channelId` & sync serialization (Done — 2026-12-19):**
+  Fixed the unresolved repeated heads-up notification regression in `src/lib/quickCaptureRuntime.ts`: moved `channelId: QUICK_CAPTURE_CHANNEL_ID` from `content` to `trigger` (`{ channelId: QUICK_CAPTURE_CHANNEL_ID }` on Android) so `AndroidImportance.LOW` is honored instead of falling back to the default heads-up channel, set `sound: false` on content and `sound: null` on the channel, and serialized `syncQuickCaptureNotification` via a module-level queue so concurrent calls from `app/settings.tsx` and `QuickCaptureRuntime.tsx` cannot race past `getPresentedNotificationsAsync` and double-post. Added regression test in `src/lib/__tests__/quickCaptureRuntime.test.ts` and `O188` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R15 (`#1169`) / CR-278 — Home section sorting, Goal Progress parity & inline Net Worth (Done — 2026-12-19):**
+  Updated `app/(tabs)/index.tsx` (authorized edit) to add filter/sort icons beside `Upcoming and due` and `Goal Progress` with persisted section sorts via `metaStore` (`homeDue`, `homeGoals`), match `Goal Progress` row presentation to `app/(tabs)/goals.tsx` (`saved/target · year` left, `amount left` right, no projected/tracking/separate target lines), and place `Net Worth` beside the amount with the amount first and `Net Worth` after it. Updated `RouteRenderSmoke.test.tsx` and added `O187` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R14 (`#1166`) / CR-277 — Goals row presentation (Done — 2026-12-19):**
+  Updated `app/(tabs)/goals.tsx` to remove projected completion date, asset-tracking count, `Also counted in ... other goal(s)` messages, and the separate `Target` line, and show `saved/target · year` on the left and `amount left` on the right above the progress bar while preserving goal calculations, link behavior, and accessibility. Added `RouteRenderSmoke.test.tsx` regression coverage and `O186` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-W-R4 (`#1163`) / CR-276 — Liabilities cards & Liability Payments menu (Done — 2026-12-19):**
+  Updated `app/liabilities.tsx` to show the header outstanding amount without `Total outstanding` and the debt-free date after `/` in normal text color, display title + balance on line 1 and interest p.a. + next due + right-aligned monthly EMI on line 2, remove `Entries` buttons, and open `/liability-payments` on card tap; updated `app/liability-payments.tsx` to move `Start date`, `Total months`, `Months left`, and `Payoff date` to the Summary card, place context-appropriate actions (`Pay EMI`, `Foreclosure`, `Add payment`, `Edit`/`Edit closure note`, `Delete`) in the top-right three-dot menu, and sort entries chronologically. Updated `RouteRenderSmoke.test.tsx` and added `O185` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-O1-R4 (`#1160`) / CR-275 — Assets cards & Investment Entries menu (Done — 2026-12-19):**
+  Removed progress bars, `Entries`, `Stop investment`, backdated-valuation messages, and plan contribution/tracking/last-deposit copy from Assets (`src/domain/instrumentCard.ts`, `src/components/InstrumentCard.tsx`, `app/assets.tsx`); standardized type-aware summaries, `+₹X (+Y% Absolute return / XIRR)` / unavailable return, and `Maturity date: <date>`; changed asset row tap to open `/investment-entries`; moved context-appropriate actions (`Deposit`, `Withdraw`, `Update value`/`Update price`, `Stop`/`Resume investment`, `Clear past dues`, `Edit`, `Delete`) to the top-right three-dot menu in `app/investment-entries.tsx` and ordered entries chronologically. Updated `instrumentCard.test.ts`, `RouteRenderSmoke.test.tsx`, and added `O184` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P21-G (`#1157`) / CR-274 — Emergency Fund header/allocation layout & edit form (Done — 2026-12-19):**
+  Updated `app/emergency-fund.tsx` to remove `Current value`, show highlighted current value + unhighlighted target, progress bar + percentage, and `N Months covered · Based on ₹<compact> average monthly expenses`, and format allocation rows with left title, right compact `actual/target`, and fixed-width progress bar + percentage below. Updated `app/ef-allocation-form.tsx` to remove redundant target/effective-target/total/remaining copy, move `Add allocation` below the list as a full-width plus-icon control, and move `Save changes` to the top-right header action (`saveAction`). Updated `EfAllocationForm.test.tsx`, `EmergencyGoalScreens.test.tsx`, `RouteRenderSmoke.test.tsx`, and added `O183` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P23-C-R1 (`#1154`) / CR-273 — Insurance Cover policy card detail spacing (Done — 2026-12-19):**
+  Reduced vertical spacing between `Type`, `Premium`, `Cover amount`, and `Next due` in `app/insurance.tsx` (`detailRow` `minHeight: 24`, `paddingVertical: 2`, `policyCard` `gap: 2`, `policyHeading` `marginBottom: 4`) while preserving readability (`fontScale >= 1.3`) and accessibility. Added spacing regression assertion in `RouteRenderSmoke.test.tsx` and `O182` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P44-C-R3 (`#1151`) / CR-272 — Spending Heat Map Income toggle & Day detail heading removal (Done — 2026-12-19):**
+  Removed the `Exclude non-earned inflows` toggle for `Income` (including all income) and removed the `Day detail` section heading from selected-date details in `app/spending-heatmap.tsx` while leaving other heat-map behavior unchanged. Updated `SpendingHeatmapScreen.test.tsx` and added `O181` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P34-B-R1 (`#1148`) / CR-271 — Settings quick-add/shake helper text & persistent notification popup fix (Done — 2026-12-19):**
+  Removed helper text beneath `Quick-add notification` and `Shake to add transaction` in `app/settings.tsx`; moved `syncQuickCaptureNotification` (`src/lib/quickCaptureRuntime.ts`) to a dedicated low-importance Android channel (`quick-capture`) that skips re-posting when already presented in the shade; and guarded `QuickCaptureRuntime` (`src/components/QuickCaptureRuntime.tsx`) so `syncQuickCaptureNotification` only runs when `notificationActionEnabled` changes (leaving unrelated reminder/transaction notifications intact). Updated `SettingsScreen.test.tsx`, `quickCaptureRuntime.test.ts`, and `QuickCaptureRuntime.test.tsx`; added `O180` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R13 (`#1143`) / CR-270 — Allow blank -> `0` on numeric inputs where zero is valid (Done — 2026-12-19):**
+  Audited numeric inputs in `src/domain/schemas.ts` and `app/*-form.tsx`: allowed blank defaulting to `0` in `makeBudgetItemEditSchema.amount`, `budgetItemFormSchema.value` (`app/budget-item-form.tsx`), `makePlanFormSchema.ratePct`, `makeHoldingValuationFormSchema.value`, `makeGoalFormSchema.saved`, and `makeHoldingFormSchema.value` (manual); excluded strictly-positive (`> 0`), `tenureYears`/`tenureMonths`, `latestPrice`, and domain-required `ratePct` (accrual/recurring loan solver). Added tests in `schemas.test.ts` and `budgetFormRoundtrip.test.tsx`, and added `O179` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P20-T-R10 (`#1142`) / CR-269 — Exclude insurance from Goals and EF asset-linking selectors (Done — 2026-12-19):**
+  Updated `linkableInstruments` (`src/domain/goalLinks.ts`) so Goals (`app/goal-form.tsx`) and EF (`app/ef-allocation-form.tsx`) show only eligible holdings and exclude insurance policies/payments while preserving existing links and `policies`. Updated `goalLinks.test.ts`, `EfAllocationForm.test.tsx`, `RouteRenderSmoke.test.tsx`, and added `O178` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P35-D (`#1121`) / CR-262 — User-initiated UPI/card payment confirmation sharing (Done in `develop` — 2026-12-19):**
+  Documented platform/format compatibility research (`/tmp/wealthwise/reports/p35-d-payment-sharing-research.md`: Android `ACTION_SEND` `text/plain` + `wealthwise://share-payment?text=...` deep links supported; iOS Share Extension not included, Shortcuts deep link supported; image-only OCR unsupported), implemented pure on-device parser (`src/domain/paymentSharing.ts`), `plugins/withSharePaymentIntent.js` (`app.json`), `src/lib/sharePaymentIntent.ts`, and `src/components/SharePaymentRuntime.tsx` (`app/_layout.tsx` inside `LockGate`) to open `/transaction-form` with available fields prefilled without auto-saving. Added unit, runtime, and form tests (`paymentSharing.test.ts`, `SharePaymentRuntime.test.tsx`, `TransactionForm.test.tsx`), and added `O177` (`Not run`) to `docs/releases/device-test-checklist.md`. Merged via PR `#1138` (`12725e7e`) → `phase/35-transaction-auto-detect` and PR `#1139` (`d50a7322`) → `develop`; `#1121` closed (`status:done`); G1–G6 `0,0,0,0,0,0`.
+- **P29-U-R7 (`#1135`) / CR-268 — Default blank `Latest actual value` to `0` even when date is blank (Done — 2026-12-19):**
+  Updated `makePlanFormSchema` (`src/domain/schemas.ts`) so a blank `Latest actual value` defaults to `0` even when `Actual value date` is also blank (defaulting `actualValueDate` to `today >= startDate ? today : startDate` to preserve snapshot invariants), while preserving validation when a non-blank value is entered without a date. Updated `schemas.test.ts` and `InvestmentFormRecurringValuation.test.tsx`; `O175` and `O176` remain `Not run` awaiting owner physical-device verification.
+- **P29-AC (`#1132`) / CR-267 — Recurring investment mid-plan change scope (Done — 2026-12-19):**
+  Added `PlanUpdateScope` (`'all' | 'future'`) to `updatePlan` (`src/domain/planActions.ts`) and `createAppStore.ts`, parameterized `ApplyScopeDialog.tsx`, and updated `PlanEditor` (`app/investment-form.tsx`) so editing a recurring investment plan with past deposit records and changed terms prompts with `All investments` (updates past deposit logs, linked transactions, and future schedule slots) vs `Future investments only` (preserves historical logs and linked transactions while updating future slots and asset details). Added regression tests in `linkedActions.test.ts` and `InvestmentFormRecurringScope.test.tsx`, and added `O176` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P29-U-R6 (`#1130`) / CR-266 — Treat omitted `Latest actual value` as `0` without validation error (Done — 2026-12-19):**
+  Updated `makePlanFormSchema` (`src/domain/schemas.ts`) so omitting or clearing `Latest actual value` when adding or editing a recurring asset never triggers a mandatory-field validation error (`Enter the value for this date`) and treats an omitted value with a snapshot date as `0` (preserving `null`/`null` when both are blank). Added regression tests in `schemas.test.ts` and `InvestmentFormRecurringValuation.test.tsx`, and added `O175` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **Documentation reconciliation & owner-confirmed device checks (2026-12-18):**
+  - **P7 (Google Sheets Integration):** `Done` (`32/32` dashboard parts in `develop`: `10` `P7-A`–`P7-D` parts whose Google Drive Cloud Backup implementation was removed under `P7-E` `#953` while `P7-A` research/history remain retained, plus `22` `P7-E`–`P7-E-R21` Google Sheets parts). Google Drive Cloud Backup is not active planned work; Google Sheets integration is the chosen backup/sync direction. Remaining owner-side work: Google OAuth `drive.readonly` CASA/brand verification in Google Cloud Console before external public release.
+  - **P35 (Transaction Auto-Detection):** `Done` (`19/19` dashboard parts `Done`, `P35-A`–`P35-D` and `P35-C-R1`–`P35-C-R15`, plus `P35-C-R16` `#931` merged to `develop` at `0dc9a7b` per `entity-history-map.md` and `status.md`). Android `NotificationListenerService` detection, review drafts, and user-initiated payment confirmation sharing (`P35-D` `#1121`) are implemented; iOS automatic capture remains unsupported by platform policy (iOS supports `wealthwise://share-payment?text=...` deep links).
+  - **P43-E (GitHub Issue Strategy):** `Done` (`CR-150`, 2026-11-24). GitHub issue inventory and execution planning is complete; this planning scope remains distinct from separate issue-backfill or ongoing issue-tracking execution.
+  - **P44 (Spending Heat Map):** `Done` (`6/6` parts in `develop`, `P44-A`–`P44-D` and `P44-C-R1`–`P44-C-R2`). Implemented and complete; candidate add-ons listed under `P44-D` are unapproved, uncommitted future ideas only.
+  - **Device checklist (`O161`–`O172`):** Owner confirmed on 2026-12-18 that all `12` previously `Not run` rows (`O161`–`O172`) passed on physical device using the metadata already present in `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`). All `Not run` rows under `## Next release device checks` are now `Pass` (agent did not observe the tests; no app version assigned).
+  - **GitHub issues (`#1079`–`#1082`, `#438`–`#439`):** Verified `#1079`–`#1082` and `P34-B`/`P34-C` (`#438`–`#439`) closed (`status:done`) in `develop`; `10` `status:planned` issues (`#434`–`#436`, `#443`–`#449`) remain open after `P35-D` (`#1121`) implementation.
+- **P34-B (`#438`) / CR-263 & P34-C (`#439`) / CR-264 — Quick Capture implementation (Done — 2026-12-19):**
+  Implemented `P34-B` (`expo-quick-actions` three default shortcuts `Add Expense`/`Add Income`/`Add Investment`, Android Quick Settings `TileService` via `plugins/withQuickCaptureTile.js`, and opt-in `Quick-add notification` in `app/settings.tsx` + `NotificationResponseHandler`) and `P34-C` (opt-in foreground-only `expo-sensors` `Accelerometer` shake capture in `src/domain/quickCapture.ts`, `QuickCaptureRuntime.tsx`, and `Shake to add transaction` toggle in `app/settings.tsx`), both routing to `/transaction-form` behind `LockGate` with schema v27 preserved. Added `O173` and `O174` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P35-D (`#1121`) / CR-262 — Plan user-initiated UPI/card payment confirmation sharing (Planned — 2026-12-18):**
+  Added `P35-D` (`#1121`, `phase:p35`, `type:feat`, `status:planned`, `enhancement`, milestone `Planned`, `5` story points) and `CR-262` as approved `Planned` work only on `phase/35-transaction-auto-detect` (`task/P35-D-user-initiated-payment-sharing`). Planned scope covers user-initiated sharing of a UPI or card payment confirmation into WealthWise, local parsing of only available payment details, opening `app/transaction-form.tsx` with available fields prefilled (amount, notes, and category where identifiable), full user review/editing, saving only after explicit user confirmation, and compatibility research/supported-input decisions without assuming universal app/format support. No app code, permissions, platform integrations, or device checklist checks added.
+- **P7-E-R21 (`#1114`) — Google Sheets connection summary format (2026-12-18):**
+  Updated `src/components/GoogleSheetsCard.tsx` to display `Connected: <spreadsheet name>.gsheet` and `Account: <email address>` with the same font style (`typography.name`, `colors.text1`) above `Real-time Sheets sync`, and removed the separate `Spreadsheet: <name>` line. Added `O172` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P20-V-R8 (`#1113`) — Route asset deposits, withdrawals, liability payments, closure charges & insurance records to intended budget categories (2026-12-18):**
+  Updated `budgetOverview` and `budgetMonthView` (`src/domain/budget.ts`) to exclude `holding-entry` `income` withdrawals from `Savings and Investments`, ensure unbudgeted `invest` transactions (including `Savings account` and `Cash` deposits) fall back to an `invest` section rather than `other-not-in-budget` (`spend`), map `liability-closure-charge` to `liability` (`Debt repayments`), and route `liability-payment`, `liability-closure-charge`, and `policy-payment` records to `Debt repayments` / `Insurance` in `budgetOverview` pace and `budgetMonthView` unbudgeted totals. Added regression coverage in `src/domain/__tests__/budget.test.ts` and `O171` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P7-E-R20 (`#1108`) — Google Sheets popup title, disconnected UI & duplicate heading fix (2026-12-18):**
+  Updated `src/components/GoogleSheetsCard.tsx` to display `Change sheet` in the popup title when a sheet is already linked (and `Select sheet` when unlinked), omit the separate `Not connected` status box when disconnected so only `Sign in with Google` is shown, and remove the duplicate `Google Sheets integration` heading inside the card while keeping the section heading outside the card in `app/backup.tsx`. Added `O170` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P20-V-R7 (`#1107`) — Rework income to category → item structure & fix budget matching (2026-12-18):**
+  Removed the extra income category/subcategory dropdown (`Salary`, `Other`, `Interest`, `Freelance`, `Rental`, `Custom`) from `app/budget-income-form.tsx` so income follows the **category → item** structure; kept `Salary` as the one fixed income item in `incomeCategoriesForTransaction` (`src/domain/transactionDetection.ts`) alongside created Budget income items (such as `Anand Returns`) and `Withdrawal`; and updated `budgetOverview` (`src/domain/budget.ts`) and `pendingItems` (`src/domain/pending.ts`) to attribute unlinked income transactions strictly by `income.name` instead of `income.category` (preserving schema v27 and backup-import compatibility). Added `O169` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P7-E-R19 (`#1100`) — Google Sheets `Select Sheet`, `Disconnect` button & `Select sheet` popup layout (2026-12-18):**
+  Updated `src/components/GoogleSheetsCard.tsx` to label the unlinked action `Select Sheet`, restore the `Disconnect` button (`variant="danger-text"`), center `Select sheet` in the popup header with the close (`×`) icon on the top-left and `+` on the top-right, and align `SearchField` flush with the radio sheet options below. Added `O168` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P18-R12 (`#1099`) — Two-line Home screen greeting & name (2026-12-18):**
+  Updated `app/(tabs)/index.tsx` and `src/components/AppHeader.tsx` to display the greeting and comma (e.g. `Good Morning,`) on the first line (`typography.name`, `colors.text2`) and the user's name on the second line (`typography.h1` bold, `colors.text1`). Added `O167` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P20-V-R6 (`#1098`) — Move Budget income form Save button to top-right tick icon (2026-12-18):**
+  Removed the bottom `Save` footer button from `app/budget-income-form.tsx` and moved saving to the top-right `check` tick icon (`saveAction: { label: 'Save income' }`, `footer={null}`) in `FormScreen`, matching other forms. Added `O166` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P7-E-R18 (`#1095`) — Google Sheets only integration & Choose/Change Sheet popup (2026-12-18):**
+  Removed all Excel/XLSX listing, metadata, and conversion helpers (`src/lib/googleSheetsClient.ts`), removed `Enter sheet URL`, standalone `New Sheet`, and main `Cancel` (`src/components/GoogleSheetsCard.tsx`), and streamlined connection options: `Sign in with Google` when disconnected, `Choose Sheet` + cross (`×`) `Disconnect` icon when signed in without a linked sheet, and `Change Sheet` + cross (`×`) `Disconnect` icon when linked. Clicking `Choose Sheet` or `Change Sheet` opens a popup with a search bar, radio-button Google Sheet list, `Link`/`Cancel` confirmation alert, and a top-right `+` icon button to create a new Google Sheet with a prepopulated editable name (`WealthWise Finance`). Added `O165` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P7-E-R17 (`#1092`) — Add `drive.readonly` OAuth scope alongside `drive.file` for Drive `.xlsx` & Sheet URL access (2026-12-18):**
+  Per owner approval, added `https://www.googleapis.com/auth/drive.readonly` alongside `drive.file` in `GOOGLE_SHEETS_SCOPES` (`src/lib/googleSheetsClient.ts`) so **Select existing sheet** and **Enter sheet URL** can list, inspect, read, and convert `.xlsx` workbooks or Google Sheets across all Drive folders (root and nested), while keeping `drive.file` write access for WealthWise-created/converted Sheets and throwing `GoogleSheetsPermanentError` (without clearing the OAuth session) if syncing to a read-only external Sheet. Note: `drive.readonly` is a restricted Google OAuth scope (works in Testing mode; requires CASA verification before public external release).
+- **P7-E-R16 (`#1089`) — Remove `Pick .xlsx from Drive / device` option (2026-12-18):**
+  Removed `pickDriveSpreadsheet` (`src/lib/googleSheetsClient.ts`) and the `Pick .xlsx from Drive / device` button (`src/components/GoogleSheetsCard.tsx`), keeping only **Select existing sheet**, **Enter sheet URL**, and **New Sheet**.
+- **P7-E-R14 (`#1081`) & P7-E-R15 (`#1082`) — Normalized non-JSON Google Sheets cells & Drive folder/permission fixes (2026-12-18):**
+  Eliminated JSON strings from Google Sheets export cells in `src/domain/googleSheets.ts` by storing scalar fields and related items in normalized rows/tabs (`AssetLogs`, `LiabilityPayments`, `GoalLinks`, `PolicyPayments`, and flat `Transactions`/`Budget`/`EmergencyFund` columns) while preserving full restore and legacy `*Json`/`valueJson` import compatibility. Updated `src/lib/googleSheetsClient.ts` and `src/components/GoogleSheetsCard.tsx` to enforce `drive.file` scope grant during `connect()`/`authorizedFetch()`, support nested Drive folders (`includeItemsFromAllDrives=true&supportsAllDrives=true`, `parents` preservation on `.xlsx` conversion), and add user-authorized `.xlsx` selection from Drive/device (`pickDriveSpreadsheet` via `expo-document-picker`). Added `O164` (`Not run`) to `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+- **P18-R10 (`#1079`) & P18-R11 (`#1080`) — Stop/resume Cancel audit & option display label capitalization (2026-12-18):**
+  Removed redundant `{ id: 'cancel', label: 'Cancel' }` choices from `choiceAsync` dialogs in `app/recurring-plan-stop-form.tsx`, `app/investment-entries.tsx`, and `app/assets.tsx` while preserving intended Cancel/Back behavior; added `capitalizeLabel` (`src/lib/format.ts`) and applied it to `Dropdown` (`src/components/Dropdown.tsx`), `SegmentedControl` (`src/components/form/SegmentedControl.tsx`), `app/(tabs)/transactions.tsx`, and `app/investment-entries.tsx` so user-visible labels are capitalized while stored keys remain intact. Added `O163` (`Not run`) to `docs/releases/device-test-checklist.md` (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+- **P20-V-R5 (`#1073`) — Shared-subcategory Budget attribution & Budget-linked income edit/delete (2026-12-18):**
+  Updated `budgetCarryForward` and `budgetOverview` (`src/domain/budget.ts`) to isolate `budget-item`-sourced transactions by `item.id` even when multiple items share a section and subcategory, and updated `app/transaction-form.tsx` so `budget-income`/`budget-item` linked transactions remain editable and deletable without the `Linked to another entry` dead end while preserving linked investment flows. Added `O162` (`Not run`) to `docs/releases/device-test-checklist.md` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`).
+- **P18-R9 (`#1072`) — Date/time pickers & unrestricted past/future date selection (2026-12-18):**
+  Added `OptionalDateField` (`src/components/OptionalDateField.tsx`) and `TimeField` (`src/components/TimeField.tsx`); replaced manual `YYYY-MM-DD` date inputs (`maturityDate` in `app/investment-form.tsx`, `dueDate` in `app/liability-form.tsx`) with `OptionalDateField` and `Reminder time` dropdown (`app/reminders.tsx`) with `TimeField`; and removed app-imposed future-date / 24-month / 366-day caps across `DateField` callers, `src/domain/schemas.ts`, and domain actions (`cashFlow.ts`, `investmentActions.ts`, `instruments.ts`, `liabilityActions.ts`, `planActions.ts`) while preserving non-range validation.
+- **P18-R8 (`#1071`) — Search clear `×` control, expandable directional icons & capitalization (2026-12-18):**
+  Updated `SearchField` (`src/components/ui.tsx`) so every non-empty search input renders the right-side `×` (`Clear search`) button even when `onClear` is omitted (falling back to `onChangeText('')`); replaced `Show`/`Hide` text on expandable Liabilities (`app/liabilities.tsx`) and Goals (`app/(tabs)/goals.tsx`) sections with directional `chevron-down`/`chevron-up` Feather icons while preserving accessible labels and toggle behavior; and capitalized `frequencyOptions` and `compoundingOptions` dropdown titles in `app/investment-form.tsx`. `O162` (`Not run`) awaits owner device-metadata confirmation (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-18`) before updating `docs/releases/device-test-checklist.md`.
+- **CR-258 (`#1074`) — Expo SDK 58 patch alignment (`cleanup`, 2026-12-18):**
+  Aligned `expo` (`~58.1.4`), `expo-notifications` (`~58.1.12`), `expo-router` (`~58.1.1`), `react-native-worklets` (`0.13.3`), and `jest-expo` (`~58.0.17`) in `package.json` and `package-lock.json` so `npx expo-doctor` passes `20/20` (`exit=0`).
+- **P7-E-R13 (`#1068`) — Change sheet placement, bordered picker buttons & `O156`–`O160` `Pass` (2026-12-14):**
+  Moved the `Change sheet` / sheet-selection panel below the `Real-time Sheets sync` toggle, `Sync Now`/`Import Sheet`, and `Change sheet`/`Disconnect` rows in `src/components/GoogleSheetsCard.tsx`, and added bordered button contrast (`colors.surface` + `borderWidth: 1`) to sheet picker rows and action buttons (`Select existing sheet`, `Enter sheet URL`, `New Sheet`, `Refresh List`, `Cancel`, `Link Sheet`). Updated `docs/releases/device-test-checklist.md` with owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2026-12-14`): marked `O156`–`O160` `Pass` and added `O161` (`Not run`) for the new Change sheet layout and button styling.
+- **P7-E-R12 (`#1065`) — Least-privilege `drive.file` OAuth, sheet selection/URL/`.xlsx` flow, Backup/Restore labels, and profile restore (2026-12-14):**
+  Removed the sensitive `spreadsheets` scope from `GOOGLE_SHEETS_SCOPES` so WealthWise requests only `https://www.googleapis.com/auth/drive.file`; added `parseGoogleSpreadsheetUrlOrId` and validated basic profile (`name`, `monthlySalary`, `theme`) export/restore with legacy-sheet fallback in `src/domain/googleSheets.ts`; added Drive `.xlsx` metadata detection and user-confirmed conversion (`convertExcelToGoogleSheet`, preserving original `.xlsx`) in `src/lib/googleSheetsClient.ts`; updated `GoogleSheetsCard.tsx` (first-time **Select existing sheet** / **Enter sheet URL** / **New Sheet** / **Cancel** flow, returning-user auto-reconnect, account-switch confirmation, **Change sheet**, `New Sheet` rename) and `app/backup.tsx` (`Export backup` / `Restore backup` labels). `O160` (`Not run`) awaits owner device-metadata confirmation before updating `docs/releases/device-test-checklist.md`; live OAuth consent/brand verification and physical-device behavior remain owner-dependent.
+- **P7-E-R11 (`#1062`) — Direct Google Sheets API v4 & native OAuth migration (2026-12-13):**
+  Replaced the Apps Script Web App URL + sync-secret flow with native `@react-native-google-signin/google-signin` OAuth (`drive.file` + `spreadsheets`), dynamic `app.config.js` (deriving iOS reversed client-ID `iosUrlScheme` from `EXPO_PUBLIC_GOOGLE_SHEETS_IOS_CLIENT_ID`), and direct Sheets API v4 requests in `src/lib/googleSheetsClient.ts` (create/select sheet, preserve unrelated user tabs, write `RAW`/`USER_ENTERED` before clearing trailing rows, frozen headers, filters, currency/date formatting, and fixed `BAR` `BOTTOM_AXIS` / `PIE` / `COLUMN` charts without swallowing chart errors). Removed Apps Script UI/template generation while keeping a legacy `webAppUrl` transition notice. `O159` (`Not run`) awaits owner device-metadata confirmation before updating `docs/releases/device-test-checklist.md`; live OAuth/device behavior remains unverified until tested on device.
+- **P7-E-R10 (`#1059`) — Repair stale `efBucketLinks` on Google Sheets import (2026-12-12):**
+  Updated `parseSheetsImportToBackupPreview` (`src/domain/googleSheets.ts`) to run `repairEfLinkedHoldings` before `createBackup`/`parseBackup` (matching `createAppStore` hydration) so stale `efBucketLinks` referencing removed holdings do not block **Import Sheet** (`missing-ef-linked-holding`), while preserving strict `validateImportData` checks for JSON backups. Added `O158` (`Not run`) to `docs/releases/device-test-checklist.md`.
+- **P7-E-R9 (`#1056`) — Composite `entryId` import fix & device checklist update (2026-12-12):**
+  Updated `src/domain/backup.ts` (`sourceEntryIdSchema`, allowing `[A-Za-z0-9_:-]+` up to 128 chars) so Google Sheets and JSON backup imports accept `budget-income` and `budget-item` composite colon `entryId` values (e.g., `income:YYYY-MM:<id>`, `budget:YYYY-MM:<id>:YYYY-MM-DD`). Updated `docs/releases/device-test-checklist.md`: marked `O148` and `O149` `Pass` per owner confirmation and added `O156` and `O157` as `Not run`.
+- **P7-E-R8 (`#1053`) — Google Sheets 50,000-character cell-limit fix (2026-12-12):**
+  Normalized `Budget` (`monthBudget` per month) and `EmergencyFund` (`efCustomBucket` / `efBucketLink` per entry) rows in `src/domain/googleSheets.ts` while preserving legacy single-cell import compatibility (`monthBudgets`, `efCustomBuckets`, `efBucketLinks`), split any cell payload exceeding `40,000` characters into bounded ordered chunks in `_DataChunks` with FNV-1a integrity checksums and `{"__wwChunked":1,...}` markers, added `assertWorkbookCellLimits` (`<= 40,000` export, `<= 50,000` client & Apps Script pre-write check), distinguished `GoogleSheetsPermanentError` from retryable errors in `googleSheetsClient.ts` / `googleSheetsSyncRuntime.ts`, and added regression tests. `O156` (`Not run`) awaits owner device-metadata confirmation before updating `docs/releases/device-test-checklist.md`.
+- **CR-256 (`#1050`) — Lifecycle rule alignment & remote GitHub reconciliation (2026-12-12):**
+  Aligned `AGENTS.md` and `docs/memory/rules.md` on mandatory issue-completion criteria (merged via required PR path to `develop` + all 6 ordered local gates pass), live `status:done` closure with evidence comments, branch taxonomy (`task/*`, `origin/task/*`, `phase/*`, lifecycle/core), safe merged remote task branch deletion, actual gate exit-code recording, and owner-only device-check evidence. Reconciled live GitHub state: closed 9 verified-complete `status:done` open issues (`#956`–`#959`, `#970`–`#972`, `#980`, `#983`) with evidence-based comments and deleted 17 verified-merged `origin/task/*` branches while retaining all `phase/*` and lifecycle branches. Remaining open GitHub issues are the 12 `status:planned` roadmap items (`#434`–`#436`, `#438`–`#439`, `#443`–`#449`).
+- **P20-V-R4 (`#1032`) — Complete in `develop` via PR #1034 (`e3dea82a`):**
+  Fixed budget income/item payment attribution so recording a receipt or payment for one item never mutates other items sharing the same category (e.g. `Health Reimbursement` / `Exam Reimbursement` / `Wifi Reimbursement` under `Reimbursement`). Added optional `budget-income` and `budget-item` `Transaction.source` variants (preserving schema v27 and backup/import compatibility), preserved edit/delete/Undo via `isEntityLedgerSource`, carried `parentId`/`entryId` from `PendingItemActions.tsx` and `app/transaction-form.tsx`, and isolated `pendingItems` and `budgetOverview`/`budgetLineActual` by stable item ID. Merged via PR `#1033` (`34587d82`) -> PR `#1034` (`e3dea82a`), issue `#1032` closed (`status:done`). `O155` (`Not run`) awaits owner device-metadata confirmation before updating `docs/releases/device-test-checklist.md`.
+- **P7-A–P7-D (`#283`–`#286`, `#992`, `#993`, `#997`, `#1000`, `#1001`, `#1006`), P7-E (`#953`), P7-E-R1 (`#1017`), P7-E-R2 (`#1023`), P7-E-R3 (`#1026`), & P7-E-R4 (`#1029`) — `P7-E`–`P7-E-R3` in `develop` (`c7d5dd84`), `P7-E-R4` on `task/P7-E-R4-lazy-clipboard-import`:**
+  Removed Google Drive backup/restore (`P7-A`–`P7-D`) and replaced `@react-native-google-signin/google-signin` OAuth with the zero-login **Google Apps Script Web App URL** workflow (`P7-E-R2` `#1023` merged to `develop` via PR `#1025` `30ac26d9`). Under `P7-E-R3` (`#1026`, merged to `develop` via PR `#1028` `c7d5dd84`), synced `buildGoogleAppsScriptTemplate` in `src/domain/googleSheets.ts`, replaced plain-text share with **Copy Script** (`expo-clipboard`, ~2.8 KB well within iOS/Android clipboard limits) and **Share .gs File** (`wealthwise-apps-script.gs` via `expo-file-system` + `expo-sharing`), and updated the 5-step setup guide in `GoogleSheetsCard.tsx` and `docs/releases/build-config.md`. Under `P7-E-R4` (`#1029`) & `P7-E-R5` (`#1038`), moved `expo-clipboard` to lazy loading inside `handleCopyScript` and guarded `globalThis.expo.modules.ExpoClipboard` beforehand so `app/backup.tsx` never crashes on load and tapping **Copy Script** in older native binaries shows the rebuild/**Share .gs File** fallback cleanly without error logging. Under `P7-E-R6` (`#1041`), normalized Google Sheets `Date`-serialized timestamps to `YYYY-MM-DD` on **Import Sheet** (`normalizeSheetsDate`) and in `readAllTabs` (`Utilities.formatDate`). Under `P7-E-R7` (`#1044`), **Import Sheet** prompts directly with the `Import backup?` confirmation alert (`confirmAndImportBackup`) after validation instead of showing a bottom `ImportPreview` card. Local persistence remains mandatory; `O150`–`O154` remain `Not run` until owner-observed physical-device verification and metadata confirmation.
+- **P20-T-R9 (`#983`) / CR-250 — Complete on `task/P20-T-R9-goal-ef-asset-link-ui`:**
+  Removed `Choose assets to link to this goal.` from Goal asset-link modal (`app/goal-form.tsx`), centered the goal/option title above the asset list in both Goal (`app/goal-form.tsx`) and Emergency Fund (`app/ef-allocation-form.tsx`) asset-link modals, and aligned Goal's asset-link modal UI with Emergency Fund. Focused 2 suites (11 link tests) pass; `O147` added as `Not run`.
+- **P29-Q-R3 (`#980`) / CR-250 — Complete in `develop` via PR #982 (`728e26cc`):**
+  Extracted shared `HeaderMenuSelectionDialog` from `src/components/HeaderMenu.tsx` and wired `item.selection` in `app/settings.tsx` so tapping `Load stress data (50y/100y/126y/dense)` in Settings opens the stress-tier selection dialog. Focused 3 suites (21 tests) pass; `O146` added as `Not run`.
+- **P29-Q-R2 (`#972`) / CR-250 — Complete in `develop` via PR #979 (`4783ae87`):**
+  Fixed `HeaderMenu` (`src/components/HeaderMenu.tsx`) so tapping `Load stress data (50y/100y/126y/dense)` keeps the host menu Modal open (with menu rows hidden) while presenting the `TopAnchoredSheet` selection dialog, preventing Android's simultaneous modal dismiss/present race, and closes both on cancel or tier selection. Focused 2 suites (13 tests) pass; `O145` added as `Not run`.
+- **P20-T-R7 (`#970`) & P20-T-R8 (`#971`) / CR-250 — Complete in `develop` via PR #976 (`ddea1cfc`):**
+  Set `mode="save"` on Home's `PaidAmountDialog` (`app/(tabs)/index.tsx`) so clicking a due/upcoming tick opens the popup with top-left close cross and top-right styled save tick without bottom `Paid`/`Not paid`, `Received`/`Not received`, or `Invested`/`Not invested` buttons. Focused 1 suite (19 tests) pass; `O144` added as `Not run`.
+- **P20-T-R7 (`#970`) / CR-250 — Merged to `phase/20-budget` via PR #974 (`59b2f232`):**
+  Goal (`goal-form.tsx`) and Emergency Fund allocation (`ef-allocation-form.tsx`) asset-link modals now use a top-left close cross (`x`) to discard changes, a styled top-right save tick (`check`, `primaryDim`/`primary`) to apply links, and remove the bottom `Done linking investments` button. Focused 2 suites (22 tests) pass; `O143` added as `Not run`.
+- **P25-B-R3 (`#959`) / CR-249 — Complete in `develop` via PR #969 (`250bbdbe`):**
+  Replaced export passphrase Show/Hide text control in `app/backup.tsx` with Feather `eye` / `eye-off` icon while keeping export passphrase and confirmation visibility states independent and preserving accessible Show/Hide labels and validation. Focused 2 suites (7 tests) pass; `O142` added as `Not run`.
+- **P29-U-R5 (`#958`) / CR-249 — Complete in `develop` via PR #966 (`ad9ed11b`):**
+  Excluded undated holdings without dated inflows from `portfolioTotals` cashFlows, required >= 365-day span for aggregate XIRR, and ensured `Total XIRR` displays `Unavailable` visibly and accessibly when unavailable. Focused 4 suites (227 tests) pass; `O141` added as `Not run`.
+- **P20-T-R5 (`#956`) & P20-T-R6 (`#957`) / CR-249 — Complete in `develop` via PR #963 (`c0b8e594`):**
+  Goal (`goal-form.tsx`) and Emergency Fund allocation item (`ef-bucket-form.tsx`) add forms now use a top-left close cross (`x`) with dirty-form confirmation, a styled top-right save tick, and no bottom Save button. Focused 3 suites (80 tests) pass; `O140` added as `Not run`.
+- **P20-T-R5 (`#956`) / CR-249 — Merged to `phase/20-budget` via PR #961 (`367b2a2a`):**
+  Styled primary save tick (`primaryDim` background + `primary` icon in circular 44pt control) in `FormShell` and `IconButton`; added top-left close cross alongside top-right styled save tick on Home/Transactions `PaidAmountDialog` while preserving type-specific choices, payment semantics, and Undo. Focused 6 suites (228 tests) pass; `O139` added as `Not run`.
+- **P7-E (`#953`) / CR-248 — Historical planning record (superseded by P7-E implementation merged to `develop` via PR #1010 `8d61dc2a`):** Recorded optional Google Sheets integration as Planned under P7 (`phase/07-cloud-backup`) prior to owner decisions and implementation; `#953` is now closed (`status:done`). No release version assigned.
+- **P20-V-R3 (`#944`) & P20-A-R6 (`#945`) / CR-247 — Complete in develop via PR #948.**
+  P20-V-R3 (#944, PR #946 `9371fa4a`) and P20-A-R6 (#945, PR #947 `8f9a16dc`)
+  merged to `phase/20-budget` and promoted to `develop` via PR #948 at
+  `c6d274bf447a3f9890d25ebf6b2894224769dfd2`. Ordered local gates G1–G6 on
+  `develop` all exit `0,0,0,0,0,0` (G1 133 suites/1,779 passed/1 skipped;
+  G3 35 warnings/0 errors; G4 20/20; G5/G6 Android & iOS exports pass).
+  Issues `#944`, `#945`, and `#914` are closed (`status:done`); `O137` and
+  `O138` remain `Not run`.
+- **CR-246 / requested multi-area UI changes (`#925`, `#926`, `#929`, `#930`, `#931`) — Complete in develop.**
+  P20-T-R4 (#929, PR #934), P29-U-R4 (#926, PR #936/#937), P25-B-R2 (#930,
+  PR #938/#939), P9-A (#925, PR #940/#941), and P35-C-R16 (#931, PR #942/#943)
+  are merged to develop and closed. P20-J-R2 (#911) is closed as complete
+  (PR #916/#920); #910 closed as duplicate of #911.
+- **CR-245 / P20-J-R2, P20-T-R3, P35-C-R15 (`#910`–`#913`) — Complete in develop; O129–O131 remain Not run.**
+  P20-J-R2 now uses the shared circular `IconButton` on Home and Transactions;
+  focused action regressions pass (5 suites/382 tests). Its final G1–G6 exits
+  are `0,0,0,0,0,0`: G1 133 suites / 1,767 passed / 1 skipped
+  (95.81/91.76/98.09/97.47% coverage); G3 35 warnings/0 errors; G4 20/20.
+  Initial G1 exit 1 (missing Feather mock) and G2 exit 2 (host matcher typing)
+  were fixed before rerunning gates in order. Removed its Android/iOS exports
+  and coverage: 26,960 KiB reclaimed. Task PR #916 merged to P20 at
+  `379ac0eef09afaa9c34747ed995229957b24512b` after GitGuardian passed; PR #920
+  promoted P20 to develop at `516eaf9a699a08f702777474ca17edfc5499b8c9`.
+  Issue #911 is closed/status:done (PR #916/#920); #910 closed as duplicate of #911. P20-T-R3 removes the route-derived app-header
+  Close while retaining FormScreen discard and edit Back controls; the
+  route-header regression reproduced before the fix and the focused 3-suite /
+  26-test run passes. P20-T-R3 G1–G6 all exit `0,0,0,0,0,0`: G1 133 suites /
+  1,768 passed / 1 skipped; G3 35 warnings / 0 errors; G4 20/20. Task PR #917
+  merged to P20 at `1d2eba8ed00d12f6a6d021dbc77d103bbec475a4`; #920 promoted it
+  to develop. Issue #912 is closed/status:done. P35-C-R15 keeps the Settings
+  name in one input; task PR #919 merged to P35 at
+  `9bf7c021d7635084641013b152e5c34e8765ad34`, phase PR #921 to develop at
+  `fcd4fcf652f126597de104d77249375327c7bc1b`, and closeout #923/#924 at
+  `319e1f6073d91d026fc80636717c880e9a76d53a`/`3c1d1459744ae7ced71ad3be391949e61cf49b3b`.
+  Issue #913 is closed/status:done. O129–O131 remain Not run. The device
+  metadata was confirmed by the owner: realme Narzo 60 Pro 5g, Android 15
+  Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-08.
+- **P20-T-R4 / #929 — Complete in develop via PR #934.**
+  Add/new forms now expose a top-right save tick and no bottom Save; edits
+  retain their footer Save and applicable delete action. Paid/status dialogs
+  use the tick to record the action and omit bottom status/dismiss buttons;
+  payment-confirm no longer shows a bottom Not paid/Not received/Not invested
+  button. Automatic-deduction review keeps Back, top-right Discard and bottom
+  Save, without a top cross or bottom Dismiss. Focused FormScreen,
+  PaidAmountDialog, PendingItemActions and route
+  regressions pass (5 suites/223 tests). The requested old assertion
+  (add-form discard cross; dialog cross plus status buttons) is replaced by
+  assertions for the save tick, retained edit Back/Save controls and dismissal
+  without recording. Final ordered G1–G6 exits are `0,0,0,0,0,0`: G1 133
+  suites, 1,770 passed, 1 skipped; G2 0; G3 35 warnings/0 errors; G4 20/20
+  after owner-authorized alignment of the seven mismatched Expo/RN package
+  versions; G5 Android and G6 iOS exports pass. Task commits `03284779` and
+  `b5070ab6` merged to P20 through PR #932 at
+  `f046d087a1810d587a464ba3bef844eccb23b2cc`; evidence PR #933 merged at
+  `24d5e7cb1246778ae496d12890af1549fa475346`; phase sync PR #935 merged at
+  `a46909bb13cc5899365384f9f117b12a14bad4d6`; promotion PR #934 merged to
+  develop at `0def16630c37c196aa2af2f097aea1ac6e32a62e`. Issue #929 is closed
+  /status:done. O132 is Not run. Checklist metadata was confirmed for this check on 2026-12-10:
+  realme Narzo 60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
+- **P29-U-R4 / CR-246 (`#926`) — In progress: asset dates and portfolio totals.**
+  Owner approved aggregate Total XIRR from combined dated cash flows. Asset
+  summaries now omit unsupplied completion dates, remove the Goals count, and
+  show Total Invested, Total XIRR, Total Gain, and Total Overall. Completion
+  dates align with the Gain/Absolute Return lines. Focused regressions pass
+  (3 suites/213 tests); TypeScript and diff check pass. Ordered G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites/1,774 passed/1 skipped (95.86/91.90/98.10/
+  97.47% statement/branch/function/line coverage); G3 35 warnings/0 errors;
+  G4 20/20; Android/iOS exports pass. O133 is Not run; metadata confirmed for 2026-12-10: realme Narzo
+  60 Pro 5g, Android 15 Vanilla Ice Cream, `sahilsheikh-dev`.
+- **P20-T-R2 / CR-244 (`#902`) — Complete in develop: due-dialog dismissal and edit-form close controls.**
+  Added an accessible close action to the due confirmation dialog and suppressed
+  the redundant discard cross on edit forms with a top-left Back action.
+  Focused `PaidAmountDialog`, `FormScreen`, and Home/Transactions route tests
+  and the 144-test progress-ledger suite pass. Final G1–G6 exit
+  `0,0,0,0,0,0`: G1 133 suites / 1,765 passed / 1 skipped
+  (95.81/91.76/98.09/97.47% statement/branch/function/line coverage); G3 35
+  warnings; G4 20/20. An initial G1 attempt exited 1 while `FormScreen` was
+  experimentally changed; the frozen source was restored before the passing
+  sequence. O126 and O128 remain Not run. The owner-reported authorized
+  false-positive disposition was followed by a passing GitGuardian check on
+  phase-sync PR #903, which merged to P20 at `3e096f9289051edf0afc094bd16f5fd44c768005`;
+  CM-2 synchronized the local phase branch to that SHA. The flagged source was
+  passphrase normalization code, not an embedded credential. Task commit
+  `21876f835400a67298a1206cfae61eaa3090a494` is merged through PR #904 to P20
+  at `17938761b9bdaedd83970711499e4bad716883f3`; CM-2 synchronized phase.
+  Promotion PR #906 merged to develop at
+  `f447838f348c463d0590ea014250090a597d6855`; Gates 1–4 CI run
+  `48095941463` and GitGuardian passed. Issue #902 is closed/status:done;
+  O126 and O128 remain Not run. A later G1 attempt hit two backupCrypto timeouts and the ledger-size
+  guard; after compaction and focused test passes, the full ordered G1–G6 rerun
+  passed. Gate-generated `coverage/` and `dist/` were removed after both
+  validation runs; measured reclamation was 16,056 KiB initially and 15,400 KiB
+  after the final rerun (31,456 KiB total).
+- **P6-A / CR-243 — Complete in develop: import Undo expires after 24 hours.**
+  A pure injected-timestamp expiry helper now defines the exact boundary.
+  `replaceAllData` persists `restoredAt`, restart hydration removes expired or
+  legacy snapshots, and the store expires the control without reverting data.
+  Domain/store/ledger regressions pass (260 focused tests). Ordered gates pass
+  `0,0,0,0,0,0` (Gate 1 133 suites / 1,762 passed / 1 skipped; Gate 3 36
+  warnings / zero errors; Gate 4 20/20). O127 is Not run; P6 task PR #898 merged
+  to P6 at `fc948883`; promotion PR #899 merged to develop at `a6b1ba68`; issue
+  #889 is closed.
+- **CR-243 / P20-J-R1, P20-L-R2, P20-T-R1 — Complete in develop: due-action icons and form discard controls.**
+  Home and Transactions due actions now use accessible tick controls with the
+  existing type-specific choices; data-entry forms use a top-right discard
+  action that shares the existing dirty-form confirmation. Focused action and
+  route tests pass (201 tests), and the shared form confirmation tests pass
+  (7 tests). O125 and O126 are Not run, with checklist metadata confirmed by
+  the owner. The ordered P20 gates pass:
+  G1 132 suites / 1,754 passed / 1 skipped; G2 typecheck; G3 lint (35 warnings);
+  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. Task PR #895 merged
+  to P20 at `86d6cf1b`; promotion PR #896 merged to develop at `75eb6f9e`;
+  issues #891, #893, and #894 are closed.
+- **P29-U-R3 / CR-242 (`#883`, 2026-12-08) — Complete in develop: Android backup export validation.**
+  Confirmed that strict backup-only holding schemas omitted the optional
+  nonnegative `unitCount` accepted by the current holding schema. Added matching
+  strict validation without changing schema v27. Synthetic `holdings[9]`
+  export/import/preservation, negative-value, legacy-import, and failed-export
+  no-file regressions pass (2 suites, 230 tests); the ledger suite passes 143
+  tests. Ordered gates G1–G6 all exit 0: G1 132 suites / 1,752 passed /
+  1 skipped / 95.82% statements; G2 typecheck; G3 lint (35 warnings);
+  G4 Expo Doctor (20/20); G5 Android export; G6 iOS export. O124 is Not run;
+  generated exports and coverage were removed after all four validation runs
+  (105,120 KiB measured allocated space reclaimed). Task PR #885 merged to P29 at
+  `20be35f975a78c51b4d2558f9b72731d964be7ac`; phase PR #886 merged to develop at
+  `bc1ce67f9e8816d70b0adf8c44226bac39f736ec`. Local G1–G6, GitHub Gates 1–4,
+  and GitGuardian passed; CM-2 passed. Task branch
+  `task/P29-U-R3-backup-unitcount-validation`; task commit
+  `48453e6a52fc1ba96729252eaa5e6b9cfd9b4ab9`; P29 phase-sync PR #884 merged at
+  `178ab144c6c4b04c6c04927783bb6428d6fdf5b1`. Issue #883 is closed/status:done,
+  assigned to `sahilsheikh-dev`, milestone `Planned`. O124 remains Not run.
+  Task-start reconciliation verified PR #888 merged from
+  `phase/29-income-recurrence` to `develop` at
+  `7c2ac36fcdf88ca959263b45ed4d86408eefc711`; this was omitted from the prior
+  ledger and entity-history map and is recorded in Section 11 of `PROGRESS.md`.
+- **P35-C-R14 / CR-241 (`#876`, 2026-12-08) — Complete in develop: inline toggle alignment.**
+  Shared `SwitchRow` text and native switch controls share one vertical
+  centerline. Owner-reported O121–O123 Pass (2026-12-08); no agent device
+  checks. Focused Settings/ledger regressions pass 345/345 (ledger 142/142).
+  G1–G6 exit `0,0,0,0,0,0` (G1 132 suites, 1,748 passed, 1 skipped; G3 35
+  warnings; G4 20/20). PR #877/#879 merged to P35 at
+  `5a238eccdc4fcffc41c9890357e7fa5a36f25cb6`/`9bc6a046b67017a9d2146781c6741b2ac8464366`;
+  PR #878 merged to develop at `83e2b62e568c9e347ed15e1728e82e980836eab3`.
+  CI run 47906227704 passed Gates 1–4 and GitGuardian; issue #876 is closed.
+- **P35-C-R13 / CR-240 (`#871`, 2026-12-07) — Complete in develop: Settings layout spacing.**
+  Vertically center the profile name/edit icon, add Security and Backup button spacing,
+  and align shared toggle rows. Placement: rule 2; searched dashboard, register,
+  phase history, roadmap, memory and touched Settings/Security/Backup/switch source;
+  related P35-C-R12 and P35-C-R2/R6/R7/R8/R9. Focused layout/ledger suites pass
+  169 tests. Gates G1–G6 exit `0,0,0,0,0,0` (G3 34 warnings). Task PR #872
+  merged to P35 at `922fead`; promotion PR #873 merged to `develop` at
+  `ba1f5e5`. Issue #871 is closed. O122 is owner-reported Pass (2026-12-08).
+- **CR-239 (`#865`, 2026-12-07) — Complete in develop: temporary-artifact cleanup lifecycle.**
+  Issue assigned to `sahilsheikh-dev`; task branch
+  `task/cleanup-cr239-temporary-artifact-retention`. Updated `AGENTS.md` and
+  shared memory to classify artifacts, remove obsolete generated outputs after
+  task completion, preserve active/required/owner work, and prohibit full-
+  codebase backups. Focused policy regressions pass (2 suites, 145 tests);
+  all six ordered gates exit 0. Removed 540,924 KiB allocated from classified
+  completed-task artifacts and generated output; details are in
+  `/tmp/wealthwise/reports/cr239-cleanup-summary-2026-12-07.md`. Task and
+  PR #867 merged into `cleanup` at `bae0122eefedca9f342838a1098c078e94b3f86f`;
+  PR #868 promoted it to `develop` at
+  `9496e6ef06d40b522d4b5597dbb33d86cea064af`. Issue #865 is closed with
+  `status:done`. No device check applies; O121–O123 are owner-reported Pass
+  (2026-12-08).
+- **CR-238 / P35-C-R12 (`#860`, 2026-12-06) — Complete in develop: refine transaction draft and Profile UI.**
+  Task branch `task/P35-C-R12-transaction-profile-ui`, commit
+  `16198cb847f360f3fa5e8c1bec662f144b1b2f0b`, based on develop
+  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb`. Issue #860 is closed with
+  `status:done`, assigned to `sahilsheikh-dev`, milestone `Planned`.
+  Focused regressions pass (4 suites,
+  152 tests); G1–G6 exit `0, 0, 0, 0, 0, 0` (G1 132 suites, 1,743 passed,
+  1 skipped; G3 34 warnings; G4 20/20). Task PR #861 merged into
+  `phase/35-transaction-auto-detect` at
+  `b4499b8848e10a2f21da8fc72db58f1059ade48f` (`2026-12-06T17:27:01Z`);
+  phase PR #862 merged to develop at
+  `d3e574aac02c4a16b4efb3f1a8bb9048c56159c9` (`2026-12-06T17:38:31Z`).
+  Develop CI run 47679909425 passed Gates 1–4; GitGuardian passed; CM-2
+  completed on clean develop. O121 was `Not run` at that time and is now
+  owner-reported Pass (2026-12-08).
+  Refreshed snapshot `2026-12-06T23:13:10+05:30`: develop and phase `d3e574a`,
+  522 PRs (30 `Planned`) and 338 issues (26 `Planned`), none unassigned.
+  PR #859
+  (`docs(cr-237): promote integration closeout ledger`) merged at
+  `d9e455e8bd406fe08f1bb7aa62b492bed93f3bbb` on
+  `2026-12-06T15:04:02Z`; this was missing from the prior ledger snapshot and
+  entity-history map. The ledger records the discrepancy; `docs/history/` is
+  unchanged.
+  Device metadata for O121 was owner-confirmed: realme Narzo 60 Pro 5g,
+  Android 15 Vanilla Ice Cream, `sahilsheikh-dev`, 2026-12-06. The owner
+  reported O121 Pass on 2026-12-08; the agent did not perform a device check.
+- **CR-237 (`#855`, 2026-12-06) — Complete in develop: clarify candidate milestone finalization and organize WealthWise temporary artifacts (`documentation`).**
+  Post-promotion snapshot `2026-12-06T20:23:09+05:30`: develop `70fca52`,
+  518 PRs (26 `Planned`) and 337 issues (25 `Planned`), none unassigned.
+  PR #856 merged to documentation at `f1f59662da66387427f09052aecece1df80331ec`;
+  #857 promoted to develop at `70fca52ccc592a124d4e0d208830ac99b80fbb2d`.
+  39 inactive WealthWise files moved (4,787,124 bytes); hashes/timestamps
+  verified; ambiguous
+  `p45-dependency-stat.txt` remains untouched. Manifest:
+  `/tmp/wealthwise/reports/tmp-artifact-move-manifest-2026-12-06.tsv`.
+  Focused test passed (138 tests); local Gates 1–6 exited `0, 0, 0, 0, 0, 0`;
+  PR Gates 1–4 and GitGuardian passed; CM-2 completed on develop. Gate 3 had
+  34 warnings; Gate 4 passed 20/20. iOS export:
+  `/tmp/wealthwise/build-artifacts/cr237-expo-export-ios-final-2026-12-06`.
+- **CR-234 (`#838`, 2026-12-06) — Complete in develop: audit every `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
+  The first pass moved 49 of 186 `Planned` PRs. Individually reassessed all
+  137 remaining PRs and verified 11 additional milestone-only changes:
+  #64–#66 -> `v1.1.1`, #67–#68 -> `v1.0.0`, #116–#117 -> `v1.2.0`,
+  #221–#223 -> `v1.4.0`, and #695 -> `v1.5.0`. Full item-level evidence:
+  `/tmp/wealthwise/reports/cr234-reassessment-proposed-mapping-2026-12-06.md`.
+  Audit snapshot `2026-12-06T11:45:21+05:30` recorded 504 PRs and 126
+  unresolved `Planned`; the post-close snapshot `2026-12-06T12:13:20+05:30`
+  records 506 PRs: `v1.0.0` 2, `v1.1.0` 28, `v1.1.1` 18, `v1.2.0` 57,
+  `v1.3.0` 40, `v1.3.1` 0, `v1.4.0` 51, `v1.5.0` 182, `Planned` 128,
+  no-milestone 0. The two added documentation lifecycle PRs (#839/#840)
+  remain `Planned`; the 126 unresolved audited PRs remain so because their
+  release scope is ambiguous, cross-release, process-only, or future work.
+  Task PR #839 merged to documentation at `f607c11c7d5d0156ce663113aa907659b8a9e470`;
+  promotion PR #840 merged to develop at `f34fb7465aaf0f238987d0a38459a1c5200ec1c6`.
+  Issue #838 is closed with `status:done`; its `Planned` milestone is retained
+  because this is lifecycle work. Only PR milestones changed; no tags or
+  releases changed. All six continuation gates exited 0: Gate 1
+  passed in the final run (132 suites, 1,739 passed, 1 skipped; 95.80/91.75/
+  98.15/97.44% statements/branches/functions/lines); Gate 2 passed; Gate 3
+  passed with 34 warnings and no errors; Gate 4 passed 20/20; Android and iOS
+  exports passed. Earlier Gate 1 exit codes were 1, 1, 0, 1, 1, 0; stale
+  counts/formatting, the byte cap, and outdated assertions were corrected
+  without weakening assertions.
+  Final closeout gates were rerun in order: G1–G6 all exited 0. The first
+  closeout G1 attempt exited 1 due to the ledger byte cap and stale CR-234
+  row assertion; both were corrected without weakening assertions.
+  CM-2 completed on clean `develop`; issue #838 was closed after its verified
+  completion evidence was posted. No device check. Revised by CR-234-R1 (#843).
+- **CR-235 (`#849`, 2026-12-06) — Complete: consolidate the remaining `Planned` issue milestone reassignment (`documentation`).**
+  The live 334-issue inventory has 22 issues in `Planned` and 0 without a
+  milestone. Nine closed implemented issues moved: #548–#550, #552–#554,
+  and #566 to `v1.4.0`; #592 and #664 to `v1.5.0`. Open P7/P33/P34/P36/P37
+  and post-v1.5.0 audit issues remain `Planned`. Gates G1–G6 exit 0.
+- **CR-234-R2 (`#846`, 2026-12-06) — Complete: consolidate and finish the remaining `Planned` PR milestone reassignment (`documentation`).**
+  The live 510-PR inventory has 21 PRs in `Planned` and 0 without a milestone.
+  A total of 109 PRs were moved using the owner-authorized task fallback:
+  v1.1.0 30, v1.1.1 42, v1.2.0 66, v1.3.0 80, v1.4.0 82, v1.5.0 187.
+  The remaining 21 at that audit snapshot were post-v1.5.0 audit/workflow PRs,
+  closed-unmerged #39, or PRs #230/#231 with only the unpublished v1.3.1
+  reference. The owner moved #39 to `v1.1.1` on 2026-12-06; the refreshed
+  snapshot confirms this milestone correction. The complete
+  mapping is `/tmp/wealthwise/reports/cr234-r2-consolidated-mapping.md`.
+  Gates G1–G6 all exited 0; G3 has 34 existing warnings and G4 passed 20/20.
+- **CR-234-R1 (`#843`, 2026-12-06) — Complete: reassess every current
+  `Planned` PR against published releases `v1.0.0`–`v1.5.0` (`documentation`).**
+  From the refreshed 508-PR inventory, moved only #47 to `v1.1.1` and #532
+  to `v1.4.0`; 128 other PRs remain `Planned` for item-specific reasons in
+  `/tmp/wealthwise/reports/cr234-r1-itemized-classification-2026-12-06.md`.
+  Snapshot `2026-12-06T12:54:06+05:30`: `v1.0.0` 2, `v1.1.0` 28,
+  `v1.1.1` 19, `v1.2.0` 57, `v1.3.0` 40, `v1.3.1` 0, `v1.4.0` 52,
+  `v1.5.0` 182, `Planned` 128, no milestone 0. Issue #843 is closed with
+  `status:done`; PR #841 merged to documentation at `2a788b70`, and #842 to
+  develop at `3ac98012`. The ledger/map updates are recorded; all six ordered
+  gates passed (G1:
+  132 suites, 1,739 passed, 1 skipped; G3: 34 warnings; G4: 20/20; exports
+  passed). Task and promotion PR integration completed.
+- **CR-233 (`#832`, 2026-12-06) — Complete: reconcile no-milestone issues/PRs and verify the `Planned` backlog (`documentation`).**
+  All 399 audit targets match their intended milestones with no discrepancies; the saved comparison found no other changed fields beyond milestone and `updated_at`. The post-closure/post-promotion audit snapshot at `2026-12-06T10:40:15+05:30` reports 331 issues/502 PRs, no-milestone 0/0, and `Planned` 28 issues/184 PRs. Issue #832 is closed with `status:done`; its milestone remains `Planned` because the process work has no published-release association. Nine audited closed issues and 176 audited PRs remain `Planned` for lack of verified published-release scope. All six ordered local gates exited 0. PRs #833–#835 merged; merge SHAs and successful CI runs 47610576794, 47610914107 and 47611194528 are in `docs/PROGRESS.md`. Full item-level evidence is in `/tmp/wealthwise/reports/cr233-batch-evidence.md`.
+- **CR-232 (`#829`, 2026-12-06) — Audit Planned milestones and assign verified `v1.4.0` and `v1.5.0` milestones (`documentation`).**
+  Audited 7 closed issues and 21 merged PRs previously in `Planned`: moved `#556` (`CR-167`), `#461` (`P40-A`), and `#462` (`P40-B`) to `v1.4.0` (merged before `v1.4.0` and contained in `v1.4.0`); moved `#437` + PRs `#582`–`#583` (`P34-A`), `#706` + PRs `#707`–`#710` (`P43-H`), and `#731` + PRs `#732`–`#741` (`CR-217`) to `v1.5.0` (merged after `v1.4.0` and contained in `v1.5.0`); and retained `CR-229` (`#814`, PRs `#815`–`#819`, merged post-`v1.5.0` for the next release) in `Planned`. Refreshed the remote snapshot; no tags or releases were altered.
+- **CR-231 (`#825`) — Correct published v1.5.0 README and release closeout safeguards (Done in develop).**
+  Issue #825 is assigned to `sahilsheikh-dev`, with documentation
   lifecycle labels and milestone `v1.5.0`. Root cause is verified: release PR
   #803 delivered the pre-publication README to `main`; correction commit
   `87ed7d348df2a272cd99745527f18edded3226ee` reached `develop`, not `main`.
   Tag `v1.5.0` remains unchanged at
   `a088f380eb02bb9645c755f0832905f316049b62`. The v1.4.0 GitHub release
-  Download block was corrected; README and closeout safeguards are prepared.
-  Focused regressions and all six ordered gates pass locally; docs-only PRs to
-  `main` and back to `develop` remain pending. O118–O120 are owner-reported
-  Pass and now appear under the v1.5.0 checklist section; no new device check
-  applies to this documentation-only work.
+  Download block was corrected; PR #826 merged the README and closeout
+  safeguards to `main` at `68071566771ffac32b3f0f83f2f878e748270aa6`.
+  PR #827 merged the develop-based bridge at
+  `f790c4d7b3cc507085e4e8e39454062116367bec`; focused regressions passed
+  (151 tests) and all six ordered gates exited 0 (G1: 132 suites, 1,738 passed,
+  1 skipped; G3: 34 warnings, 0 errors; G4: 20/20). PR #827 Gates 1–4 and
+  GitGuardian passed.
+  O118–O120 are owner-reported Pass and now appear under the v1.5.0 checklist
+  section; no new device check applies to this documentation-only work.
 - **CR-230 (`#820`) — Prune merged v1.5.0 closeout task refs (Done in develop).**
   Removed all seven local and remote refs after verifying each PR merge and
   ancestry in `origin/develop`, not `origin/main`; added missing PR #813
@@ -1323,13 +1776,13 @@
   historical records in [PROGRESS.md](../PROGRESS.md).
 - CR-108 baseline: 101 suites, 1317 tests (1316 passed, 1 skipped) on
   2026-11-11; all six CR-108 gates exited 0.
-- Test counts: 132 suites, 1722 tests (1,721 passed, 1 skipped) on
-  2026-12-05.
-- Latest validated run: 132 suites, 1722 tests
-  (1,721 passed, 1 skipped) on 2026-12-05. Gate 1 coverage was
-  95.79/91.73/98.14/97.39% statements/branches/functions/lines; all six gates
-  exited 0. Gate 3 reported 33 warnings; Gate 4 passed 20/20. Coverage and
-  exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
+- Test counts: 132 suites, 1740 tests (1,739 passed, 1 skipped) on
+  2026-12-06.
+- Latest validated run: 132 suites, 1740 tests
+  (1,739 passed, 1 skipped) on 2026-12-06. Gate 1 coverage was
+  95.80/91.75/98.15/97.44% statements/branches/functions/lines; all six
+  gates exited 0. Gate 3 reported 34 warnings and no errors; Gate 4 passed
+  20/20. Coverage and exact commands are recorded in [PROGRESS.md](../PROGRESS.md).
 - All six P29-L gates exit 0: Jest coverage, TypeScript, Expo lint with zero
   warnings, Expo Doctor 21/21, Android export and iOS export. Exact commands
   and exit codes are in [PROGRESS.md](../PROGRESS.md).
@@ -1565,3 +2018,11 @@
 - Updated Rule R3 across `AGENTS.md`, `docs/memory/rules.md`, and `docs/PROGRESS.md` to establish that only `vX.Y.Z` release tags are maintained in the repository and non-release tags are prohibited.
 - Updated `PROGRESS.md`, `open-items.md`, and `progressLedger.test.ts`.
 
+- **CR-236 (`#852`, 2026-12-06) — Complete: consolidate date-based PR and issue milestone correction (`documentation`).**
+  Live PR inventory: 514 PRs, 23 `Planned`, 0 unassigned. PR #230 and
+  #231 moved to `v1.4.0` using UTC date fallback. Live issue inventory:
+  336 issues, 24 `Planned`, 0 unassigned. PRs #815–#819 and issue #814
+  remain `Planned` because they completed after v1.5.0's exact
+  `2026-12-05T14:31:54Z` publication. Post-v1.5.0 audit PRs/issues remain
+  `Planned`; open and unmerged items remain `Planned`.
+  Gates G1–G6 exit 0.

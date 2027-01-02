@@ -263,7 +263,7 @@ describe('AppHeader', () => {
         renderer = TestRenderer.create(<AppHeader title={route} />);
       });
       if (!renderer) throw new Error(`Header did not render for ${route}.`);
-      const expectedLabel = kind === 'form' ? 'Close' : kind === 'stack' ? 'Go back' : undefined;
+      const expectedLabel = kind === 'stack' ? 'Go back' : undefined;
       const controls = renderer.root.findAll((node) => String(node.type) === 'pressable')
         .filter((node) => node.props.accessibilityRole === 'button');
       if (expectedLabel) {
@@ -279,6 +279,17 @@ describe('AppHeader', () => {
       }
       act(() => renderer?.unmount());
     }
+  });
+
+  it('does not add a redundant app-header close while a form route is active', () => {
+    mockPathname = '/goal-form';
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    act(() => {
+      renderer = TestRenderer.create(<AppHeader title="Goals" />);
+    });
+    if (!renderer) throw new Error('Goals header did not render.');
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Close' })).toHaveLength(0);
+    expect(renderer.root.findAllByProps({ accessibilityLabel: 'Go back' })).toHaveLength(0);
   });
 
   it('uses the Home fallback for both the header control and Android hardware back', () => {

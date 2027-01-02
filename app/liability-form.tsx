@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Switch, View } from 'react-native';
 
 import { Dropdown } from '../src/components/Dropdown';
+import { OptionalDateField } from '../src/components/OptionalDateField';
 import { DateField } from '../src/components/form/DateField';
 import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
@@ -22,6 +23,10 @@ import { pendingDues, type PastDuesMode } from '../src/domain/dues';
 import { solveLoan } from '../src/domain/liability';
 import { makeLiabilityFormSchema, type LiabilityFormInput, type LiabilityFormOutput } from '../src/domain/schemas';
 import { LIABILITY_TYPES } from '../src/domain/types';
+
+function isLiabilityType(value: string): value is (typeof LIABILITY_TYPES)[number] {
+  return (LIABILITY_TYPES as readonly string[]).includes(value);
+}
 import { formatAmount } from '../src/lib/amountDisplay';
 import { todayISO } from '../src/lib/clock';
 import { choiceAsync, confirmAsync } from '../src/lib/confirm';
@@ -89,7 +94,7 @@ export default function LiabilityFormScreen() {
         : {
           kind: 'recurring',
           name: '',
-          type: 'Other',
+          type: '',
           customTypeName: '',
           principal: '',
           ratePct: '',
@@ -147,6 +152,7 @@ export default function LiabilityFormScreen() {
   const [pastInstallmentsMode, setPastInstallmentsMode] = useState<PastDuesMode | 'show'>('settle');
   const [outstandingBalance, setOutstandingBalance] = useState('');
   const previewPastDues = !liabilityId && kind === 'recurring' && emiStartDate < today
+    && isLiabilityType(liabilityType)
     && calculated?.ratePct !== null && calculated?.ratePct !== undefined
     && calculated.tenureMonths !== null && calculated.emi !== null
     ? pendingDues({
@@ -234,11 +240,18 @@ export default function LiabilityFormScreen() {
   return (
     <FormScreen title="Liability" onClose={() => router.back()} isDirty={isDirty}
       headerAction={liability ? { label: 'Delete liability', onPress: remove } : undefined}
-      footer={<View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      saveAction={!liability ? {
+        label: 'Save liability',
+        disabled: isSubmitting || errorsVisible,
+        onPress: () => {
+          if (!submitting.current) void handleSubmit(save)();
+        },
+      } : undefined}
+      footer={liability ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       <Button label="Save" icon="save" variant="primary" style={{ flex: 1 }} disabled={isSubmitting || errorsVisible} onPress={() => {
         if (!submitting.current) void handleSubmit(save)();
       }} />
-    </View>}>
+    </View> : null}>
       {liability ? <ReadOnlyRow label="Liability kind" value={liability.kind === 'recurring' ? 'Recurring (EMI)' : 'One-time'} /> : (
         <Controller control={control} name="kind" render={({ field }) => (
           <SegmentedControl
@@ -312,7 +325,7 @@ export default function LiabilityFormScreen() {
         />
       ) : null}
       <Controller control={control} name="startDate" render={({ field }) => (
-        <DateField label="Loan taken date" value={field.value} onChange={field.onChange} maximumDate={today} error={errors.startDate?.message} accessibilityLabel="Liability loan taken date" />
+        <DateField label="Loan taken date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.startDate?.message} accessibilityLabel="Liability loan taken date" />
       )} />
       {kind === 'recurring' ? (
         <>
@@ -363,16 +376,14 @@ export default function LiabilityFormScreen() {
         </>
       ) : (
         <Controller control={control} name="dueDate" render={({ field }) => (
-          <FieldTitle title="Due date (optional)">
-            <TextField
-              label="Due date (optional, YYYY-MM-DD)"
-              accessibilityLabel="Liability due date"
-              value={field.value ?? ''}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.dueDate?.message}
-            />
-          </FieldTitle>
+          <OptionalDateField
+            label="Due date (optional)"
+            accessibilityLabel="Liability due date"
+            value={field.value ?? ''}
+            fallbackDate={today}
+            onChange={field.onChange}
+            error={errors.dueDate?.message}
+          />
         )} />
       )}
       {!liabilityId && !received && kind === 'recurring' && emiStartDate < today ? (

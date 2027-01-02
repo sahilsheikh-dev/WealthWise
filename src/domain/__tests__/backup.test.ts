@@ -24,6 +24,7 @@ import { decryptBackup, encryptBackup } from '../backupCrypto';
 import { goalSavedFor } from '../goalLinks';
 import { holdingValue } from '../portfolio';
 import { netWorth } from '../summary';
+import type { ManualHolding } from '../types';
 
 const { createHash } = jest.requireActual<{
   createHash: (algorithm: string) => { update: (text: string) => { digest: (encoding: 'hex') => string } };
@@ -35,6 +36,15 @@ const migrationOptions = {
   today: '2026-10-10',
   newId: () => `backup-migrated-${++migratedId}`,
 };
+const syntheticManualHolding = (id: string, name: string): ManualHolding => ({
+  id,
+  kind: 'manual',
+  name,
+  type: 'Cash',
+  invested: 0,
+  value: 0,
+  logs: [],
+});
 const reChecksum = async (raw: string, change: (envelope: Record<string, unknown>) => void) => {
   const envelope = JSON.parse(raw) as Record<string, unknown>;
   change(envelope);
@@ -49,7 +59,7 @@ describe('backup validation and serialization', () => {
     expect(canonicalJson([undefined, 1])).toBe('[1]');
     const text = await createBackup(mockAppData, { exportedAt: '2026-10-10T10:00:00.000Z', digest });
     expect(text).toContain('\n  "app": "wealthwise"');
-    expect(JSON.parse(text)).toMatchObject({ schemaVersion: 27 });
+    expect(JSON.parse(text)).toMatchObject({ schemaVersion: 28 });
     await expect(parseBackup(text, { digest })).resolves.toMatchObject({
       ok: true, data: mockAppData, exportedAt: '2026-10-10T10:00:00.000Z',
       summary: { transactions: mockAppData.transactions.length },
@@ -83,6 +93,45 @@ describe('backup validation and serialization', () => {
       .toMatchObject({ type: 'Custom', customTypeName: 'Collectibles' });
     expect(imported.data.liabilities.find((item) => item.id === liability.id))
       .toMatchObject({ type: 'Custom', customTypeName: 'Family loan' });
+  });
+
+  it('exports, validates, and imports unitCount on the tenth holding', async () => {
+    const data = structuredClone(mockAppData);
+    while (data.holdings.length < 9) {
+      const index = data.holdings.length;
+      data.holdings.push(syntheticManualHolding(`synthetic-padding-${index}`, `Synthetic padding ${index}`));
+    }
+    const unitHolding: ManualHolding = {
+      id: 'synthetic-unit-count-holding',
+      kind: 'manual',
+      name: 'Synthetic unit-count holding',
+      type: 'Stocks / ETF',
+      invested: 100,
+      value: 100,
+      valuationMethod: 'unitsPrice',
+      unitCount: 4,
+      latestPrice: 25,
+      priceAsOf: '2026-10-10',
+      logs: [],
+    };
+    data.holdings.splice(9, 0, unitHolding);
+
+    expect(data.holdings[9]).toMatchObject({ id: unitHolding.id, unitCount: 4 });
+    expect(validateImportData(data)).toMatchObject({ ok: true });
+
+    const text = await createBackup(data, { exportedAt: '2026-10-10T10:00:00.000Z', digest });
+    const imported = await parseBackup(text, { digest });
+    if (!imported.ok) throw new Error(`${imported.reason}: ${imported.message}`);
+    expect(imported.data.holdings[9]).toMatchObject({ id: unitHolding.id, unitCount: 4 });
+  });
+
+  it('rejects a negative unitCount in strict backup validation', () => {
+    const data = structuredClone(mockAppData);
+    const holding = data.holdings[0];
+    if (!holding) throw new Error('The synthetic holding fixture is missing.');
+    holding.unitCount = -1;
+
+    expect(validateImportData(data)).toMatchObject({ ok: false, reason: 'invalid-data' });
   });
 
   it('imports a v22 backup through the additive v23 migration', async () => {
@@ -423,7 +472,7 @@ describe('backup validation and serialization', () => {
     const encryptedImport = await parseBackup(decrypted, { digest });
     if (!encryptedImport.ok) throw new Error(`${encryptedImport.reason}: ${encryptedImport.message}`);
     expect(encryptedImport.data.goals.find((goal) => goal.auto === 'ef')?.target).toBe(target);
-    expect(SCHEMA_VERSION).toBe(27);
+    expect(SCHEMA_VERSION).toBe(28);
   });
 
   it('round-trips a manual holding snapshot adjustment through backup export and import', async () => {
@@ -516,7 +565,7 @@ describe('backup validation and serialization', () => {
         incomes: [{ id: 'income', name: 'Income', category: 'Salary' as const, amount: 10_000 }],
       })],
     };
-    expect(SCHEMA_VERSION).toBe(27);
+    expect(SCHEMA_VERSION).toBe(28);
     const raw = await createBackup(data, { exportedAt: '2026-10-13T10:00:00.000Z', digest });
     const result = await parseBackup(raw, { digest });
     if (!result.ok) throw new Error(`${result.reason}: ${result.issues?.join('; ') ?? result.message}`);
@@ -578,7 +627,7 @@ describe('backup validation and serialization', () => {
       },
     });
     const future = JSON.parse(raw) as { schemaVersion: number };
-    future.schemaVersion = 28;
+    future.schemaVersion = 29;
     await expect(parseBackup(JSON.stringify(future), { digest }))
       .resolves.toMatchObject({ ok: false, reason: 'newer-version' });
   });
@@ -764,7 +813,7 @@ describe('backup validation and serialization', () => {
       budgetPlan: { ...plan, incomes: [oneTimeIncome], items: [onceItem] },
     };
     const raw = await createBackup(data, { exportedAt: '2026-10-13T10:00:00.000Z', digest });
-    expect(JSON.parse(raw)).toMatchObject({ schemaVersion: 27 });
+    expect(JSON.parse(raw)).toMatchObject({ schemaVersion: 28 });
     const passphrase = 'a sufficiently long backup passphrase';
     const encrypted = await encryptBackup(raw, passphrase, {
       salt: Uint8Array.from({ length: 16 }, (_, index) => index),
@@ -1042,7 +1091,7 @@ describe('backup validation and serialization', () => {
     const tampered = raw.replace('"amount": 47000', '"amount": 47001');
     await expect(parseBackup(tampered, { digest })).resolves.toMatchObject({ ok: false, reason: 'checksum-mismatch' });
     const newer = JSON.parse(raw) as Record<string, unknown>;
-    newer.schemaVersion = 28;
+    newer.schemaVersion = 29;
     await expect(parseBackup(JSON.stringify(newer), { digest })).resolves.toMatchObject({ ok: false, reason: 'newer-version' });
     const futureFormat = await reChecksum(raw, (envelope) => { envelope.formatVersion = BACKUP_FORMAT_VERSION + 1; });
     await expect(parseBackup(futureFormat, { digest })).resolves.toMatchObject({ ok: false, reason: 'newer-version' });
@@ -1325,5 +1374,49 @@ describe('backup validation and serialization', () => {
       firstDate: null, lastDate: null,
     });
     expect(BACKUP_FORMAT_VERSION).toBe(1);
+  });
+
+  it('preserves budget-income and budget-item transactions with composite colon entryId values', async () => {
+    const data = JSON.parse(JSON.stringify(mockAppData)) as typeof mockAppData;
+    data.transactions.push(
+      {
+        id: 'tx-budget-income-colon',
+        type: 'income',
+        amount: 5000,
+        category: 'Reimbursement',
+        note: 'Wifi Reimbursement',
+        date: '2026-12-12',
+        source: {
+          kind: 'budget-income',
+          parentId: 'inc-wifi-1',
+          entryId: 'income:2026-12:inc-wifi-1',
+        },
+      },
+      {
+        id: 'tx-budget-item-colon',
+        type: 'expense',
+        amount: 2500,
+        category: 'Bills',
+        note: 'Internet bill',
+        date: '2026-12-12',
+        source: {
+          kind: 'budget-item',
+          parentId: 'item-net-1',
+          entryId: 'budget:2026-12:item-net-1:2026-12-15',
+        },
+      },
+    );
+
+    const envelope = await createBackup(data, { exportedAt: '2026-12-12T12:00:00.000Z', digest });
+    const parsed = await parseBackup(envelope, { digest, today: '2026-12-12' });
+    expect(parsed).toMatchObject({ ok: true });
+    if (parsed.ok) {
+      expect(parsed.data.transactions.find((t) => t.id === 'tx-budget-income-colon')?.source?.entryId).toBe(
+        'income:2026-12:inc-wifi-1',
+      );
+      expect(parsed.data.transactions.find((t) => t.id === 'tx-budget-item-colon')?.source?.entryId).toBe(
+        'budget:2026-12:item-net-1:2026-12-15',
+      );
+    }
   });
 });

@@ -5,6 +5,32 @@ Update this file for every release: add the new version heading and confirmed re
 
 ## [Unreleased]
 
+- Replaced the Home and Transactions due-row action text with centered, accessible tick controls while preserving type-specific confirmation choices and Undo.
+- Added an accessible top-right discard control to data-entry forms, reusing the existing unsaved-change confirmation and leaving Save behavior unchanged.
+- Limited successful backup-import Undo availability to 24 hours, including app restarts and the exact expiry boundary, without changing restored data.
+- Fixed strict backup validation rejecting the optional nonnegative holding `unitCount`; exported backups now preserve it without weakening validation or changing schema v27.
+- Consolidated the remaining date-based PR and issue milestone correction: PRs #230 and #231 moved to `v1.4.0` using exact UTC fallback timestamps; PRs and issues completed after v1.5.0, open items, and unmerged work remain in `Planned`.
+- Consolidated the remaining GitHub issue milestone audit: moved nine closed, implemented issues to their verified published release milestones and retained 22 open or post-release/unimplemented issues in `Planned`.
+- Consolidated the remaining GitHub PR milestone audit: 109 PRs were assigned to their verified published release milestones using PR/repository evidence or the owner-authorized merge-date fallback, and 21 merged-after-v1.5.0, closed-unmerged, or unresolved PRs remain in `Planned`.
+
+## [1.6.0] - 2027-01-02
+
+### New Features
+- Added opt-in foreground shake quick capture and external Android quick-capture shortcuts.
+- Added UPI payment sharing and local receipt-image loading in the transaction form.
+- Simplified recurring investment scheduling to one Start date and streamlined valuation methods.
+
+### Improvements
+- Improved create-flow dropdown defaults, Settings and form controls, date/time pickers, sorting, and screen presentation.
+- Improved Google Sheets, Budget attribution, numeric input, recurring schedules, maturity handling, and backup-import behavior.
+- Improved Android transaction-detection parsing, offer filtering, draft hydration, and notification review handling.
+
+### Fixes
+- Fixed pre-migration v24-v27 storage upgrades and recovery diagnostics.
+- Fixed repeated and unresolved Android Quick-add notifications.
+- Fixed image-only and image-plus-text Android receipt sharing.
+- Fixed legacy valuation migration to the v28 schema and Emergency Fund/asset presentation edge cases.
+
 ## [1.5.0] - 2026-12-05
 
 ### New Features

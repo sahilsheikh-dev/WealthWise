@@ -1,5 +1,5 @@
 import { ensureEfGoal } from './goals';
-import { LinkedTransactionError } from './links';
+import { isEntityLedgerSource, LinkedTransactionError } from './links';
 import type { AppData, ISODate, Settings, Transaction } from './types';
 
 export class NotFoundError extends Error {
@@ -45,7 +45,7 @@ export function updateTransaction(
   }
   const current = data.transactions.find((transaction) => transaction.id === id)!;
   const linkedFields: (keyof Omit<Transaction, 'id' | 'note'>)[] = ['type', 'amount', 'category', 'date', 'source'];
-  if (current.source && linkedFields.some((field) =>
+  if (current.source && isEntityLedgerSource(current.source) && linkedFields.some((field) =>
     field in patch && !Object.is(current[field], patch[field]),
   )) {
     throw new LinkedTransactionError();
@@ -63,7 +63,7 @@ export function deleteTransaction(data: AppData, id: string): AppData {
   if (!transaction) {
     throw new NotFoundError('Transaction', id);
   }
-  if (transaction.source) throw new LinkedTransactionError();
+  if (transaction.source && isEntityLedgerSource(transaction.source)) throw new LinkedTransactionError();
   return { ...data, transactions: data.transactions.filter((transaction) => transaction.id !== id) };
 }
 

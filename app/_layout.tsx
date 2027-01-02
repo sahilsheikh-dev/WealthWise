@@ -22,6 +22,9 @@ import {
   ReminderRuntime,
   TransactionDetectionRuntime,
 } from '../src/components/ReminderRuntime';
+import { QuickCaptureRuntime } from '../src/components/QuickCaptureRuntime';
+import { SharePaymentRuntime } from '../src/components/SharePaymentRuntime';
+import { GoogleSheetsAutoSync } from '../src/components/GoogleSheetsAutoSync';
 import { FirstLaunchReminderPrompt } from '../src/components/FirstLaunchReminderPrompt';
 import { useAppStore } from '../src/data/store';
 import { useUIStore } from '../src/data/uiStore';
@@ -56,6 +59,7 @@ function AppContent() {
         <>
           <ReminderRuntime />
           <TransactionDetectionRuntime />
+          <GoogleSheetsAutoSync />
           <StorageErrorBanner />
           <LockGate>
             {onboarded ? (
@@ -103,6 +107,8 @@ function AppContent() {
                 <Stack.Screen name="recurring-plan-stop-form" options={{ presentation: 'modal' }} />
               </Stack>
               <NotificationResponseHandler />
+              <QuickCaptureRuntime />
+              <SharePaymentRuntime />
               <ActionToastHost />
               <FirstLaunchReminderPrompt />
               </>

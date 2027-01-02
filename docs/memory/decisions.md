@@ -6,6 +6,7 @@ Each entry links to the architecture/decision section in the complete
 [progress ledger](../PROGRESS.md); that section, not this index, contains the
 authoritative rationale and history.
 
+- [DEC-P7-A-DRIVE-ARCHITECTURE](../PROGRESS.md#dec-p7-a-drive-architecture-2026-12-11)
 - [DEC-CR108-MENU-STRESS-DIALOG](../PROGRESS.md#dec-cr108-menu-stress-dialog-2026-11-10)
 - [DEC-CR108-FINANCIAL-TYPES](../PROGRESS.md#dec-cr108-financial-types-2026-11-10)
 - [DEC-CR108-ONCE-ONLY](../PROGRESS.md#dec-cr108-once-only-2026-11-10)

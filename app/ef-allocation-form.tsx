@@ -2,16 +2,16 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { AmountText } from '../src/components/AmountText';
+import { FieldError } from '../src/components/form/FieldError';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FieldTitle } from '../src/components/form/FieldTitle';
 import { FormScreen } from '../src/components/form/FormScreen';
-import { MoneyField } from '../src/components/form/MoneyField';
 import { PercentField } from '../src/components/form/PercentField';
 import { IconButton } from '../src/components/IconButton';
-import { AppText, Button, Card } from '../src/components/ui';
+import { AppText, Card } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { emergencyFundBaseline } from '../src/domain/ef';
@@ -32,6 +32,23 @@ import { typography } from '../src/theme/tokens';
 import { useTheme } from '../src/theme/useTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '../src/components/ScreenErrorBoundary';
+
+function cleanEfMoney(value: string): string {
+  const cleaned = value.replace(/[^\d.]/g, '');
+  const [integer = '', ...fractionParts] = cleaned.split('.');
+  const fraction = fractionParts.join('').slice(0, 2);
+  return fractionParts.length > 0 ? `${integer}.${fraction}` : integer;
+}
+
+function groupEfMoney(value: string): string {
+  const numeric = Number(value);
+  if (!value || !Number.isFinite(numeric)) return value;
+  const [integer = '', fraction] = value.split('.');
+  const lastThree = integer.slice(-3);
+  const rest = integer.slice(0, -3);
+  const grouped = rest ? `${rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${lastThree}` : lastThree;
+  return fraction !== undefined ? `${grouped}.${fraction}` : grouped;
+}
 
 type AllocationFormValues = {
   target: string;
@@ -68,7 +85,9 @@ export default function EfAllocationFormScreen() {
   const lastError = useAppStore((state) => state.lastError);
   const actions = useAppActions();
   const [formError, setFormError] = useState<string | undefined>();
+  const [targetFocused, setTargetFocused] = useState(false);
   const [linkingBucketId, setLinkingBucketId] = useState<string | null>(null);
+  const [draftBucketLinks, setDraftBucketLinks] = useState<string[]>([]);
   const today = useMemo(() => todayISO(), []);
   const baseline = emergencyFundBaseline(data.transactions, today).amount;
   const minimumTarget = emergencyMinimumTarget(baseline);
@@ -100,7 +119,6 @@ export default function EfAllocationFormScreen() {
     bucketMetadata.map(({ id }) => [id, Number(allocationValues[id] ?? 0)]),
   );
   const allocationCheck = validateAllocation(numericAllocation, true, customBuckets);
-  const allocationTotal = typeof allocationCheck === 'object' ? allocationCheck.total : 0;
   const allocationIsValid = typeof allocationCheck === 'object' && allocationCheck.valid;
   const allocationError = typeof allocationCheck === 'object' && !allocationCheck.valid
     ? allocationCheck.issues.join('. ')
@@ -140,6 +158,22 @@ export default function EfAllocationFormScreen() {
   const setLinksForBucket = (bucketId: string, holdingIds: string[]) => {
     setValue('links', { ...links, [bucketId]: holdingIds }, { shouldDirty: true });
   };
+  const openLinkingModal = (bucketId: string) => {
+    setFormError(undefined);
+    setDraftBucketLinks([...(links[bucketId] ?? [])]);
+    setLinkingBucketId(bucketId);
+  };
+  const saveLinkingModal = () => {
+    if (linkingBucketId !== null) {
+      setLinksForBucket(linkingBucketId, draftBucketLinks);
+    }
+    setFormError(undefined);
+    setLinkingBucketId(null);
+  };
+  const closeLinkingModal = () => {
+    setFormError(undefined);
+    setLinkingBucketId(null);
+  };
 
   const linkedBucketName = bucketMetadata.find(({ id }) => id === linkingBucketId)?.label;
   const accessLabel = (access: EfCustomBucket['access']) =>
@@ -151,65 +185,47 @@ export default function EfAllocationFormScreen() {
         title="Edit Emergency Fund"
         onClose={() => router.back()}
         isDirty={isDirty}
-        headerAction={{
-          icon: 'plus',
-          label: 'Add allocation item',
-          variant: 'default',
-          onPress: () => router.push('/ef-bucket-form'),
+        showDiscardAction={false}
+        saveAction={{
+          label: 'Save changes',
+          disabled: isSubmitting || !allocationIsValid || !targetValidation.success,
+          onPress: () => save(),
         }}
-        stickyHeader={(
-          <View style={styles.totals} accessibilityLabel={`Total ${allocationTotal.toFixed(1)} percent. Remaining ${(100 - allocationTotal).toFixed(1)} percent.`}>
-            <AppText style={typography.meta}>Total: {allocationTotal.toFixed(2)}%</AppText>
-            <AppText style={typography.meta}>Remaining: {(100 - allocationTotal).toFixed(2)}%</AppText>
-          </View>
-        )}
-        footer={(
-          <View>
-            <Button
-              label="Save changes"
-              icon="save"
-              variant="primary"
-              disabled={isSubmitting || !allocationIsValid || !targetValidation.success}
-              onPress={() => save()}
-            />
-          </View>
-        )}
+        footer={null}
       >
-        <Controller control={control} name="target" render={({ field }) => (
-          <FieldTitle title="Target amount">
-            <MoneyField
-              label="Emergency Fund target"
-              accessibilityLabel="Emergency fund target"
-              value={field.value}
-              onChangeText={(value) => {
-                field.onChange(value);
-                setFormError(undefined);
-              }}
-              onBlur={field.onBlur}
-              error={targetError}
-            />
-          </FieldTitle>
-        )} />
-        {minimumTarget > 0 ? (
-          <AppText style={[typography.meta, { color: colors.text3 }]}>
-            Minimum: {formatAmount(minimumTarget, 'exact', 1)} (3 months of cover)
-          </AppText>
-        ) : (
-          <AppText style={[typography.meta, { color: colors.text3 }]}>
-            Add monthly expenses to calculate your three-month minimum.
-          </AppText>
-        )}
-        <View style={styles.targetPreview}>
-          <AppText style={[typography.meta, { color: colors.text3 }]}>Effective target</AppText>
-          <AmountText
-            value={Math.max(Number(targetValue) || 0, minimumTarget)}
-            tier="row"
-            weight="semibold"
-          />
-        </View>
-        <AppText style={[typography.meta, { color: colors.text3 }]}>
-          Set your goal target and target mix for linked emergency assets. Allocation percentages must total 100%.
-        </AppText>
+        <Controller control={control} name="target" render={({ field }) => {
+          const displayedTarget = targetFocused ? field.value : groupEfMoney(field.value);
+          return (
+            <FieldTitle title="Target amount">
+              <View style={styles.targetFieldGroup}>
+                <View style={[
+                  styles.targetBox,
+                  { backgroundColor: colors.surface2, borderColor: targetError ? colors.err : colors.border },
+                ]}>
+                  <AppText weight="semibold" style={[styles.rupeePrefix, { color: colors.text2 }]}>₹</AppText>
+                  <TextInput
+                    keyboardType="decimal-pad"
+                    accessibilityLabel="Emergency fund target"
+                    value={displayedTarget}
+                    onFocus={() => setTargetFocused(true)}
+                    onBlur={() => {
+                      setTargetFocused(false);
+                      field.onBlur();
+                    }}
+                    onChangeText={(value) => {
+                      field.onChange(cleanEfMoney(value));
+                      setFormError(undefined);
+                    }}
+                    placeholder="0"
+                    placeholderTextColor={colors.text3}
+                    style={[styles.targetInput, typography.name, { color: colors.text1 }]}
+                  />
+                </View>
+                <FieldError message={targetError} />
+              </View>
+            </FieldTitle>
+          );
+        }} />
         <FormErrorBanner message={lastError} />
         <Controller
           control={control}
@@ -226,14 +242,12 @@ export default function EfAllocationFormScreen() {
                     </AppText>
                   </View>
                   <View style={styles.percentWrap}>
-                    <FieldTitle title="Allocation percent">
-                      <PercentField
-                        size="compact"
-                        accessibilityLabel={`${metadata.label} allocation percentage`}
-                        value={allocationValues[metadata.id] ?? '0'}
-                        onChangeText={(value) => updateAllocation(metadata.id, value)}
-                      />
-                    </FieldTitle>
+                    <PercentField
+                      size="compact"
+                      accessibilityLabel={`${metadata.label} allocation percentage`}
+                      value={allocationValues[metadata.id] ?? '0'}
+                      onChangeText={(value) => updateAllocation(metadata.id, value)}
+                    />
                   </View>
                   <IconButton
                     icon="edit-2"
@@ -246,11 +260,18 @@ export default function EfAllocationFormScreen() {
                   <IconButton
                     icon="link-2"
                     label={`Link assets: ${metadata.label}`}
-                    onPress={() => setLinkingBucketId(metadata.id)}
+                    onPress={() => openLinkingModal(metadata.id)}
                   />
                 </View>
               );
               })}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Add allocation"
+                onPress={() => router.push('/ef-bucket-form')}
+                style={[styles.addAllocationControl, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
+                <Feather name="plus" size={20} color={colors.text1} />
+              </Pressable>
             </View>
           )}
         />
@@ -262,15 +283,30 @@ export default function EfAllocationFormScreen() {
         visible={linkingBucketId !== null}
         transparent
         animationType="slide"
-        onRequestClose={() => setLinkingBucketId(null)}>
+        onRequestClose={closeLinkingModal}>
         <View style={styles.modalBackdrop}>
           <Card style={styles.modalCard}>
-            <AppText weight="bold" style={typography.name}>Link investments</AppText>
-            <AppText style={typography.meta}>{linkedBucketName ?? 'Choose holdings for this option.'}</AppText>
-            <View style={styles.holdingPickerList}>
+            <View style={styles.modalHeader}>
+              <IconButton
+                icon="x"
+                label="Close link investments"
+                hint="Close without saving asset link changes."
+                onPress={closeLinkingModal}
+              />
+              <AppText weight="bold" style={[typography.name, styles.modalTitle]}>Link investments</AppText>
+              <IconButton
+                icon="check"
+                variant="primary"
+                label="Save linked investments"
+                hint="Apply selected asset links."
+                onPress={saveLinkingModal}
+              />
+            </View>
+            <AppText style={[typography.meta, styles.modalSubtitle]}>{linkedBucketName ?? 'Choose holdings for this option.'}</AppText>
+            <ScrollView style={styles.holdingPickerList}>
               {data.holdings.map((holding) => {
                 const value = holdingValue(holding, todayISO());
-                const selected = linkingBucketId !== null && (links[linkingBucketId] ?? []).includes(holding.id);
+                const selected = linkingBucketId !== null && draftBucketLinks.includes(holding.id);
                 return (
                   <Pressable
                     key={holding.id}
@@ -279,16 +315,15 @@ export default function EfAllocationFormScreen() {
                     accessibilityState={{ checked: selected }}
                     onPress={() => {
                       if (linkingBucketId === null) return;
-                      const current = links[linkingBucketId] ?? [];
                       const next = selected
-                        ? current.filter((id) => id !== holding.id)
-                        : current.length < 10 ? [...current, holding.id] : current;
-                      if (!selected && current.length >= 10) {
+                        ? draftBucketLinks.filter((id) => id !== holding.id)
+                        : draftBucketLinks.length < 10 ? [...draftBucketLinks, holding.id] : draftBucketLinks;
+                      if (!selected && draftBucketLinks.length >= 10) {
                         setFormError('Link up to 10 investments per option.');
                         return;
                       }
                       setFormError(undefined);
-                      setLinksForBucket(linkingBucketId, next);
+                      setDraftBucketLinks(next);
                     }}
                     style={[styles.holdingPickerRow, { borderBottomColor: colors.border }]}>
                     <View style={styles.holdingPickerText}>
@@ -299,9 +334,8 @@ export default function EfAllocationFormScreen() {
                   </Pressable>
                 );
               })}
-            </View>
+            </ScrollView>
             {formError ? <FormErrorBanner message={formError} /> : null}
-            <Button label="Done linking investments" icon="check" variant="primary" onPress={() => setLinkingBucketId(null)} />
           </Card>
         </View>
       </Modal>
@@ -311,15 +345,29 @@ export default function EfAllocationFormScreen() {
 }
 
 const styles = StyleSheet.create({
-  targetPreview: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  targetFieldGroup: { gap: 4 },
+  targetBox: { minHeight: 50, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rupeePrefix: { fontSize: 16 },
+  targetInput: { flex: 1, minHeight: 46, paddingVertical: 8 },
   bucketList: { gap: 2 },
   bucketRow: { minHeight: 62, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth },
   bucketLabel: { flex: 1, minWidth: 100, gap: 2 },
   accessCaption: { fontSize: 10, lineHeight: 13 },
   percentWrap: { width: 82 },
-  totals: { minHeight: 40, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  addAllocationControl: {
+    width: '100%',
+    minHeight: 44,
+    marginTop: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(0,0,0,0.45)' },
   modalCard: { maxHeight: '90%', gap: 12 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  modalTitle: { flex: 1, textAlign: 'center' },
+  modalSubtitle: { textAlign: 'center' },
   holdingPickerList: { maxHeight: 360 },
   holdingPickerRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   holdingPickerText: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },

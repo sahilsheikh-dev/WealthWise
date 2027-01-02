@@ -9,6 +9,8 @@ jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockRouterPush(...args) },
 }));
 
+jest.mock('@expo/vector-icons', () => ({ Feather: () => null }));
+
 jest.mock('../../theme/useTheme', () => ({
   useTheme: () => ({ colors: { text2: '#222', text3: '#666' } }),
 }));

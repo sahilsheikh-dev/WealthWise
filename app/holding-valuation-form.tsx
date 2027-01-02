@@ -3,7 +3,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
-import { View } from 'react-native';
 
 import { DateField } from '../src/components/form/DateField';
 import { FormScreen } from '../src/components/form/FormScreen';
@@ -11,7 +10,7 @@ import { HelperText } from '../src/components/form/HelperText';
 import { MoneyField } from '../src/components/form/MoneyField';
 import { FormErrorBanner } from '../src/components/form/FormErrorBanner';
 import { FieldTitle } from '../src/components/form/FieldTitle';
-import { Button, EmptyState } from '../src/components/ui';
+import { EmptyState } from '../src/components/ui';
 import { useAppStore } from '../src/data/store';
 import { useAppActions } from '../src/data/useAppData';
 import { holdingValue } from '../src/domain/portfolio';
@@ -79,35 +78,25 @@ export default function HoldingValuationFormScreen() {
     ? 'Update unit price'
     : method === 'accrual'
       ? 'Update interest valuation'
-      : method === 'balance'
-        ? 'Reconcile balance'
-        : 'Update value';
+      : 'Update value';
 
   const valueLabel = method === 'unitsPrice'
     ? 'Latest price per unit'
-    : method === 'balance'
-      ? 'Reconciled balance'
-      : 'Confirmed value';
+    : 'Confirmed value';
 
   const dateLabel = method === 'unitsPrice'
     ? 'Price date'
-    : method === 'balance'
-      ? 'Reconciliation date'
-      : 'Value date';
+    : 'Value date';
 
   return (
     <FormScreen title={screenTitle}
       onClose={() => router.back()} isDirty={form.formState.isDirty}
-      footer={<View style={{ flexDirection: 'row' }}>
-        <Button
-          label="Save"
-          icon="save"
-          variant="primary"
-          style={{ flex: 1 }}
-          disabled={form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0}
-          onPress={() => void form.handleSubmit(save)()}
-        />
-      </View>}>
+      saveAction={{
+        label: 'Save holding value',
+        disabled: form.formState.isSubmitting || Object.keys(form.formState.errors).length > 0,
+        onPress: () => void form.handleSubmit(save)(),
+      }}
+      footer={null}>
       <FormErrorBanner message={error} />
       <Controller control={form.control} name="value" render={({ field }) => (
         <FieldTitle title={valueLabel}>
@@ -126,7 +115,7 @@ export default function HoldingValuationFormScreen() {
         accessibilityLabel={method === 'unitsPrice' ? 'Price date' : 'Value date'}
         value={field.value}
         onChange={field.onChange}
-        maximumDate={today}
+        maximumDate="2100-12-31"
         error={form.formState.errors.date?.message}
       />} />
       {method === 'unitsPrice' ? (
@@ -136,8 +125,6 @@ export default function HoldingValuationFormScreen() {
         </>
       ) : method === 'accrual' ? (
         <HelperText>Future values are estimates using {holding.ratePct ?? 0}% p.a., {holding.compounding ?? 'yearly'} compounding, and actual days / 365. A confirmation restarts accrual from this date.</HelperText>
-      ) : method === 'balance' ? (
-        <HelperText>Balance is tracked automatically from deposits and withdrawals. Enter a reconciled amount to adjust the current balance.</HelperText>
       ) : (
         <HelperText>Enter the confirmed value of this asset from your statement.</HelperText>
       )}

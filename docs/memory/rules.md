@@ -1,11 +1,11 @@
-<!-- Purpose: Engineering invariants, protected surfaces and verification commands. | Last updated: 2026-12-06 | Updates: owner and AI agents -->
+<!-- Purpose: Engineering invariants, protected surfaces and verification commands. | Last updated: 2026-12-07 | Updates: owner and AI agents -->
 
 # Rules
 
 ## Invariants
 
-- Persisted schema is v27 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
-  preserve migrations and backup imports from schemas v1–v27.
+- Persisted schema is v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`);
+  preserve migrations and backup imports from schemas v1–v28.
 
 ## App-size optimization
 
@@ -52,13 +52,31 @@
 - **R4 — Documentation scope:** routine documentation committed to Git is
   limited to `docs/memory/*`, `docs/PROGRESS.md`, `docs/releases/**`,
   `CONTRIBUTING.md`, `SECURITY.md`, and `.github/**`. Other documentation
-  files may be changed only when explicitly named. Keep WealthWise temporary
-  artifacts under `/tmp/wealthwise/{remote-snapshot,reports,logs,build-artifacts}/`.
-  Inspect contents to establish provenance; move only confirmed WealthWise
-  files, preserve contents and timestamps, never overwrite a destination, and
-  leave active files in place. Keep reports and generated output out of Git
-  and private financial data/secrets out of reports. Release content remains
+  files may be changed only when explicitly named. Keep every WealthWise
+  temporary file under `/tmp/wealthwise/`, organized in `remote-snapshot/`,
+  `reports/`, `logs/`, `build-artifacts/`, or `scripts/` when helper scripts
+  need a home. Do not create WealthWise files directly under `/tmp` or the
+  `/tmp/wealthwise/` root. Classify every candidate before cleanup. After its
+  task is complete, remove generated app exports, APKs, bundles, coverage
+  output, temporary patches, and other files that are no longer useful. Keep an
+  artifact only while it is needed for an active task, release workflow, or
+  required audit evidence; remove it when that need ends. Keep required reports,
+  snapshots, and logs in their designated subfolders; release content remains
   in Git, never `/tmp`.
+  Before cleanup, inspect both `/tmp` and `/tmp/wealthwise/` with `ll` when
+  available, otherwise `ls -la`; inspect contents when provenance or purpose is
+  unclear and check references and active use. Do not delete active files,
+  registered Git worktrees or their contents, owner changes, unrelated/system
+  files, or evidence repository rules require retaining. Never discard
+  uncommitted work; report it for review. Search the repository and relevant
+  scripts for old-path references; update only references that should remain
+  valid. Do not overwrite files or move them without checking for destination
+  collisions; use no-clobber moves and preserve file contents and timestamps.
+  Before moving, write a source-to-destination manifest with byte sizes and
+  SHA-256 checksums under `/tmp/wealthwise/reports/`; keep secrets and private
+  financial data out of the manifest. Record cleanup actions and measured
+  space reclaimed without secrets or private financial data. Keep reports and
+  generated output out of Git.
 - **R6 — Work placement:** classify every new ledger row, task and branch by
   searching the dashboard, register, phase history, roadmap, memory and
   touched source/features. Apply the first match: (1) ongoing standalone
@@ -141,6 +159,12 @@
   are squash-merged with a Conventional Commit title. Agents do not push unless
   asked, do not commit directly to `main`/`develop` except an authorized
   bootstrap, delete merged task branches, and keep phase branches.
+- **Closeout roll-up verification:** At closeout of any task, CR, or phase,
+  search every reference to the affected task/phase/lifecycle IDs, CR IDs, PRs,
+  issues, and branches across `docs/PROGRESS.md`, `docs/memory/*`,
+  `docs/releases/device-test-checklist.md`, tests, and relevant remote records.
+  Reconcile intermediate and final merge evidence everywhere it applies, and
+  never present an intermediate merge state as final. Use verified evidence only.
 - **CM-2 — Active:** After any merge that lands on a target branch (task->phase, phase->develop, release->main, main->develop): git fetch --all --prune; git switch <target>; git pull --ff-only. Refuse and report if the worktree is dirty, the fast-forward fails or the target has no upstream. This rule never authorizes pushing; R3 is unchanged.
   After all approved changes have reached `develop` and CM-2 synchronization is
   complete, finish with the primary repository workspace on clean, up-to-date
@@ -161,17 +185,21 @@
   `develop`, and GitHub Release draft creation; use the `android-apk` profile
   and upload/verify the result. Other EAS builds and local Gradle builds need
   explicit authorization.
-- No cloud/network runtime behavior. Keep `src/domain/` pure: no React/Expo,
-  ambient clock or randomness; inject dates, IDs and digests.
+- Offline-first financial runtime: `fetch` is permitted exclusively inside the
+  isolated Google Sheets/OAuth adapter (`src/lib/googleSheetsClient.ts`) for
+  explicitly opted-in P7 cloud backup/restore; all other `app/` and `src/`
+  modules remain strictly offline (`offlineRuntime.test.ts`). Keep `src/domain/`
+  pure: no React/Expo, ambient clock or randomness; inject dates, IDs and
+  digests.
 - React Compiler is enabled. Forms use React Hook Form `Controller` and
   `useWatch` only.
 - Multi-entity operations use one pure domain action, one Zustand `set()` and
   one persisted write.
 - Preserve unrequested behavior; remove replaced implementations rather than
   keeping parallel paths. Never weaken tests to get green.
-- Reports, audits and generated output belong in chat replies or `/tmp`.
-  Release content, including checklists, belongs in `docs/releases/` and never
-  in `/tmp`.
+- WealthWise reports, audits and generated output belong under
+  `/tmp/wealthwise/` in an appropriate subfolder; release content, including
+  checklists, belongs in `docs/releases/` and never in `/tmp`.
 - Anyone starting or continuing release work creates or reuses
   `docs/releases/drafts/vX.Y.Z.md`. Do not commit it before owner approval of
   the Markdown draft; then include it in the approved task -> phase ->
@@ -314,15 +342,28 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
   infer ownership. Update issue/PR progress, commits, PR links, merge evidence,
   and completion status with verified remote facts.
 - **Taxonomy:**
-  - Milestones: every published version has a matching milestone. Keep work
+  - Milestones: every published version has a matching milestone; an
+    owner-authorized candidate may have its exact version milestone only after
+    candidate preparation is approved. Keep work
     in exact `Planned` while the next version is undecided or its candidate is
-    not finalized. After publication move only issue/PR work with a verified
-    release-scope association supported by release notes, issue/PR content,
-    relevant Git changes, or owner snapshots. Tag ancestry proves inclusion
-    but is not sufficient by itself to establish release scope; never infer
-    from dates or merge order. Leave unrelated future work in `Planned` and
-    list genuinely ambiguous mappings for owner follow-up. Create/reuse a
-    version milestone only when supported by verified release evidence.
+    not finalized; `Planned` is exclusively the next-release backlog, not a
+    historical holding area. Do not create or assign an unpublished version
+    before the owner authorizes candidate preparation and finalizes its version.
+    At candidate finalization, export and preserve a timestamped, itemized
+    snapshot of the complete live `Planned` issue and PR sets. Classify each
+    captured item as in-scope or out-of-scope for that candidate using verified
+    release-scope and owner evidence; only the captured, in-scope items may be
+    assigned that version. Items added after capture remain `Planned` for the
+    next candidate. Create/reuse the exact milestone only after approval, then
+    change only milestones: use `gh issue edit <issue> --milestone "$version"`
+    for issues and `gh pr edit <PR> --milestone "$version"` for PRs. Refresh
+    the snapshot and verify each changed item and batch counts live, preserving
+    every other field. After publication, verify the captured assignments
+    against the finalized release. Move completed historical work out of
+    `Planned` when a published-release association is established; retain only
+    future or genuinely ambiguous work and record unresolved mappings for
+    owner follow-up. Tag ancestry alone is insufficient to establish release
+    scope; do not infer scope from dates or merge order.
   - Phase/Lifecycle labels: `phase:p01`–`phase:p44` (excluding reserved slots
     P27, P28, P32) or `lifecycle:documentation`, `lifecycle:cleanup`,
     `lifecycle:qa-and-release`, `lifecycle:schema-migration`.
@@ -338,8 +379,32 @@ as `Assumed: ...`; state superseded assertions and the replacement/reason.
     open); if any approved work starts or completes without a corresponding GitHub
     issue, create and link it immediately before finishing.
   - Update issue and PR bodies with task commit links and PR references as implementation proceeds.
-  - Transition to `status:done` and close with verified commits, PRs, merge SHAs, and
-    gate evidence only after merge to `develop` via PR and all six ordered gates pass.
+  - Transition to `status:done` and close with a concise evidence-based
+    completion comment (task commit, PRs, merge SHAs, and actual gate exit
+    codes) only after acceptance criteria are verified, the task has merged
+    through the required PR path to `develop`, and all six ordered local gates
+    have passed (a task-to-phase or documentation-task-to-documentation merge
+    alone does not qualify). Preserve required labels and assignees;
+    `status:done` on an open issue is an inconsistent state and must be
+    corrected when completion is verified.
+  - Branch taxonomy & remote task branch deletion: distinguish local task
+    branches (`task/*`), remote task branches (`origin/task/*`), phase branches
+    (`phase/*`), and standalone lifecycle/core branches (`documentation`,
+    `cleanup`, `qa-and-release`, `schema-migration`, `history/by-phase`,
+    `main`, `develop`, `release/*`). Never interpret "branch cleanup" as
+    deleting retained phase or lifecycle branches. Delete a remote task branch
+    only after verifying it is merged into its required target, has zero
+    unmerged commits, and has no open PR depending on it; never delete a branch
+    merely because its issue says `status:done`. Verify the remote ref is gone
+    (`git ls-remote --heads origin`), refresh `/tmp/wealthwise/remote-snapshot/`
+    after remote changes, and never claim an issue closed or branch deleted
+    until live remote confirms it.
+  - Gate & device-check evidence: record only actual gate exit codes (never
+    infer from a prior summary). A device check may be recorded as `Pass` only
+    from an owner-observed or owner-reported result for that exact check using
+    owner-provided metadata only (never invent device model, OS, tester, date,
+    or result; if required metadata is missing, continue independent work and
+    report precisely what is needed).
   - Issue and PR bodies capture original ledger date, owning phase/lifecycle, deliverable
     description, dependencies, and verifiable commits/PRs. Server timestamps are never backdated.
   - Public safety: Zero user financial amounts, account numbers, secrets,

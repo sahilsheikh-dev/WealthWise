@@ -22,6 +22,7 @@ More versions are listed on the [WealthWise releases page](https://github.com/sa
 
 | App version | Platform | EAS build ID | Profile | Android versionCode | Date | Status |
 |---|---|---|---|---:|---|---|
+| v1.6.0 | Android | `08a2f104-a9a6-4fa3-a001-b0a9dcae03a9` | android-apk | 17 | 2027-01-02 | Candidate; artifact verified against EAS (104,771,933 bytes) |
 | v1.5.0 | Android | `632b80f7-347b-4562-bbde-753c7e224f4b` | android-apk | 7 | 2026-12-05 | Published; artifact verified against EAS (104,127,025 bytes) |
 | v1.4.0 | Android | `21c0f156-39ff-4087-a4e2-df0519121650` | android-apk | 6 | 2026-11-25 | Published; artifact verified against EAS (106,032,738 bytes) |
 | v1.3.0 | Android | `c2ec9414-ae63-44cc-b34a-0f67f6cb51cb` | android-apk | 4 | 2026-11-22 | Published; artifact verified against EAS (107,030,213 bytes) |

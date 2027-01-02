@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { DateField } from '../src/components/form/DateField';
 import { FieldTitle } from '../src/components/form/FieldTitle';
@@ -25,7 +25,7 @@ import { budgetCategoryChoiceSections, budgetItemCategoriesForTransaction } from
 import { budgetGroupFor } from '../src/domain/budgetGroups';
 import { holdingCapabilities } from '../src/domain/holdingCapabilities';
 import { listInstruments } from '../src/domain/instruments';
-import { describeSource, investCategoryFor } from '../src/domain/links';
+import { describeSource, investCategoryFor, isEntityLedgerSource } from '../src/domain/links';
 import { suggestPolicyForTransaction } from '../src/domain/policySuggestions';
 import { holdingValue } from '../src/domain/portfolio';
 import { financialTypeLabel } from '../src/domain/typeLabels';
@@ -49,6 +49,7 @@ import { useTheme } from '../src/theme/useTheme';
 import { closeRouteSafely } from '../src/lib/routeParams';
 import {
   incomeCategoriesForTransaction,
+  isReviewableTransactionDraft,
   isTrustedSourcePackage,
   sourceAppLabel,
 } from '../src/domain/transactionDetection';
@@ -80,7 +81,13 @@ export default function TransactionFormScreen() {
     draftId?: string;
     reviewLatest?: string;
     sourcePackage?: string;
+    shareImageOnly?: string;
+    shareImageUri?: string;
+    shareImageError?: string;
     pending?: string;
+    sourceKind?: string;
+    sourceParentId?: string;
+    sourceEntryId?: string;
   }>();
   const { id } = params;
   const transactionId = Array.isArray(id) ? id[0] : id;
@@ -100,8 +107,19 @@ export default function TransactionFormScreen() {
   const sourcePackageParam = Array.isArray(params.sourcePackage) ? params.sourcePackage[0] : params.sourcePackage;
   const [hydratedSourcePackage, setHydratedSourcePackage] = useState<string | undefined>(sourcePackageParam);
   const effectiveSourcePackage = sourcePackageParam ?? hydratedSourcePackage;
+  const shareImageOnly = (Array.isArray(params.shareImageOnly) ? params.shareImageOnly[0] : params.shareImageOnly) === '1';
+  const rawShareImageUri = Array.isArray(params.shareImageUri) ? params.shareImageUri[0] : params.shareImageUri;
+  const shareImageUri = rawShareImageUri && /^(?:file|content):\/\//i.test(rawShareImageUri.trim())
+    ? rawShareImageUri.trim()
+    : undefined;
+  const shareImageError = (Array.isArray(params.shareImageError) ? params.shareImageError[0] : params.shareImageError) === '1';
+  const [failedImageUri, setFailedImageUri] = useState<string | null>(null);
+  const imageLoadFailed = Boolean(shareImageUri && failedImageUri === shareImageUri);
   const pendingParam = Array.isArray(params.pending) ? params.pending[0] : params.pending;
   const pendingMode = pendingParam === '1';
+  const sourceKindParam = Array.isArray(params.sourceKind) ? params.sourceKind[0] : params.sourceKind;
+  const sourceParentIdParam = Array.isArray(params.sourceParentId) ? params.sourceParentId[0] : params.sourceParentId;
+  const sourceEntryIdParam = Array.isArray(params.sourceEntryId) ? params.sourceEntryId[0] : params.sourceEntryId;
   const data = useAppStore((state) => state.data);
   const customCategories = useMemo(() => customBudgetCategories(data), [data]);
   const lastError = useAppStore((state) => state.lastError);
@@ -145,8 +163,9 @@ export default function TransactionFormScreen() {
       withdrawable,
       mode,
       allowUnlinkedInvestment: pendingMode && !editing,
-      budgetCategoriesForMonth: (type, date) =>
-        budgetItemCategoriesForTransaction(data, date.slice(0, 7), today, type),
+      budgetCategoriesForMonth: (type, date) => type === 'income'
+        ? incomeCategoriesForTransaction(data, date.slice(0, 7), today)
+        : budgetItemCategoriesForTransaction(data, date.slice(0, 7), today, type),
     }),
     [data, editing, instruments, legacyCategories, mode, pendingMode, today, withdrawable],
   );
@@ -176,20 +195,16 @@ export default function TransactionFormScreen() {
       note: requestedNote ?? '',
       type: initialType,
       category: (() => {
-        const initialDate = requestedDate && isValidISO(requestedDate) ? requestedDate : today;
         if (initialType === 'invest') return '';
-        if (initialType === 'income') {
-          const categories = incomeCategoriesForTransaction(data, monthKey(initialDate), today);
-          if (requestedCategoryParam && categories.some((category) => category === requestedCategoryParam)) {
-            return requestedCategoryParam;
-          }
-          return categories[0] ?? '';
-        }
         if (requestedCategoryParam) {
+          if (initialType === 'income') {
+            const initialDate = requestedDate && isValidISO(requestedDate) ? requestedDate : today;
+            const categories = incomeCategoriesForTransaction(data, monthKey(initialDate), today);
+            return categories.some((category) => category === requestedCategoryParam) ? requestedCategoryParam : '';
+          }
           return requestedCategoryParam;
         }
-        const categories = budgetItemCategoriesForTransaction(data, monthKey(initialDate), today, 'expense');
-        return categories[0] ?? customExpenseCategory;
+        return '';
       })(),
       customCategory: '',
       instrumentId: undefined,
@@ -232,6 +247,8 @@ export default function TransactionFormScreen() {
   const selectedInstrument = instruments.find((item) => item.id === selectedInstrumentId);
   const isWithdrawalForm = selectedType === 'income' && selectedCategory === 'Withdrawal';
   const linkedEditable = linkedInstrument && transaction?.source !== undefined;
+  const isBudgetLinked = transaction?.source?.kind === 'budget-income' || transaction?.source?.kind === 'budget-item';
+  const canEditOrDelete = !transaction?.source || linkedEditable || isBudgetLinked;
   const selectedMonth = isValidISO(selectedDate) ? monthKey(selectedDate) : monthKey(today);
   const dynamicIncomeCategories = useMemo(
     () => incomeCategoriesForTransaction(data, selectedMonth, today),
@@ -280,7 +297,6 @@ export default function TransactionFormScreen() {
       }),
     [data, requestedCategoryParam, selectedMonth, selectedType, today, transaction],
   );
-  const maxTransactionDate = monthEndDate(shiftMonth(monthKey(today), 24));
   const categoryOptions: DropdownOption[] = categorySections.flatMap((section) =>
     section.categories.map((choice) => ({
       value: choice.category,
@@ -318,7 +334,23 @@ export default function TransactionFormScreen() {
 
   const save = async (values: TransactionFormOutput) => {
     const { instrumentId, linkToPolicy: shouldLinkPolicy, ...transactionValues } = values;
-    const input: Omit<Transaction, 'id'> = transactionValues;
+    const input: Omit<Transaction, 'id'> = {
+      ...transactionValues,
+      ...(!editing && pendingMode
+        && (sourceKindParam === 'budget-income' || sourceKindParam === 'budget-item')
+        && sourceParentIdParam
+        && sourceEntryIdParam
+        && values.type === initialType
+        && values.category === requestedCategoryParam
+        ? {
+          source: {
+            kind: sourceKindParam,
+            parentId: sourceParentIdParam,
+            entryId: sourceEntryIdParam,
+          },
+        }
+        : {}),
+    };
     if (transactionId && linkedEditable) {
       actions.updateLinkedTransaction(transactionId, {
         amount: values.amount,
@@ -326,12 +358,17 @@ export default function TransactionFormScreen() {
         note: values.note,
         ...(instrumentId ? { instrumentId } : {}),
       });
-    } else if (transactionId && transaction?.source) {
+    } else if (transactionId && transaction?.source && isEntityLedgerSource(transaction.source)) {
       actions.updateTransaction(transactionId, { note: values.note });
     } else if (transactionId && transaction?.type === 'invest' && instrumentId) {
       actions.linkExistingTransaction(transactionId, instrumentId, values.note);
     } else if (transactionId) {
-      actions.updateTransaction(transactionId, input);
+      actions.updateTransaction(transactionId, {
+        ...input,
+        ...(isBudgetLinked && (values.type !== transaction?.type || values.category !== transaction?.category)
+          ? { source: undefined }
+          : {}),
+      });
     } else if (shouldLinkPolicy && suggestedPolicy) {
       actions.addPolicyPayment(suggestedPolicy.id, {
         date: values.date,
@@ -363,10 +400,6 @@ export default function TransactionFormScreen() {
       return;
     }
     router.back();
-  };
-
-  const dismissDraft = () => {
-    closeRouteSafely('/(tabs)');
   };
 
   const discardDraft = () => {
@@ -411,22 +444,37 @@ export default function TransactionFormScreen() {
   useEffect(() => {
     if ((!draftIdParam && !reviewLatest) || editing || requestedAmount) return;
     let active = true;
-    void metaStore.getMeta().then((meta) => {
-      if (!active) return;
-      const pendingDrafts = (meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION).pendingDrafts;
+    const hydrateFromMeta = (meta: Awaited<ReturnType<typeof metaStore.getMeta>>) => {
+      if (!active) return false;
+      const pendingDrafts = (meta.transactionDetection ?? DEFAULT_TRANSACTION_DETECTION)
+        .pendingDrafts
+        .filter(isReviewableTransactionDraft);
       const draft = draftIdParam
         ? pendingDrafts.find((candidate) => candidate.id === draftIdParam)
         : pendingDrafts[0];
-      if (!draft) return;
+      if (!draft) return false;
       setHydratedDraftId(draft.id);
       setValue('type', draft.type, { shouldDirty: false });
       setValue('amount', String(draft.amount), { shouldDirty: false });
       setValue('date', draft.date, { shouldDirty: false });
       setValue('note', draft.suggestedNote, { shouldDirty: false });
       setHydratedSourcePackage(draft.sourcePackage);
+      return true;
+    };
+
+    const unsubscribe = metaStore.subscribe((meta) => {
+      if (hydrateFromMeta(meta)) {
+        unsubscribe();
+      }
+    });
+    void metaStore.getMeta().then((meta) => {
+      if (hydrateFromMeta(meta)) {
+        unsubscribe();
+      }
     });
     return () => {
       active = false;
+      unsubscribe();
     };
   }, [draftIdParam, editing, requestedAmount, reviewLatest, setValue]);
 
@@ -440,6 +488,8 @@ export default function TransactionFormScreen() {
 
   const errorCount = Object.keys(errors).length;
   const disabled = isSubmitting || (submitCount > 0 && errorCount > 0);
+  const saveFooterVisible = editing || draftId !== undefined;
+  const errorSummaryVisible = submitCount > 0 && errorCount > 0;
   const showInstrumentPicker = !transaction && isWithdrawalForm;
   const effectiveInstrumentChoices = isWithdrawalForm ? withdrawalChoices : instrumentChoices;
   const effectiveInstrumentLabels = isWithdrawalForm ? withdrawalLabels : instrumentLabels;
@@ -449,49 +499,70 @@ export default function TransactionFormScreen() {
       title="Transaction"
       onClose={() => (draftId ? closeRouteSafely('/(tabs)') : router.back())}
       isDirty={isDirty}
-      headerAction={transactionId && (!transaction?.source || linkedEditable)
+      showDiscardAction={!editing && !draftId}
+      headerAction={transactionId && canEditOrDelete
         ? { label: 'Delete transaction', onPress: remove }
         : draftId && !editing
           ? { label: 'Discard draft', onPress: discardDraft }
           : undefined}
-      footer={
+      saveAction={!editing && !draftId
+        ? { label: 'Save transaction', disabled, onPress: submitFromPress }
+        : undefined}
+      footer={saveFooterVisible || errorSummaryVisible ? (
         <View style={styles.footerActions}>
-          {submitCount > 0 && errorCount > 0 ? (
+          {errorSummaryVisible ? (
             <View style={styles.errorSummary}>
               <AppText style={[typography.meta, { color: colors.err }]}>
                 Fix {errorCount} {errorCount === 1 ? 'field' : 'fields'}
               </AppText>
             </View>
           ) : null}
-          {draftId && !editing ? (
+          {saveFooterVisible ? (
             <Button
-              label="Dismiss"
-              variant="soft"
-              disabled={isSubmitting}
-              accessibilityLabel="Dismiss draft"
-              onPress={dismissDraft}
+              label="Save"
+              icon="save"
+              variant="primary"
+              disabled={disabled}
+              accessibilityLabel="Save transaction"
+              onPress={submitFromPress}
+              style={styles.save}
             />
           ) : null}
-          <Button
-            label="Save"
-            icon="save"
-            variant="primary"
-            disabled={disabled}
-            accessibilityLabel="Save transaction"
-            onPress={submitFromPress}
-            style={styles.save}
-          />
         </View>
-      }>
+      ) : null}>
       <>
         <FormErrorBanner message={lastError} />
+        {(shareImageUri || shareImageOnly || shareImageError) && !editing ? (
+          shareImageUri && !shareImageError && !imageLoadFailed ? (
+            <View style={styles.receiptPreviewCard}>
+              <AppText style={[typography.label, { color: colors.text2 }]}>Shared receipt image</AppText>
+              <Image
+                source={{ uri: shareImageUri }}
+                style={[styles.receiptPreviewImage, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                resizeMode="contain"
+                accessibilityLabel="Shared receipt image"
+                onError={() => setFailedImageUri(shareImageUri ?? null)}
+              />
+              <AppText style={[typography.meta, { color: colors.text2 }]}>
+                {shareImageOnly
+                  ? 'Receipt image loaded locally. Enter the transaction details manually before saving.'
+                  : 'Receipt image loaded locally. Review the prefilled details before saving.'}
+              </AppText>
+            </View>
+          ) : (
+            <ReadOnlyRow
+              label="Shared receipt image"
+              value="Could not load the shared receipt image on this device. You can still enter the transaction details manually."
+            />
+          )
+        ) : null}
         {draftId && effectiveSourcePackage ? (
           <ReadOnlyRow
             label="Detected from"
             value={`${sourceAppLabel(effectiveSourcePackage)} (${isTrustedSourcePackage(effectiveSourcePackage) ? 'Trusted' : 'Unverified'})`}
           />
         ) : null}
-        {transaction?.source ? (
+        {transaction?.source && isEntityLedgerSource(transaction.source) ? (
           <>
             <ReadOnlyRow
               label="Linked transaction"
@@ -515,7 +586,7 @@ export default function TransactionFormScreen() {
             ) : null}
           </>
         ) : null}
-        {transaction?.source && !linkedEditable ? (
+        {transaction?.source && !linkedEditable && !isBudgetLinked ? (
           <>
             <ReadOnlyRow label="Type" value={transaction.type} />
             <ReadOnlyRow label="Amount" value={formatAmount(transaction.amount, 'exact', 1)} />
@@ -537,11 +608,13 @@ export default function TransactionFormScreen() {
                       const category = getValues('category');
                       field.onChange(type);
                       if (type !== 'invest') setValue('instrumentId', undefined, { shouldDirty: true, shouldValidate: true });
-                      const categories = type === 'invest' ? INVESTMENT_FORM_CATEGORIES : TRANSACTION_CATEGORIES[type];
-                      if (type === 'invest') {
+                      const categories = type === 'invest'
+                        ? INVESTMENT_FORM_CATEGORIES
+                        : type === 'income'
+                          ? incomeCategoriesForTransaction(data, monthKey(getValues('date') || today), today)
+                          : TRANSACTION_CATEGORIES[type];
+                      if (type === 'invest' || !categories.some((value) => value === category)) {
                         setValue('category', '', { shouldDirty: true, shouldValidate: true });
-                      } else if (!categories.some((value) => value === category)) {
-                        setValue('category', categories[0] ?? '', { shouldDirty: true, shouldValidate: true });
                       }
                     }}
                   />
@@ -729,7 +802,7 @@ export default function TransactionFormScreen() {
               control={control}
               name="date"
               render={({ field }) => (
-                <DateField label="Date" value={field.value} onChange={field.onChange} maximumDate={maxTransactionDate} error={errors.date?.message} />
+                <DateField label="Date" value={field.value} onChange={field.onChange} maximumDate="2100-12-31" error={errors.date?.message} />
               )}
             />
           </>
@@ -761,4 +834,6 @@ const styles = StyleSheet.create({
   footerActions: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   errorSummary: { flex: 1, alignItems: 'center' },
   save: { flex: 1 },
+  receiptPreviewCard: { gap: 8, marginBottom: 12 },
+  receiptPreviewImage: { width: '100%', height: 220, borderRadius: 12, borderWidth: 1 },
 });

@@ -1,4 +1,3 @@
-import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -28,7 +27,6 @@ export default function TransactionDetectionScreen() {
   const [detection, setDetection] = useState<PersistedTransactionDetection>(DEFAULT_TRANSACTION_DETECTION);
   const [permissionGranted, setPermissionGranted] = useState(false);
   const [disclosureOpen, setDisclosureOpen] = useState(false);
-  const [optionsExpanded, setOptionsExpanded] = useState(true);
   const [customPackage, setCustomPackage] = useState('');
   const [appQuery, setAppQuery] = useState('');
   const [eligibleApps, setEligibleApps] = useState<EligibleSourceAppsResult>({
@@ -174,23 +172,7 @@ export default function TransactionDetectionScreen() {
           />
         ) : (
           <View testID="transaction-detection-settings" style={styles.settingsSection}>
-            <Pressable
-              testID="transaction-detection-options-toggle"
-              accessibilityRole="button"
-              accessibilityLabel="Auto-detection options"
-              accessibilityState={{ expanded: optionsExpanded }}
-              onPress={() => setOptionsExpanded((expanded) => !expanded)}
-              style={[styles.optionsToggle, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-              <AppText style={[typography.name, { color: colors.text1 }]}>Auto-detection options</AppText>
-              <Feather
-                name={optionsExpanded ? 'chevron-up' : 'chevron-down'}
-                size={18}
-                color={colors.text2}
-              />
-            </Pressable>
-            {optionsExpanded ? (
-              <>
-                <SectionTitle>Status & opt-in</SectionTitle>
+            <SectionTitle>Status & opt-in</SectionTitle>
                 <Card style={styles.optionCard}>
                   <AppText style={[typography.meta, { color: colors.text3, marginBottom: 4 }]}>
                     Status: {statusLabel}
@@ -234,10 +216,12 @@ export default function TransactionDetectionScreen() {
                     Only notifications from selected apps are inspected. Android restricts broad installed-app visibility without QUERY_ALL_PACKAGES, so WealthWise shows installed apps from the verified payment catalogue plus apps observed by the notification listener.
                   </AppText>
                   <SearchField
+                    testID="transaction-detection-source-search"
                     value={appQuery}
                     onChangeText={setAppQuery}
                     placeholder="Search source apps"
                     accessibilityLabel="Search source apps"
+                    style={styles.sourceAppSearch}
                   />
                   <View style={styles.pickerList}>
                     {pickerItems.map((app) => (
@@ -272,12 +256,6 @@ export default function TransactionDetectionScreen() {
                     <Button label="Add app" variant="soft" onPress={addCustomPackage} />
                   </View>
                 </Card>
-              </>
-            ) : (
-              <AppText style={[typography.meta, styles.collapsedHint, { color: colors.text3 }]}>
-                Detection status and selected source apps are hidden.
-              </AppText>
-            )}
           </View>
         )}
 
@@ -331,23 +309,8 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'stretch',
   },
-  optionsToggle: {
-    minHeight: 52,
-    marginHorizontal: 20,
-    marginTop: 8,
-    paddingHorizontal: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
   optionCard: {
     alignSelf: 'stretch',
-  },
-  collapsedHint: {
-    marginHorizontal: 20,
-    marginTop: 8,
   },
   actionRow: {
     marginTop: 12,
@@ -355,6 +318,12 @@ const styles = StyleSheet.create({
   settingsActions: {
     marginTop: 12,
     gap: 8,
+  },
+  sourceAppSearch: {
+    alignSelf: 'stretch',
+    marginHorizontal: 0,
+    marginTop: 0,
+    width: '100%',
   },
   draftHeader: {
     flexDirection: 'row',
