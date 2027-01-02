@@ -4245,8 +4245,8 @@ describe('permanent progress ledger', () => {
     expect(releaseNote).toContain('**Release date:** 2026-12-05');
     expect(screenshotLinks).toHaveLength(12);
     expect(releaseNote).not.toContain('Contributors');
-    expect(downloadBlock).toContain('Latest version: v1.5.0');
-    expect(downloadBlock).toContain('/releases/latest/download/WealthWise-android-latest-v1.5.0.apk');
+    expect(downloadBlock).toContain('Version: v1.5.0');
+    expect(downloadBlock).toContain('/releases/download/v1.5.0/WealthWise-android-v1.5.0.apk');
     expect(checklist).toContain('## Next release device checks');
     expect(checklist).toContain('## v1.5.0 device checks');
     expect(checklist).toContain('| App version | 1.5.0 |');

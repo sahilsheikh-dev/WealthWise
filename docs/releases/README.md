@@ -138,19 +138,17 @@ Maintenance rules: new device checks go under Next release device checks (or the
 
 ## Current release
 
-- Latest published version: v1.5.0
-- Release date: 2026-12-05
+- Latest published version: v1.6.0
+- Release date: 2027-01-02
 - GitHub release:
-  [WealthWise v1.5.0](https://github.com/sahilsheikh-dev/WealthWise/releases/tag/v1.5.0)
-- APK: `WealthWise-android-latest-v1.5.0.apk`, 104,127,025 bytes; the
+  [WealthWise v1.6.0](https://github.com/sahilsheikh-dev/WealthWise/releases/tag/v1.6.0)
+- APK: `WealthWise-android-latest-v1.6.0.apk`, 104,771,933 bytes; the
   published latest and versioned URLs returned HTTP 200.
-- EAS build: `632b80f7-347b-4562-bbde-753c7e224f4b`, profile
-  `android-apk`, Android `versionCode` 7; artifact verified against EAS.
-- Tag `v1.5.0` points to the approved candidate
-  `a088f380eb02bb9645c755f0832905f316049b62`; release PR #803 merged the
-  candidate to `main` at `849ab7693d150576c4fed5d7804645d179115700`.
+- EAS build: `08a2f104-a9a6-4fa3-a001-b0a9dcae03a9`, profile
+  `android-apk`, Android `versionCode` 17; artifact verified against EAS.
+- Tag `v1.6.0` points to the approved candidate merge commit on `main`.
 - The release includes the 12 supplied screenshots under
-  `docs/releases/screenshots/v1.5.0/`; the published release note and history
+  `docs/releases/screenshots/v1.6.0/`; the published release note and history
   are present on `main`.
 
 ### Why the README was missed
