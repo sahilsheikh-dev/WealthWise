@@ -2,6 +2,13 @@
 
 # Open items
 
+- **v1.6.0 candidate (2027-01-02):** The Markdown draft, owner-supplied
+  screenshots, app/package version `1.6.0`, changelog, and release docs are
+  prepared. All six local gates pass. Remaining owner decisions: authorize the
+  candidate task/phase/develop merge workflow, GitHub Release draft, Android
+  APK build, final publication, and store submission. No build, tag,
+  publication, or store action is authorized yet.
+
 CR-229 is complete; no physical-device check applies.
 
 ## P20-AC / CR-223 Opt-in Budget carry-forward (Complete in develop; O117 Pass)
