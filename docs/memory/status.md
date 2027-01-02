@@ -1,21 +1,12 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-19 | Updates: owner and AI agents -->
 
 # Status
-- **v1.6.0 candidate preparation (2027-01-02) — In progress:**
-  Finalized the candidate version and created the open GitHub milestone
-  `v1.6.0` (`milestone 10`). Fresh remote snapshot exported at
-  `2027-01-02T13:20:24+05:30`; live milestone state reports 225 closed items
-  and 187 post-`v1.5.0` merged PRs assigned to the candidate. Draft
-  `docs/releases/published/v1.6.0.md` is finalized on
-  `task/qa-v1.6.0-candidate`. The owner-supplied screenshot set is staged in
-  `docs/releases/screenshots/v1.6.0/` under v1.6.0 filenames. App, package,
-  lockfile, changelog, README, and release docs are prepared for v1.6.0.
-  Candidate commit `88cb5f1` is local on `task/qa-v1.6.0-candidate`.
-  QA synchronization merge `0dfa6ef` includes the current develop state.
-  Gate 1 exit 0 (145 suites, 1,921 passed, 1 skipped); Gate 2 exit 0; Gate 3
-  exit 0 (82 warnings, 0 errors); Gate 4 exit 0 (20/20); Gate 5 exit 0;
-  Gate 6 exit 0. No GitHub Release draft, APK build, tag, publication, push,
-  merge, or store action has been performed.
+- **v1.6.0 release closeout (2027-01-02) — Published:**
+  GitHub Release `v1.6.0` is published and tagged; PRs #1261–#1265 completed
+  task, QA, develop, main, and post-publication merge paths. EAS build
+  `08a2f104-a9a6-4fa3-a001-b0a9dcae03a9` finished for app `1.6.0`,
+  Android `versionCode` 17, and APK `104,771,933` bytes. Gates 1–6 passed;
+  README, release notes, history, screenshots, and APK links are aligned.
 - Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
 - **CR-298 (`#1257`) — Physical-device verification `Pass` recorded for `O173`–`O214` (Done — 2027-01-02):**
   Recorded owner-reported `Pass` for all 42 remaining checks (`O173`–`O214`, including retested `O204`) in `docs/releases/device-test-checklist.md` using owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`). Zero `Not run`, `Fail`, or `Blocked` rows remain in `docs/releases/device-test-checklist.md`.
