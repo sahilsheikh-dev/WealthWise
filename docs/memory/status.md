@@ -2,6 +2,8 @@
 
 # Status
 - Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).
+- **CR-298 (`#1257`) — Physical-device verification `Pass` recorded for `O173`–`O214` (Done — 2027-01-02):**
+  Recorded owner-reported `Pass` for all 42 remaining checks (`O173`–`O214`, including retested `O204`) in `docs/releases/device-test-checklist.md` using owner-confirmed metadata (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`). Zero `Not run`, `Fail`, or `Blocked` rows remain in `docs/releases/device-test-checklist.md`.
 - **P35-D-R2 (`#1252`) — Fix shared receipt image loading in `TransactionForm` (`O204` Fail — 2027-01-02):**
   Recorded owner-reported **`O204` = `Fail`** (`realme Narzo 60 Pro 5g`, `15 Vanilla Ice Cream`, `sahilsheikh-dev`, `2027-01-02`: WealthWise appeared in Android's share sheet, but sharing a receipt image reported that it could not load the image even with an internet connection). Root cause: `WealthWiseSharePaymentModule.kt` (`plugins/withSharePaymentIntent.js`) ignored `Intent.EXTRA_STREAM` / `clipData` image URIs. Updated the native module to copy local `content://`/`file://` streams into `cacheDir/shared-receipts/` while the read permission grant is active (with bounded size and zero image-content logging), updated `src/lib/sharePaymentIntent.ts`, `src/domain/paymentSharing.ts`, and `app/transaction-form.tsx` to load and display the shared receipt `<Image>` locally for both image-only and image-plus-text shares with a safe fallback notice and no auto-save or upload. Updated `paymentSharing.test.ts`, `SharePaymentRuntime.test.tsx`, `TransactionForm.test.tsx`, and added `O214` (`Not run`).
 - **P29-U-R10 (`#1251`) — Combine recurring investment dates into one `Start date` field (Done — 2027-01-02):**
