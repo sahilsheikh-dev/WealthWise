@@ -199,6 +199,12 @@ const IGNORE_PATTERNS = [
   /\bwin\s+up\s+to\b/i,
   /\b(?:avail|get|flat|up\s+to)\s+(?:\d+%\s+)?discount\b/i,
   /\bdiscount\s+(?:code|coupon|offer)\b/i,
+  /\b(?:voucher|coupon|gift\s+card|scratch\s+card|promo\s*code|referral\s+bonus|refer\s*(?:&|and)\s*earn|reward\s+points|supercoins?)\b/i,
+  /\b(?:get|earn|win|avail|claim|unlock|grab)\s+(?:assured\s+)?(?:up\s+to\s+)?(?:(?:₹|rs\.?:?|inr:?|\$)\s*[0-9,.]+|\d+%)\s*(?:cashback|reward|off|discount)\b/i,
+  /\b(?:get|earn|win|avail|claim|unlock|grab)\s+(?:assured\s+)?(?:up\s+to\s+)?cashback\b/i,
+  /\bcashback\s+(?:offer|up\s+to|on\s+(?:your\s+)?next|when\s+you|if\s+you|worth|waiting|reward)\b/i,
+  /\b(?:eligible\s+for|flat|assured)\s+(?:(?:₹|rs\.?:?|inr:?|\$)\s*[0-9,.]+|\d+%)\s*cashback\b/i,
+  /\b(?:limited\s+(?:time|period)\s+offer|special\s+offer|exclusive\s+offer|cashback\s+offer|min(?:imum)?\s+(?:spend|order|transaction)|valid\s+(?:till|until))\b/i,
   /\bfailed\b/i,
   /\bdeclined\b/i,
   /\bunsuccessful\b/i,
@@ -215,15 +221,19 @@ const CREDIT_VERBS = /\b(?:credited|received(?:\s+from)?|deposited|refund(?:ed)?
 const DEBIT_VERBS = /\b(?:debited|auto-?debited|spent|paid|sent|charged|withdrawn|purchased|transferred|deducted|recharged)\b/i;
 const BALANCE_ONLY = /\b(?:available\s+balance|avl\.?\s*bal|current\s+balance)\b/i;
 
-const AMOUNT_BEFORE_PATTERN = /(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i;
-const AMOUNT_AFTER_PATTERN = /\b([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:₹|rs\.?|inr|rupees|\$|usd)\b/i;
-const AMOUNT_VERB_PATTERN = /\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited)\s+(?:by|of)\s+(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)?\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/i;
+const AMOUNT_BEFORE_PATTERN = /(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)\s*((?:[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?))/i;
+const AMOUNT_AFTER_PATTERN = /\b((?:[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?))\s*(?:₹|rs\.?|inr|rupees|\$|usd)\b/i;
+const AMOUNT_VERB_PATTERN = /\b(?:debited|auto-?debited|credited|paid|received|spent|transferred|withdrawn|deposited)\s*(?:by|of|for|:)?\s*(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)?\s*((?:[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?))\b/i;
 
 function extractAmount(combined: string): number | null {
+  const withoutBalance = combined.replace(
+    /\b(?:available\s+balance|avl\.?\s*bal|current\s+balance|closing\s+balance|bal(?:ance)?)\s*[:.-]?\s*(?:₹|rs\.?:?|inr:?|rupees|\$|usd:?)?\s*[0-9,]+(?:\.[0-9]{1,2})?/gi,
+    ' ',
+  );
   const match =
-    combined.match(AMOUNT_VERB_PATTERN)
-    ?? combined.match(AMOUNT_BEFORE_PATTERN)
-    ?? combined.match(AMOUNT_AFTER_PATTERN);
+    withoutBalance.match(AMOUNT_VERB_PATTERN)
+    ?? withoutBalance.match(AMOUNT_BEFORE_PATTERN)
+    ?? withoutBalance.match(AMOUNT_AFTER_PATTERN);
   if (!match?.[1]) return null;
   const parsed = Number(match[1].replace(/,/g, ''));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
@@ -402,11 +412,16 @@ export function incomeCategoriesForTransaction(
   today: ISODate,
 ): string[] {
   const { budget } = effectiveMonthBudget(data, month, today);
-  const monthIncomeNames = (budget?.incomes ?? []).map((item) => item.name.trim()).filter(Boolean);
-  const planIncomeNames = (data.budgetPlan?.incomes ?? []).map((item) => item.name.trim()).filter(Boolean);
+  const monthIncomeNames = (budget?.incomes ?? [])
+    .map((item) => item.name.trim())
+    .filter(Boolean);
+  const planIncomeNames = (data.budgetPlan?.incomes ?? [])
+    .map((item) => item.name.trim())
+    .filter(Boolean);
   return [...new Set([
+    'Salary',
     ...monthIncomeNames,
     ...planIncomeNames,
-    ...TRANSACTION_CATEGORIES.income,
+    'Withdrawal',
   ])];
 }

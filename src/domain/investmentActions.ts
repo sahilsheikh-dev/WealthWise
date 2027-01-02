@@ -72,7 +72,6 @@ export function addInvestmentEntry(
   };
   if (entry.kind === 'Withdrawal') {
     const currentValue = holdingValue(holding, today);
-    if (entry.date > today) throw new Error('Date cannot be in the future');
     if (holding.kind === 'plan' && entry.date < holding.startDate) {
       throw new Error('Date is before the plan started');
     }
@@ -113,7 +112,6 @@ export function updateInvestmentEntry(
       ...applySnapshotAdjustment(holding, previousAdjustment === undefined ? undefined : -previousAdjustment),
       logs: holding.logs.filter((item) => item.id !== entryId),
     }, today);
-    if (updatedEntry.date > today) throw new Error('Date cannot be in the future');
     if (updatedEntry.amount > currentValue) {
       throw new Error(`Exceeds the current value of ${formatINR(currentValue)}`);
     }

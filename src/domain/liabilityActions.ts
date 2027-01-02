@@ -160,8 +160,8 @@ export function closeRecurringLiability(
   const liability = getLiability(data, liabilityId);
   if (liability.kind !== 'recurring') throw new Error('Only recurring liabilities can be closed early.');
   if (liability.closure) throw new Error('This liability is already closed.');
-  if (!isValidISO(input.date) || input.date > options.today) {
-    throw new RangeError('Closure date must be valid and cannot be in the future.');
+  if (!isValidISO(input.date)) {
+    throw new RangeError('Closure date must be valid.');
   }
   const firstPaymentDate = liability.emiStartDate
     ? liability.emiStartDate

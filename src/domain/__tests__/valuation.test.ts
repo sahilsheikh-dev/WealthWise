@@ -51,8 +51,9 @@ function legacyHoldingValue(holding: Holding, asOf: ISODate): number {
 
 describe('configured holding valuation', () => {
   it('suggests the method for every holding type without changing legacy values', () => {
-    expect(suggestedValuationMethod('Cash', false)).toBe('balance');
-    expect(suggestedValuationMethod('Savings account', false)).toBe('balanceInterest');
+    expect(suggestedValuationMethod('Cash', false)).toBe('manual');
+    expect(suggestedValuationMethod('Savings account', false)).toBe('manual');
+    expect(suggestedValuationMethod('Savings account', false, 3.5)).toBe('accrual');
     expect(suggestedValuationMethod('Fixed deposit', false)).toBe('manual');
     expect(suggestedValuationMethod('Fixed deposit', false, 0)).toBe('accrual');
     expect(suggestedValuationMethod('Recurring deposit', false)).toBe('manual');
@@ -64,7 +65,7 @@ describe('configured holding valuation', () => {
     }
 
     const holding = manual({ valuationMethod: undefined });
-    for (const method of [undefined, 'balance', 'balanceInterest', 'manual'] as const) {
+    for (const method of [undefined, 'manual'] as const) {
       expect(configuredHoldingValue({ ...holding, valuationMethod: method }, '2025-02-01', 123))
         .toBe(123);
     }
@@ -362,12 +363,12 @@ describe('configured holding valuation', () => {
       expect(holdingValue(stock, '2025-05-03')).toBe(66_000); // 120 * 550
     });
 
-    it('derives balance-based valuation directly from opening and entry logs', () => {
+    it('derives manual valuation directly from opening and entry logs', () => {
       const cash = manual({
         type: 'Cash',
         invested: 25_000,
         value: 25_000,
-        valuationMethod: 'balance',
+        valuationMethod: 'manual',
         logs: [
           { id: 'dep-1', date: '2025-02-01', amount: 10_000, kind: 'Deposit', note: '' },
           { id: 'with-1', date: '2025-03-01', amount: 5_000, kind: 'Withdrawal', note: '' },
@@ -393,7 +394,7 @@ describe('configured holding valuation', () => {
         opening: 5_000,
         actualValue: null,
         actualValueDate: null,
-        valuationMethod: 'balance',
+        valuationMethod: 'manual',
         logs: [
           { id: 'c-1', date: '2025-01-05', amount: 2_000, kind: 'Deposit', note: '' },
           { id: 'c-2', date: '2025-02-05', amount: 1_000, kind: 'Withdrawal', note: '' },
@@ -444,13 +445,13 @@ describe('configured holding valuation', () => {
       };
       expect(holdingValue(asUnitsWithCount, '2025-06-01')).toBeCloseTo(16.666667 * 6_500, 0);
 
-      // Switch to balance
-      const asBalance: ManualHolding = {
+      // Switch back to manual
+      const asManual: ManualHolding = {
         ...initialWithLogs,
-        valuationMethod: 'balance',
+        valuationMethod: 'manual',
       };
-      expect(asBalance.logs.length).toBe(1);
-      expect(holdingValue(asBalance, '2025-06-01')).toBe(100_000);
+      expect(asManual.logs.length).toBe(1);
+      expect(holdingValue(asManual, '2025-06-01')).toBe(100_000);
     });
   });
 });

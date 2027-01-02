@@ -347,7 +347,9 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={today} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({ children: 'Invested' }).props.onPress();
+      });
       await act(async () => {
         renderer?.root.findByProps({ accessibilityLabel: 'Confirm paid' }).props.onPress();
       });
@@ -453,7 +455,9 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={paidDate} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({ children: 'Invested' }).props.onPress();
+      });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const writesBefore = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -553,7 +557,9 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         renderer = TestRenderer.create(<PendingItemActions item={pending} today={actionDate} compact />);
       });
       if (!renderer) throw new Error('The shared pending action did not render.');
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({ children: 'Invested' }).props.onPress();
+      });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const beforeWrites = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -856,7 +862,11 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
       await act(async () => { renderer = TestRenderer.create(<TransactionsScreen />); });
       if (!renderer) throw new Error('Transactions did not render.');
       expect(renderer.root.findAllByType('text').some((node) => node.children.join('') === 'Emergency savings')).toBe(true);
-      await act(async () => { renderer?.root.findByProps({ children: 'Invested' }).props.onPress(); });
+      await act(async () => {
+        renderer?.root.findByProps({
+          accessibilityLabel: 'Mark Emergency savings as Invested',
+        }).props.onPress();
+      });
       const confirm = renderer.root.findByProps({ accessibilityLabel: 'Confirm paid' });
       const beforeWrites = storage.writes.filter((write) => write.key === 'wealthwise.app.v1').length;
       await act(async () => { confirm.props.onPress(); });
@@ -931,6 +941,81 @@ describe('P20-A-R3 shared Paid flow with real store persistence', () => {
         reminderNotificationAdapter: { clearLastResponse: jest.Mock };
       };
       expect(adapter.reminderNotificationAdapter.clearLastResponse).toHaveBeenCalledTimes(1);
+    } finally {
+      if (renderer) act(() => renderer?.unmount());
+    }
+  });
+
+  it('records 5,000 received on Wifi Reimbursement without mutating Health or Exam Reimbursement', async () => {
+    const storage = makeStorage();
+    mockActiveStore = createPersistedTestStore(storage, {
+      today: () => today,
+      newId: (() => { let id = 0; return () => `reimburse-${++id}`; })(),
+      isDev: false,
+    });
+    const store = mockActiveStore;
+    if (!store) throw new Error('Real app store was not created.');
+    await store.persist.rehydrate();
+
+    const incomes = [
+      { id: 'inc-health', name: 'Health Reimbursement', category: 'Reimbursement', amount: 2_000, day: 5, frequency: 'monthly' as const },
+      { id: 'inc-exam', name: 'Exam Reimbursement', category: 'Reimbursement', amount: 1_000, day: 10, frequency: 'monthly' as const },
+      { id: 'inc-wifi', name: 'Wifi Reimbursement', category: 'Reimbursement', amount: 3_000, day: 15, frequency: 'monthly' as const },
+    ];
+    const initial = {
+      ...emptyAppData(today),
+      budgetPlan: {
+        incomes,
+        sections: [{ id: 'income', name: 'Income', type: 'spend' as const, system: 'income' as const }],
+        items: [],
+        repeatMonthly: true,
+        repeatFrom: month,
+      },
+      monthBudgets: [monthBudgetFromLines(month, [], {
+        incomes,
+        sections: [{ id: 'income', name: 'Income', type: 'spend' as const, system: 'income' as const }],
+      })],
+    };
+    store.setState({ data: initial });
+
+    const wifiPending = pendingItems(store.getState().data, month, today).find(
+      (row) => row.source.kind === 'income' && row.source.incomeId === 'inc-wifi',
+    );
+    if (!wifiPending) throw new Error('Wifi Reimbursement pending item was not found.');
+
+    let renderer: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      await act(async () => {
+        renderer = TestRenderer.create(<PendingItemActions item={wifiPending} today={today} compact />);
+      });
+      if (!renderer) throw new Error('PendingItemActions did not render.');
+
+      const paidButton = renderer.root.findByProps({ label: 'Received' });
+      await act(async () => {
+        paidButton.props.onPress();
+      });
+      const dialog = renderer.root.find((node) => typeof node.props.onPaid === 'function');
+      await act(async () => {
+        dialog.props.onPaid(5_000);
+      });
+
+      const afterData = store.getState().data;
+      const remainingDues = pendingItems(afterData, month, today);
+      expect(remainingDues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-wifi')).toBeUndefined();
+      expect(remainingDues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-health')).toMatchObject({
+        title: 'Health Reimbursement',
+        amount: 2_000,
+      });
+      expect(remainingDues.find((row) => row.source.kind === 'income' && row.source.incomeId === 'inc-exam')).toMatchObject({
+        title: 'Exam Reimbursement',
+        amount: 1_000,
+      });
+
+      const overview = budgetOverview(afterData, month, today);
+      const incomeItems = overview.sections.find((s) => s.id === 'income')?.items ?? [];
+      expect(incomeItems.find((row) => row.id === 'income:inc-health')).toMatchObject({ planned: 2_000, actual: 0 });
+      expect(incomeItems.find((row) => row.id === 'income:inc-exam')).toMatchObject({ planned: 1_000, actual: 0 });
+      expect(incomeItems.find((row) => row.id === 'income:inc-wifi')).toMatchObject({ planned: 3_000, actual: 5_000 });
     } finally {
       if (renderer) act(() => renderer?.unmount());
     }

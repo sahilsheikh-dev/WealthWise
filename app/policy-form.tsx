@@ -35,10 +35,18 @@ const optionalText = (max: number) => z.string().trim().max(max).transform((valu
 const policyFormSchema = z.object({
   name: z.string().trim().min(1, 'Enter a policy name.').max(40),
   insurer: z.string().trim().max(40),
-  kind: z.enum(['term-life', 'health', 'life-savings', 'ulip', 'motor', 'home', 'other']),
+  kind: z.string().refine(
+    (value): value is PolicyKind =>
+      ['term-life', 'health', 'life-savings', 'ulip', 'motor', 'home', 'other'].includes(value),
+    'Choose a policy type.',
+  ),
   premium: z.string().trim().regex(/^\d+(?:\.\d{1,2})?$/, 'Enter a valid premium.')
     .transform(Number).pipe(z.number().positive().max(10_000_000)),
-  frequency: z.enum(['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom']),
+  frequency: z.string().refine(
+    (value): value is PolicyFrequency =>
+      ['monthly', 'quarterly', 'half-yearly', 'yearly', 'once', 'custom'].includes(value),
+    'Choose a premium frequency.',
+  ),
   customIntervalMonths: z.string(),
   nextDueDate: z.string(),
   policyNumber: optionalText(30),
@@ -101,9 +109,9 @@ export default function PolicyFormScreen() {
     defaultValues: {
       name: policy?.name ?? initialName ?? '',
       insurer: policy?.insurer ?? '',
-      kind: policy?.kind ?? (isPolicyKind(initialKind) ? initialKind : 'other'),
+      kind: policy?.kind ?? (isPolicyKind(initialKind) ? initialKind : ''),
       premium: policy ? String(policy.premium) : '',
-      frequency: policy?.frequency ?? 'yearly',
+      frequency: policy?.frequency ?? '',
       customIntervalMonths: policy?.customIntervalMonths === undefined ? '1' : String(policy.customIntervalMonths),
       nextDueDate: policy?.trackFrom ?? today,
       policyNumber: policy?.policyNumber ?? '',
@@ -166,7 +174,12 @@ export default function PolicyFormScreen() {
       onClose={() => router.back()}
       isDirty={isDirty}
       headerAction={policy ? { label: 'Delete policy', onPress: () => { void remove(); } } : undefined}
-      footer={
+      saveAction={!editing ? {
+        label: 'Save policy',
+        disabled: isSubmitting || (submitCount > 0 && errorCount > 0),
+        onPress: () => { void save(); },
+      } : undefined}
+      footer={editing ? (
         <View style={styles.footer}>
           {submitCount > 0 && errorCount > 0 ? (
             <AppText style={[typography.meta, { color: colors.err }]}>
@@ -181,7 +194,7 @@ export default function PolicyFormScreen() {
             onPress={() => { void save(); }}
           />
         </View>
-      }>
+      ) : null}>
       <FormErrorBanner message={lastError} />
       <FormSection title="Policy">
         <Controller

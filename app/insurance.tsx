@@ -83,6 +83,7 @@ export default function InsuranceScreen() {
         dueAmount={policyPayment?.dueAmount ?? 0}
         dueDate={policyPayment?.dueDate}
         defaultDate={today}
+        mode="save"
         onPaid={savePolicyPayment}
         onNotPaid={() => setPolicyPayment(null)}
       />
@@ -193,18 +194,18 @@ function frequencyLabel(policy: Policy): string {
 
 const styles = StyleSheet.create({
   detailRow: {
-    minHeight: 34,
+    minHeight: 24,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingVertical: 6,
+    paddingVertical: 2,
   },
   detailValue: { flex: 1, textAlign: 'right' },
   detailRowStacked: { flexDirection: 'column', alignItems: 'stretch', gap: 2 },
   detailValueStacked: { textAlign: 'left' },
-  policyCard: { gap: 4 },
-  policyHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
+  policyCard: { gap: 2 },
+  policyHeading: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
   policyTitle: { flex: 1, minWidth: 0 },
   policyActions: {
     gap: 8,

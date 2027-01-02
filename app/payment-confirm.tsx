@@ -8,8 +8,7 @@ import { useAppStore } from '../src/data/store';
 import { monthKey, isValidISO } from '../src/domain/dates';
 import {
   pendingActionLabel,
-  pendingItems,
-  pendingNotActionLabel,
+  pendingItemsWithMaturities,
   pendingTransactionType,
 } from '../src/domain/pending';
 import { formatAmount } from '../src/lib/amountDisplay';
@@ -31,7 +30,7 @@ export default function PaymentConfirmScreen() {
   const validTarget = Boolean(dueItemId && dueDate && isValidISO(dueDate));
   const item = useMemo(() => {
     if (!validTarget || !dueDate || !dueItemId) return undefined;
-    return pendingItems(data, monthKey(dueDate), today).find((candidate) =>
+    return pendingItemsWithMaturities(data, monthKey(dueDate), today).find((candidate) =>
       candidate.id === dueItemId && candidate.dueDate === dueDate);
   }, [data, dueDate, dueItemId, today, validTarget]);
 
@@ -77,11 +76,6 @@ export default function PaymentConfirmScreen() {
               onClose={() => router.back()}
             />
           </Card>
-          <Button
-            label={pendingNotActionLabel(pendingTransactionType(item))}
-            onPress={() => router.back()}
-            style={styles.notPaid}
-          />
         </>
       )}
     </Screen>
@@ -90,5 +84,4 @@ export default function PaymentConfirmScreen() {
 
 const styles = {
   amount: { marginTop: 16, marginBottom: 18 },
-  notPaid: { marginHorizontal: 20, marginTop: 10 },
 };

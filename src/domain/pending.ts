@@ -26,7 +26,7 @@ export type PendingSource =
   | { kind: 'liability'; parentId: string; slotId: string; paymentKind: 'EMI' | 'Payment' }
   | { kind: 'policy'; parentId: string; slotId: string }
   | { kind: 'maturity'; parentId: string; slotId: string }
-  | { kind: 'budget'; category: string; type: 'expense' | 'invest'; month: string; holdingId?: string }
+  | { kind: 'budget'; itemId?: string; category: string; type: 'expense' | 'invest'; month: string; holdingId?: string }
   | { kind: 'income'; incomeId: string };
 
 export type PendingItem = {
@@ -210,9 +210,23 @@ function pendingItemsWithCache(
 
   const { budget, virtual } = effectiveMonthBudget(data, month, today);
   if (budget) {
+    const activeIncomeIds = new Set(budget.incomes.map((income) => income.id));
+    const earnedByIncomeSlot = new Map<string, number>();
+    const earnedByIncomeId = new Map<string, number>();
     const earnedByCategory = new Map<string, number>();
     for (const transaction of data.transactions) {
       if (transaction.type !== 'income' || monthKey(transaction.date) !== month) continue;
+      if (transaction.source?.kind === 'budget-income' && activeIncomeIds.has(transaction.source.parentId)) {
+        earnedByIncomeSlot.set(
+          transaction.source.entryId,
+          normalizeMoney((earnedByIncomeSlot.get(transaction.source.entryId) ?? 0) + transaction.amount),
+        );
+        earnedByIncomeId.set(
+          transaction.source.parentId,
+          normalizeMoney((earnedByIncomeId.get(transaction.source.parentId) ?? 0) + transaction.amount),
+        );
+        continue;
+      }
       earnedByCategory.set(
         transaction.category,
         (earnedByCategory.get(transaction.category) ?? 0) + transaction.amount,
@@ -220,24 +234,42 @@ function pendingItemsWithCache(
     }
     for (const income of budget.incomes) {
       if (!isIncomeDueInMonth(income, month)) continue;
-      if (income.day === undefined && income.frequency !== 'once') continue;
+      if (income.day === undefined && income.frequency !== 'once' && income.frequency !== 'yearly') continue;
       const dueDates = income.frequency === 'custom'
         ? budgetIncomeDueDates(income, month)
         : [dueDateForLine(month, income.day)];
-      let earned = earnedByCategory.get(income.category) ?? 0;
+      const incomeKey = income.name.trim();
+      let earnedForIncome = earnedByIncomeId.get(income.id) ?? 0;
+      let earnedFromCategory = earnedByCategory.get(incomeKey) ?? 0;
       for (const [index, dueDate] of dueDates.entries()) {
-        if (dueDate === undefined && income.frequency !== 'once') continue;
-        const applied = Math.min(earned, income.amount);
-        earned = normalizeMoney(earned - applied);
-        const remaining = Math.max(0, income.amount - applied);
+        if (dueDate === undefined && income.frequency !== 'once' && income.frequency !== 'yearly') continue;
+        const slotId = income.frequency === 'custom'
+          ? `income:${month}:${income.id}:${dueDate ?? index}`
+          : `income:${month}:${income.id}`;
+        const slotEarned = Math.min(earnedByIncomeSlot.get(slotId) ?? 0, earnedForIncome);
+        const appliedSlot = Math.min(slotEarned, income.amount);
+        if (appliedSlot > 0) {
+          earnedByIncomeSlot.set(slotId, normalizeMoney((earnedByIncomeSlot.get(slotId) ?? 0) - appliedSlot));
+          earnedForIncome = normalizeMoney(earnedForIncome - appliedSlot);
+        }
+        const appliedIncome = Math.min(earnedForIncome, Math.max(0, income.amount - appliedSlot));
+        if (appliedIncome > 0) {
+          earnedForIncome = normalizeMoney(earnedForIncome - appliedIncome);
+        }
+        const appliedCategory = Math.min(
+          earnedFromCategory,
+          Math.max(0, income.amount - appliedSlot - appliedIncome),
+        );
+        if (appliedCategory > 0) {
+          earnedFromCategory = normalizeMoney(earnedFromCategory - appliedCategory);
+        }
+        const remaining = Math.max(0, income.amount - appliedSlot - appliedIncome - appliedCategory);
         if (remaining === 0) continue;
         items.push({
-          id: income.frequency === 'custom'
-            ? `income:${month}:${income.id}:${dueDate ?? index}`
-            : `income:${month}:${income.id}`,
+          id: slotId,
           kind: 'due',
           title: income.name,
-          category: income.category,
+          category: income.name.trim(),
           amount: remaining,
           ...(dueDate === undefined ? {} : { dueDate }),
           status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
@@ -245,7 +277,8 @@ function pendingItemsWithCache(
           actionable: true,
         });
       }
-      earnedByCategory.set(income.category, earned);
+      earnedByIncomeId.set(income.id, earnedForIncome);
+      earnedByCategory.set(income.name.trim(), earnedFromCategory);
     }
     for (const item of budget.items) {
       const planItem = data.budgetPlan?.items.find((candidate) =>
@@ -275,6 +308,7 @@ function pendingItemsWithCache(
       const actual = carry?.actual ?? budgetLineActual(data, month, category, {
         excludePolicyPayments: true,
         customCategories: cache.customCategories ??= customBudgetCategories(data),
+        budgetItemId: item.id,
       });
       const dueDates = item.frequency === 'custom'
         ? budgetItemDueDates(item, month)
@@ -291,7 +325,14 @@ function pendingItemsWithCache(
             amount: remaining,
             ...(carriedForward > 0 ? { carryForwardAmount: carriedForward } : {}),
             status: 'planned',
-            source: { kind: 'budget', category, type, month, ...(holdingId === undefined ? {} : { holdingId }) },
+            source: {
+              kind: 'budget',
+              itemId: item.id,
+              category,
+              type,
+              month,
+              ...(holdingId === undefined ? {} : { holdingId }),
+            },
             actionable: true,
           });
         }
@@ -323,6 +364,7 @@ function pendingItemsWithCache(
           status: dueDate === undefined ? 'planned' : dueStatus(dueDate, month, today),
           source: {
             kind: 'budget',
+            itemId: item.id,
             category,
             type,
             month,

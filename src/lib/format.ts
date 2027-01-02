@@ -87,4 +87,10 @@ export function formatMonth(month: string): string {
   return `${monthNames[(index ?? 1) - 1]} ${year}`;
 }
 
+/** Capitalizes the first character of a user-visible option or choice label without altering stored keys. */
+export function capitalizeLabel(value: string): string {
+  if (!value) return value;
+  return `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
+}
+
 // Inline examples: 0 -> ₹0; 12 -> ₹12; 1234 -> ₹1,234; 123456 -> ₹1,23,456; 1234567 -> ₹12,34,567; -12345678 -> -₹1,23,45,678.

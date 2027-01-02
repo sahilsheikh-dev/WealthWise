@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Switch } from 'react-native';
+import { Platform, StyleSheet, Switch } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -139,6 +139,32 @@ describe('TransactionDetectionScreen', () => {
     }
   }, 15000);
 
+  it('makes source-app search span the available card width', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+    try {
+      let renderer: TestRenderer.ReactTestRenderer | undefined;
+      await act(async () => {
+        renderer = TestRenderer.create(
+          <ThemeProvider>
+            <TransactionDetectionScreen />
+          </ThemeProvider>,
+        );
+        await flushPromises();
+      });
+      if (!renderer) throw new Error('Transaction detection screen did not render');
+
+      const searchField = renderer.root.findByProps({ testID: 'transaction-detection-source-search' });
+      expect(StyleSheet.flatten(searchField.props.style)).toEqual(expect.objectContaining({
+        alignSelf: 'stretch',
+        marginHorizontal: 0,
+        width: '100%',
+      }));
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+    }
+  }, 15000);
+
   it('collapses the full-width detection options', async () => {
     const originalOS = Platform.OS;
     Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
@@ -157,17 +183,12 @@ describe('TransactionDetectionScreen', () => {
       const settings = renderer.root.findByProps({ testID: 'transaction-detection-settings' });
       expect(settings.props.style).toEqual(expect.objectContaining({ alignSelf: 'stretch' }));
 
-      const toggle = findButtonByLabel(renderer.root, 'Auto-detection options');
-      expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ expanded: true }));
-      await act(async () => {
-        toggle.props.onPress();
-      });
-      expect(JSON.stringify(renderer.toJSON())).not.toContain('Detect payment notifications');
-      expect(JSON.stringify(renderer.toJSON())).not.toContain('Eligible source apps');
-
-      await act(async () => {
-        toggle.props.onPress();
-      });
+      const rendered = JSON.stringify(renderer.toJSON());
+      expect(rendered).not.toContain('Auto-detection options');
+      expect(rendered).toContain('Status & opt-in');
+      expect(rendered).toContain('Detect payment notifications');
+      expect(rendered).toContain('Eligible source apps');
+      expect(renderer.root.findAllByProps({ testID: 'transaction-detection-options-toggle' })).toHaveLength(0);
     } finally {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }

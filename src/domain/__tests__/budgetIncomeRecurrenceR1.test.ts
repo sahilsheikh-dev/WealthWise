@@ -113,7 +113,11 @@ describe('P29-AB-R1 income recurrence consumers', () => {
     expect(isIncomeDueInMonth(everyOtherMonth, '2026-03')).toBe(true);
     expect(isIncomeDueInMonth(everyOtherMonth, '2026-04')).toBe(false);
     expect(plannedIncomeOf({ incomes: [everyOtherMonth] }, '2026-04')).toBe(0);
-    expect(incomeRow).toMatchObject({ planned: 0, nextDueMonth: '2026-05' });
+    expect(incomeRow).toBeUndefined();
+    const mayIncomeRow = budgetOverview(data, '2026-05', today).sections
+      .find((section) => section.id === 'income')
+      ?.items.find((item) => item.id === `income:${everyOtherMonth.id}`);
+    expect(mayIncomeRow).toMatchObject({ planned: 2_500 });
     expect(() => isIncomeDueInMonth({ frequency: 'quarterly' }, '2026-04'))
       .toThrow('Choose the first due month for a recurring income.');
   });

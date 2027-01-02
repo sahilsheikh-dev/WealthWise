@@ -126,6 +126,7 @@ export default function ClearDuesScreen() {
       title="Clear past dues"
       onClose={() => router.back()}
       isDirty={isDirty}
+      showDiscardAction
       footer={<Button label="Confirm" icon="check" variant="primary" disabled={busy} onPress={() => void save()} />}>
       <Card>
         <AppText weight="semibold">{item.name}</AppText>

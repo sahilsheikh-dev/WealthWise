@@ -19,6 +19,7 @@ export const MAX_BACKUP_CHARS = 5_000_000;
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((date) => date >= '1900-01-01' && date <= '2100-12-31');
 const idSchema = z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
+const sourceEntryIdSchema = z.string().min(1).max(128).regex(/^[A-Za-z0-9_:-]+$/);
 const money = z.number().finite().max(100_000_000_000).min(-100_000_000_000);
 const positiveMoney = money.positive();
 const note = z.string().max(200);
@@ -45,9 +46,17 @@ const transactionSchema = z.strictObject({
   note,
   date: dateSchema,
   source: z.strictObject({
-    kind: z.enum(['holding-entry', 'liability-payment', 'liability-closure-charge', 'policy-payment', 'liability-origin']),
+    kind: z.enum([
+      'holding-entry',
+      'liability-payment',
+      'liability-closure-charge',
+      'policy-payment',
+      'liability-origin',
+      'budget-income',
+      'budget-item',
+    ]),
     parentId: idSchema,
-    entryId: idSchema,
+    entryId: sourceEntryIdSchema,
   }).optional(),
 });
 const goalSchema = z.strictObject({
@@ -67,6 +76,7 @@ const valuationFields = {
   maturityDate: dateSchema.optional(),
   latestPrice: positiveMoney.optional(),
   priceAsOf: dateSchema.optional(),
+  unitCount: money.min(0).optional(),
 };
 const manualHoldingSchema = z.strictObject({
   id: idSchema, kind: z.literal('manual'), name, type: holdingType,

@@ -23,12 +23,12 @@ git log --all --merges --format='%H|%cI|%P|%s' > "$S/all-merges.txt"
 
 echo "[3/8] pull requests (all)"
 gh pr list --repo "$REPO" --state all --limit 1000 \
-  --json number,title,state,isDraft,baseRefName,headRefName,headRefOid,createdAt,updatedAt,mergedAt,closedAt,mergeCommit,mergedBy,url,author,labels,body \
+  --json number,title,state,isDraft,baseRefName,headRefName,headRefOid,createdAt,updatedAt,mergedAt,closedAt,mergeCommit,mergedBy,url,author,labels,assignees,milestone,body \
   > "$S/prs.json"
 
 echo "[4/8] PR comments, reviews and commits (latest 60 PRs)"
 for n in $(gh pr list --repo "$REPO" --state all --limit 1000 --json number -q '.[].number' | sort -n | tail -60); do
-  gh pr view "$n" --repo "$REPO" --json number,title,body,comments,reviews,commits > "$S/pr-$n-detail.json" 2>/dev/null || echo "WARN: PR $n detail failed"
+  gh pr view "$n" --repo "$REPO" --json number,title,body,comments,reviews,commits,assignees,milestone > "$S/pr-$n-detail.json" 2>/dev/null || echo "WARN: PR $n detail failed"
 done
 
 echo "[5/8] releases and tags"
@@ -36,7 +36,7 @@ gh release list --repo "$REPO" --limit 100 > "$S/releases.txt"
 git tag -l --format='%(refname:short)|%(objectname)|%(creatordate:iso-strict)' > "$S/tags.txt"
 
 echo "[6/8] issues"
-gh issue list --repo "$REPO" --state all --limit 500 --json number,title,state,labels,createdAt,closedAt > "$S/issues.json"
+gh issue list --repo "$REPO" --state all --limit 500 --json number,title,state,labels,assignees,milestone,createdAt,closedAt > "$S/issues.json"
 
 echo "[7/8] remote branches"
 gh api "repos/$REPO/branches" --paginate -q '.[].name' > "$S/remote-branches.txt"
