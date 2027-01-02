@@ -4,7 +4,8 @@
 
 - **v1.6.0 candidate (2027-01-02):** The Markdown draft, owner-supplied
   screenshots, app/package version `1.6.0`, changelog, and release docs are
-  prepared. All six local gates pass. Remaining owner decisions: authorize the
+  prepared and committed locally at `88cb5f1`. All six local gates pass.
+  Remaining owner decisions: authorize the
   candidate task/phase/develop merge workflow, GitHub Release draft, Android
   APK build, final publication, and store submission. No build, tag,
   publication, or store action is authorized yet.
