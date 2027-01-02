@@ -44,8 +44,8 @@ function readScreenshotCategories(table: string): string[] {
 
 describe('published release download documentation', () => {
   it('keeps the latest published release aligned across release documentation', () => {
-    const latestVersion = 'v1.5.0';
-    const latestReleaseDate = '2026-12-05';
+    const latestVersion = 'v1.6.0';
+    const latestReleaseDate = '2027-01-02';
     const readmePath = join(root, 'README.md');
     const readme = readFileSync(readmePath, 'utf8');
     const readmeBlock = readDownloadBlock(readme, readmePath);
