@@ -9,7 +9,7 @@ requests at runtime.
 - [For users](#for-users)
 - [Features](#features)
 - [Download](#download)
-- [What's new in v1.5.0](#whats-new-in-v150)
+- [What's new in v1.6.0](#whats-new-in-v160)
 - [Screenshots](#screenshots)
 - [Data and privacy](#data-and-privacy)
 - [Limitations and disclaimer](#limitations-and-disclaimer)
@@ -60,42 +60,41 @@ requests at runtime.
 
 ## Download
 
-Latest version: v1.5.0
-Release date: 2026-12-05
-- [Download the latest Android app (v1.5.0)](https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-v1.5.0.apk)
+Latest version: v1.6.0
+Release date: 2027-01-02
+- [Download the latest Android app (v1.6.0)](https://github.com/sahilsheikh-dev/WealthWise/releases/latest/download/WealthWise-android-latest-v1.6.0.apk)
 - iOS: Distribution is not offered.
 - [Click here to check older versions](https://github.com/sahilsheikh-dev/WealthWise/releases)
 To install the APK, allow installs from this source in Android settings when prompted. This is a direct APK, not a Google Play Store-signed app.
 
-### What's new in v1.5.0
+### What's new in v1.6.0
 
-WealthWise v1.5.0 adds configurable Budget recurrence and opt-in
-carry-forward, a Spending Heat Map, and privacy-conscious Android transaction
-drafts for user review. It also improves first-login setup, month navigation,
-investment and liability handling, and reduces the measured Android Expo
-export size. See the
-[v1.5.0 release notes](docs/releases/published/v1.5.0.md).
+WealthWise v1.6.0 broadens Android quick capture and sharing, simplifies
+investment valuation and scheduling, improves the presentation of Assets,
+Liabilities, Goals, Emergency Fund, Budget, and Settings, and fixes upgrade,
+backup, Sheets, notification, and form edge cases. See the
+[v1.6.0 release notes](docs/releases/published/v1.6.0.md).
 
 ### Screenshots
 
 <table>
 <tr>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-home.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-home.png" width="150" alt="WealthWise v1.5.0 Home"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-assets.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-assets.png" width="150" alt="WealthWise v1.5.0 Assets"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-liabilities.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-liabilities.png" width="150" alt="WealthWise v1.5.0 Liabilities"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-emergency-fund.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-emergency-fund.png" width="150" alt="WealthWise v1.5.0 Emergency Fund"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-home.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-home.png" width="150" alt="WealthWise v1.6.0 Home"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-assets.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-assets.png" width="150" alt="WealthWise v1.6.0 Assets"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-liabilities.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-liabilities.png" width="150" alt="WealthWise v1.6.0 Liabilities"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-emergency-fund.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-emergency-fund.png" width="150" alt="WealthWise v1.6.0 Emergency Fund"></a></td>
 </tr>
 <tr>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-goals.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-goals.png" width="150" alt="WealthWise v1.5.0 Goals"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-insurance.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-insurance.png" width="150" alt="WealthWise v1.5.0 Insurance"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-budget.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-budget.png" width="150" alt="WealthWise v1.5.0 Budget"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-transactions.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-transactions.png" width="150" alt="WealthWise v1.5.0 Transactions"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-goals.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-goals.png" width="150" alt="WealthWise v1.6.0 Goals"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-insurance.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-insurance.png" width="150" alt="WealthWise v1.6.0 Insurance"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-budget.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-budget.png" width="150" alt="WealthWise v1.6.0 Budget"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-transactions.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-transactions.png" width="150" alt="WealthWise v1.6.0 Transactions"></a></td>
 </tr>
 <tr>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-backup-and-restore.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-backup-and-restore.png" width="150" alt="WealthWise v1.5.0 Backup and Restore"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-reminders.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-reminders.png" width="150" alt="WealthWise v1.5.0 Reminders"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-security.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-security.png" width="150" alt="WealthWise v1.5.0 Security"></a></td>
-<td><a href="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-theme.png"><img src="docs/releases/screenshots/v1.5.0/WealthWise-v1.5.0-screenshot-theme.png" width="150" alt="WealthWise v1.5.0 Theme"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-backup-and-restore.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-backup-and-restore.png" width="150" alt="WealthWise v1.6.0 Backup and Restore"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-reminders.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-reminders.png" width="150" alt="WealthWise v1.6.0 Reminders"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-security.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-security.png" width="150" alt="WealthWise v1.6.0 Security"></a></td>
+<td><a href="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-theme.png"><img src="docs/releases/screenshots/v1.6.0/WealthWise-v1.6.0-screenshot-theme.png" width="150" alt="WealthWise v1.6.0 Theme"></a></td>
 </tr>
 </table>
 
