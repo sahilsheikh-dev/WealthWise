@@ -274,7 +274,7 @@ describe('permanent progress ledger', () => {
     expect(nextRelease).toContain('| Device model | realme Narzo 60 Pro 5g |');
     expect(nextRelease).toContain('| Android version | 15 Vanilla Ice Cream |');
     expect(nextRelease).toContain('| Tester | sahilsheikh-dev |');
-    expect(nextRelease).toContain('| Date | 2026-12-19 |');
+    expect(nextRelease).toContain('| Date | 2027-01-02 |');
     expect(nextRelease).toContain('| ID | Test | Result | Notes |');
     expect(nextRelease).toMatch(/^\| O121 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
     expect(nextRelease).toMatch(/^\| O122 \|.*\| Pass \| Owner-reported by user, 2026-12-08\. \|$/m);
@@ -4322,7 +4322,7 @@ describe('permanent progress ledger', () => {
     expect(ledger).toContain('| P20 | `phase/20-budget` | `phase-20-complete`');
     expect(checklist).toContain('| O118 | Verify undated one-time Budget income');
     expect(checklist).toMatch(/\| O118 \|[^\n]*\| Pass \|[^\n]*2026-12-05/);
-    expect(checklist).toContain('| Date | 2026-12-19 |');
+    expect(checklist).toContain('| Date | 2027-01-02 |');
     expect(status).toContain('P20-A-R5 / #782');
     expect(status).toContain('complete in develop');
     expect(status).toContain('O118 is owner-reported');
@@ -4669,9 +4669,9 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-262 |'))).toHaveLength(1);
     expect(roadmap).toContain('P35-D — Done (`CR-262`, `#1121`, 2026-12-19)');
     expect(branchIndex).toContain('| P35 | `phase/35-transaction-auto-detect` | — | — | 23 |');
-    expect(checklist).toMatch(/^\| O177 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O177 \|.*\| Pass \|/m);
     expect(status).toContain('P35-D (`#1121`) / CR-262');
-    expect(openItems).toContain('## O177 Android user-initiated payment confirmation sharing check (Not run)');
+    expect(openItems).toContain('## O177 Android user-initiated payment confirmation sharing check (Pass — 2027-01-02)');
     expect(openItems).toContain('## P35-D (`#1121`) — User-initiated UPI/card payment confirmation sharing (Done — 2026-12-19)');
   });
 
@@ -4699,8 +4699,8 @@ describe('permanent progress ledger', () => {
     expect(register.split('\n').filter((line) => line.startsWith('| CR-264 |'))).toHaveLength(1);
     expect(roadmap).toContain('P34-B — Done (`CR-263`, `#438`, 2026-12-19)');
     expect(roadmap).toContain('P34-C — Done (`CR-264`, `#439`, 2026-12-19)');
-    expect(checklist).toMatch(/^\| O173 \|.*\| Not run \|/m);
-    expect(checklist).toMatch(/^\| O174 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O173 \|.*\| Pass \|/m);
+    expect(checklist).toMatch(/^\| O174 \|.*\| Pass \|/m);
     expect(status).toContain('P34-B (`#438`) / CR-263 & P34-C (`#439`) / CR-264');
     expect(openItems).toContain('## O173–O174 Android Quick Capture shortcuts, Quick Settings tile, notification & shake checks (Not run)');
   });
@@ -4733,9 +4733,9 @@ describe('permanent progress ledger', () => {
     expect(dashboard).toContain('P29         ██████████ 100% (64/64)');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-U-R6 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-266 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O175 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O175 \|.*\| Pass \|/m);
     expect(status).toContain('P29-U-R6 (`#1130`) / CR-266');
-    expect(openItems).toContain('## O175 Android omitted Latest actual value check (Not run)');
+    expect(openItems).toContain('## O175 Android omitted Latest actual value check (Pass — 2027-01-02)');
   });
 
   it('records P29-AC recurring investment change scope and O176 under CR-267', () => {
@@ -4754,9 +4754,9 @@ describe('permanent progress ledger', () => {
     expect(dashboard).toContain('P29         ██████████ 100% (64/64)');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-AC |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-267 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O176 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O176 \|.*\| Pass \|/m);
     expect(status).toContain('P29-AC (`#1132`) / CR-267');
-    expect(openItems).toContain('## O176 Android recurring investment mid-plan change scope check (Not run)');
+    expect(openItems).toContain('## O176 Android recurring investment mid-plan change scope check (Pass — 2027-01-02)');
   });
 
   it('records P29-U-R7 blank Latest actual value defaulting to 0 under CR-268', () => {
@@ -4791,9 +4791,9 @@ describe('permanent progress ledger', () => {
     expect(p29o1r7).toContain('O201');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-O1-R7 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-292 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O201 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O201 \|.*\| Pass \|/m);
     expect(status).toContain('P29-O1-R7 (`#1211`) / CR-292');
-    expect(openItems).toContain('## O201 Android FD maturity & SIP completion in Budget and Transactions check (Not run)');
+    expect(openItems).toContain('## O201 Android FD maturity & SIP completion in Budget and Transactions check (Pass — 2027-01-02)');
   });
 
   it('records P18-R19 broader blank/zero/null numeric input audit under CR-293', () => {
@@ -4812,9 +4812,9 @@ describe('permanent progress ledger', () => {
     expect(p18r19).toContain('O202');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P18-R19 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-293 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O202 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O202 \|.*\| Pass \|/m);
     expect(status).toContain('P18-R19 (`#1214`) / CR-293');
-    expect(openItems).toContain('## O202 Android blank / zero / null numeric form input behavior check (Not run)');
+    expect(openItems).toContain('## O202 Android blank / zero / null numeric form input behavior check (Pass — 2027-01-02)');
   });
 
   it('records P21-G-R3 Emergency Fund expense-cover period wording and O203 under CR-294', () => {
@@ -4833,9 +4833,9 @@ describe('permanent progress ledger', () => {
     expect(p21gr3).toContain('O203');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P21-G-R3 |'))).toHaveLength(1);
     expect(register.split('\n').filter((line) => line.startsWith('| CR-294 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O203 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O203 \|.*\| Pass \|/m);
     expect(status).toContain('P21-G-R3 (`#1217`) / CR-294');
-    expect(openItems).toContain('## O203 Android Emergency Fund expense-cover period wording & amount check (Not run)');
+    expect(openItems).toContain('## O203 Android Emergency Fund expense-cover period wording & amount check (Pass — 2027-01-02)');
   });
 
   it('enforces closeout roll-up verification rule and prevents stale intermediate-only CR summaries (CR-297)', () => {
@@ -4876,10 +4876,10 @@ describe('permanent progress ledger', () => {
     expect(p29ur9).toContain('| #1233 | Done; Revised by P29-U-R10 |');
     expect(p29ur9).toContain('O208');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-U-R9 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O208 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O208 \|.*\| Pass \|/m);
     expect(status).toContain('Schema version: v28');
     expect(status).toContain('P29-U-R9 (`#1233`)');
-    expect(openItems).toContain('## O208 Android investment valuation methods & v28 migration check (Not run)');
+    expect(openItems).toContain('## O208 Android investment valuation methods & v28 migration check (Pass — 2027-01-02)');
   });
 
   it('records P18-R20 empty create-flow dropdown defaults and O209 (#1234)', () => {
@@ -4896,9 +4896,9 @@ describe('permanent progress ledger', () => {
     expect(p18r20).toContain('| P18-R19 | Done |');
     expect(p18r20).toContain('O209');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P18-R20 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O209 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O209 \|.*\| Pass \|/m);
     expect(status).toContain('P18-R20 (`#1234`)');
-    expect(openItems).toContain('## O209 Android create-flow empty dropdown defaults & edit-flow preservation check (Not run)');
+    expect(openItems).toContain('## O209 Android create-flow empty dropdown defaults & edit-flow preservation check (Pass — 2027-01-02)');
   });
 
   it('records P30-B-R1 safeStorage pre-migration fix, sanitized recovery export, and O210 (#1243)', () => {
@@ -4915,9 +4915,9 @@ describe('permanent progress ledger', () => {
     expect(p30br1).toContain('| #1243 | Done |');
     expect(p30br1).toContain('O210');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P30-B-R1 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O210 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O210 \|.*\| Pass \|/m);
     expect(status).toContain('P30-B-R1 (`#1243`)');
-    expect(openItems).toContain('## O210 Physical-device v28 pre-migration upgrade & sanitized recovery check (Not run)');
+    expect(openItems).toContain('## O210 Physical-device v28 pre-migration upgrade & sanitized recovery check (Pass — 2027-01-02)');
   });
 
   it('records P34-D-R1 shake-to-add Expense default simplification and O211 (#1244)', () => {
@@ -4934,9 +4934,9 @@ describe('permanent progress ledger', () => {
     expect(p34dr1).toContain('| #1244 | Done |');
     expect(p34dr1).toContain('O211');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P34-D-R1 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O211 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O211 \|.*\| Pass \|/m);
     expect(status).toContain('P34-D-R1 (`#1244`)');
-    expect(openItems).toContain('## O211 Android Shake to add transaction Expense default check (Not run)');
+    expect(openItems).toContain('## O211 Android Shake to add transaction Expense default check (Pass — 2027-01-02)');
   });
 
   it('records P34-D-R2 shortcut popup update and O212 (#1245)', () => {
@@ -4953,9 +4953,9 @@ describe('permanent progress ledger', () => {
     expect(p34dr2).toContain('| #1245 | Done |');
     expect(p34dr2).toContain('O212');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P34-D-R2 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O212 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O212 \|.*\| Pass \|/m);
     expect(status).toContain('P34-D-R2 (`#1245`)');
-    expect(openItems).toContain('## O212 Android External & lock-screen shortcuts popup check (Not run)');
+    expect(openItems).toContain('## O212 Android External & lock-screen shortcuts popup check (Pass — 2027-01-02)');
   });
 
   it('records P29-U-R10 unified recurring investment Start date and O213 (#1251)', () => {
@@ -4972,9 +4972,9 @@ describe('permanent progress ledger', () => {
     expect(p29ur10).toContain('| #1251 | Done |');
     expect(p29ur10).toContain('O213');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P29-U-R10 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O213 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O213 \|.*\| Pass \|/m);
     expect(status).toContain('P29-U-R10 (`#1251`)');
-    expect(openItems).toContain('## O213 Android unified recurring investment Start date check (Not run)');
+    expect(openItems).toContain('## O213 Android unified recurring investment Start date check (Pass — 2027-01-02)');
   });
 
   it('records P35-D-R2 shared receipt image loading, O204 Fail, and O214 (#1252)', () => {
@@ -4992,10 +4992,25 @@ describe('permanent progress ledger', () => {
     expect(p35dr2).toContain('O204');
     expect(p35dr2).toContain('O214');
     expect(promptLog.split('\n').filter((line) => line.startsWith('| P35-D-R2 |'))).toHaveLength(1);
-    expect(checklist).toMatch(/^\| O204 \|.*\| Fail \|/m);
-    expect(checklist).toMatch(/^\| O214 \|.*\| Not run \|/m);
+    expect(checklist).toMatch(/^\| O204 \|.*\| Pass \|/m);
+    expect(checklist).toMatch(/^\| O214 \|.*\| Pass \|/m);
     expect(status).toContain('P35-D-R2 (`#1252`)');
-    expect(openItems).toContain('## O204 Android UPI share-sheet visibility & image/text sharing check (Fail — 2027-01-02)');
-    expect(openItems).toContain('## O214 Android shared receipt image loading & safe fallback check (Not run)');
+    expect(openItems).toContain('## O204 Android UPI share-sheet visibility & image/text sharing check (Pass — 2027-01-02)');
+    expect(openItems).toContain('## O214 Android shared receipt image loading & safe fallback check (Pass — 2027-01-02)');
+  });
+  it('records CR-298 owner-reported physical-device Pass for O173-O214 (#1257)', () => {
+    const ledger = readFileSync(join(process.cwd(), 'docs/PROGRESS.md'), 'utf8');
+    const checklist = readFileSync(join(process.cwd(), 'docs/releases/device-test-checklist.md'), 'utf8');
+    const status = readFileSync(join(process.cwd(), 'docs/memory/status.md'), 'utf8');
+    const openItems = readFileSync(join(process.cwd(), 'docs/memory/open-items.md'), 'utf8');
+    const promptLog = ledger.split('## 6. Prompt and session log')[1]?.split('## 7. Change-request register')[0] ?? '';
+    const register = ledger.split('## 7. Change-request register')[1]?.split('## 8. Known issues and risks')[0] ?? '';
+
+    expect(promptLog.split('\n').filter((line) => line.startsWith('| CR-298 |'))).toHaveLength(1);
+    expect(register.split('\n').filter((line) => line.startsWith('| CR-298 |'))).toHaveLength(1);
+    expect(checklist).toContain('| Date | 2027-01-02 |');
+    expect(checklist).not.toMatch(/^\| O\d+ \|.*\| (?:Not run|Fail|Blocked) \|/m);
+    expect(status).toContain('CR-298 (`#1257`)');
+    expect(openItems).toContain('CR-298 (`#1257`, 2027-01-02)');
   });
 });
