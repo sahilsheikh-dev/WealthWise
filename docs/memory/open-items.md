@@ -3,9 +3,8 @@
 # Open items
 
 - **CR-299 / #1268 (2027-01-02):** v1.6.0 post-publication checklist closeout
-  moves O121–O214 into the dedicated v1.6.0 section and resets Next release
-  to TBD. Owner-confirmed metadata is realme Narzo 60 Pro 5g, Android 15
-  Vanilla Ice Cream, sahilsheikh-dev, 2027-01-02.
+  is complete. O121–O214 are under the dedicated v1.6.0 section and Next release
+  is reset to TBD. Issue #1268 is closed.
 - **v1.6.0 (2027-01-02):** Release, APK, tag, `main`, `develop`, and
   post-publication documentation closeout are complete. No remaining release
   owner action is recorded. Issue #1260 is closed.
