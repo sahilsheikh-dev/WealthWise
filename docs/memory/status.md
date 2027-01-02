@@ -1,6 +1,9 @@
 <!-- Purpose: Snapshot of current project/task state and verification. | Last updated: 2026-12-19 | Updates: owner and AI agents -->
 
 # Status
+- **v1.6.0 device-checklist closeout (2027-01-02) — In progress:**
+  Issue #1268 moves O121–O214 from Next release into the dedicated v1.6.0
+  published section and resets Next release to an empty TBD section.
 - **v1.6.0 release closeout (2027-01-02) — Published:**
   GitHub Release `v1.6.0` is published and tagged; PRs #1261–#1265 completed
   task, QA, develop, main, and post-publication merge paths. EAS build

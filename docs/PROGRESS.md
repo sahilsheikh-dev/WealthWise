@@ -2075,6 +2075,12 @@ owner-reported Pass; no agent device checks.
 
 ## 11. Session and release log
 
+### v1.6.0 device-checklist closeout (2027-01-02)
+
+Issue #1268 corrects the missed post-publication checklist move. O121–O214
+move under `## v1.6.0 device checks`, published 2027-01-02, and Next release
+is reset to an empty TBD section with the owner-confirmed device metadata.
+
 ### P20-T-R2 task-start reconciliation (2026-12-08)
 
 Snapshot `2026-12-08T19:40:36+05:30` and live GitHub checks confirm develop
