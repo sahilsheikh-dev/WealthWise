@@ -11,8 +11,9 @@
   `docs/releases/screenshots/v1.6.0/` under v1.6.0 filenames. App, package,
   lockfile, changelog, README, and release docs are prepared for v1.6.0.
   Candidate commit `88cb5f1` is local on `task/qa-v1.6.0-candidate`.
-  Gate 1 exit 0 (132 suites, 1,736 passed, 1 skipped); Gate 2 exit 0; Gate 3
-  exit 0 (34 warnings, 0 errors); Gate 4 exit 0 (20/20); Gate 5 exit 0;
+  QA synchronization merge `0dfa6ef` includes the current develop state.
+  Gate 1 exit 0 (145 suites, 1,921 passed, 1 skipped); Gate 2 exit 0; Gate 3
+  exit 0 (82 warnings, 0 errors); Gate 4 exit 0 (20/20); Gate 5 exit 0;
   Gate 6 exit 0. No GitHub Release draft, APK build, tag, publication, push,
   merge, or store action has been performed.
 - Schema version: v28 (`SCHEMA_VERSION` in `src/domain/schemas.ts`).

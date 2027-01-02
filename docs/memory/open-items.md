@@ -4,7 +4,8 @@
 
 - **v1.6.0 candidate (2027-01-02):** The Markdown draft, owner-supplied
   screenshots, app/package version `1.6.0`, changelog, and release docs are
-  prepared and committed locally at `88cb5f1`. All six local gates pass.
+  prepared and committed locally at `88cb5f1`; synchronized on
+  `qa-and-release` at `0dfa6ef`. All six local gates pass after synchronization.
   Remaining owner decisions: authorize the
   candidate task/phase/develop merge workflow, GitHub Release draft, Android
   APK build, final publication, and store submission. No build, tag,
